@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Move More. Hurt Less.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080D;
+    --surface: #0F1118;
+    --card: #13161F;
+    --border: rgba(255,255,255,0.07);
+    --accent: #C8F135;
+    --accent2: #35F1C8;
+    --accent3: #F1358C;
+    --text: #F0F2F8;
+    --muted: #6B7280;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed; top: 0; left: 0;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+    mix-blend-mode: exclusion;
+  }
+  .cursor-ring {
+    position: fixed; top: 0; left: 0;
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(200,241,53,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s;
+  }
+  .cursor-ring.active { width: 56px; height: 56px; }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px;
+    background: rgba(7,8,13,0.6);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links {
+    display: flex; gap: 32px; list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent);
+    color: #0A0C10;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.85rem;
+    cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .nav-cta:hover { transform: scale(1.04); box-shadow: 0 0 24px rgba(200,241,53,0.35); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 120px 40px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated background blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    animation: float 8s ease-in-out infinite;
+  }
+  .blob-1 { width: 600px; height: 600px; background: var(--accent); top: -200px; right: -100px; animation-delay: 0s; }
+  .blob-2 { width: 400px; height: 400px; background: var(--accent2); bottom: -100px; left: 10%; animation-delay: 3s; }
+  .blob-3 { width: 300px; height: 300px; background: var(--accent3); top: 30%; left: 40%; animation-delay: 5s; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(20px, -30px) scale(1.05); }
+    66% { transform: translate(-15px, 20px) scale(0.97); }
+  }
+
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: slideUp 0.8s ease 0.2s forwards;
+  }
+  .hero-pill {
+    background: rgba(200,241,53,0.12);
+    border: 1px solid rgba(200,241,53,0.3);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+  }
+  .hero-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.6); }
+  }
+
+  .hero-headline {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 8vw, 7.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    max-width: 900px;
+    opacity: 0;
+    animation: slideUp 0.9s ease 0.35s forwards;
+  }
+  .hero-headline .line { display: block; overflow: hidden; }
+  .hero-headline .accent { color: var(--accent); position: relative; display: inline-block; }
+  .hero-headline .accent::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; left: 0;
+    height: 3px; width: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: lineIn 0.8s ease 1.2s forwards;
+  }
+  @keyframes lineIn { to { transform: scaleX(1); } }
+
+  .hero-sub {
+    margin-top: 32px;
+    max-width: 500px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    font-weight: 300;
+    opacity: 0;
+    animation: slideUp 0.8s ease 0.5s forwards;
+  }
+
+  .hero-actions {
+    display: flex; gap: 16px; align-items: center;
+    margin-top: 40px;
+    opacity: 0;
+    animation: slideUp 0.8s ease 0.65s forwards;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #07080D;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: none;
+    transition: transform 0.25s, box-shadow 0.25s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,241,53,0.3); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 16px 32px;
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 0.95rem;
+    cursor: none;
+    transition: color 0.2s, border-color 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  .btn-arrow {
+    width: 18px; height: 18px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  /* Stats row */
+  .hero-stats {
+    display: flex; gap: 40px; align-items: flex-start;
+    margin-top: 64px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+    max-width: 600px;
+    opacity: 0;
+    animation: slideUp 0.8s ease 0.8s forwards;
+  }
+  .stat-item { display: flex; flex-direction: column; gap: 4px; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-num .stat-accent { color: var(--accent); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 300; }
+  .stat-divider { width: 1px; background: var(--border); align-self: stretch; }
+
+  /* Floating card */
+  .hero-float-card {
+    position: absolute;
+    right: 6%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    width: 280px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    opacity: 0;
+    animation: cardIn 1s ease 1s forwards;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(-45%) translateX(30px); }
+    to { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+  .float-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .float-card-icon {
+    width: 40px; height: 40px;
+    background: rgba(200,241,53,0.1);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+  .float-badge {
+    background: rgba(200,241,53,0.1);
+    border: 1px solid rgba(200,241,53,0.25);
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .float-card-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+  .float-card-sub { color: var(--muted); font-size: 0.8rem; margin-bottom: 16px; }
+  .float-timer {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 16px;
+    animation: countDown 60s linear infinite;
+  }
+  @keyframes countDown {
+    from { opacity: 1; }
+    to { opacity: 0.6; }
+  }
+  .float-progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .float-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 100px;
+    width: 0;
+    animation: progressFill 60s linear infinite;
+  }
+  @keyframes progressFill { from { width: 0; } to { width: 100%; } }
+  .float-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .float-tag {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  /* Floating mini notifications */
+  .notif-float {
+    position: absolute;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    animation: notifFloat 4s ease-in-out infinite;
+    white-space: nowrap;
+  }
+  .notif-float.n1 { bottom: 18%; right: 22%; animation-delay: 0.5s; }
+  .notif-float.n2 { top: 20%; right: 26%; animation-delay: 2s; }
+  @keyframes notifFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  .notif-icon { font-size: 1.2rem; }
+  .notif-text { font-size: 0.78rem; }
+  .notif-text strong { display: block; font-weight: 600; color: var(--text); }
+  .notif-text span { color: var(--muted); font-size: 0.72rem; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PAIN SECTION */
+  .section { padding: 120px 40px; }
+  .section-label {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .section-label-line { width: 30px; height: 1px; background: var(--accent); }
+  .section-label span {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .section-title .dim { color: var(--muted); }
+  .section-desc {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 480px;
+    font-weight: 300;
+    margin-bottom: 60px;
+  }
+
+  /* Pain grid */
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .pain-card {
+    background: var(--surface);
+    padding: 28px 24px;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+  }
+  .pain-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(200,241,53,0.04));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .pain-card:hover::before { opacity: 1; }
+  .pain-card:hover { background: var(--card); }
+  .pain-emoji {
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+    display: block;
+    filter: saturate(0.8);
+    transition: filter 0.3s, transform 0.3s;
+  }
+  .pain-card:hover .pain-emoji { filter: saturate(1); transform: scale(1.15); }
+  .pain-card-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .pain-card-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .pain-card-tag {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 0.7rem;
+    color: var(--accent2);
+    background: rgba(53,241,200,0.08);
+    border: 1px solid rgba(53,241,200,0.2);
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+
+  /* HOW IT WORKS */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .step-card {
+    position: relative;
+    padding: 32px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: none;
+    overflow: hidden;
+  }
+  .step-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .step-card:hover::after { transform: scaleX(1); }
+  .step-card:hover { border-color: rgba(200,241,53,0.15); transform: translateY(-4px); }
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: rgba(255,255,255,0.04);
+    line-height: 1;
+    margin-bottom: 16px;
+    position: absolute;
+    top: 16px; right: 16px;
+    transition: color 0.3s;
+  }
+  .step-card:hover .step-num { color: rgba(200,241,53,0.06); }
+  .step-icon {
+    width: 48px; height: 48px;
+    background: rgba(200,241,53,0.08);
+    border: 1px solid rgba(200,241,53,0.15);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    transition: background 0.3s;
+  }
+  .step-card:hover .step-icon { background: rgba(200,241,53,0.15); }
+  .step-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+  .step-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.65; font-weight: 300; }
+
+  /* EXERCISES */
+  .ex-scroll-wrap { overflow: hidden; margin: 0 -40px; padding: 0 40px; }
+  .ex-scroll-track {
+    display: flex; gap: 16px;
+    animation: scrollTrack 30s linear infinite;
+    width: max-content;
+  }
+  .ex-scroll-track:hover { animation-play-state: paused; }
+  @keyframes scrollTrack {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .ex-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    width: 220px;
+    flex-shrink: 0;
+    transition: border-color 0.3s;
+    cursor: none;
+  }
+  .ex-card:hover { border-color: rgba(200,241,53,0.2); }
+  .ex-cat-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+  .cat-neck { background: rgba(200,241,53,0.1); color: #C8F135; }
+  .cat-back { background: rgba(53,241,200,0.1); color: #35F1C8; }
+  .cat-wrist { background: rgba(241,53,140,0.1); color: #F1358C; }
+  .cat-hip { background: rgba(241,169,53,0.1); color: #F1A935; }
+  .cat-legs { background: rgba(140,53,241,0.1); color: #8C35F1; }
+  .cat-full { background: rgba(53,140,241,0.1); color: #358CF1; }
+  .ex-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+  }
+  .ex-time { font-size: 0.78rem; color: var(--muted); }
+  .ex-anim {
+    width: 100%;
+    height: 80px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    margin-top: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    animation: exBounce 2s ease-in-out infinite;
+  }
+  @keyframes exBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  .feature-card {
+    background: var(--surface);
+    padding: 36px 32px;
+    transition: background 0.3s;
+    cursor: none;
+  }
+  .feature-card.wide { grid-column: span 2; }
+  .feature-card:hover { background: var(--card); }
+  .feature-icon-wrap {
+    width: 52px; height: 52px;
+    background: rgba(200,241,53,0.07);
+    border: 1px solid rgba(200,241,53,0.12);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .feature-card:hover .feature-icon-wrap { background: rgba(200,241,53,0.13); transform: rotate(-5deg); }
+  .feature-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+  }
+  .feature-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.65; font-weight: 300; }
+  .feature-meta {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 16px;
+  }
+  .feature-chip {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding: 4px 11px;
+    border-radius: 100px;
+  }
+
+  /* AUDIENCE SECTION */
+  .audience-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .audience-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .audience-card:hover { border-color: rgba(200,241,53,0.15); transform: translateY(-4px); }
+  .audience-number {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 800;
+    color: rgba(255,255,255,0.03);
+    position: absolute;
+    top: 12px; right: 16px;
+    line-height: 1;
+  }
+  .audience-icon { font-size: 1.8rem; margin-bottom: 16px; }
+  .audience-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+  .audience-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.65; font-weight: 300; }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 120px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200,241,53,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .cta-sub { color: var(--muted); font-size: 1rem; font-weight: 300; margin-bottom: 40px; }
+  .cta-buttons { display: flex; justify-content: center; gap: 16px; }
+  .btn-large {
+    background: var(--accent);
+    color: #07080D;
+    border: none;
+    padding: 18px 40px;
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: none;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .btn-large:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(200,241,53,0.3); }
+  .btn-outline {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 18px 40px;
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 1rem;
+    cursor: none;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .btn-outline:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* FOOTER */
+  footer {
+    padding: 32px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.03em;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy { font-size: 0.78rem; color: var(--muted); }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* Ticker */
+  .ticker-wrap {
+    overflow: hidden;
+    background: var(--accent);
+    padding: 10px 0;
+  }
+  .ticker-track {
+    display: flex;
+    animation: ticker 20s linear infinite;
+    width: max-content;
+  }
+  .ticker-item {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #07080D;
+    padding: 0 24px;
+    display: flex; align-items: center; gap: 24px;
+    white-space: nowrap;
+  }
+  .ticker-sep { opacity: 0.4; }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 20px 60px; }
+    .hero-float-card, .notif-float { display: none; }
+    .section { padding: 80px 20px; }
+    .pain-grid { grid-template-columns: 1fr 1fr; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .feature-card.wide { grid-column: span 1; }
+    .audience-list { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+    .cta-buttons { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Micro<span>Move</span></div>
+  <ul class="nav-links">
+    <li><a href="#">Features</a></li>
+    <li><a href="#">Exercises</a></li>
+    <li><a href="#">Pricing</a></li>
+    <li><a href="#">For Teams</a></li>
+  </ul>
+  <button class="nav-cta" onclick="window.location.href='page7_onboarding.html'">Start Free →</button>
+</nav>
+
+<!-- TICKER -->
+<div style="padding-top: 69px;">
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      <div class="ticker-item">Move Every 45 Minutes <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">50+ Micro-Exercises <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">Beat Tech Neck <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">Prevent Carpal Tunnel <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">90-Second Breaks <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">Daily Streaks <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">Protect Your Spine <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">Move Every 45 Minutes <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">50+ Micro-Exercises <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">Beat Tech Neck <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">Prevent Carpal Tunnel <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">90-Second Breaks <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">Daily Streaks <span class="ticker-sep">✦</span></div>
+      <div class="ticker-item">Protect Your Spine <span class="ticker-sep">✦</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="hero-eyebrow">
+    <div class="hero-dot"></div>
+    <div class="hero-pill">For Desk Warriors</div>
+  </div>
+
+  <h1 class="hero-headline">
+    <span class="line">Move More.</span>
+    <span class="line"><span class="accent">Hurt Less.</span></span>
+    <span class="line" style="color: var(--muted); font-size: 0.55em; letter-spacing: -0.02em;">Work Better.</span>
+  </h1>
+
+  <p class="hero-sub">
+    Tiny 90-second breaks that fight back against tech neck, wrist pain, and dead-butt syndrome — delivered right to your screen, every 45 minutes.
+  </p>
+
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="window.location.href='page7_onboarding.html'">
+      Start for Free
+      <span class="btn-arrow">↗</span>
+    </button>
+    <button class="btn-secondary" onclick="window.location.href='page3_exercise_library.html'">
+      Browse Exercises
+      <span class="btn-arrow">▶</span>
+    </button>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">50<span class="stat-accent">+</span></div>
+      <div class="stat-label">Micro-Exercises</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">90<span class="stat-accent">s</span></div>
+      <div class="stat-label">Per Break</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num"><span class="stat-accent">50</span>%</div>
+      <div class="stat-label">Less Pain Reported</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">0<span class="stat-accent">$</span></div>
+      <div class="stat-label">To Start</div>
+    </div>
+  </div>
+
+  <!-- Floating exercise card -->
+  <div class="hero-float-card">
+    <div class="float-card-header">
+      <div class="float-card-icon">🧘</div>
+      <div class="float-badge">Live Now</div>
+    </div>
+    <div class="float-card-title">Seated Cat-Cow</div>
+    <div class="float-card-sub">Back & Core · Desk-safe</div>
+    <div class="float-timer">0:45</div>
+    <div class="float-progress-bar">
+      <div class="float-progress-fill"></div>
+    </div>
+    <div class="float-tags">
+      <span class="float-tag">Lower Back</span>
+      <span class="float-tag">Spine</span>
+      <span class="float-tag">Core</span>
+    </div>
+  </div>
+
+  <!-- Floating notifications -->
+  <div class="notif-float n2">
+    <div class="notif-icon">🔥</div>
+    <div class="notif-text">
+      <strong>7-Day Streak!</strong>
+      <span>You're on fire. Keep going.</span>
+    </div>
+  </div>
+
+  <div class="notif-float n1">
+    <div class="notif-icon">⏰</div>
+    <div class="notif-text">
+      <strong>Time to Move!</strong>
+      <span>Wrist Reset · 60 sec</span>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN SECTION -->
+<section class="section">
+  <div class="section-label reveal">
+    <div class="section-label-line"></div>
+    <span>The Problem</span>
+  </div>
+  <h2 class="section-title reveal reveal-delay-1">Your desk is quietly<br><span class="dim">destroying your body.</span></h2>
+  <p class="section-desc reveal reveal-delay-2">Prolonged sitting creates 30 documented pain conditions — from tech neck to deep vein thrombosis. Most can be prevented with just 90 seconds of movement.</p>
+
+  <div class="pain-grid reveal reveal-delay-3">
+    <div class="pain-card">
+      <span class="pain-emoji">🦒</span>
+      <div class="pain-card-title">Tech Neck</div>
+      <div class="pain-card-desc">Forward head posture adds up to 60 lbs of pressure on your cervical spine. The longer you sit, the worse it gets.</div>
+      <div class="pain-card-tag">Most Common</div>
+    </div>
+    <div class="pain-card">
+      <span class="pain-emoji">🖱️</span>
+      <div class="pain-card-title">Carpal Tunnel</div>
+      <div class="pain-card-desc">Repetitive wrist movements from typing and mousing compress the median nerve, causing numbness and shooting pain.</div>
+      <div class="pain-card-tag">Preventable</div>
+    </div>
+    <div class="pain-card">
+      <span class="pain-emoji">🔥</span>
+      <div class="pain-card-title">Lumbar Pain</div>
+      <div class="pain-card-desc">Slumping flattens your spine's natural curve and compresses discs. 8 hours of sitting = serious long-term damage.</div>
+      <div class="pain-card-tag">High Risk</div>
+    </div>
+    <div class="pain-card">
+      <span class="pain-emoji">💀</span>
+      <div class="pain-card-title">Dead Butt Syndrome</div>
+      <div class="pain-card-desc">Your gluteal muscles literally forget how to fire. This cascades into knee pain, hip pain, and lower back collapse.</div>
+      <div class="pain-card-tag">Underrated</div>
+    </div>
+    <div class="pain-card">
+      <span class="pain-emoji">👁️</span>
+      <div class="pain-card-title">Digital Eye Strain</div>
+      <div class="pain-card-desc">Staring at a fixed distance reduces blinking by 60%, causing dryness, burning, and persistent headaches.</div>
+      <div class="pain-card-tag">Daily Issue</div>
+    </div>
+    <div class="pain-card">
+      <span class="pain-emoji">🦵</span>
+      <div class="pain-card-title">Tight Hip Flexors</div>
+      <div class="pain-card-desc">Sitting locks your hips in constant flexion, shortening muscles and deactivating glutes — compounding every other issue.</div>
+      <div class="pain-card-tag">Root Cause</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" style="padding-top: 0;">
+  <div class="section-label reveal">
+    <div class="section-label-line"></div>
+    <span>How It Works</span>
+  </div>
+  <h2 class="section-title reveal reveal-delay-1">Dead simple.<br><span class="dim">Seriously effective.</span></h2>
+  <p class="section-desc reveal reveal-delay-2">Four steps. Less than 2 minutes per break. Repeat all day. Watch your pain disappear over weeks.</p>
+
+  <div class="steps-grid reveal reveal-delay-3">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">⚙️</div>
+      <div class="step-title">Set Your Schedule</div>
+      <div class="step-desc">Choose your break interval (20–90 min), work hours, and which body areas to target. Takes 60 seconds.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">🔔</div>
+      <div class="step-title">Get Reminded</div>
+      <div class="step-desc">A gentle notification pops on your screen (or watch). Never during meetings — we sync with your calendar.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">🏃</div>
+      <div class="step-title">Do the Exercise</div>
+      <div class="step-desc">Follow the animated 60–90 second routine. No equipment. No leaving your desk. No excuses.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon">📈</div>
+      <div class="step-title">Track Progress</div>
+      <div class="step-desc">Log streaks, watch your pain score drop, and see weekly movement stats in your personal dashboard.</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXERCISE CAROUSEL -->
+<section class="section" style="padding-top: 0;">
+  <div class="section-label reveal">
+    <div class="section-label-line"></div>
+    <span>Exercise Library</span>
+  </div>
+  <h2 class="section-title reveal reveal-delay-1" style="margin-bottom: 40px;">50+ exercises.<br><span class="dim">Zero equipment.</span></h2>
+
+  <div class="ex-scroll-wrap">
+    <div class="ex-scroll-track">
+      <!-- Set 1 -->
+      <div class="ex-card"><span class="ex-cat-badge cat-neck">Neck</span><div class="ex-name">Chin Tucks</div><div class="ex-time">⏱ 45 sec · 10 reps</div><div class="ex-anim">🦒</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-back">Back</span><div class="ex-name">Seated Cat-Cow</div><div class="ex-time">⏱ 60 sec · 8 reps</div><div class="ex-anim">🐈</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-wrist">Wrist</span><div class="ex-name">Wrist Extensor</div><div class="ex-time">⏱ 30 sec each</div><div class="ex-anim">✋</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-hip">Hips</span><div class="ex-name">Hip Flexor Lunge</div><div class="ex-time">⏱ 20 sec each</div><div class="ex-anim">🦵</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-legs">Legs</span><div class="ex-name">Ankle Pumps</div><div class="ex-time">⏱ 60 sec · 15 reps</div><div class="ex-anim">👟</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-full">Full Body</span><div class="ex-name">Reach for Sky</div><div class="ex-time">⏱ 15 sec hold</div><div class="ex-anim">🌟</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-neck">Neck</span><div class="ex-name">Shoulder Rolls</div><div class="ex-time">⏱ 45 sec · 10 reps</div><div class="ex-anim">🔄</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-back">Back</span><div class="ex-name">Seated Twist</div><div class="ex-time">⏱ 10 sec each</div><div class="ex-anim">🌀</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-wrist">Wrist</span><div class="ex-name">Fist to Fan</div><div class="ex-time">⏱ 30 sec · 10 reps</div><div class="ex-anim">🖐️</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-hip">Glutes</span><div class="ex-name">Glute Squeezes</div><div class="ex-time">⏱ 60 sec · 10 reps</div><div class="ex-anim">💪</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-legs">Legs</span><div class="ex-name">Calf Raises</div><div class="ex-time">⏱ 60 sec · 15 reps</div><div class="ex-anim">🦶</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-full">Full Body</span><div class="ex-name">Deep 4-7-8 Breath</div><div class="ex-time">⏱ 3 rounds</div><div class="ex-anim">🌬️</div></div>
+      <!-- Duplicate for loop -->
+      <div class="ex-card"><span class="ex-cat-badge cat-neck">Neck</span><div class="ex-name">Chin Tucks</div><div class="ex-time">⏱ 45 sec · 10 reps</div><div class="ex-anim">🦒</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-back">Back</span><div class="ex-name">Seated Cat-Cow</div><div class="ex-time">⏱ 60 sec · 8 reps</div><div class="ex-anim">🐈</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-wrist">Wrist</span><div class="ex-name">Wrist Extensor</div><div class="ex-time">⏱ 30 sec each</div><div class="ex-anim">✋</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-hip">Hips</span><div class="ex-name">Hip Flexor Lunge</div><div class="ex-time">⏱ 20 sec each</div><div class="ex-anim">🦵</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-legs">Legs</span><div class="ex-name">Ankle Pumps</div><div class="ex-time">⏱ 60 sec · 15 reps</div><div class="ex-anim">👟</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-full">Full Body</span><div class="ex-name">Reach for Sky</div><div class="ex-time">⏱ 15 sec hold</div><div class="ex-anim">🌟</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-neck">Neck</span><div class="ex-name">Shoulder Rolls</div><div class="ex-time">⏱ 45 sec · 10 reps</div><div class="ex-anim">🔄</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-back">Back</span><div class="ex-name">Seated Twist</div><div class="ex-time">⏱ 10 sec each</div><div class="ex-anim">🌀</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-wrist">Wrist</span><div class="ex-name">Fist to Fan</div><div class="ex-time">⏱ 30 sec · 10 reps</div><div class="ex-anim">🖐️</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-hip">Glutes</span><div class="ex-name">Glute Squeezes</div><div class="ex-time">⏱ 60 sec · 10 reps</div><div class="ex-anim">💪</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-legs">Legs</span><div class="ex-name">Calf Raises</div><div class="ex-time">⏱ 60 sec · 15 reps</div><div class="ex-anim">🦶</div></div>
+      <div class="ex-card"><span class="ex-cat-badge cat-full">Full Body</span><div class="ex-name">Deep 4-7-8 Breath</div><div class="ex-time">⏱ 3 rounds</div><div class="ex-anim">🌬️</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="padding-top: 0;">
+  <div class="section-label reveal">
+    <div class="section-label-line"></div>
+    <span>Key Features</span>
+  </div>
+  <h2 class="section-title reveal reveal-delay-1" style="margin-bottom: 48px;">Everything you need.<br><span class="dim">Nothing you don't.</span></h2>
+
+  <div class="features-grid reveal reveal-delay-2">
+    <div class="feature-card">
+      <div class="feature-icon-wrap">⏰</div>
+      <div class="feature-title">Smart Break Scheduler</div>
+      <div class="feature-desc">Fully customizable intervals from 20–90 minutes. Automatically pauses during meetings by syncing with Google Calendar or Outlook. Snooze up to twice without breaking your streak.</div>
+      <div class="feature-meta">
+        <span class="feature-chip">Mobile</span>
+        <span class="feature-chip">Web</span>
+        <span class="feature-chip">Calendar Sync</span>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">🎯</div>
+      <div class="feature-title">Pain Point Mapping</div>
+      <div class="feature-desc">During onboarding, tap your pain areas on a body avatar. The algorithm then prioritizes exercises that target your specific problem zones, not random generic routines.</div>
+      <div class="feature-meta">
+        <span class="feature-chip">AI-Powered</span>
+        <span class="feature-chip">Personalized</span>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">🔥</div>
+      <div class="feature-title">Streaks & Health Score</div>
+      <div class="feature-desc">Daily streaks, weekly pain score tracking, and progress dashboards that show you the direct correlation between your breaks and how good you feel. Gamification that actually motivates.</div>
+      <div class="feature-meta">
+        <span class="feature-chip">Dashboard</span>
+        <span class="feature-chip">Badges</span>
+      </div>
+    </div>
+    <div class="feature-card wide">
+      <div class="feature-icon-wrap">🖥️</div>
+      <div class="feature-title">Desktop Floating Widget + Browser Extension</div>
+      <div class="feature-desc">A tiny floating widget lives in the corner of your screen — always visible, never intrusive. The Chrome/Edge extension pops an exercise card over any website. Picture-in-Picture mode lets you watch the exercise video in a transparent overlay while you keep working.</div>
+      <div class="feature-meta">
+        <span class="feature-chip">Chrome Extension</span>
+        <span class="feature-chip">PiP Mode</span>
+        <span class="feature-chip">Floating Widget</span>
+        <span class="feature-chip">Always On</span>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">📱</div>
+      <div class="feature-title">Wearable Integration</div>
+      <div class="feature-desc">Apple Watch, Fitbit, and WearOS support with haptic reminders. Reads your step count — if you just took a walk, it skips the next break reminder intelligently.</div>
+      <div class="feature-meta">
+        <span class="feature-chip">Apple Watch</span>
+        <span class="feature-chip">Fitbit</span>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">🏢</div>
+      <div class="feature-title">Team Challenges</div>
+      <div class="feature-desc">Company leaderboards, team wellness reports, and group challenges. HR teams get aggregated dashboards to prove ROI. $3–5/user/month for the enterprise tier.</div>
+      <div class="feature-meta">
+        <span class="feature-chip">B2B</span>
+        <span class="feature-chip">HR Reports</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUDIENCE -->
+<section class="section" style="padding-top: 0;">
+  <div class="section-label reveal">
+    <div class="section-label-line"></div>
+    <span>Who It's For</span>
+  </div>
+  <h2 class="section-title reveal reveal-delay-1" style="margin-bottom: 48px;">Built for anyone<br><span class="dim">chained to a screen.</span></h2>
+
+  <div class="audience-list reveal reveal-delay-2">
+    <div class="audience-card">
+      <div class="audience-number">01</div>
+      <div class="audience-icon">💻</div>
+      <div class="audience-title">Desk Professionals</div>
+      <div class="audience-desc">Software engineers, analysts, finance pros, lawyers. 8+ hours seated with zoom calls and deadlines. You need this most.</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-number">02</div>
+      <div class="audience-icon">🏠</div>
+      <div class="audience-title">Remote Workers</div>
+      <div class="audience-desc">No office walks, no water cooler breaks, non-ergonomic home setups. The blurring of work-life means longer, unbroken sitting sessions.</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-number">03</div>
+      <div class="audience-icon">🎮</div>
+      <div class="audience-title">Gamers & Creators</div>
+      <div class="audience-desc">8+ hours of intense screen focus. RSI in wrists, severe neck pain, DVT risk. MicroMove integrates without breaking your immersion.</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-number">04</div>
+      <div class="audience-icon">📚</div>
+      <div class="audience-title">Students</div>
+      <div class="audience-desc">Long study sessions, laptop-on-bed posture disasters. Pairs perfectly with Pomodoro timers. Proven to improve focus and retention.</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-number">05</div>
+      <div class="audience-icon">🏢</div>
+      <div class="audience-title">HR & Wellness Teams</div>
+      <div class="audience-desc">Scalable across 10 to 10,000 employees. Reduces ergonomic injury claims, proves wellness ROI with exportable weekly reports.</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-number">06</div>
+      <div class="audience-icon">🩺</div>
+      <div class="audience-title">Physios & Coaches</div>
+      <div class="audience-desc">Recommend specific exercise programs to patients for between-session reinforcement. Condition-tagged sets for back pain, carpal tunnel, sciatica.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <h2 class="cta-title reveal">
+    Your body is<br><span style="color: var(--accent);">asking you to move.</span>
+  </h2>
+  <p class="cta-sub reveal reveal-delay-1">Free forever for individuals. Takes 60 seconds to set up. Start your first streak today.</p>
+  <div class="cta-buttons reveal reveal-delay-2">
+    <button class="btn-large" onclick="window.location.href='page7_onboarding.html'">Get MicroMove Free →</button>
+    <button class="btn-outline" onclick="window.location.href='page6_team_admin.html'">For Teams & Companies</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Micro<span>Move</span></div>
+  <div class="footer-copy">© 2025 MicroMove. Built for desk warriors everywhere.</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('button, a, .pain-card, .step-card, .feature-card, .audience-card, .ex-card').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('active'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('active'));
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+// Animate stat numbers on scroll
+const stats = document.querySelectorAll('.stat-num');
+const statObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.transform = 'scale(1.05)';
+      setTimeout(() => e.target.style.transform = '', 300);
+    }
+  });
+}, { threshold: 0.5 });
+stats.forEach(s => statObs.observe(s));
+</script>
+</body>
+</html>

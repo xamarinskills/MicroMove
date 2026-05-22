@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07080D; --surface:#0F1118; --card:#13161F; --card2:#161924;
+  --border:rgba(255,255,255,.07); --border2:rgba(255,255,255,.13);
+  --ac:#C8F135; --a2:#35F1C8; --a3:#F1358C; --a4:#F1A935;
+  --txt:#F0F2F8; --mu:#6B7280; --mu2:#9CA3AF;
+  --fd:'Syne',sans-serif; --fb:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:var(--fb);cursor:none;overflow-x:hidden;display:flex;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");}
+.cur{position:fixed;width:10px;height:10px;background:var(--ac);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:exclusion;transition:width .2s,height .2s;}
+.cur-ring{position:fixed;width:34px;height:34px;border:1.5px solid rgba(200,241,53,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s;}
+.cur.big{width:20px;height:20px;}.cur-ring.big{width:52px;height:52px;border-color:rgba(200,241,53,.8);}
+
+.layout{display:flex;width:100%;min-height:100vh;}
+
+/* LEFT — visual/brand panel */
+.left{
+  width:50%;min-height:100vh;position:relative;overflow:hidden;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:40px 48px;
+}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.07;pointer-events:none;}
+.b1{width:500px;height:500px;background:var(--a2);top:-100px;left:-80px;animation:bob 9s ease-in-out infinite;}
+.b2{width:350px;height:350px;background:var(--ac);bottom:-80px;right:-60px;animation:bob 11s ease-in-out infinite reverse;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+
+.left-logo{display:flex;align-items:center;gap:10px;margin-bottom:auto;font-family:var(--fd);font-weight:800;font-size:1.2rem;letter-spacing:-.03em;color:var(--txt);text-decoration:none;position:relative;z-index:2;}
+.left-logo span{color:var(--ac);}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--ac);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.4);}}
+
+.left-body{position:relative;z-index:2;margin:auto 0;}
+.left-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(53,241,200,.1);border:1px solid rgba(53,241,200,.22);color:var(--a2);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 14px;border-radius:100px;margin-bottom:20px;}
+.left-title{font-family:var(--fd);font-weight:800;font-size:clamp(1.8rem,3.5vw,2.8rem);letter-spacing:-.05em;line-height:1.08;margin-bottom:14px;}
+.left-title .a2{color:var(--a2);}
+.left-sub{font-size:.9rem;color:var(--mu2);font-weight:300;line-height:1.75;margin-bottom:32px;}
+
+/* Streak visual card */
+.streak-card{background:var(--card);border:1px solid rgba(200,241,53,.2);border-radius:16px;padding:20px 22px;margin-bottom:20px;}
+.sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sc-name{font-size:.82rem;font-weight:600;}
+.sc-badge{background:rgba(200,241,53,.1);border:1px solid rgba(200,241,53,.22);color:var(--ac);font-size:.65rem;font-weight:700;padding:3px 10px;border-radius:100px;}
+.streak-num{font-family:var(--fd);font-size:3rem;font-weight:800;letter-spacing:-.08em;color:var(--ac);line-height:1;margin-bottom:4px;}
+.streak-label{font-size:.72rem;color:var(--mu2);}
+.week-dots{display:flex;gap:6px;margin-top:16px;}
+.wd{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--mu2);}
+.wd.done{background:rgba(200,241,53,.15);border-color:rgba(200,241,53,.35);color:var(--ac);}
+.wd.today{background:var(--ac);border-color:var(--ac);color:#07080D;font-weight:700;}
+
+/* Mini recent activity */
+.activity-list{display:flex;flex-direction:column;gap:8px;}
+.act-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;}
+.act-ico{font-size:1rem;width:28px;text-align:center;}
+.act-body{flex:1;}
+.act-t{font-size:.78rem;font-weight:500;}
+.act-s{font-size:.65rem;color:var(--mu2);}
+.act-time{font-size:.65rem;color:var(--mu);}
+
+/* RIGHT */
+.right{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 40px;min-height:100vh;}
+.form-wrap{width:100%;max-width:400px;}
+.form-header{margin-bottom:28px;}
+.form-title{font-family:var(--fd);font-weight:800;font-size:1.9rem;letter-spacing:-.04em;margin-bottom:6px;}
+.form-sub{font-size:.85rem;color:var(--mu2);font-weight:300;}
+.form-sub a{color:var(--ac);text-decoration:none;font-weight:500;}
+.social-row{display:flex;gap:10px;margin-bottom:20px;}
+.social-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:.82rem;font-weight:500;color:var(--txt);cursor:none;transition:all .2s;}
+.social-btn:hover{border-color:var(--border2);background:var(--card2);}
+.or-div{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.or-line{flex:1;height:1px;background:var(--border);}
+.or-txt{font-size:.72rem;color:var(--mu);}
+.field{margin-bottom:14px;}
+.field-label{font-size:.74rem;font-weight:600;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;color:var(--mu2);}
+.field-label a{color:var(--ac);text-decoration:none;font-size:.72rem;}
+.input-wrap{position:relative;}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--txt);font-family:var(--fb);font-size:.88rem;outline:none;transition:border-color .2s,box-shadow .2s;cursor:none;}
+input:focus{border-color:rgba(200,241,53,.5);box-shadow:0 0 0 3px rgba(200,241,53,.08);}
+input::placeholder{color:var(--mu);}
+input.has-icon{padding-right:42px;}
+.input-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--mu);cursor:none;font-size:.9rem;transition:color .2s;}
+.field-error{font-size:.7rem;color:var(--a3);margin-top:4px;display:none;}
+.field.error input{border-color:rgba(241,53,140,.5);}
+.field.error .field-error{display:block;}
+.check-remember{display:flex;align-items:center;gap:8px;margin-bottom:18px;}
+.check-remember input{width:14px;height:14px;accent-color:var(--ac);cursor:none;}
+.check-remember label{font-size:.78rem;color:var(--mu2);}
+.btn-submit{width:100%;padding:13px;border-radius:100px;background:var(--ac);color:#07080D;border:none;font-family:var(--fb);font-weight:800;font-size:.9rem;cursor:none;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-submit:hover{box-shadow:0 0 28px rgba(200,241,53,.4);transform:translateY(-1px);}
+.btn-submit.loading{opacity:.7;pointer-events:none;}
+.spinner{width:16px;height:16px;border:2px solid rgba(0,0,0,.2);border-top-color:#07080D;border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.signup-link{text-align:center;margin-top:18px;font-size:.8rem;color:var(--mu2);}
+.signup-link a{color:var(--ac);text-decoration:none;font-weight:600;}
+
+/* Alert box */
+.alert{padding:10px 14px;border-radius:9px;font-size:.8rem;margin-bottom:14px;display:none;align-items:center;gap:8px;}
+.alert.error-box{background:rgba(241,53,140,.08);border:1px solid rgba(241,53,140,.25);color:var(--a3);}
+.alert.show{display:flex;}
+
+@media(max-width:900px){.left{display:none;}.right{padding:32px 24px;}}
+</style>
+</head>
+<body>
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="ring"></div>
+
+<div class="layout">
+  <!-- LEFT -->
+  <div class="left">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+
+    <a class="left-logo" href="page1_landing.html">
+      <div class="logo-dot"></div>
+      Micro<span>Move</span>
+    </a>
+
+    <div class="left-body">
+      <div class="left-eyebrow">🔥 Welcome back</div>
+      <h1 class="left-title">Your streak is<br>waiting for <span class="a2">you.</span></h1>
+      <p class="left-sub">Every break adds up. Sign back in and keep building the habit that changes everything.</p>
+
+      <div class="streak-card">
+        <div class="sc-top">
+          <div class="sc-name">Alex Kim's Streak</div>
+          <div class="sc-badge">🏆 Top 3%</div>
+        </div>
+        <div class="streak-num">14</div>
+        <div class="streak-label">consecutive days · 267 breaks total</div>
+        <div class="week-dots">
+          <div class="wd done">M</div>
+          <div class="wd done">T</div>
+          <div class="wd done">W</div>
+          <div class="wd done">T</div>
+          <div class="wd done">F</div>
+          <div class="wd done">S</div>
+          <div class="wd today">S</div>
+        </div>
+      </div>
+
+      <div class="activity-list">
+        <div class="act-item">
+          <div class="act-ico">🏅</div>
+          <div class="act-body">
+            <div class="act-t">Fortnight Force badge unlocked</div>
+            <div class="act-s">14-day streak achieved</div>
+          </div>
+          <div class="act-time">Today</div>
+        </div>
+        <div class="act-item">
+          <div class="act-ico">🧘</div>
+          <div class="act-body">
+            <div class="act-t">Seated Cat-Cow completed</div>
+            <div class="act-s">60 sec · Back & Core</div>
+          </div>
+          <div class="act-time">9:47 AM</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="form-wrap">
+
+      <div class="form-header">
+        <h2 class="form-title">Sign in</h2>
+        <p class="form-sub">New to MicroMove? <a href="auth_signup.html">Create a free account →</a></p>
+      </div>
+
+      <div class="social-row">
+        <button class="social-btn" onclick="handleSocial()"><span>🌐</span> Google</button>
+        <button class="social-btn" onclick="handleSocial()"><span>🍎</span> Apple</button>
+        <button class="social-btn" onclick="handleSocial()"><span>🪟</span> Microsoft</button>
+      </div>
+
+      <div class="or-div">
+        <div class="or-line"></div>
+        <span class="or-txt">or continue with email</span>
+        <div class="or-line"></div>
+      </div>
+
+      <div class="alert error-box" id="loginError">
+        <span>⚠️</span> <span id="errorMsg">Invalid email or password. Please try again.</span>
+      </div>
+
+      <form id="loginForm" onsubmit="handleSubmit(event)" novalidate>
+
+        <div class="field" id="f-email">
+          <div class="field-label">Email address</div>
+          <input type="email" id="email" placeholder="alex@company.com" autocomplete="email">
+          <div class="field-error">Enter a valid email address</div>
+        </div>
+
+        <div class="field" id="f-pass">
+          <div class="field-label">
+            Password
+            <a href="auth_forgot_password.html">Forgot password?</a>
+          </div>
+          <div class="input-wrap">
+            <input type="password" id="password" placeholder="Your password" class="has-icon" autocomplete="current-password">
+            <span class="input-icon" onclick="togglePw(this)">👁</span>
+          </div>
+          <div class="field-error">Password is required</div>
+        </div>
+
+        <div class="check-remember">
+          <input type="checkbox" id="remember" checked>
+          <label for="remember">Keep me signed in for 30 days</label>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          Sign In →
+        </button>
+
+      </form>
+
+      <div class="signup-link">
+        Forgot your email? <a href="#">Contact support</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const CUR=document.getElementById('cur'),RING=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;CUR.style.left=mx+'px';CUR.style.top=my+'px';});
+(function tick(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;RING.style.left=rx+'px';RING.style.top=ry+'px';requestAnimationFrame(tick);})();
+document.querySelectorAll('a,button,input,label').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{CUR.classList.add('big');RING.classList.add('big');});
+  el.addEventListener('mouseleave',()=>{CUR.classList.remove('big');RING.classList.remove('big');});
+});
+
+function togglePw(icon){
+  const inp=document.getElementById('password');
+  inp.type=inp.type==='password'?'text':'password';
+  icon.textContent=inp.type==='password'?'👁':'🙈';
+}
+
+function handleSubmit(e){
+  e.preventDefault();
+  const email=document.getElementById('email').value;
+  const pass=document.getElementById('password').value;
+  let ok=true;
+  document.getElementById('loginError').classList.remove('show');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){document.getElementById('f-email').classList.add('error');ok=false;}
+  else document.getElementById('f-email').classList.remove('error');
+  if(!pass){document.getElementById('f-pass').classList.add('error');ok=false;}
+  else document.getElementById('f-pass').classList.remove('error');
+  if(!ok)return;
+
+  const btn=document.getElementById('submitBtn');
+  btn.classList.add('loading');
+  btn.innerHTML='<div class="spinner"></div> Signing in…';
+
+  // Simulate: demo creds alex@demo.com / password → success, else error
+  setTimeout(()=>{
+    if(email.toLowerCase()==='alex@demo.com'&&pass==='password'){
+      window.location.href='page2_dashboard.html';
+    } else {
+      btn.classList.remove('loading');
+      btn.innerHTML='Sign In →';
+      document.getElementById('loginError').classList.add('show');
+    }
+  },1400);
+}
+
+function handleSocial(){
+  const btn=event.currentTarget;
+  btn.innerHTML='<div class="spinner" style="width:14px;height:14px;border:2px solid rgba(200,241,53,.2);border-top-color:var(--ac)"></div>';
+  setTimeout(()=>window.location.href='page2_dashboard.html',1200);
+}
+
+document.querySelectorAll('input').forEach(inp=>{
+  inp.addEventListener('input',()=>{
+    const f=inp.closest('.field');if(f)f.classList.remove('error');
+    document.getElementById('loginError').classList.remove('show');
+  });
+});
+</script>
+</body>
+</html>

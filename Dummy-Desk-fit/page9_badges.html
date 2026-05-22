@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Badges</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   DESIGN TOKENS — MicroMove System
+═══════════════════════════════════════ */
+:root {
+  --bg: #07080D;
+  --surf: #0C0F18;
+  --card: #111520;
+  --card2: #161B28;
+  --bor: rgba(255,255,255,.07);
+  --bor2: rgba(255,255,255,.13);
+  --ac: #C8F135;
+  --a2: #35F1C8;
+  --a3: #F1358C;
+  --a4: #F1A935;
+  --a5: #8C35F1;
+  --a6: #358CF1;
+  --txt: #EFF1F8;
+  --mu: #4B5563;
+  --mu2: #8B96A8;
+  --sw: 252px;
+  --th: 58px;
+  --fd: 'Syne', sans-serif;
+  --fb: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--fb);
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* noise overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 900;
+}
+
+/* ── Custom Cursor ── */
+.cursor { position: fixed; width: 10px; height: 10px; background: var(--ac); border-radius: 50%; pointer-events: none; z-index: 99999; transform: translate(-50%,-50%); mix-blend-mode: exclusion; }
+.cur-ring { position: fixed; width: 34px; height: 34px; border: 1.5px solid rgba(200,241,53,.42); border-radius: 50%; pointer-events: none; z-index: 99998; transform: translate(-50%,-50%); transition: width .28s, height .28s, border-color .28s; }
+.cur-ring.hov { width: 52px; height: 52px; border-color: rgba(200,241,53,.7); }
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════ */
+.sb {
+  width: var(--sw);
+  height: 100vh;
+  background: var(--surf);
+  border-right: 1px solid var(--bor);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 50;
+  padding: 0;
+}
+.sb-logo { padding: 18px 16px 14px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--bor); flex-shrink: 0; text-decoration: none; }
+.sb-logo-txt { font-family: var(--fd); font-weight: 800; font-size: 1.2rem; letter-spacing: -.03em; color: var(--txt); }
+.sb-logo-txt span { color: var(--ac); }
+.sb-streak { margin: 10px 9px 6px; background: rgba(200,241,53,.07); border: 1px solid rgba(200,241,53,.18); border-radius: 10px; padding: 9px 11px; display: flex; align-items: center; gap: 8px; cursor: none; transition: border-color .2s; flex-shrink: 0; }
+.sb-streak:hover { border-color: rgba(200,241,53,.3); }
+.fire { font-size: 1.3rem; flex-shrink: 0; animation: fw 1.8s ease-in-out infinite; }
+@keyframes fw { 0%,100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.08); } }
+.streak-n { font-family: var(--fd); font-size: 1.3rem; font-weight: 800; letter-spacing: -.04em; color: var(--ac); line-height: 1; }
+.streak-l { font-size: .64rem; color: var(--mu2); }
+.sb-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 6px 8px; }
+.sb-scroll::-webkit-scrollbar { width: 3px; }
+.sb-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.07); border-radius: 10px; }
+.sb-sl { font-size: .59rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mu); padding: 9px 10px 4px; }
+.sb-nav { list-style: none; }
+.sb-nav li { margin-bottom: 1px; }
+.ni { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; text-decoration: none; font-size: .81rem; color: var(--mu2); cursor: none; transition: background .18s, color .18s; position: relative; border: 1px solid transparent; white-space: nowrap; overflow: hidden; }
+.ni:hover { background: rgba(255,255,255,.04); color: var(--txt); }
+.ni.active { background: rgba(200,241,53,.08); border-color: rgba(200,241,53,.14); color: var(--ac); font-weight: 500; }
+.ni.active::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 2.5px; background: var(--ac); border-radius: 0 2px 2px 0; }
+.ni-ico { font-size: .88rem; width: 18px; text-align: center; flex-shrink: 0; }
+.ni-lbl { flex: 1; }
+.ni-badge { font-size: .58rem; font-weight: 700; padding: 2px 6px; border-radius: 100px; flex-shrink: 0; }
+.nbg { background: rgba(200,241,53,.12); color: var(--ac); }
+.nbr { background: rgba(241,53,140,.12); color: var(--a3); }
+.sb-bot { padding: 10px 10px 14px; border-top: 1px solid var(--bor); flex-shrink: 0; }
+.sb-user { display: flex; align-items: center; gap: 9px; padding: 9px 10px; background: var(--card); border: 1px solid var(--bor); border-radius: 10px; cursor: none; transition: border-color .2s; }
+.sb-user:hover { border-color: var(--bor2); }
+.sb-av { width: 30px; height: 30px; background: linear-gradient(135deg, var(--ac), var(--a2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .7rem; font-weight: 800; color: #07080D; flex-shrink: 0; }
+.sb-un { font-size: .78rem; font-weight: 500; }
+.sb-up { font-size: .63rem; color: var(--ac); }
+
+/* ═══════════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════════ */
+.main { margin-left: var(--sw); flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* Topbar */
+.topbar { height: var(--th); background: rgba(7,8,13,.82); backdrop-filter: blur(20px); border-bottom: 1px solid var(--bor); display: flex; align-items: center; justify-content: space-between; padding: 0 26px; flex-shrink: 0; position: sticky; top: 0; z-index: 40; }
+.tb-l { display: flex; align-items: center; gap: 10px; }
+.tb-crumb { display: flex; align-items: center; gap: 6px; font-size: .81rem; }
+.tb-app { color: var(--mu2); font-family: var(--fd); font-weight: 600; }
+.tb-sep { color: var(--mu); }
+.tb-pg { font-family: var(--fd); font-weight: 700; }
+.tb-r { display: flex; align-items: center; gap: 8px; }
+.tb-btn { background: var(--card); border: 1px solid var(--bor); color: var(--mu2); padding: 7px 14px; border-radius: 100px; font-family: var(--fb); font-size: .76rem; cursor: none; transition: all .2s; display: flex; align-items: center; gap: 6px; }
+.tb-btn:hover { border-color: var(--bor2); color: var(--txt); }
+.tb-cta { background: var(--ac); color: #07080D; border: none; padding: 7px 16px; border-radius: 100px; font-family: var(--fb); font-weight: 700; font-size: .76rem; cursor: none; transition: all .2s; }
+.tb-cta:hover { box-shadow: 0 0 20px rgba(200,241,53,.32); transform: translateY(-1px); }
+
+/* Content */
+.content { padding: 26px 28px 60px; overflow-y: auto; flex: 1; }
+.content::-webkit-scrollbar { width: 4px; }
+.content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.07); border-radius: 10px; }
+
+/* ═══════════════════════════════════════
+   SUMMARY HERO SECTION (TRD §6 - Top Summary)
+═══════════════════════════════════════ */
+.summary-hero {
+  background: linear-gradient(135deg, rgba(200,241,53,.07) 0%, rgba(200,241,53,.02) 50%, rgba(53,241,200,.04) 100%);
+  border: 1px solid rgba(200,241,53,.2);
+  border-radius: 22px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.summary-hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(200,241,53,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.summary-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: -60px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(53,241,200,.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.sh-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; align-items: start; }
+.sh-left { }
+.sh-greeting { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ac); margin-bottom: 6px; display: flex; align-items: center; gap: 7px; }
+.gdot { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); animation: gdp 2s ease-in-out infinite; }
+@keyframes gdp { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.6); } }
+.sh-title { font-family: var(--fd); font-weight: 800; font-size: 1.7rem; letter-spacing: -.04em; line-height: 1.1; margin-bottom: 6px; }
+.sh-title span { color: var(--ac); }
+.sh-sub { font-size: .82rem; color: var(--mu2); font-weight: 300; line-height: 1.6; margin-bottom: 16px; }
+/* Overall progress bar */
+.overall-prog-wrap { }
+.opl-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.opl-lbl { font-size: .7rem; font-weight: 500; }
+.opl-val { font-family: var(--fd); font-size: .78rem; font-weight: 700; color: var(--ac); }
+.overall-bar { height: 8px; background: rgba(255,255,255,.07); border-radius: 100px; overflow: hidden; }
+.overall-bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--ac), var(--a2)); animation: barFill 2s cubic-bezier(.4,0,.2,1) .5s both; }
+@keyframes barFill { from { width: 0 !important; } }
+.overall-bar-subtext { font-size: .64rem; color: var(--mu2); margin-top: 5px; }
+/* Stats */
+.sh-stats { display: flex; flex-direction: column; gap: 10px; }
+.sh-stat { background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 13px 16px; transition: border-color .2s; cursor: none; }
+.sh-stat:hover { border-color: rgba(255,255,255,.13); }
+.sh-stat-v { font-family: var(--fd); font-size: 1.6rem; font-weight: 800; letter-spacing: -.05em; line-height: 1; margin-bottom: 3px; }
+.sh-stat-l { font-size: .63rem; color: var(--mu2); }
+/* Streak ring */
+.sh-right { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.streak-ring-wrap { position: relative; }
+.sring-svg { transform: rotate(-90deg); }
+.sring-bg { fill: none; stroke: rgba(255,255,255,.05); stroke-width: 10; }
+.sring-fill { fill: none; stroke: url(#ringGrad); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 440; stroke-dashoffset: 440; animation: ringDraw 2s cubic-bezier(.34,1.2,.64,1) .6s forwards; filter: drop-shadow(0 0 8px rgba(200,241,53,.4)); }
+@keyframes ringDraw { to { stroke-dashoffset: 88; } }
+.sring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sring-n { font-family: var(--fd); font-size: 2.5rem; font-weight: 800; letter-spacing: -.06em; color: var(--ac); line-height: 1; }
+.sring-l { font-size: .62rem; color: var(--mu2); margin-top: 2px; }
+.sring-sub { font-size: .73rem; color: var(--mu2); text-align: center; }
+.sring-sub strong { color: var(--txt); }
+
+/* ═══════════════════════════════════════
+   RECENTLY UNLOCKED (TRD §9 - Optional)
+═══════════════════════════════════════ */
+.recent-section { margin-bottom: 24px; }
+.section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.section-title { font-family: var(--fd); font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.section-title .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ac); }
+.section-sub { font-size: .73rem; color: var(--mu2); }
+.recent-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.recent-row::-webkit-scrollbar { height: 3px; }
+.recent-row::-webkit-scrollbar-thumb { background: rgba(255,255,255,.07); border-radius: 10px; }
+.recent-badge { background: var(--card); border: 1px solid rgba(200,241,53,.2); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 14px; flex-shrink: 0; min-width: 240px; cursor: none; transition: all .25s; position: relative; overflow: hidden; }
+.recent-badge:hover { border-color: rgba(200,241,53,.38); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+.recent-badge::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--ac), var(--a2)); }
+.rb-emo-wrap { position: relative; flex-shrink: 0; }
+.rb-emo { font-size: 2rem; display: block; animation: popIn .5s cubic-bezier(.34,1.4,.64,1); }
+@keyframes popIn { from { transform: scale(0) rotate(-15deg); } to { transform: scale(1) rotate(0deg); } }
+.rb-shine { position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; background: var(--ac); border-radius: 50%; font-size: .55rem; display: flex; align-items: center; justify-content: center; color: #07080D; font-weight: 700; animation: shine 1.5s ease-in-out infinite; }
+@keyframes shine { 0%,100% { box-shadow: 0 0 0 0 rgba(200,241,53,.5); } 50% { box-shadow: 0 0 0 6px rgba(200,241,53,0); } }
+.rb-body { flex: 1; }
+.rb-name { font-family: var(--fd); font-weight: 700; font-size: .88rem; margin-bottom: 2px; }
+.rb-desc { font-size: .68rem; color: var(--mu2); line-height: 1.5; margin-bottom: 5px; }
+.rb-when { font-size: .62rem; color: var(--ac); font-weight: 500; }
+.rb-cat-tag { font-size: .59rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; padding: 2px 8px; border-radius: 100px; display: inline-block; margin-bottom: 4px; }
+
+/* ═══════════════════════════════════════
+   CATEGORY FILTER TABS (TRD §6)
+═══════════════════════════════════════ */
+.filter-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 14px; flex-wrap: wrap; }
+.cat-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+.cat-tab { padding: 8px 16px; border-radius: 100px; border: 1px solid var(--bor); background: var(--card); color: var(--mu2); font-size: .77rem; cursor: none; transition: all .22s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cat-tab:hover { border-color: var(--bor2); color: var(--txt); }
+.cat-tab.active { font-weight: 600; }
+.cat-tab .tab-cnt { font-size: .62rem; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 100px; }
+/* Per-category colors when active */
+.ct-all.active { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); color: var(--txt); }
+.ct-consistency.active { background: rgba(200,241,53,.1); border-color: rgba(200,241,53,.3); color: var(--ac); }
+.ct-hydration.active { background: rgba(53,140,241,.1); border-color: rgba(53,140,241,.3); color: var(--a6); }
+.ct-eyecare.active { background: rgba(53,241,200,.1); border-color: rgba(53,241,200,.3); color: var(--a2); }
+.ct-exercises.active { background: rgba(241,53,140,.1); border-color: rgba(241,53,140,.3); color: var(--a3); }
+.ct-streaks.active { background: rgba(241,169,53,.1); border-color: rgba(241,169,53,.3); color: var(--a4); }
+.ct-milestones.active { background: rgba(140,53,241,.1); border-color: rgba(140,53,241,.3); color: var(--a5); }
+
+.filter-right { display: flex; align-items: center; gap: 8px; }
+.sort-sel { background: var(--card); border: 1px solid var(--bor); color: var(--mu2); padding: 8px 13px; border-radius: 100px; font-family: var(--fb); font-size: .76rem; outline: none; cursor: none; transition: border-color .2s; }
+.sort-sel:focus { border-color: rgba(200,241,53,.3); }
+
+/* ═══════════════════════════════════════
+   BADGE GRID (TRD §6 - Badge Grid Layout)
+═══════════════════════════════════════ */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.badge-grid-empty { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--mu2); font-size: .88rem; }
+.badge-grid-empty .empty-ico { font-size: 2.5rem; margin-bottom: 12px; opacity: .5; }
+
+/* ── Badge Card (TRD §6 - Badge Card) ── */
+.badge-card {
+  background: var(--card);
+  border: 1.5px solid var(--bor);
+  border-radius: 18px;
+  padding: 20px;
+  cursor: none;
+  transition: all .28s cubic-bezier(.34,1.1,.64,1);
+  position: relative;
+  overflow: hidden;
+  animation: cardIn .45s ease both;
+}
+@keyframes cardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.badge-card:hover { transform: translateY(-4px); box-shadow: 0 16px 44px rgba(0,0,0,.45); }
+
+/* ── UNLOCKED state (TRD §6 - Unlocked/highlighted) ── */
+.badge-card.unlocked { border-color: transparent; background: var(--card); }
+.badge-card.unlocked .bc-top-bar { position: absolute; top: 0; left: 0; right: 0; height: 2.5px; border-radius: 18px 18px 0 0; }
+.badge-card.unlocked:hover { border-color: transparent; }
+
+/* ── LOCKED state (TRD §6 - Locked/greyed) ── */
+.badge-card.locked { opacity: .46; filter: grayscale(.6); }
+.badge-card.locked:hover { opacity: .64; filter: grayscale(.3); transform: translateY(-2px); }
+.badge-card.locked .badge-emo { filter: grayscale(1); opacity: .5; }
+
+/* ── IN PROGRESS state ── */
+.badge-card.in-progress { border-color: var(--bor2); }
+.badge-card.in-progress:hover { border-color: rgba(200,241,53,.2); }
+
+/* Badge content */
+.bc-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.badge-emo-wrap { position: relative; }
+.badge-emo { font-size: 2.4rem; display: block; line-height: 1; transition: transform .3s; }
+.badge-card:hover .badge-emo { transform: scale(1.12) rotate(-5deg); }
+.badge-card.locked .badge-emo { transform: none !important; }
+.unlock-sparkle { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; background: var(--ac); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .62rem; color: #07080D; font-weight: 700; animation: sparkPulse 2s ease-in-out infinite; border: 2px solid var(--bg); }
+@keyframes sparkPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(200,241,53,.5); transform: scale(1); } 50% { box-shadow: 0 0 0 5px rgba(200,241,53,0); transform: scale(1.1); } }
+.bc-status { flex-shrink: 0; }
+.status-pill { font-size: .59rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 100px; display: flex; align-items: center; gap: 4px; }
+.sp-unlocked { background: rgba(200,241,53,.12); border: 1px solid rgba(200,241,53,.25); color: var(--ac); }
+.sp-progress { background: rgba(241,169,53,.1); border: 1px solid rgba(241,169,53,.22); color: var(--a4); }
+.sp-locked { background: rgba(255,255,255,.05); border: 1px solid var(--bor); color: var(--mu2); }
+.sp-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+/* Badge text */
+.badge-cat-lbl { font-size: .62rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 5px; display: block; }
+.badge-name { font-family: var(--fd); font-weight: 700; font-size: .95rem; margin-bottom: 5px; letter-spacing: -.02em; }
+.badge-desc { font-size: .73rem; color: var(--mu2); line-height: 1.6; margin-bottom: 12px; }
+.badge-difficulty { display: inline-flex; align-items: center; gap: 4px; font-size: .62rem; font-weight: 600; padding: 2px 8px; border-radius: 100px; margin-bottom: 12px; }
+.bd-beginner { background: rgba(53,241,200,.08); color: var(--a2); border: 1px solid rgba(53,241,200,.15); }
+.bd-intermediate { background: rgba(241,169,53,.08); color: var(--a4); border: 1px solid rgba(241,169,53,.15); }
+.bd-advanced { background: rgba(241,53,140,.08); color: var(--a3); border: 1px solid rgba(241,53,140,.15); }
+
+/* Progress bar (TRD §9 - Progress indicators) */
+.badge-prog-section { }
+.bp-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.bp-lbl { font-size: .64rem; color: var(--mu2); }
+.bp-val { font-family: var(--fd); font-size: .72rem; font-weight: 700; }
+.badge-prog-bg { height: 5px; background: rgba(255,255,255,.06); border-radius: 100px; overflow: hidden; }
+.badge-prog-fill { height: 100%; border-radius: 100px; transition: width 1.6s cubic-bezier(.4,0,.2,1); }
+
+/* Unlocked date / requirement */
+.badge-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bor); }
+.bf-earned { font-size: .64rem; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+.bf-req { font-size: .63rem; color: var(--mu2); }
+
+/* Tooltip (TRD §9 - Tooltip descriptions) */
+.badge-card .tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--card2);
+  border: 1px solid var(--bor2);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: .72rem;
+  color: var(--txt);
+  line-height: 1.55;
+  width: 200px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 100;
+}
+.badge-card .tooltip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--card2); }
+.badge-card:hover .tooltip { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════
+   UNLOCK ANIMATION MODAL (TRD §9)
+═══════════════════════════════════════ */
+.unlock-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.8);
+  backdrop-filter: blur(20px);
+  z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .35s;
+}
+.unlock-overlay.show { opacity: 1; pointer-events: all; }
+.unlock-modal {
+  background: var(--card);
+  border: 1px solid rgba(200,241,53,.3);
+  border-radius: 24px;
+  padding: 40px;
+  text-align: center;
+  max-width: 380px;
+  width: 100%;
+  transform: scale(.88) translateY(20px);
+  transition: transform .45s cubic-bezier(.34,1.2,.64,1);
+  position: relative;
+  overflow: hidden;
+}
+.unlock-overlay.show .unlock-modal { transform: scale(1) translateY(0); }
+.unlock-modal::before { content: ''; position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 280px; height: 280px; background: radial-gradient(circle, rgba(200,241,53,.12) 0%, transparent 70%); }
+.um-rays { position: absolute; inset: 0; pointer-events: none; }
+.um-badge-emo { font-size: 4.5rem; display: block; margin-bottom: 14px; animation: badgePop .7s cubic-bezier(.34,1.5,.64,1) both; }
+@keyframes badgePop { from { transform: scale(0) rotate(-20deg); opacity: 0; } 40% { transform: scale(1.2) rotate(5deg); } to { transform: scale(1) rotate(0); opacity: 1; } }
+.um-badge-shine { width: 72px; height: 72px; border-radius: 50%; background: rgba(200,241,53,.1); border: 2px solid var(--ac); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 16px; animation: shinePulse 1s ease-in-out infinite; }
+@keyframes shinePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(200,241,53,.4), 0 0 0 10px rgba(200,241,53,.1); } 50% { box-shadow: 0 0 0 10px rgba(200,241,53,.1), 0 0 0 20px rgba(200,241,53,0); } }
+.um-label { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ac); margin-bottom: 6px; }
+.um-name { font-family: var(--fd); font-weight: 800; font-size: 1.6rem; letter-spacing: -.04em; margin-bottom: 8px; }
+.um-desc { font-size: .82rem; color: var(--mu2); line-height: 1.65; margin-bottom: 24px; font-weight: 300; }
+.um-dismiss { background: var(--ac); color: #07080D; border: none; padding: 12px 32px; border-radius: 100px; font-family: var(--fb); font-weight: 700; font-size: .88rem; cursor: none; transition: all .2s; }
+.um-dismiss:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(200,241,53,.3); }
+/* Confetti in modal */
+.conf-piece { position: fixed; pointer-events: none; z-index: 1001; animation: confFall var(--d,2.5s) ease var(--dl,0s) forwards; }
+@keyframes confFall { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--tx,0),calc(100vh + 40px)) rotate(var(--r,360deg)); opacity: 0; } }
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(14px); background: var(--card2); border: 1px solid rgba(200,241,53,.22); border-radius: 100px; padding: 9px 18px; font-size: .78rem; display: flex; align-items: center; gap: 7px; z-index: 9990; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast-ico { color: var(--ac); }
+
+/* ── Responsive ── */
+@media (max-width: 1000px) { .sh-inner { grid-template-columns: 1fr 1fr; } .sh-right { display: none; } }
+@media (max-width: 768px) { :root { --sw: 0px; } .sb { display: none; } .badge-grid { grid-template-columns: repeat(2,1fr); } .sh-inner { grid-template-columns: 1fr; } .content { padding: 16px; } }
+@media (max-width: 480px) { .badge-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cur-ring" id="ring"></div>
+
+<!-- ════════ SIDEBAR ════════ -->
+<aside class="sb">
+  <a class="sb-logo" href="page1_landing.html">
+    <div class="sb-logo-txt">Micro<span>Move</span></div>
+  </a>
+  <div class="sb-streak">
+    <span class="fire">🔥</span>
+    <div><div class="streak-n">14</div><div class="streak-l">Day Streak</div></div>
+    <div style="margin-left:auto;font-size:.62rem;color:var(--mu2);">Best: 14d</div>
+  </div>
+  <div class="sb-scroll">
+    <div class="sb-sl">Main</div>
+    <ul class="sb-nav">
+      <li><a class="ni" href="page2_dashboard.html"><span class="ni-ico">📊</span><span class="ni-lbl">Dashboard</span></a></li>
+      <li><a class="ni" href="page3_exercise_library.html"><span class="ni-ico">🏃</span><span class="ni-lbl">Exercise Library</span><span class="ni-badge nbg">50+</span></a></li>
+      <li><a class="ni" href="page4_schedule.html"><span class="ni-ico">📅</span><span class="ni-lbl">Schedule</span></a></li>
+      <li><a class="ni" href="page8_progress.html"><span class="ni-ico">📈</span><span class="ni-lbl">Progress</span></a></li>
+      <li><a class="ni active" href="#"><span class="ni-ico">🏅</span><span class="ni-lbl">Badges</span><span class="ni-badge nbg">8</span></a></li>
+    </ul>
+    <div class="sb-sl">Wellness</div>
+    <ul class="sb-nav">
+      <li><a class="ni" href="page5_pain_conditions.html"><span class="ni-ico">😣</span><span class="ni-lbl">Pain Conditions</span></a></li>
+      <li><a class="ni" href="page6_team_admin.html"><span class="ni-ico">🏢</span><span class="ni-lbl">Team Admin</span><span class="ni-badge nbr">HR</span></a></li>
+    </ul>
+    <div class="sb-sl">Getting Started</div>
+    <ul class="sb-nav">
+      <li><a class="ni" href="page7_onboarding.html"><span class="ni-ico">🚀</span><span class="ni-lbl">Onboarding Flow</span></a></li>
+      <li><a class="ni" href="page1_landing.html"><span class="ni-ico">🌐</span><span class="ni-lbl">Landing Page</span></a></li>
+    </ul>
+  </div>
+  <div class="sb-bot">
+    <div class="sb-user">
+      <div class="sb-av">AK</div>
+      <div><div class="sb-un">Alex Kim</div><div class="sb-up">Pro Plan ✦</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ════════ MAIN ════════ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="tb-l">
+      <div class="tb-crumb">
+        <span class="tb-app">MicroMove</span>
+        <span class="tb-sep">/</span>
+        <span>🏅</span>
+        <span class="tb-pg">Badges</span>
+      </div>
+    </div>
+    <div class="tb-r">
+      <button class="tb-btn" onclick="showToast('Opening share sheet…')">📤 Share Badges</button>
+      <button class="tb-btn" onclick="demoUnlock()">✨ Demo Unlock</button>
+      <button class="tb-cta" onclick="window.location.href='page3_exercise_library.html'">▶ Earn More</button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- ═══ SUMMARY HERO (TRD §6 - Top Summary) ═══ -->
+    <div class="summary-hero">
+      <div class="sh-inner">
+
+        <!-- Left: title + overall progress -->
+        <div class="sh-left">
+          <div class="sh-greeting"><div class="gdot"></div>Your Achievement Hub</div>
+          <h1 class="sh-title">8 Badges<br><span>Earned.</span></h1>
+          <p class="sh-sub">You've unlocked 8 of 24 badges. Keep hitting your breaks to earn more — you're 3 days from your next unlock.</p>
+          <div class="overall-prog-wrap">
+            <div class="opl-row">
+              <span class="opl-lbl">Overall Progress</span>
+              <span class="opl-val">8 / 24 unlocked</span>
+            </div>
+            <div class="overall-bar">
+              <div class="overall-bar-fill" style="width:33%"></div>
+            </div>
+            <div class="overall-bar-subtext">33% complete · 16 badges remaining · Next: Iron Consistency (3 days away)</div>
+          </div>
+        </div>
+
+        <!-- Centre: category stats -->
+        <div class="sh-stats">
+          <div class="sh-stat">
+            <div class="sh-stat-v" style="color:var(--ac)">6/6 <span style="font-size:1rem;opacity:.5">cat</span></div>
+            <div class="sh-stat-l">Categories with progress</div>
+          </div>
+          <div class="sh-stat">
+            <div class="sh-stat-v" style="color:var(--a4)">7 <span style="font-size:1rem;opacity:.5">in-prog</span></div>
+            <div class="sh-stat-l">Badges actively in progress</div>
+          </div>
+          <div class="sh-stat">
+            <div class="sh-stat-v" style="color:var(--a2)">267 <span style="font-size:1rem;opacity:.5">actions</span></div>
+            <div class="sh-stat-l">Total qualifying actions logged</div>
+          </div>
+        </div>
+
+        <!-- Right: streak ring -->
+        <div class="sh-right">
+          <div class="streak-ring-wrap">
+            <svg class="sring-svg" viewBox="0 0 160 160" width="160" height="160">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#C8F135"/>
+                  <stop offset="100%" stop-color="#35F1C8"/>
+                </linearGradient>
+              </defs>
+              <circle class="sring-bg" cx="80" cy="80" r="70"/>
+              <circle class="sring-fill" cx="80" cy="80" r="70"/>
+            </svg>
+            <div class="sring-center">
+              <div class="sring-n">14</div>
+              <div class="sring-l">day streak</div>
+            </div>
+          </div>
+          <div class="sring-sub">Personal best 🔥<br><strong>3 days</strong> to Iron Consistency</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ RECENTLY UNLOCKED (TRD §9) ═══ -->
+    <div class="recent-section">
+      <div class="section-hdr">
+        <div class="section-title"><div class="dot"></div>Recently Unlocked</div>
+        <div class="section-sub">Your latest achievements — keep the momentum going</div>
+      </div>
+      <div class="recent-row" id="recentRow"></div>
+    </div>
+
+    <!-- ═══ CATEGORY FILTER TABS (TRD §6) ═══ -->
+    <div class="filter-bar">
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-tab ct-all active" data-cat="all" onclick="setTab('all',this)">🔥 All <span class="tab-cnt">24</span></button>
+        <button class="cat-tab ct-consistency" data-cat="consistency" onclick="setTab('consistency',this)">📈 Consistency <span class="tab-cnt">6</span></button>
+        <button class="cat-tab ct-hydration" data-cat="hydration" onclick="setTab('hydration',this)">💧 Hydration <span class="tab-cnt">4</span></button>
+        <button class="cat-tab ct-eyecare" data-cat="eyecare" onclick="setTab('eyecare',this)">👁️ Eye Care <span class="tab-cnt">4</span></button>
+        <button class="cat-tab ct-exercises" data-cat="exercises" onclick="setTab('exercises',this)">🏋️ Exercises <span class="tab-cnt">5</span></button>
+        <button class="cat-tab ct-streaks" data-cat="streaks" onclick="setTab('streaks',this)">🔥 Streaks <span class="tab-cnt">3</span></button>
+        <button class="cat-tab ct-milestones" data-cat="milestones" onclick="setTab('milestones',this)">🏆 Milestones <span class="tab-cnt">2</span></button>
+      </div>
+      <div class="filter-right">
+        <select class="sort-sel" id="sortSel" onchange="renderBadges()">
+          <option value="default">Sort: Default</option>
+          <option value="unlocked">Unlocked First</option>
+          <option value="progress">Most Progress</option>
+          <option value="name">A → Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ═══ BADGE GRID (TRD §6) ═══ -->
+    <div class="badge-grid" id="badgeGrid"></div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══ UNLOCK ANIMATION MODAL (TRD §9) ═══ -->
+<div class="unlock-overlay" id="unlockOverlay">
+  <div class="unlock-modal">
+    <div class="um-badge-shine" id="umShine">🏅</div>
+    <div class="um-label">🎉 Badge Unlocked!</div>
+    <div class="um-name" id="umName">Badge Name</div>
+    <div class="um-desc" id="umDesc">Badge description goes here.</div>
+    <button class="um-dismiss" onclick="closeUnlock()">Awesome! Keep Going →</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span class="toast-ico">✓</span><span id="toastMsg">Done!</span></div>
+
+<script>
+/* ─────────────────────────────────────────
+   CURSOR
+───────────────────────────────────────── */
+const CUR = document.getElementById('cursor');
+const RING = document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  CUR.style.left = mx+'px'; CUR.style.top = my+'px';
+});
+(function animCursor(){
+  rx += (mx-rx)*.1; ry += (my-ry)*.1;
+  RING.style.left = rx+'px'; RING.style.top = ry+'px';
+  requestAnimationFrame(animCursor);
+})();
+
+/* ─────────────────────────────────────────
+   BADGE DATA — all 24 badges (TRD §5)
+───────────────────────────────────────── */
+const BADGES = [
+  /* ── CONSISTENCY ── */
+  {
+    id:'first_step', cat:'consistency', emoji:'🌱', name:'First Step',
+    desc:'Complete your very first break. Every journey starts with one small move.',
+    difficulty:'beginner', status:'unlocked', progress:100, requirement:1, current:1,
+    earnedDate:'Jan 1', reqLabel:'1 break completed',
+    color:'var(--ac)', colorRgb:'200,241,53',
+    tip:'Awarded the moment you finish your first 90-second break session.'
+  },
+  {
+    id:'early_bird', cat:'consistency', emoji:'🌅', name:'Early Bird',
+    desc:'Complete your first break before 9:00 AM. Start the day moving, not stiff.',
+    difficulty:'beginner', status:'unlocked', progress:100, requirement:1, current:1,
+    earnedDate:'Jan 2', reqLabel:'1 pre-9AM break',
+    color:'var(--ac)', colorRgb:'200,241,53',
+    tip:'Log a break any day before 9:00 AM during your scheduled work window.'
+  },
+  {
+    id:'on_track', cat:'consistency', emoji:'🎯', name:'On Track',
+    desc:'Complete 5 breaks in a single day. Hit the sweet spot for all-day pain relief.',
+    difficulty:'intermediate', status:'unlocked', progress:100, requirement:5, current:5,
+    earnedDate:'Jan 8', reqLabel:'5 breaks in one day',
+    color:'var(--ac)', colorRgb:'200,241,53',
+    tip:'All 5 breaks must be completed on the same calendar day.'
+  },
+  {
+    id:'perfect_day', cat:'consistency', emoji:'💯', name:'Perfect Day',
+    desc:"Zero skipped reminders in a full workday. Every single break taken — no excuses.",
+    difficulty:'intermediate', status:'in-progress', progress:78, requirement:9, current:7,
+    reqLabel:'9/9 breaks in one day',
+    color:'var(--a4)', colorRgb:'241,169,53',
+    tip:'Complete every scheduled break from your first to your last of the day without snoozing or skipping.'
+  },
+  {
+    id:'double_digits', cat:'consistency', emoji:'🔟', name:'Double Digits',
+    desc:'Hit 10 breaks in a single day. Achieved by adjusting to 20-min intervals or starting early.',
+    difficulty:'advanced', status:'in-progress', progress:60, requirement:10, current:6,
+    reqLabel:'10 breaks in one day',
+    color:'var(--a3)', colorRgb:'241,53,140',
+    tip:'Requires 10+ completed breaks on the same calendar day — try a 20-min interval setting.'
+  },
+  {
+    id:'iron_consistency', cat:'consistency', emoji:'🔩', name:'Iron Consistency',
+    desc:'Maintain a 17-day unbroken streak without missing a single scheduled break day.',
+    difficulty:'advanced', status:'in-progress', progress:82, requirement:17, current:14,
+    reqLabel:'17-day streak',
+    color:'var(--a3)', colorRgb:'241,53,140',
+    tip:"You're at 14 days. Three more days of completing at least 1 break and this badge is yours."
+  },
+
+  /* ── HYDRATION ── */
+  {
+    id:'hydrated', cat:'hydration', emoji:'💧', name:'Hydrated',
+    desc:'Log your first glass of water using a hydration reminder. Small habit, huge difference.',
+    difficulty:'beginner', status:'unlocked', progress:100, requirement:1, current:1,
+    earnedDate:'Jan 1', reqLabel:'1 hydration logged',
+    color:'var(--a6)', colorRgb:'53,140,241',
+    tip:'Tap the hydration reminder notification and confirm you drank water.'
+  },
+  {
+    id:'hydration_pro', cat:'hydration', emoji:'🚰', name:'Hydration Pro',
+    desc:'Drink water 5 times in a single workday, prompted by MicroMove reminders.',
+    difficulty:'intermediate', status:'unlocked', progress:100, requirement:5, current:5,
+    earnedDate:'Jan 15', reqLabel:'5 hydrations in one day',
+    color:'var(--a6)', colorRgb:'53,140,241',
+    tip:'Five confirmed hydration check-ins on the same calendar day unlocks this badge.'
+  },
+  {
+    id:'hydration_hero', cat:'hydration', emoji:'🌊', name:'Hydration Hero',
+    desc:'Log water intake every day for 10 consecutive days. Consistency is the real superpower.',
+    difficulty:'intermediate', status:'in-progress', progress:60, requirement:10, current:6,
+    reqLabel:'10-day hydration streak',
+    color:'var(--a6)', colorRgb:'53,140,241',
+    tip:'At least one confirmed hydration per day keeps the streak alive.'
+  },
+  {
+    id:'water_master', cat:'hydration', emoji:'🏆', name:'Water Master',
+    desc:'Complete 50 total hydration check-ins across your entire MicroMove journey.',
+    difficulty:'advanced', status:'in-progress', progress:72, requirement:50, current:36,
+    reqLabel:'50 hydrations total',
+    color:'var(--a6)', colorRgb:'53,140,241',
+    tip:'Cumulative across all days — every confirmed water reminder counts.'
+  },
+
+  /* ── EYE CARE ── */
+  {
+    id:'eyes_relaxed', cat:'eyecare', emoji:'👁️', name:'Eyes Relaxed',
+    desc:'Perform the 20-20-20 rule once. Look 20 feet away for 20 seconds — your retinas thank you.',
+    difficulty:'beginner', status:'unlocked', progress:100, requirement:1, current:1,
+    earnedDate:'Jan 2', reqLabel:'1 eye break completed',
+    color:'var(--a2)', colorRgb:'53,241,200',
+    tip:'Complete any single Eye Break 20-20-20 notification.'
+  },
+  {
+    id:'blink_master', cat:'eyecare', emoji:'✨', name:'Blink Master',
+    desc:'Complete 20 eye breaks total. Reduced blinking from screens is the silent daily damage — this reverses it.',
+    difficulty:'intermediate', status:'unlocked', progress:100, requirement:20, current:20,
+    earnedDate:'Feb 10', reqLabel:'20 eye breaks total',
+    color:'var(--a2)', colorRgb:'53,241,200',
+    tip:'All 20-20-20 breaks count cumulatively regardless of which day they were taken.'
+  },
+  {
+    id:'eye_guardian', cat:'eyecare', emoji:'🔬', name:'Eye Guardian',
+    desc:'Complete 50 eye breaks across your journey. Your ciliary muscles are officially in recovery mode.',
+    difficulty:'advanced', status:'in-progress', progress:74, requirement:50, current:37,
+    reqLabel:'50 eye breaks total',
+    color:'var(--a2)', colorRgb:'53,241,200',
+    tip:"You're 13 eye breaks away. That's about 4 more days at your current pace."
+  },
+  {
+    id:'zen_breather', cat:'eyecare', emoji:'🧘', name:'Zen Breather',
+    desc:'Complete 20 deep breathing exercises. The 4-7-8 method rewires your stress response over time.',
+    difficulty:'advanced', status:'locked', progress:40, requirement:20, current:8,
+    reqLabel:'20 breathing exercises',
+    color:'var(--a2)', colorRgb:'53,241,200',
+    tip:'Only Full Body Reset breathing exercises count toward this badge.'
+  },
+
+  /* ── EXERCISES ── */
+  {
+    id:'stretch_master', cat:'exercises', emoji:'🤸', name:'Stretch Master',
+    desc:'Complete 10 stretch exercises across any session. Your body is officially being listened to.',
+    difficulty:'intermediate', status:'unlocked', progress:100, requirement:10, current:10,
+    earnedDate:'Jan 20', reqLabel:'10 exercises completed',
+    color:'var(--a3)', colorRgb:'241,53,140',
+    tip:'Any exercise from any category counts. Cumulative across all your sessions.'
+  },
+  {
+    id:'neck_ninja', cat:'exercises', emoji:'🦒', name:'Neck Ninja',
+    desc:'Complete 30 neck and shoulder exercises. Tech neck is officially your nemesis — and you\'re winning.',
+    difficulty:'intermediate', status:'in-progress', progress:83, requirement:30, current:25,
+    reqLabel:'30 neck exercises',
+    color:'var(--a3)', colorRgb:'241,53,140',
+    tip:'Only exercises in the Neck & Shoulders category count toward this badge.'
+  },
+  {
+    id:'back_defender', cat:'exercises', emoji:'🔵', name:'Back Defender',
+    desc:'Complete 25 back and core exercises. Lumbar discs rehydrate during movement — every rep counts.',
+    difficulty:'intermediate', status:'in-progress', progress:56, requirement:25, current:14,
+    reqLabel:'25 back exercises',
+    color:'var(--a3)', colorRgb:'241,53,140',
+    tip:'Only Back & Core category exercises count. Cat-Cow, seated twists, pelvic tilts all qualify.'
+  },
+  {
+    id:'centurion', cat:'exercises', emoji:'💪', name:'Centurion',
+    desc:'Complete 100 total exercise sessions across your entire MicroMove journey. A true movement habit.',
+    difficulty:'advanced', status:'unlocked', progress:100, requirement:100, current:267,
+    earnedDate:'Mar 1', reqLabel:'100 exercises completed',
+    color:'var(--a3)', colorRgb:'241,53,140',
+    tip:"You smashed it — 267 exercises logged. This one was unlocked way back on Mar 1."
+  },
+  {
+    id:'wrist_warrior', cat:'exercises', emoji:'🖱️', name:'Wrist Warrior',
+    desc:'Complete 20 wrist and hand exercises. Repetitive strain has met its match.',
+    difficulty:'beginner', status:'locked', progress:35, requirement:20, current:7,
+    reqLabel:'20 wrist exercises',
+    color:'var(--a3)', colorRgb:'241,53,140',
+    tip:'Only Wrists & Hands category exercises count — wrist circles, extensor stretches, finger fans.'
+  },
+
+  /* ── STREAKS ── */
+  {
+    id:'week_warrior', cat:'streaks', emoji:'⚡', name:'Week Warrior',
+    desc:'Maintain a 7-day streak — completing at least one break every day for a full week.',
+    difficulty:'beginner', status:'unlocked', progress:100, requirement:7, current:14,
+    earnedDate:'Jan 8', reqLabel:'7-day streak',
+    color:'var(--a4)', colorRgb:'241,169,53',
+    tip:'Complete at least one exercise break per day for 7 consecutive days.'
+  },
+  {
+    id:'fortnight', cat:'streaks', emoji:'🗓️', name:'Fortnight Force',
+    desc:'Maintain a 14-day unbroken streak. Two full weeks of daily movement — you\'re reshaping habits.',
+    difficulty:'intermediate', status:'unlocked', progress:100, requirement:14, current:14,
+    earnedDate:'Mar 27', reqLabel:'14-day streak',
+    color:'var(--a4)', colorRgb:'241,169,53',
+    tip:"You just unlocked this! Your current 14-day streak hit the target today."
+  },
+  {
+    id:'unstoppable', cat:'streaks', emoji:'🚀', name:'Unstoppable',
+    desc:'Achieve a 30-day streak. A full month of daily breaks — this is no longer a habit, it\'s who you are.',
+    difficulty:'advanced', status:'in-progress', progress:47, requirement:30, current:14,
+    reqLabel:'30-day streak',
+    color:'var(--a4)', colorRgb:'241,169,53',
+    tip:"You're at day 14. Keep going every day for 16 more and this legendary badge is yours."
+  },
+
+  /* ── MILESTONES ── */
+  {
+    id:'pain_crusher', cat:'milestones', emoji:'💊', name:'Pain Crusher',
+    desc:'Achieve a pain score of 2.0 or below. You started at 7.4 — this proves movement is medicine.',
+    difficulty:'advanced', status:'in-progress', progress:60, requirement:2.0, current:3.2,
+    reqLabel:'Pain score ≤ 2.0',
+    color:'var(--a5)', colorRgb:'140,53,241',
+    tip:"You're at 3.2 — keep your neck and eye breaks consistent and you'll crack 2.0 within weeks."
+  },
+  {
+    id:'health_champion', cat:'milestones', emoji:'🏆', name:'Health Champion',
+    desc:'Reach a health score of 90 or above. The top tier — fewer than 5% of MicroMove users get here.',
+    difficulty:'advanced', status:'locked', progress:94, requirement:90, current:85,
+    reqLabel:'Health score ≥ 90',
+    color:'var(--a5)', colorRgb:'140,53,241',
+    tip:"You're at 85. Just 5 more points — roughly 2–3 more weeks at your current consistency rate."
+  }
+];
+
+/* ─────────────────────────────────────────
+   RECENTLY UNLOCKED data (TRD §9)
+───────────────────────────────────────── */
+const RECENT = [
+  { id:'fortnight', when:'Today · just now' },
+  { id:'centurion', when:'Mar 1 · 14 days ago' },
+  { id:'blink_master', when:'Feb 10 · 35 days ago' },
+  { id:'stretch_master', when:'Jan 20 · 55 days ago' },
+  { id:'hydration_pro', when:'Jan 15 · 60 days ago' },
+];
+
+/* ─────────────────────────────────────────
+   CATEGORY CONFIG
+───────────────────────────────────────── */
+const CAT_CONFIG = {
+  consistency: { label:'Consistency', color:'var(--ac)', rgb:'200,241,53' },
+  hydration:   { label:'Hydration',   color:'var(--a6)', rgb:'53,140,241' },
+  eyecare:     { label:'Eye Care',    color:'var(--a2)', rgb:'53,241,200' },
+  exercises:   { label:'Exercises',   color:'var(--a3)', rgb:'241,53,140' },
+  streaks:     { label:'Streaks',     color:'var(--a4)', rgb:'241,169,53' },
+  milestones:  { label:'Milestones',  color:'var(--a5)', rgb:'140,53,241' },
+};
+
+/* ─────────────────────────────────────────
+   STATE
+───────────────────────────────────────── */
+let activeTab = 'all';
+
+/* ─────────────────────────────────────────
+   RENDER RECENTLY UNLOCKED
+───────────────────────────────────────── */
+function renderRecent() {
+  const container = document.getElementById('recentRow');
+  const catCls = { consistency:'tg', hydration:'tb', eyecare:'tt', exercises:'tp', streaks:'to', milestones:'tv' };
+  container.innerHTML = RECENT.map(r => {
+    const b = BADGES.find(x => x.id === r.id);
+    if (!b) return '';
+    const cat = CAT_CONFIG[b.cat];
+    return `
+      <div class="recent-badge" onclick="showBadgeDetail('${b.id}')">
+        <div class="rb-emo-wrap">
+          <span class="rb-emo">${b.emoji}</span>
+          <div class="rb-shine">✓</div>
+        </div>
+        <div class="rb-body">
+          <div class="rb-cat-tag" style="background:rgba(${cat.rgb},.1);border:1px solid rgba(${cat.rgb},.2);color:${cat.color};">${cat.label}</div>
+          <div class="rb-name">${b.name}</div>
+          <div class="rb-desc">${b.desc.substring(0,60)}…</div>
+          <div class="rb-when">🕐 ${r.when}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────────────────
+   RENDER BADGE GRID (TRD §6 - Badge Grid)
+───────────────────────────────────────── */
+function renderBadges() {
+  const grid = document.getElementById('badgeGrid');
+  const sortVal = document.getElementById('sortSel').value;
+
+  let filtered = activeTab === 'all' ? [...BADGES] : BADGES.filter(b => b.cat === activeTab);
+
+  if (sortVal === 'unlocked') {
+    filtered.sort((a,b) => (b.status==='unlocked'?1:0) - (a.status==='unlocked'?1:0));
+  } else if (sortVal === 'progress') {
+    filtered.sort((a,b) => b.progress - a.progress);
+  } else if (sortVal === 'name') {
+    filtered.sort((a,b) => a.name.localeCompare(b.name));
+  } else {
+    // default: unlocked → in-progress → locked
+    const order = { unlocked:0, 'in-progress':1, locked:2 };
+    filtered.sort((a,b) => order[a.status] - order[b.status]);
+  }
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="badge-grid-empty"><div class="empty-ico">🔍</div>No badges found in this category.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((b, i) => buildBadgeCard(b, i)).join('');
+
+  // Animate progress bars after render
+  setTimeout(() => {
+    grid.querySelectorAll('.badge-prog-fill').forEach(el => {
+      const w = el.getAttribute('data-w');
+      el.style.width = '0%';
+      setTimeout(() => {
+        el.style.transition = 'width 1.6s cubic-bezier(.4,0,.2,1)';
+        el.style.width = w;
+      }, 80);
+    });
+  }, 60);
+
+  // Re-apply cursor hover
+  applyHover();
+}
+
+/* ─────────────────────────────────────────
+   BUILD BADGE CARD HTML (TRD §6 - Badge Card)
+───────────────────────────────────────── */
+function buildBadgeCard(b, i) {
+  const cat = CAT_CONFIG[b.cat];
+  const delay = (i % 12) * 0.045;
+
+  /* ── Status pill ── */
+  const statusPill = {
+    unlocked:    `<div class="status-pill sp-unlocked"><div class="sp-dot" style="background:var(--ac);animation:sparkPulse 2s infinite;"></div>Earned</div>`,
+    'in-progress': `<div class="status-pill sp-progress"><div class="sp-dot" style="background:var(--a4);"></div>In Progress</div>`,
+    locked:      `<div class="status-pill sp-locked"><div class="sp-dot" style="background:var(--mu);"></div>Locked</div>`,
+  }[b.status];
+
+  /* ── Difficulty chip ── */
+  const diffPill = {
+    beginner:     `<span class="badge-difficulty bd-beginner">⬡ Beginner</span>`,
+    intermediate: `<span class="badge-difficulty bd-intermediate">⬡ Intermediate</span>`,
+    advanced:     `<span class="badge-difficulty bd-advanced">⬡ Advanced</span>`,
+  }[b.difficulty];
+
+  /* ── Progress section ── */
+  const progSection = b.status === 'unlocked'
+    ? `<div class="badge-prog-section">
+        <div class="bp-row">
+          <span class="bp-lbl">Completed</span>
+          <span class="bp-val" style="color:${cat.color}">100%</span>
+        </div>
+        <div class="badge-prog-bg">
+          <div class="badge-prog-fill" data-w="100%" style="background:${cat.color};"></div>
+        </div>
+      </div>`
+    : `<div class="badge-prog-section">
+        <div class="bp-row">
+          <span class="bp-lbl">${b.current} / ${b.requirement}</span>
+          <span class="bp-val" style="color:${cat.color}">${b.progress}%</span>
+        </div>
+        <div class="badge-prog-bg">
+          <div class="badge-prog-fill" data-w="${b.progress}%" style="background:${b.status==='locked'?'rgba(255,255,255,.1)':cat.color};"></div>
+        </div>
+      </div>`;
+
+  /* ── Footer ── */
+  const footer = b.status === 'unlocked'
+    ? `<div class="badge-footer">
+        <div class="bf-earned" style="color:${cat.color}">✓ Earned ${b.earnedDate}</div>
+        <div class="bf-req">${b.reqLabel}</div>
+      </div>`
+    : `<div class="badge-footer">
+        <div class="bf-req" style="font-size:.64rem;color:var(--mu2);">📋 ${b.reqLabel}</div>
+      </div>`;
+
+  /* ── Top glow bar for unlocked ── */
+  const topBar = b.status === 'unlocked'
+    ? `<div class="bc-top-bar" style="background:linear-gradient(90deg,${cat.color},rgba(${cat.rgb},.3));"></div>`
+    : '';
+
+  /* ── Sparkle for unlocked ── */
+  const sparkle = b.status === 'unlocked' ? `<div class="unlock-sparkle">✓</div>` : '';
+
+  return `
+    <div class="badge-card ${b.status}" style="animation-delay:${delay}s;" onclick="showBadgeDetail('${b.id}')">
+      ${topBar}
+      <div class="tooltip">${b.tip}</div>
+      <div class="bc-header">
+        <div class="badge-emo-wrap">
+          <span class="badge-emo">${b.emoji}</span>
+          ${sparkle}
+        </div>
+        <div class="bc-status">${statusPill}</div>
+      </div>
+      <div class="badge-cat-lbl" style="color:${cat.color}">${cat.label}</div>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+      ${diffPill}
+      ${progSection}
+      ${footer}
+    </div>`;
+}
+
+/* ─────────────────────────────────────────
+   BADGE DETAIL (click on card → unlock modal for earned)
+───────────────────────────────────────── */
+function showBadgeDetail(id) {
+  const b = BADGES.find(x => x.id === id);
+  if (!b) return;
+  if (b.status === 'unlocked') {
+    openUnlockModal(b.emoji, b.name, b.desc);
+  } else if (b.status === 'in-progress') {
+    showToast(`${b.emoji} ${b.name} — ${b.progress}% complete (${b.current}/${b.requirement})`);
+  } else {
+    showToast(`🔒 ${b.name} — Locked. ${b.reqLabel}`);
+  }
+}
+
+/* ─────────────────────────────────────────
+   UNLOCK MODAL (TRD §9 - Animations on unlock)
+───────────────────────────────────────── */
+function openUnlockModal(emo, name, desc) {
+  document.getElementById('umShine').textContent = emo;
+  document.getElementById('umName').textContent = name;
+  document.getElementById('umDesc').textContent = desc;
+  document.getElementById('unlockOverlay').classList.add('show');
+  spawnConfetti();
+}
+
+function closeUnlock() {
+  document.getElementById('unlockOverlay').classList.remove('show');
+}
+
+function demoUnlock() {
+  openUnlockModal('🚀', 'Unstoppable', "A 30-day streak — a full month of daily movement. You've crossed the threshold where this is no longer a habit. It's who you are.");
+}
+
+function spawnConfetti() {
+  const colors = ['#C8F135','#35F1C8','#F1358C','#F1A935','#8C35F1','#358CF1','#fff'];
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'conf-piece';
+    const sz = 6 + Math.random() * 9;
+    const isCircle = Math.random() > .5;
+    el.style.cssText = `
+      width:${sz}px;height:${sz}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${isCircle?'50%':'2px'};
+      left:${20+Math.random()*60}vw;
+      top:${20+Math.random()*30}vh;
+      --d:${2+Math.random()*2}s;
+      --dl:${Math.random()*.6}s;
+      --tx:${(Math.random()-.5)*300}px;
+      --r:${Math.random()*720}deg;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+}
+
+/* ─────────────────────────────────────────
+   CATEGORY TABS
+───────────────────────────────────────── */
+function setTab(cat, btn) {
+  activeTab = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderBadges();
+}
+
+/* ─────────────────────────────────────────
+   TOAST
+───────────────────────────────────────── */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ─────────────────────────────────────────
+   HOVER CURSOR
+───────────────────────────────────────── */
+function applyHover() {
+  document.querySelectorAll('.badge-card,.recent-badge,.cat-tab,.tb-btn,.tb-cta,.ni,.sb-streak,.sh-stat,.um-dismiss,.sort-sel').forEach(el => {
+    el.addEventListener('mouseenter', () => RING.classList.add('hov'));
+    el.addEventListener('mouseleave', () => RING.classList.remove('hov'));
+  });
+}
+
+/* ─────────────────────────────────────────
+   KEYBOARD: ESC closes modal
+───────────────────────────────────────── */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeUnlock();
+});
+document.getElementById('unlockOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('unlockOverlay')) closeUnlock();
+});
+
+/* ─────────────────────────────────────────
+   INIT
+───────────────────────────────────────── */
+renderRecent();
+renderBadges();
+applyHover();
+
+/* Animate overall bar on load */
+setTimeout(() => {
+  const fill = document.querySelector('.overall-bar-fill');
+  if (fill) { fill.style.width = '0'; setTimeout(() => { fill.style.transition = 'width 2s cubic-bezier(.4,0,.2,1)'; fill.style.width = '33%'; }, 100); }
+}, 200);
+</script>
+</body>
+</html>

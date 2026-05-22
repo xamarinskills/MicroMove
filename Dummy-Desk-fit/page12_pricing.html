@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Pricing</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   TOKENS
+══════════════════════════════════════ */
+:root {
+  --bg:   #07080D;
+  --surf: #0C0F18;
+  --card: #111520;
+  --card2:#161B28;
+  --bor:  rgba(255,255,255,.07);
+  --bor2: rgba(255,255,255,.13);
+  --ac:   #C8F135;  /* lime   */
+  --a2:   #35F1C8;  /* teal   */
+  --a3:   #F1358C;  /* pink   */
+  --a4:   #F1A935;  /* orange */
+  --a5:   #8C35F1;  /* purple */
+  --a6:   #358CF1;  /* blue   */
+  --txt:  #EFF1F8;
+  --mu:   #4B5563;
+  --mu2:  #8B96A8;
+  --fd: 'Syne', sans-serif;
+  --fb: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--fb);
+  overflow-x: hidden;
+  cursor: none;
+  min-height: 100vh;
+}
+
+/* noise */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9000;
+}
+
+/* ── CURSOR ── */
+.cur { position:fixed; width:10px; height:10px; background:var(--ac); border-radius:50%; pointer-events:none; z-index:99999; transform:translate(-50%,-50%); mix-blend-mode:exclusion; }
+.cur-ring { position:fixed; width:34px; height:34px; border:1.5px solid rgba(200,241,53,.42); border-radius:50%; pointer-events:none; z-index:99998; transform:translate(-50%,-50%); transition:width .28s,height .28s,border-color .28s; }
+.cur-ring.h { width:52px; height:52px; border-color:rgba(200,241,53,.7); }
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 50;
+  height: 58px;
+  background: rgba(7,8,13,.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--bor);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px;
+}
+.nav-logo { font-family: var(--fd); font-weight: 800; font-size: 1.15rem; letter-spacing: -.03em; text-decoration: none; color: var(--txt); }
+.nav-logo span { color: var(--ac); }
+.nav-links { display: flex; align-items: center; gap: 6px; }
+.nl { text-decoration: none; font-size: .82rem; color: var(--mu2); padding: 7px 13px; border-radius: 100px; cursor: none; transition: all .2s; border: 1px solid transparent; }
+.nl:hover { color: var(--txt); background: rgba(255,255,255,.04); }
+.nl.active { color: var(--ac); background: rgba(200,241,53,.07); border-color: rgba(200,241,53,.18); }
+.nav-cta { background: var(--ac); color: #07080D; border: none; padding: 8px 18px; border-radius: 100px; font-family: var(--fb); font-weight: 700; font-size: .82rem; cursor: none; transition: all .22s; }
+.nav-cta:hover { box-shadow: 0 0 22px rgba(200,241,53,.35); transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  padding: 88px 40px 60px;
+  text-align: center;
+  max-width: 900px; margin: 0 auto;
+  position: relative;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(200,241,53,.08); border: 1px solid rgba(200,241,53,.22);
+  border-radius: 100px; padding: 5px 16px;
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ac); margin-bottom: 22px;
+}
+.hero-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); animation: dp 2s ease-in-out infinite; }
+@keyframes dp { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.6);} }
+.hero-title {
+  font-family: var(--fd); font-weight: 800;
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  letter-spacing: -.05em; line-height: 1.02;
+  margin-bottom: 18px;
+}
+.hero-title .ac  { color: var(--ac); }
+.hero-title .a3  { color: var(--a3); }
+.hero-sub {
+  font-size: 1.05rem; color: var(--mu2); font-weight: 300;
+  line-height: 1.75; max-width: 560px; margin: 0 auto 40px;
+}
+/* glowing blobs behind hero */
+.hero-blob {
+  position: absolute; border-radius: 50%;
+  filter: blur(120px); pointer-events: none; z-index: -1;
+}
+.hb1 { width: 500px; height: 500px; background: rgba(200,241,53,.05); top: -80px; left: 50%; transform: translateX(-50%); }
+.hb2 { width: 300px; height: 300px; background: rgba(53,241,200,.04); top: 40px; right: -40px; }
+.hb3 { width: 280px; height: 280px; background: rgba(241,53,140,.04); top: 80px; left: -60px; }
+
+/* ── BILLING TOGGLE ── */
+.billing-wrap {
+  display: flex; align-items: center; justify-content: center;
+  gap: 14px; margin-bottom: 52px;
+}
+.bl { font-size: .86rem; font-weight: 500; cursor: none; transition: color .22s; }
+.bl.on { color: var(--txt); }
+.bl.off { color: var(--mu2); }
+.tog-track {
+  width: 50px; height: 27px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid var(--bor2);
+  border-radius: 100px; position: relative; cursor: none;
+  transition: background .25s, border-color .25s;
+}
+.tog-track.yearly { background: rgba(200,241,53,.14); border-color: rgba(200,241,53,.4); }
+.tog-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 19px; height: 19px;
+  background: var(--mu); border-radius: 50%;
+  transition: transform .28s cubic-bezier(.34,1.4,.64,1), background .25s;
+}
+.tog-track.yearly .tog-thumb { transform: translateX(23px); background: var(--ac); }
+.save-chip {
+  background: linear-gradient(90deg, var(--ac), var(--a2));
+  color: #07080D; font-size: .62rem; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 100px;
+  transition: opacity .3s, transform .3s;
+}
+.save-chip.dim { opacity: .28; transform: scale(.9); }
+
+/* ── PLANS GRID ── */
+.plans-wrap { max-width: 1160px; margin: 0 auto; padding: 0 40px 80px; }
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* Plan card */
+.pc {
+  background: var(--card);
+  border: 1.5px solid var(--bor);
+  border-radius: 22px;
+  overflow: hidden;
+  cursor: none;
+  transition: transform .3s cubic-bezier(.34,1.1,.64,1), box-shadow .3s, border-color .3s;
+  position: relative;
+  animation: cardIn .55s ease both;
+}
+@keyframes cardIn { from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);} }
+.pc:hover { transform: translateY(-7px); box-shadow: 0 28px 70px rgba(0,0,0,.55); }
+.pc.pop { border-color: rgba(200,241,53,.38); background: linear-gradient(160deg, rgba(200,241,53,.07) 0%, var(--card) 55%); }
+.pc.pop:hover { border-color: rgba(200,241,53,.6); }
+
+/* animated delay per card */
+.pc:nth-child(1) { animation-delay: .05s; }
+.pc:nth-child(2) { animation-delay: .12s; }
+.pc:nth-child(3) { animation-delay: .19s; }
+.pc:nth-child(4) { animation-delay: .26s; }
+
+/* top gradient stripe */
+.pc-stripe { height: 3px; width: 100%; }
+.stripe-free    { background: linear-gradient(90deg,var(--mu),rgba(255,255,255,.2)); }
+.stripe-basic   { background: linear-gradient(90deg,var(--a6),var(--a2)); }
+.stripe-pro     { background: linear-gradient(90deg,var(--ac),var(--a2)); }
+.stripe-premium { background: linear-gradient(90deg,var(--a3),var(--a4)); }
+
+/* popular badge */
+.pop-badge {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--ac); color: #07080D;
+  font-size: .6rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 100px;
+  animation: badgePulse 2.5s ease-in-out infinite;
+}
+@keyframes badgePulse { 0%,100%{box-shadow:0 0 0 0 rgba(200,241,53,.4);}50%{box-shadow:0 0 0 6px rgba(200,241,53,0);} }
+
+.pc-body { padding: 24px 22px 28px; }
+
+/* Plan identifier */
+.pc-name {
+  font-family: var(--fd); font-size: .72rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; margin-bottom: 14px;
+}
+.free-col    { color: var(--mu2); }
+.basic-col   { color: var(--a2); }
+.pro-col     { color: var(--ac); }
+.premium-col { color: var(--a3); }
+
+/* Price display */
+.pc-price-row { display: flex; align-items: flex-end; gap: 3px; margin-bottom: 4px; }
+.pc-cur { font-size: 1.1rem; font-weight: 600; color: var(--mu2); margin-bottom: 5px; }
+.pc-amt {
+  font-family: var(--fd); font-size: 3.2rem; font-weight: 800;
+  letter-spacing: -.07em; line-height: 1;
+  transition: all .4s cubic-bezier(.34,1.2,.64,1);
+}
+.pc-dec { font-size: 1.3rem; font-weight: 600; margin-bottom: 6px; color: var(--mu2); }
+.pc-period { font-size: .76rem; color: var(--mu2); margin-bottom: 3px; }
+.pc-billed { font-size: .65rem; color: var(--mu); min-height: 15px; margin-bottom: 18px; }
+
+/* tagline */
+.pc-tag { font-size: .8rem; color: var(--mu2); line-height: 1.6; font-weight: 300; margin-bottom: 20px; min-height: 52px; }
+
+/* divider */
+.pc-div { height: 1px; background: var(--bor); margin-bottom: 18px; }
+
+/* feature list */
+.pc-feats { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 26px; }
+.pf {
+  display: flex; align-items: flex-start; gap: 9px;
+  font-size: .8rem; line-height: 1.55; color: var(--mu2);
+}
+.pf.yes { color: var(--txt); }
+.pf-ico {
+  width: 17px; height: 17px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .58rem; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+}
+.ico-yes { background: rgba(200,241,53,.12); color: var(--ac); border: 1px solid rgba(200,241,53,.28); }
+.ico-no  { background: rgba(255,255,255,.04); color: var(--mu); border: 1px solid var(--bor); }
+
+/* plan CTA button */
+.pc-btn {
+  display: block; width: 100%;
+  padding: 12px 0; border-radius: 100px;
+  font-family: var(--fb); font-weight: 700; font-size: .86rem;
+  cursor: none; transition: all .22s; text-align: center; border: none;
+}
+.btn-ghost {
+  background: none; border: 1.5px solid var(--bor2); color: var(--mu2);
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,.28); color: var(--txt); }
+.btn-basic {
+  background: none; border: 1.5px solid rgba(53,241,200,.35); color: var(--a2);
+}
+.btn-basic:hover { background: rgba(53,241,200,.08); transform: translateY(-2px); }
+.btn-pro {
+  background: var(--ac); color: #07080D;
+}
+.btn-pro:hover { box-shadow: 0 14px 38px rgba(200,241,53,.38); transform: translateY(-2px); }
+.btn-premium {
+  background: linear-gradient(135deg, var(--a3), var(--a4));
+  color: #07080D;
+}
+.btn-premium:hover { box-shadow: 0 14px 38px rgba(241,53,140,.32); transform: translateY(-2px); }
+
+/* ── TRUST BAR ── */
+.trust-bar {
+  display: flex; align-items: center; justify-content: center;
+  gap: 28px; flex-wrap: wrap;
+  padding: 0 40px 60px;
+  max-width: 800px; margin: 0 auto;
+}
+.tb-item {
+  display: flex; align-items: center; gap: 7px;
+  font-size: .8rem; color: var(--mu2);
+}
+.tb-ico { font-size: 1rem; }
+
+/* ── COMPARISON TABLE ── */
+.compare-section {
+  max-width: 1100px; margin: 0 auto;
+  padding: 0 40px 80px;
+}
+.cs-head { text-align: center; margin-bottom: 40px; }
+.cs-title {
+  font-family: var(--fd); font-weight: 800; font-size: 1.8rem;
+  letter-spacing: -.04em; margin-bottom: 8px;
+}
+.cs-sub { font-size: .88rem; color: var(--mu2); font-weight: 300; }
+.ct-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid var(--bor); }
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: .82rem; min-width: 640px;
+}
+thead th {
+  padding: 18px 20px; text-align: center;
+  background: var(--card2);
+  font-family: var(--fd); font-weight: 700; font-size: .78rem;
+  border-bottom: 1px solid var(--bor);
+}
+thead th:first-child { text-align: left; color: var(--mu2); font-family: var(--fb); font-weight: 500; }
+.th-f { color: var(--mu2); }
+.th-b { color: var(--a2); }
+.th-p { color: var(--ac); }
+.th-pr{ color: var(--a3); }
+tbody tr { border-bottom: 1px solid rgba(255,255,255,.04); transition: background .15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,.018); }
+tbody td {
+  padding: 12px 20px; text-align: center;
+  color: var(--mu2); vertical-align: middle;
+}
+tbody td:first-child { text-align: left; color: var(--txt); font-weight: 500; }
+.grp { background: none !important; }
+.grp td {
+  padding: 18px 20px 7px;
+  font-size: .62rem; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--mu);
+}
+.cy { color: var(--ac); font-size: .9rem; }
+.cn { color: rgba(255,255,255,.18); font-size: .9rem; }
+.cv { font-size: .77rem; font-weight: 600; }
+.cv-ac { color: var(--ac); }
+.cv-a2 { color: var(--a2); }
+.cv-a3 { color: var(--a3); }
+.cv-a4 { color: var(--a4); }
+.cv-mu { color: var(--mu2); }
+
+/* ── FAQ SECTION ── */
+.faq-section {
+  max-width: 760px; margin: 0 auto;
+  padding: 0 40px 100px;
+}
+.faq-head { text-align: center; margin-bottom: 44px; }
+.faq-title { font-family: var(--fd); font-weight: 800; font-size: 1.8rem; letter-spacing: -.04em; margin-bottom: 8px; }
+.faq-sub { font-size: .88rem; color: var(--mu2); font-weight: 300; }
+.faq-list { display: flex; flex-direction: column; gap: 10px; }
+.faq-item {
+  background: var(--card); border: 1px solid var(--bor);
+  border-radius: 14px; overflow: hidden;
+  cursor: none; transition: border-color .22s;
+}
+.faq-item:hover { border-color: var(--bor2); }
+.faq-item.open { border-color: rgba(200,241,53,.22); }
+.faq-q {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 17px 20px; gap: 14px;
+  font-size: .88rem; font-weight: 600;
+}
+.faq-chevron {
+  font-size: .74rem; color: var(--mu2);
+  transition: transform .28s cubic-bezier(.34,1.2,.64,1);
+  flex-shrink: 0;
+}
+.faq-item.open .faq-chevron { transform: rotate(180deg); color: var(--ac); }
+.faq-a {
+  max-height: 0; overflow: hidden;
+  transition: max-height .38s cubic-bezier(.4,0,.2,1), padding .28s;
+  padding: 0 20px;
+}
+.faq-item.open .faq-a { max-height: 200px; padding: 0 20px 17px; }
+.faq-a p { font-size: .82rem; color: var(--mu2); line-height: 1.75; font-weight: 300; }
+.faq-a strong { color: var(--txt); font-weight: 500; }
+
+/* ── CTA BOTTOM ── */
+.cta-bottom {
+  text-align: center;
+  padding: 80px 40px 100px;
+  position: relative;
+}
+.cta-blob {
+  position: absolute; width: 600px; height: 600px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(200,241,53,.07) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+.cta-eyebrow {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ac); margin-bottom: 16px;
+}
+.cta-title {
+  font-family: var(--fd); font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: -.05em; line-height: 1.05;
+  margin-bottom: 14px; position: relative;
+}
+.cta-sub { font-size: .95rem; color: var(--mu2); font-weight: 300; line-height: 1.7; margin-bottom: 36px; position: relative; }
+.cta-btns { display: flex; align-items: center; justify-content: center; gap: 13px; flex-wrap: wrap; position: relative; }
+.btn-big {
+  background: var(--ac); color: #07080D;
+  border: none; padding: 14px 32px; border-radius: 100px;
+  font-family: var(--fb); font-weight: 700; font-size: .92rem;
+  cursor: none; transition: all .22s;
+}
+.btn-big:hover { box-shadow: 0 16px 48px rgba(200,241,53,.38); transform: translateY(-3px); }
+.btn-outline-big {
+  background: none; border: 1.5px solid var(--bor2); color: var(--mu2);
+  padding: 14px 32px; border-radius: 100px;
+  font-family: var(--fb); font-weight: 600; font-size: .92rem;
+  cursor: none; transition: all .22s;
+}
+.btn-outline-big:hover { border-color: rgba(255,255,255,.28); color: var(--txt); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--bor);
+  padding: 28px 40px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.f-logo { font-family: var(--fd); font-weight: 800; font-size: 1rem; letter-spacing: -.03em; text-decoration: none; color: var(--txt); }
+.f-logo span { color: var(--ac); }
+.f-links { display: flex; align-items: center; gap: 20px; }
+.f-links a { font-size: .78rem; color: var(--mu2); text-decoration: none; cursor: none; transition: color .2s; }
+.f-links a:hover { color: var(--txt); }
+.f-copy { font-size: .74rem; color: var(--mu); }
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.vis { opacity: 1; transform: translateY(0); }
+.rd1 { transition-delay: .08s; }
+.rd2 { transition-delay: .16s; }
+.rd3 { transition-delay: .24s; }
+.rd4 { transition-delay: .32s; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px) { .plans-grid { grid-template-columns:1fr 1fr; } }
+@media(max-width:768px) {
+  nav { padding: 0 18px; }
+  .nav-links { display: none; }
+  .hero { padding: 72px 20px 44px; }
+  .plans-wrap, .compare-section, .faq-section { padding-left: 18px; padding-right: 18px; }
+  .plans-grid { grid-template-columns: 1fr; max-width: 380px; margin: 0 auto; }
+  footer { flex-direction: column; align-items: center; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="ring"></div>
+
+<!-- ══════ NAV ══════ -->
+<nav>
+  <a class="nav-logo" href="page1_landing.html">Micro<span>Move</span></a>
+  <div class="nav-links">
+    <a class="nl" href="page1_landing.html">Home</a>
+    <a class="nl" href="page3_exercise_library.html">Exercises</a>
+    <a class="nl" href="page5_pain_conditions.html">Pain Guide</a>
+    <a class="nl active" href="#">Pricing</a>
+    <a class="nl" href="page6_team_admin.html">For Teams</a>
+  </div>
+  <button class="nav-cta" onclick="window.location.href='page7_onboarding.html'">Start Free →</button>
+</nav>
+
+<!-- ══════ HERO ══════ -->
+<div class="hero">
+  <div class="hb1 hero-blob"></div>
+  <div class="hb2 hero-blob"></div>
+  <div class="hb3 hero-blob"></div>
+  <div class="hero-eyebrow reveal"><div class="hero-dot"></div>Simple Pricing · No Surprises</div>
+  <h1 class="hero-title reveal">
+    One plan for every<br>desk warrior's <span class="ac">journey.</span>
+  </h1>
+  <p class="hero-sub reveal rd1">
+    Start free forever. Upgrade when you're ready for deeper insights, team features, and AI-powered coaching. Every plan includes the core break loop.
+  </p>
+
+  <!-- Billing toggle -->
+  <div class="billing-wrap reveal rd2">
+    <span class="bl on" id="lbl-m">Monthly</span>
+    <div class="tog-track" id="togTrack" onclick="flipBilling()">
+      <div class="tog-thumb" id="togThumb"></div>
+    </div>
+    <span class="bl off" id="lbl-y">Yearly</span>
+    <div class="save-chip dim" id="saveChip">Save up to 17%</div>
+  </div>
+</div>
+
+<!-- ══════ PLANS GRID ══════ -->
+<div class="plans-wrap">
+  <div class="plans-grid">
+
+    <!-- ── FREE ── -->
+    <div class="pc free">
+      <div class="pc-stripe stripe-free"></div>
+      <div class="pc-body">
+        <div class="pc-name free-col">Free</div>
+        <div class="pc-price-row">
+          <span class="pc-cur">$</span>
+          <span class="pc-amt" id="free-amt">0</span>
+        </div>
+        <div class="pc-period">forever · no credit card</div>
+        <div class="pc-billed" id="free-billed">&nbsp;</div>
+        <div class="pc-tag">Everything you need to start the habit. No commitment, no expiry — yours for life.</div>
+        <div class="pc-div"></div>
+        <ul class="pc-feats">
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Break scheduler (45-min default)</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>15 curated exercises</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Daily streak tracking</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Eye break 20-20-20 reminders</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Posture & hydration nudges</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>5 milestone badges</li>
+          <li class="pf"><div class="pf-ico ico-no">—</div>Pain tracking & health score</li>
+          <li class="pf"><div class="pf-ico ico-no">—</div>Progress dashboard</li>
+          <li class="pf"><div class="pf-ico ico-no">—</div>Calendar & app integrations</li>
+        </ul>
+        <button class="pc-btn btn-ghost" onclick="window.location.href='page7_onboarding.html'">Get Started Free</button>
+      </div>
+    </div>
+
+    <!-- ── BASIC ── -->
+    <div class="pc basic">
+      <div class="pc-stripe stripe-basic"></div>
+      <div class="pc-body">
+        <div class="pc-name basic-col">Basic</div>
+        <div class="pc-price-row">
+          <span class="pc-cur">$</span>
+          <span class="pc-amt" id="basic-amt">4</span>
+          <span class="pc-dec" id="basic-dec">.99</span>
+        </div>
+        <div class="pc-period" id="basic-period">per month</div>
+        <div class="pc-billed" id="basic-billed">Billed monthly · cancel anytime</div>
+        <div class="pc-tag">Unlock deeper insights and see your pain actually decrease over time with tracking & progress charts.</div>
+        <div class="pc-div"></div>
+        <ul class="pc-feats">
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Everything in Free</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>30 exercises + custom intervals</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Pain tracking (5 body areas)</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Health score + 30-day trend</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Progress dashboard & charts</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Google Calendar sync</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Solo challenges + all badges</li>
+          <li class="pf"><div class="pf-ico ico-no">—</div>AI progress insights</li>
+          <li class="pf"><div class="pf-ico ico-no">—</div>Team & community challenges</li>
+        </ul>
+        <button class="pc-btn btn-basic" onclick="window.location.href='page7_onboarding.html'">Start 7-Day Trial</button>
+      </div>
+    </div>
+
+    <!-- ── PRO ── -->
+    <div class="pc pop">
+      <div class="pc-stripe stripe-pro"></div>
+      <div class="pop-badge">Most Popular</div>
+      <div class="pc-body">
+        <div class="pc-name pro-col">Pro</div>
+        <div class="pc-price-row">
+          <span class="pc-cur">$</span>
+          <span class="pc-amt" id="pro-amt">9</span>
+          <span class="pc-dec" id="pro-dec">.99</span>
+        </div>
+        <div class="pc-period" id="pro-period">per month</div>
+        <div class="pc-billed" id="pro-billed">Billed monthly · cancel anytime</div>
+        <div class="pc-tag">The complete individual experience. Every exercise, AI coaching, wearable sync, and community challenges.</div>
+        <div class="pc-div"></div>
+        <ul class="pc-feats">
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Everything in Basic</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>All 50+ exercises unlocked</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div><strong>AI progress insights (GPT)</strong></li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>90-day trend analytics + heatmap</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>All integrations (Slack, Watch, Garmin)</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Community & 1v1 duel challenges</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Audio coaching voice</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Export wellness PDF report</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>XP levels + exclusive badges</li>
+        </ul>
+        <button class="pc-btn btn-pro" onclick="window.location.href='page7_onboarding.html'">Start 14-Day Trial →</button>
+      </div>
+    </div>
+
+    <!-- ── PREMIUM ── -->
+    <div class="pc premium">
+      <div class="pc-stripe stripe-premium"></div>
+      <div class="pc-body">
+        <div class="pc-name premium-col">Premium</div>
+        <div class="pc-price-row">
+          <span class="pc-cur">$</span>
+          <span class="pc-amt" id="prem-amt">29</span>
+          <span class="pc-dec" id="prem-dec">.99</span>
+        </div>
+        <div class="pc-period" id="prem-period">per month</div>
+        <div class="pc-billed" id="prem-billed">Up to 500 members · billed monthly</div>
+        <div class="pc-tag">Full team wellness management — HR dashboard, dept analytics, challenges, and insurance-ready reports.</div>
+        <div class="pc-div"></div>
+        <ul class="pc-feats">
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Everything in Pro</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Team Admin HR dashboard</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Team challenges & leaderboards</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Up to 500 team members</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Department breakdown analytics</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Bulk invite + member nudges</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Insurance-ready PDF reports</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>SSO + Slack org integration</li>
+          <li class="pf yes"><div class="pf-ico ico-yes">✓</div>Priority support + CSM</li>
+        </ul>
+        <button class="pc-btn btn-premium" onclick="window.location.href='page6_team_admin.html'">Start Team Trial →</button>
+      </div>
+    </div>
+
+  </div><!-- /plans-grid -->
+</div><!-- /plans-wrap -->
+
+<!-- ══════ TRUST BAR ══════ -->
+<div class="trust-bar reveal">
+  <div class="tb-item"><span class="tb-ico">🔒</span>No credit card for free plan</div>
+  <div class="tb-item"><span class="tb-ico">↩️</span>Cancel anytime, no lock-in</div>
+  <div class="tb-item"><span class="tb-ico">💳</span>Stripe-secured payments</div>
+  <div class="tb-item"><span class="tb-ico">🌍</span>USD · GBP · EUR supported</div>
+  <div class="tb-item"><span class="tb-ico">⚡</span>Instant upgrade, instant access</div>
+</div>
+
+<!-- ══════ COMPARISON TABLE ══════ -->
+<div class="compare-section">
+  <div class="cs-head">
+    <h2 class="cs-title reveal">Compare every feature</h2>
+    <p class="cs-sub reveal rd1">Exactly what's included in each plan — no asterisks, no fine print.</p>
+  </div>
+  <div class="ct-wrap reveal rd2">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="th-f">Free</th>
+          <th class="th-b">Basic</th>
+          <th class="th-p">Pro ⭐</th>
+          <th class="th-pr">Premium</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- Core -->
+        <tr class="grp"><td colspan="5">Core Features</td></tr>
+        <tr><td>Break scheduler</td>        <td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Exercise library</td>        <td><span class="cv cv-mu">15</span></td><td><span class="cv cv-a2">30</span></td><td><span class="cv cv-ac">50+</span></td><td><span class="cv cv-a3">50+</span></td></tr>
+        <tr><td>Custom break intervals</td>  <td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Streak tracking</td>         <td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Hydration reminders</td>     <td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Eye break 20-20-20</td>      <td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Posture check reminders</td> <td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Snooze (max per break)</td>  <td><span class="cv cv-mu">2×</span></td><td><span class="cv cv-a2">3×</span></td><td><span class="cv cv-ac">5×</span></td><td><span class="cv cv-a3">5×</span></td></tr>
+        <tr><td>Audio coaching</td>          <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Desktop floating widget</td> <td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+
+        <!-- Analytics -->
+        <tr class="grp"><td colspan="5">Health & Analytics</td></tr>
+        <tr><td>Pain tracking</td>           <td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Health score</td>            <td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Progress dashboard</td>      <td><span class="cn">—</span></td><td><span class="cv cv-a2">30-day</span></td><td><span class="cv cv-ac">90-day</span></td><td><span class="cv cv-a3">90-day</span></td></tr>
+        <tr><td>Activity heatmap</td>        <td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>AI progress insights</td>    <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Export PDF report</td>       <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Pain conditions library</td> <td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+
+        <!-- Social -->
+        <tr class="grp"><td colspan="5">Challenges & Gamification</td></tr>
+        <tr><td>Badges</td>                  <td><span class="cv cv-mu">5 badges</span></td><td><span class="cv cv-a2">All badges</span></td><td><span class="cv cv-ac">All + exclusive</span></td><td><span class="cv cv-a3">All + exclusive</span></td></tr>
+        <tr><td>XP & level system</td>       <td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Solo challenges</td>         <td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>1v1 Duel challenges</td>     <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Community challenges</td>    <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Team challenges</td>         <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Leaderboards</td>            <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cv cv-ac">Community</span></td><td><span class="cv cv-a3">Team + Community</span></td></tr>
+
+        <!-- Integrations -->
+        <tr class="grp"><td colspan="5">Integrations</td></tr>
+        <tr><td>Google Calendar sync</td>    <td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Microsoft Outlook</td>       <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Slack integration</td>       <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Apple Watch / WearOS</td>    <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Garmin / Fitbit</td>         <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>SSO (SAML / Google)</td>     <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr>
+
+        <!-- Team -->
+        <tr class="grp"><td colspan="5">Team & Enterprise</td></tr>
+        <tr><td>Team members</td>            <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cv cv-a3">Up to 500</span></td></tr>
+        <tr><td>HR admin dashboard</td>      <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Department analytics</td>    <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Member nudge feature</td>    <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Insurance-ready reports</td> <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Team activity heatmap</td>   <td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr>
+        <tr><td>Support</td>                 <td><span class="cv cv-mu">Docs</span></td><td><span class="cv cv-a2">Email</span></td><td><span class="cv cv-ac">Email + chat</span></td><td><span class="cv cv-a3">Dedicated CSM</span></td></tr>
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════ FAQ ══════ -->
+<div class="faq-section">
+  <div class="faq-head">
+    <h2 class="faq-title reveal">Questions, answered.</h2>
+    <p class="faq-sub reveal rd1">Still unsure? These are the most common things people ask before upgrading.</p>
+  </div>
+  <div class="faq-list">
+
+    <div class="faq-item reveal" onclick="toggleFaq(this)">
+      <div class="faq-q">Can I switch plans mid-cycle?<span class="faq-chevron">▼</span></div>
+      <div class="faq-a"><p>Yes — you can upgrade or downgrade at any time from your <strong>Settings → Subscription</strong> page. When upgrading, you're charged a prorated amount immediately and gain access instantly. When downgrading, the change takes effect at your next billing date.</p></div>
+    </div>
+
+    <div class="faq-item reveal rd1" onclick="toggleFaq(this)">
+      <div class="faq-q">Is my payment information safe?<span class="faq-chevron">▼</span></div>
+      <div class="faq-a"><p>Absolutely. All payments are processed by <strong>Stripe</strong> — we never store your card details on our servers. Stripe is PCI DSS Level 1 certified, the highest level of payment security available.</p></div>
+    </div>
+
+    <div class="faq-item reveal rd2" onclick="toggleFaq(this)">
+      <div class="faq-q">What happens when my free trial ends?<span class="faq-chevron">▼</span></div>
+      <div class="faq-a"><p>When your trial ends, your account automatically drops to the <strong>Free plan</strong> — you won't be charged anything unless you choose to upgrade. Your streak, data, and progress are all preserved, but premium features will be locked until you subscribe.</p></div>
+    </div>
+
+    <div class="faq-item reveal rd3" onclick="toggleFaq(this)">
+      <div class="faq-q">Can I use MicroMove for my whole company?<span class="faq-chevron">▼</span></div>
+      <div class="faq-a"><p>Yes — the <strong>Premium plan</strong> supports up to 500 team members and includes a full HR Admin dashboard, team challenges, department leaderboards, and insurance-ready wellness reports. For larger organisations, contact us for enterprise pricing.</p></div>
+    </div>
+
+    <div class="faq-item reveal" onclick="toggleFaq(this)">
+      <div class="faq-q">Does the yearly plan auto-renew?<span class="faq-chevron">▼</span></div>
+      <div class="faq-a"><p>Yes, yearly plans renew automatically 7 days before the end of your billing period. You'll receive an email reminder before any charge. You can cancel anytime from Settings with no penalty.</p></div>
+    </div>
+
+    <div class="faq-item reveal rd1" onclick="toggleFaq(this)">
+      <div class="faq-q">What currencies are supported?<span class="faq-chevron">▼</span></div>
+      <div class="faq-a"><p>We support <strong>USD, GBP, and EUR</strong>. Your currency is automatically detected based on your billing address. Local VAT/GST is applied where required by law and shown transparently at checkout.</p></div>
+    </div>
+
+    <div class="faq-item reveal rd2" onclick="toggleFaq(this)">
+      <div class="faq-q">Can I get a refund?<span class="faq-chevron">▼</span></div>
+      <div class="faq-a"><p>If you're not satisfied within the first <strong>14 days</strong> of any paid plan, contact our support team and we'll issue a full refund — no questions asked. After 14 days, we don't offer partial refunds, but you can cancel to stop future charges immediately.</p></div>
+    </div>
+
+    <div class="faq-item reveal rd3" onclick="toggleFaq(this)">
+      <div class="faq-q">Is there a student or non-profit discount?<span class="faq-chevron">▼</span></div>
+      <div class="faq-a"><p>Yes! We offer <strong>50% off Basic and Pro</strong> for verified students and registered non-profits. Email us at hello@micromove.app with proof of eligibility and we'll apply the discount to your account within 24 hours.</p></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════ CTA BOTTOM ══════ -->
+<div class="cta-bottom">
+  <div class="cta-blob"></div>
+  <div class="cta-eyebrow reveal">Start moving today — it's free</div>
+  <h2 class="cta-title reveal">
+    Your first break is<br>90 seconds away.
+  </h2>
+  <p class="cta-sub reveal rd1">
+    Join thousands of desk workers already using MicroMove to move more, hurt less, and work better — without leaving their chair.
+  </p>
+  <div class="cta-btns reveal rd2">
+    <button class="btn-big" onclick="window.location.href='page7_onboarding.html'">Get MicroMove Free →</button>
+    <button class="btn-outline-big" onclick="window.location.href='page6_team_admin.html'">For Teams & Companies</button>
+  </div>
+</div>
+
+<!-- ══════ FOOTER ══════ -->
+<footer>
+  <a class="f-logo" href="page1_landing.html">Micro<span>Move</span></a>
+  <div class="f-links">
+    <a href="page1_landing.html">Home</a>
+    <a href="page2_dashboard.html">Dashboard</a>
+    <a href="page3_exercise_library.html">Exercises</a>
+    <a href="page5_pain_conditions.html">Pain Guide</a>
+    <a href="page6_team_admin.html">For Teams</a>
+    <a href="page10_settings.html">Settings</a>
+  </div>
+  <div class="f-copy">© 2025 MicroMove · Built for desk warriors everywhere.</div>
+</footer>
+
+<script>
+/* ── Cursor ── */
+const CUR = document.getElementById('cur');
+const RING = document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  CUR.style.left = mx + 'px'; CUR.style.top = my + 'px';
+});
+(function tick(){
+  rx += (mx - rx) * .11; ry += (my - ry) * .11;
+  RING.style.left = rx + 'px'; RING.style.top = ry + 'px';
+  requestAnimationFrame(tick);
+})();
+
+function applyHover(){
+  document.querySelectorAll('button,a,.pc,.faq-item,.tog-track,.pc-btn,.nav-cta').forEach(el => {
+    el.addEventListener('mouseenter', () => RING.classList.add('h'));
+    el.addEventListener('mouseleave', () => RING.classList.remove('h'));
+  });
+}
+applyHover();
+
+/* ── Billing toggle ── */
+let isYearly = false;
+
+// Pricing data: [monthly_whole, monthly_dec, yearly_whole, yearly_dec, yearly_note, monthly_note]
+const PLANS = {
+  basic:  { mw:'4',  md:'.99', yw:'4',  yd:'.15', yn:'$49.99 billed yearly · save 17%', mn:'Billed monthly · cancel anytime' },
+  pro:    { mw:'9',  md:'.99', yw:'8',  yd:'.32', yn:'$99.99 billed yearly · save 17%', mn:'Billed monthly · cancel anytime' },
+  prem:   { mw:'29', md:'.99', yw:'24', yd:'.99', yn:'$299.99 billed yearly · save 17%', mn:'Up to 500 members · billed monthly' },
+};
+
+function flipBilling(){
+  isYearly = !isYearly;
+  const track = document.getElementById('togTrack');
+  track.classList.toggle('yearly', isYearly);
+  document.getElementById('lbl-m').classList.toggle('on', !isYearly);
+  document.getElementById('lbl-m').classList.toggle('off', isYearly);
+  document.getElementById('lbl-y').classList.toggle('on', isYearly);
+  document.getElementById('lbl-y').classList.toggle('off', !isYearly);
+  document.getElementById('saveChip').classList.toggle('dim', !isYearly);
+  updatePrices();
+}
+
+function updatePrices(){
+  const p = PLANS;
+  // Animate number change
+  ['basic','pro','prem'].forEach(key => {
+    const amtEl  = document.getElementById(key + '-amt');
+    const decEl  = document.getElementById(key + '-dec');
+    const perEl  = document.getElementById(key + '-period');
+    const bilEl  = document.getElementById(key + '-billed');
+    const d = p[key];
+
+    amtEl.style.transform  = 'scale(.85)';
+    amtEl.style.opacity    = '0';
+    decEl.style.opacity    = '0';
+    setTimeout(() => {
+      amtEl.textContent = isYearly ? d.yw : d.mw;
+      decEl.textContent = isYearly ? d.yd : d.md;
+      perEl.textContent = isYearly ? 'per month, billed yearly' : 'per month';
+      bilEl.textContent = isYearly ? d.yn : d.mn;
+      amtEl.style.transform = 'scale(1)';
+      amtEl.style.opacity   = '1';
+      decEl.style.opacity   = '1';
+    }, 180);
+  });
+}
+
+// Apply transition to price elements
+['basic','pro','prem'].forEach(key => {
+  const el = document.getElementById(key + '-amt');
+  el.style.transition = 'transform .3s cubic-bezier(.34,1.2,.64,1), opacity .3s';
+  const dec = document.getElementById(key + '-dec');
+  dec.style.transition = 'opacity .3s';
+});
+
+/* ── FAQ ── */
+function toggleFaq(item){
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+/* ── Scroll reveal ── */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* ── Keyboard ESC / Enter support ── */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+});
+</script>
+</body>
+</html>

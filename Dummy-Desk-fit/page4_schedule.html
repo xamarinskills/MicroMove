@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Schedule & Notifications</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07080D;
+  --surface: #0F1118;
+  --card: #13161F;
+  --card2: #181C27;
+  --border: rgba(255,255,255,0.07);
+  --border-lit: rgba(255,255,255,0.12);
+  --accent: #C8F135;
+  --accent2: #35F1C8;
+  --accent3: #F1358C;
+  --accent4: #F1A935;
+  --accent5: #8C35F1;
+  --text: #F0F2F8;
+  --muted: #6B7280;
+  --sidebar-w: 240px;
+  --fd: 'Syne', sans-serif;
+  --fb: 'DM Sans', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;display:flex;overflow-x:hidden;cursor:none;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:.4;}
+
+/* ── Cursor ── */
+.cursor{position:fixed;width:10px;height:10px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:exclusion;transition:transform .15s;}
+.cursor-ring{position:fixed;width:34px;height:34px;border:1.5px solid rgba(200,241,53,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s;}
+.cursor-ring.hov{width:54px;height:54px;border-color:rgba(200,241,53,.65);}
+
+/* ── Sidebar ── */
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 16px;position:fixed;left:0;top:0;bottom:0;z-index:50;}
+.sb-logo{font-family:var(--fd);font-weight:800;font-size:1.3rem;letter-spacing:-.03em;padding:0 8px 24px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.sb-logo span{color:var(--accent);}
+.sb-sec{font-size:.65rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 8px;margin-bottom:8px;}
+.sb-nav{list-style:none;margin-bottom:24px;}
+.sb-nav li{margin-bottom:2px;}
+.sb-nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;text-decoration:none;font-size:.84rem;color:var(--muted);cursor:none;transition:background .2s,color .2s;position:relative;}
+.sb-nav a:hover,.sb-nav a.active{background:rgba(200,241,53,.07);color:var(--text);}
+.sb-nav a.active{color:var(--accent);font-weight:500;}
+.sb-nav a.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2.5px;background:var(--accent);border-radius:0 2px 2px 0;}
+.nav-icon{font-size:1rem;width:20px;text-align:center;}
+.sb-bottom{margin-top:auto;}
+.sb-user{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:none;}
+.sb-avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#07080D;flex-shrink:0;}
+.sb-uname{font-size:.82rem;font-weight:500;}
+.sb-uplan{font-size:.7rem;color:var(--accent);}
+
+/* ── Main ── */
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── Topbar ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--border);background:rgba(7,8,13,.7);backdrop-filter:blur(20px);position:sticky;top:0;z-index:40;}
+.tb-left h1{font-family:var(--fd);font-size:1.2rem;font-weight:700;letter-spacing:-.02em;}
+.tb-left p{font-size:.78rem;color:var(--muted);margin-top:2px;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.tb-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 18px;border-radius:100px;font-family:var(--fb);font-size:.82rem;cursor:none;transition:border-color .2s,background .2s;display:flex;align-items:center;gap:7px;}
+.tb-btn:hover{border-color:rgba(200,241,53,.25);background:rgba(200,241,53,.04);}
+.tb-btn.primary{background:var(--accent);color:#07080D;border-color:var(--accent);font-weight:600;}
+.tb-btn.primary:hover{box-shadow:0 0 28px rgba(200,241,53,.3);transform:translateY(-1px);}
+.tb-btn.danger{background:rgba(241,53,140,.08);border-color:rgba(241,53,140,.2);color:var(--accent3);}
+.tb-btn.danger:hover{background:rgba(241,53,140,.14);}
+
+/* ── Save bar (sticky bottom) ── */
+.save-bar{position:fixed;bottom:0;left:var(--sidebar-w);right:0;background:rgba(7,8,13,.85);backdrop-filter:blur(24px);border-top:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;z-index:45;transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.2,.64,1);}
+.save-bar.visible{transform:translateY(0);}
+.save-bar-info{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.save-bar-dot{width:7px;height:7px;border-radius:50%;background:var(--accent4);animation:savePulse 1.5s ease-in-out infinite;}
+@keyframes savePulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+.save-bar-actions{display:flex;gap:10px;}
+
+/* ── Content ── */
+.content{padding:28px 32px 100px;display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;}
+
+/* ── Section card ── */
+.scard{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;animation:fadeUp .5s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.scard-head{padding:20px 24px 0;display:flex;align-items:flex-start;justify-content:space-between;}
+.scard-title{font-family:var(--fd);font-weight:700;font-size:.98rem;display:flex;align-items:center;gap:8px;}
+.scard-icon{font-size:1.1rem;}
+.scard-sub{font-size:.74rem;color:var(--muted);margin-top:3px;font-weight:300;}
+.scard-body{padding:20px 24px 24px;}
+.scard-divider{height:1px;background:var(--border);margin:0 24px;}
+
+/* ── Toggle switch ── */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.toggle-wrap:last-child{border-bottom:none;padding-bottom:0;}
+.toggle-wrap:first-child{padding-top:0;}
+.toggle-left{display:flex;flex-direction:column;gap:2px;}
+.toggle-label{font-size:.85rem;font-weight:400;}
+.toggle-desc{font-size:.73rem;color:var(--muted);font-weight:300;}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;cursor:none;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:100px;transition:background .25s,border-color .25s;}
+.toggle-slider::after{content:'';position:absolute;width:18px;height:18px;left:2px;top:2px;background:var(--muted);border-radius:50%;transition:transform .25s cubic-bezier(.34,1.4,.64,1),background .25s;}
+.toggle input:checked + .toggle-slider{background:rgba(200,241,53,.15);border-color:rgba(200,241,53,.4);}
+.toggle input:checked + .toggle-slider::after{transform:translateX(20px);background:var(--accent);}
+
+/* ── Pill select row ── */
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{padding:7px 16px;border-radius:100px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);font-size:.78rem;cursor:none;transition:all .2s;white-space:nowrap;}
+.pill:hover{border-color:var(--border-lit);color:var(--text);}
+.pill.active{background:rgba(200,241,53,.1);border-color:rgba(200,241,53,.35);color:var(--accent);font-weight:500;}
+
+/* ── Slider ── */
+.slider-wrap{margin-top:6px;}
+.slider-labels{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-bottom:8px;}
+.slider-val{font-family:var(--fd);font-size:1.8rem;font-weight:800;letter-spacing:-.05em;color:var(--accent);line-height:1;margin-bottom:4px;}
+.slider-unit{font-size:.78rem;color:var(--muted);font-weight:300;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:100px;background:rgba(255,255,255,.07);outline:none;cursor:none;margin:12px 0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:none;box-shadow:0 0 0 3px rgba(200,241,53,.15),0 2px 8px rgba(0,0,0,.4);transition:box-shadow .2s,transform .2s;}
+input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 0 0 6px rgba(200,241,53,.2);transform:scale(1.15);}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) var(--pct,50%),rgba(255,255,255,.07) var(--pct,50%));border-radius:100px;height:4px;}
+
+/* ── Days of week ── */
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.day-btn{aspect-ratio:1;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);font-size:.72rem;font-weight:500;cursor:none;transition:all .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.day-btn:hover{border-color:var(--border-lit);color:var(--text);}
+.day-btn.active{background:rgba(200,241,53,.1);border-color:rgba(200,241,53,.35);color:var(--accent);}
+.day-btn .day-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .2s;}
+.day-btn.active .day-dot{opacity:1;}
+
+/* ── Time range picker ── */
+.time-range{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;}
+.time-field{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;cursor:none;transition:border-color .2s;}
+.time-field:focus-within{border-color:rgba(200,241,53,.3);}
+.time-field label{font-size:.67rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:4px;}
+.time-field input[type=time]{background:none;border:none;color:var(--text);font-family:var(--fd);font-size:1.3rem;font-weight:700;letter-spacing:-.03em;outline:none;cursor:none;width:100%;}
+.time-field input[type=time]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.3;cursor:pointer;}
+
+/* ── Visual timeline ── */
+.timeline-wrap{margin-top:4px;position:relative;}
+.timeline-bar{height:36px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;position:relative;overflow:hidden;margin-bottom:8px;}
+.timeline-work-zone{position:absolute;top:0;bottom:0;background:rgba(200,241,53,.08);border-left:2px solid rgba(200,241,53,.3);border-right:2px solid rgba(200,241,53,.3);}
+.timeline-break-dot{position:absolute;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(200,241,53,.5);}
+.timeline-break-dot.dnd{background:rgba(241,169,53,.7);box-shadow:0 0 8px rgba(241,169,53,.4);}
+.timeline-hour-labels{display:flex;justify-content:space-between;font-size:.62rem;color:var(--muted);padding:0 2px;}
+.timeline-legend{display:flex;gap:16px;margin-top:10px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--muted);}
+.legend-dot{width:8px;height:8px;border-radius:50%;}
+
+/* ── Notif type cards ── */
+.notif-grid{display:grid;gap:10px;}
+.notif-card{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:none;transition:border-color .3s;}
+.notif-card.enabled{border-color:rgba(200,241,53,.15);}
+.notif-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;transition:background .2s;}
+.ni-green{background:rgba(200,241,53,.1);}
+.ni-teal{background:rgba(53,241,200,.1);}
+.ni-orange{background:rgba(241,169,53,.1);}
+.ni-blue{background:rgba(53,140,241,.1);}
+.ni-pink{background:rgba(241,53,140,.1);}
+.notif-body{flex:1;}
+.notif-name{font-size:.85rem;font-weight:500;margin-bottom:2px;}
+.notif-freq{font-size:.72rem;color:var(--muted);}
+.notif-freq-edit{font-size:.7rem;color:var(--accent);cursor:none;margin-left:4px;opacity:0;transition:opacity .2s;}
+.notif-card:hover .notif-freq-edit{opacity:1;}
+
+/* ── Integration tiles ── */
+.integration-list{display:grid;gap:10px;}
+.integ-card{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:none;transition:border-color .3s;}
+.integ-card.connected{border-color:rgba(53,241,200,.2);}
+.integ-logo{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.integ-body{flex:1;}
+.integ-name{font-size:.85rem;font-weight:500;}
+.integ-status{font-size:.72rem;margin-top:2px;}
+.integ-status.on{color:var(--accent2);}
+.integ-status.off{color:var(--muted);}
+.conn-btn{padding:6px 14px;border-radius:100px;font-family:var(--fb);font-size:.72rem;cursor:none;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .2s;}
+.conn-btn.on{background:rgba(53,241,200,.08);border-color:rgba(53,241,200,.25);color:var(--accent2);}
+.conn-btn:hover{border-color:var(--border-lit);color:var(--text);}
+
+/* ── Sound row ── */
+.sound-row{display:flex;align-items:center;gap:10px;margin-top:6px;}
+.sound-pill{padding:6px 14px;border-radius:100px;border:1px solid var(--border);background:rgba(255,255,255,.03);font-size:.75rem;color:var(--muted);cursor:none;transition:all .2s;}
+.sound-pill.active{background:rgba(200,241,53,.08);border-color:rgba(200,241,53,.25);color:var(--accent);}
+.vol-slider-wrap{flex:1;display:flex;align-items:center;gap:8px;}
+.vol-icon{font-size:.9rem;color:var(--muted);}
+
+/* ── Right column — Live Preview ── */
+.preview-card{background:var(--card);border:1px solid var(--border);border-radius:20px;position:sticky;top:88px;animation:fadeUp .5s ease .1s both;}
+.preview-head{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.preview-title{font-family:var(--fd);font-weight:700;font-size:.95rem;}
+.preview-badge{font-size:.67rem;padding:3px 10px;border-radius:100px;background:rgba(200,241,53,.1);border:1px solid rgba(200,241,53,.25);color:var(--accent);}
+.preview-body{padding:20px 22px;}
+.preview-date{font-size:.72rem;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.preview-date-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:savePulse 2s ease-in-out infinite;}
+
+/* ── Schedule timeline vertical ── */
+.sched-list{display:flex;flex-direction:column;gap:0;position:relative;}
+.sched-list::before{content:'';position:absolute;left:15px;top:8px;bottom:8px;width:1px;background:var(--border);}
+.sched-item{display:flex;align-items:flex-start;gap:12px;padding:8px 0;cursor:none;}
+.sched-dot-wrap{position:relative;z-index:1;flex-shrink:0;width:30px;display:flex;justify-content:center;}
+.sdot{width:12px;height:12px;border-radius:50%;margin-top:3px;flex-shrink:0;}
+.sdot.ex{background:var(--accent);box-shadow:0 0 6px rgba(200,241,53,.4);}
+.sdot.pos{background:var(--accent2);}
+.sdot.hyd{background:var(--accent5);}
+.sdot.eye{background:var(--accent6);}
+.sdot.eod{background:var(--accent4);}
+.sdot.dnd{background:rgba(255,255,255,.15);border:1px solid var(--border);}
+.sched-body{flex:1;}
+.sched-time{font-family:var(--fd);font-size:.72rem;font-weight:600;color:var(--muted);margin-bottom:1px;}
+.sched-name{font-size:.8rem;font-weight:500;}
+.sched-type{font-size:.67rem;color:var(--muted);margin-top:1px;}
+.sched-item.dnd-item .sched-name{color:var(--muted);}
+.sched-snooze{font-size:.65rem;color:var(--accent4);margin-top:2px;}
+
+.preview-summary{background:rgba(200,241,53,.04);border:1px solid rgba(200,241,53,.12);border-radius:12px;padding:12px 14px;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ps-item{}
+.ps-val{font-family:var(--fd);font-size:1.1rem;font-weight:700;letter-spacing:-.04em;color:var(--accent);}
+.ps-label{font-size:.67rem;color:var(--muted);margin-top:1px;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card2);border:1px solid rgba(200,241,53,.25);border-radius:100px;padding:10px 20px;font-size:.82rem;display:flex;align-items:center;gap:8px;z-index:500;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast-icon{color:var(--accent);}
+
+/* ── Snooze selector ── */
+.snooze-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.snooze-chip{padding:6px 14px;border-radius:100px;border:1px solid var(--border);background:rgba(255,255,255,.03);font-size:.75rem;color:var(--muted);cursor:none;transition:all .2s;}
+.snooze-chip.active{background:rgba(241,169,53,.08);border-color:rgba(241,169,53,.3);color:var(--accent4);}
+
+/* ── Section spacing ── */
+.left-col{display:flex;flex-direction:column;gap:20px;}
+.row-label{font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.row-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.05);}
+
+@media(max-width:1100px){.content{grid-template-columns:1fr;}.preview-card{position:static;}}
+@media(max-width:768px){:root{--sidebar-w:0px;}.sidebar{display:none;}.content{padding:16px 16px 80px;}.save-bar{left:0;}}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sb-logo">Micro<span>Move</span></div>
+  <div class="sb-sec">Main</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="nav-icon">📊</span> Dashboard</a></li>
+    <li><a href="#"><span class="nav-icon">🏃</span> Exercises</a></li>
+    <li><a href="#" class="active"><span class="nav-icon">📅</span> Schedule</a></li>
+    <li><a href="#"><span class="nav-icon">📈</span> Progress</a></li>
+  </ul>
+  <div class="sb-sec">Wellness</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="nav-icon">😣</span> Pain Tracker</a></li>
+    <li><a href="#"><span class="nav-icon">🏅</span> Badges</a></li>
+    <li><a href="#"><span class="nav-icon">👥</span> Team</a></li>
+  </ul>
+  <div class="sb-sec">Account</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="nav-icon">⚙️</span> Settings</a></li>
+    <li><a href="#"><span class="nav-icon">💎</span> Upgrade</a></li>
+  </ul>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar">AK</div>
+      <div><div class="sb-uname">Alex Kim</div><div class="sb-uplan">Pro Plan ✦</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="tb-left">
+      <h1>Schedule & Notifications</h1>
+      <p>Control exactly when, how, and how often MicroMove reminds you</p>
+    </div>
+    <div class="tb-right">
+      <button class="tb-btn danger" onclick="resetAll()">↺ Reset Defaults</button>
+      <button class="tb-btn primary" onclick="saveSettings()">✓ Save Schedule</button>
+    </div>
+  </div>
+
+  <!-- Content grid -->
+  <div class="content">
+
+    <!-- ── LEFT COLUMN ── -->
+    <div class="left-col">
+
+      <!-- 1. WORK HOURS -->
+      <div class="scard" style="animation-delay:.05s">
+        <div class="scard-head">
+          <div>
+            <div class="scard-title"><span class="scard-icon">🕐</span> Work Hours</div>
+            <div class="scard-sub">Notifications only fire within this window</div>
+          </div>
+        </div>
+        <div class="scard-body">
+          <div class="row-label">Active days</div>
+          <div class="days-grid" id="daysGrid">
+            <button class="day-btn active" data-day="Mon" onclick="toggleDay(this)">Mon<div class="day-dot"></div></button>
+            <button class="day-btn active" data-day="Tue" onclick="toggleDay(this)">Tue<div class="day-dot"></div></button>
+            <button class="day-btn active" data-day="Wed" onclick="toggleDay(this)">Wed<div class="day-dot"></div></button>
+            <button class="day-btn active" data-day="Thu" onclick="toggleDay(this)">Thu<div class="day-dot"></div></button>
+            <button class="day-btn active" data-day="Fri" onclick="toggleDay(this)">Fri<div class="day-dot"></div></button>
+            <button class="day-btn" data-day="Sat" onclick="toggleDay(this)">Sat<div class="day-dot"></div></button>
+            <button class="day-btn" data-day="Sun" onclick="toggleDay(this)">Sun<div class="day-dot"></div></button>
+          </div>
+
+          <div class="row-label" style="margin-top:20px;">Start & end time</div>
+          <div class="time-range">
+            <div class="time-field">
+              <label>Work Starts</label>
+              <input type="time" id="startTime" value="09:00" oninput="markDirty();buildPreview()">
+            </div>
+            <div class="time-field">
+              <label>Work Ends</label>
+              <input type="time" id="endTime" value="18:00" oninput="markDirty();buildPreview()">
+            </div>
+          </div>
+
+          <div class="row-label" style="margin-top:20px;">Visual timeline — today</div>
+          <div class="timeline-wrap">
+            <div class="timeline-bar" id="timelineBar">
+              <div class="timeline-work-zone" id="workZone"></div>
+              <!-- break dots injected by JS -->
+            </div>
+            <div class="timeline-hour-labels" id="hourLabels"></div>
+            <div class="timeline-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent);"></div> Break</div>
+              <div class="legend-item"><div class="legend-dot" style="background:rgba(241,169,53,.7);"></div> Skipped (DND)</div>
+              <div class="legend-item"><div class="legend-dot" style="background:rgba(200,241,53,.15);border:1px solid rgba(200,241,53,.3);"></div> Work window</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. BREAK INTERVAL -->
+      <div class="scard" style="animation-delay:.1s">
+        <div class="scard-head">
+          <div>
+            <div class="scard-title"><span class="scard-icon">⏱️</span> Break Interval</div>
+            <div class="scard-sub">How often MicroMove nudges you to move</div>
+          </div>
+        </div>
+        <div class="scard-body">
+          <div class="slider-val" id="intervalVal">45 <span class="slider-unit">minutes</span></div>
+          <div class="slider-wrap">
+            <div class="slider-labels"><span>20 min</span><span>90 min</span></div>
+            <input type="range" id="intervalSlider" min="20" max="90" value="45" oninput="updateSlider('intervalSlider','intervalVal',this.value,'minutes');markDirty();buildPreview()">
+          </div>
+
+          <div class="row-label" style="margin-top:20px;">Quick presets</div>
+          <div class="pill-row" id="intervalPresets">
+            <button class="pill" onclick="setInterval(20)">Every 20 min<br><small style="font-size:.62rem;color:var(--muted);">Intense protection</small></button>
+            <button class="pill" onclick="setInterval(30)">Every 30 min<br><small style="font-size:.62rem;color:var(--muted);">Recommended</small></button>
+            <button class="pill active" onclick="setInterval(45)">Every 45 min<br><small style="font-size:.62rem;color:var(--muted);">Default</small></button>
+            <button class="pill" onclick="setInterval(60)">Every 60 min<br><small style="font-size:.62rem;color:var(--muted);">Light mode</small></button>
+            <button class="pill" onclick="setInterval(90)">Every 90 min<br><small style="font-size:.62rem;color:var(--muted);">Minimal</small></button>
+          </div>
+
+          <div class="row-label" style="margin-top:20px;">Snooze options</div>
+          <div class="toggle-wrap">
+            <div class="toggle-left">
+              <div class="toggle-label">Allow snoozing</div>
+              <div class="toggle-desc">Let yourself delay a break when in the middle of a thought</div>
+            </div>
+            <label class="toggle"><input type="checkbox" checked onchange="markDirty()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="snooze-row" id="snoozeRow">
+            <span style="font-size:.72rem;color:var(--muted);">Snooze by:</span>
+            <button class="snooze-chip active" onclick="setSnooze(this,5)">5 min</button>
+            <button class="snooze-chip" onclick="setSnooze(this,10)">10 min</button>
+            <button class="snooze-chip" onclick="setSnooze(this,15)">15 min</button>
+          </div>
+          <div class="toggle-wrap" style="margin-top:6px;">
+            <div class="toggle-left">
+              <div class="toggle-label">Max snoozes per break</div>
+              <div class="toggle-desc">After 2 snoozes, the break fires anyway</div>
+            </div>
+            <div class="pill-row">
+              <button class="pill" onclick="setPillExclusive(this,'snoozeMax')" data-group="snoozeMax">1×</button>
+              <button class="pill active" onclick="setPillExclusive(this,'snoozeMax')" data-group="snoozeMax">2×</button>
+              <button class="pill" onclick="setPillExclusive(this,'snoozeMax')" data-group="snoozeMax">3×</button>
+              <button class="pill" onclick="setPillExclusive(this,'snoozeMax')" data-group="snoozeMax">∞</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. NOTIFICATION TYPES -->
+      <div class="scard" style="animation-delay:.15s">
+        <div class="scard-head">
+          <div>
+            <div class="scard-title"><span class="scard-icon">🔔</span> Notification Types</div>
+            <div class="scard-sub">Choose which reminders fire and how often</div>
+          </div>
+        </div>
+        <div class="scard-body">
+          <div class="notif-grid" id="notifGrid">
+
+            <div class="notif-card enabled" id="notif-ex">
+              <div class="notif-icon ni-green">🏃</div>
+              <div class="notif-body">
+                <div class="notif-name">Exercise Break</div>
+                <div class="notif-freq">Every <strong id="notifExFreq">45</strong> min<span class="notif-freq-edit">· edit ↑</span></div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked onchange="toggleNotif('ex',this);markDirty()"><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-card enabled" id="notif-pos">
+              <div class="notif-icon ni-teal">🪑</div>
+              <div class="notif-body">
+                <div class="notif-name">Posture Check</div>
+                <div class="notif-freq">2× per day (morning & afternoon)</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked onchange="toggleNotif('pos',this);markDirty()"><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-card enabled" id="notif-hyd">
+              <div class="notif-icon ni-blue">💧</div>
+              <div class="notif-body">
+                <div class="notif-name">Hydration Reminder</div>
+                <div class="notif-freq" id="notifHydFreq">Every 90 min</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked onchange="toggleNotif('hyd',this);markDirty()"><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-card enabled" id="notif-eye">
+              <div class="notif-icon ni-blue">👁️</div>
+              <div class="notif-body">
+                <div class="notif-name">Eye Break (20-20-20)</div>
+                <div class="notif-freq">Every 30 min · 20 sec look-away</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked onchange="toggleNotif('eye',this);markDirty()"><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-card enabled" id="notif-eod">
+              <div class="notif-icon ni-orange">📊</div>
+              <div class="notif-body">
+                <div class="notif-name">End-of-Day Summary</div>
+                <div class="notif-freq">Daily at <strong id="eodTime">6:00 PM</strong> · streaks + stats</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked onchange="toggleNotif('eod',this);markDirty()"><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-card" id="notif-morn">
+              <div class="notif-icon ni-green">☀️</div>
+              <div class="notif-body">
+                <div class="notif-name">Morning Warm-Up Prompt</div>
+                <div class="notif-freq">Daily at work start · 3-min sequence</div>
+              </div>
+              <label class="toggle"><input type="checkbox" onchange="toggleNotif('morn',this);markDirty()"><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-card" id="notif-hrv">
+              <div class="notif-icon ni-pink">❤️</div>
+              <div class="notif-body">
+                <div class="notif-name">Weekly Pain Check-In</div>
+                <div class="notif-freq">Every Friday 4 PM · 30-second survey</div>
+              </div>
+              <label class="toggle"><input type="checkbox" onchange="toggleNotif('hrv',this);markDirty()"><span class="toggle-slider"></span></label>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. DO NOT DISTURB -->
+      <div class="scard" style="animation-delay:.2s">
+        <div class="scard-head">
+          <div>
+            <div class="scard-title"><span class="scard-icon">🔕</span> Do Not Disturb</div>
+            <div class="scard-sub">Auto-pause breaks when you're busy</div>
+          </div>
+        </div>
+        <div class="scard-body">
+          <div class="toggle-wrap">
+            <div class="toggle-left">
+              <div class="toggle-label">Pause during calendar meetings</div>
+              <div class="toggle-desc">Syncs with Google Calendar / Outlook to detect busy blocks</div>
+            </div>
+            <label class="toggle"><input type="checkbox" checked onchange="markDirty();buildPreview()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-wrap">
+            <div class="toggle-left">
+              <div class="toggle-label">Detect active typing</div>
+              <div class="toggle-desc">Delay notification if keyboard activity detected in last 2 min</div>
+            </div>
+            <label class="toggle"><input type="checkbox" checked onchange="markDirty()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-wrap">
+            <div class="toggle-left">
+              <div class="toggle-label">Focus mode integration</div>
+              <div class="toggle-desc">Pause when macOS / Windows Focus Mode is active</div>
+            </div>
+            <label class="toggle"><input type="checkbox" onchange="markDirty()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-wrap">
+            <div class="toggle-left">
+              <div class="toggle-label">Manual DND block</div>
+              <div class="toggle-desc">Silence all notifications for a set period</div>
+            </div>
+            <label class="toggle"><input type="checkbox" onchange="markDirty()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="row-label" style="margin-top:16px;">Manual DND duration</div>
+          <div class="pill-row">
+            <button class="pill active" onclick="setPillExclusive(this,'dnd')" data-group="dnd">30 min</button>
+            <button class="pill" onclick="setPillExclusive(this,'dnd')" data-group="dnd">1 hour</button>
+            <button class="pill" onclick="setPillExclusive(this,'dnd')" data-group="dnd">2 hours</button>
+            <button class="pill" onclick="setPillExclusive(this,'dnd')" data-group="dnd">Until end of day</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. DISPLAY & SOUND -->
+      <div class="scard" style="animation-delay:.25s">
+        <div class="scard-head">
+          <div>
+            <div class="scard-title"><span class="scard-icon">🔊</span> Display & Sound</div>
+            <div class="scard-sub">How reminders appear and sound</div>
+          </div>
+        </div>
+        <div class="scard-body">
+          <div class="row-label">Notification style</div>
+          <div class="pill-row">
+            <button class="pill active" onclick="setPillExclusive(this,'notifStyle')" data-group="notifStyle">🪟 Floating widget</button>
+            <button class="pill" onclick="setPillExclusive(this,'notifStyle')" data-group="notifStyle">🔔 System popup</button>
+            <button class="pill" onclick="setPillExclusive(this,'notifStyle')" data-group="notifStyle">🎞️ Picture-in-Picture</button>
+            <button class="pill" onclick="setPillExclusive(this,'notifStyle')" data-group="notifStyle">📺 Full overlay</button>
+          </div>
+
+          <div class="row-label" style="margin-top:18px;">Sound</div>
+          <div class="sound-row">
+            <button class="sound-pill active" onclick="setSoundMode('on',this)">🔊 On</button>
+            <button class="sound-pill" onclick="setSoundMode('vibrate',this)">📳 Vibrate only</button>
+            <button class="sound-pill" onclick="setSoundMode('silent',this)">🔇 Silent</button>
+          </div>
+          <div class="vol-slider-wrap" style="margin-top:12px;">
+            <span class="vol-icon">🔈</span>
+            <input type="range" id="volSlider" min="0" max="100" value="60" oninput="updateVolSlider();markDirty()">
+            <span class="vol-icon">🔊</span>
+          </div>
+
+          <div class="row-label" style="margin-top:18px;">Sound theme</div>
+          <div class="pill-row">
+            <button class="pill active" onclick="setPillExclusive(this,'sound')" data-group="sound">🎵 Soft chime</button>
+            <button class="pill" onclick="setPillExclusive(this,'sound')" data-group="sound">🌊 Nature</button>
+            <button class="pill" onclick="setPillExclusive(this,'sound')" data-group="sound">⚡ Sharp ping</button>
+            <button class="pill" onclick="setPillExclusive(this,'sound')" data-group="sound">🎹 Minimal</button>
+          </div>
+
+          <div class="row-label" style="margin-top:18px;">Options</div>
+          <div class="toggle-wrap">
+            <div class="toggle-left">
+              <div class="toggle-label">Voice coaching</div>
+              <div class="toggle-desc">"Inhale... hold... exhale" — read exercise steps aloud</div>
+            </div>
+            <label class="toggle"><input type="checkbox" onchange="markDirty()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-wrap">
+            <div class="toggle-left">
+              <div class="toggle-label">Screen dimming (20-20-20 rule)</div>
+              <div class="toggle-desc">Gently blur screen for 20 sec to enforce eye breaks</div>
+            </div>
+            <label class="toggle"><input type="checkbox" onchange="markDirty()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-wrap">
+            <div class="toggle-left">
+              <div class="toggle-label">Show exercise preview in notification</div>
+              <div class="toggle-desc">Display animated GIF thumbnail in the reminder popup</div>
+            </div>
+            <label class="toggle"><input type="checkbox" checked onchange="markDirty()"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. INTEGRATIONS -->
+      <div class="scard" style="animation-delay:.3s">
+        <div class="scard-head">
+          <div>
+            <div class="scard-title"><span class="scard-icon">🔗</span> Integrations</div>
+            <div class="scard-sub">Connect apps to make MicroMove context-aware</div>
+          </div>
+        </div>
+        <div class="scard-body">
+          <div class="integration-list">
+            <div class="integ-card connected">
+              <div class="integ-logo">📅</div>
+              <div class="integ-body">
+                <div class="integ-name">Google Calendar</div>
+                <div class="integ-status on">✓ Connected · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="07666b627f47606a666e6b2964686a">[email&#160;protected]</a></div>
+              </div>
+              <button class="conn-btn on" onclick="toggleInteg(this)">Disconnect</button>
+            </div>
+            <div class="integ-card">
+              <div class="integ-logo">📘</div>
+              <div class="integ-body">
+                <div class="integ-name">Microsoft Outlook</div>
+                <div class="integ-status off">Not connected</div>
+              </div>
+              <button class="conn-btn" onclick="toggleInteg(this)">Connect</button>
+            </div>
+            <div class="integ-card connected">
+              <div class="integ-logo">💬</div>
+              <div class="integ-body">
+                <div class="integ-name">Slack</div>
+                <div class="integ-status on">✓ Connected · Sets status during breaks</div>
+              </div>
+              <button class="conn-btn on" onclick="toggleInteg(this)">Disconnect</button>
+            </div>
+            <div class="integ-card">
+              <div class="integ-logo">⌚</div>
+              <div class="integ-body">
+                <div class="integ-name">Apple Watch / WearOS</div>
+                <div class="integ-status off">Not connected · Haptic reminders</div>
+              </div>
+              <button class="conn-btn" onclick="toggleInteg(this)">Connect</button>
+            </div>
+            <div class="integ-card">
+              <div class="integ-logo">🍎</div>
+              <div class="integ-body">
+                <div class="integ-name">Apple Health / Google Fit</div>
+                <div class="integ-status off">Not connected · Skip breaks after walking</div>
+              </div>
+              <button class="conn-btn" onclick="toggleInteg(this)">Connect</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end left-col -->
+
+    <!-- ── RIGHT COLUMN — LIVE PREVIEW ── -->
+    <div class="preview-card">
+      <div class="preview-head">
+        <div class="preview-title">📋 Today's Schedule Preview</div>
+        <div class="preview-badge" id="previewBadge">12 reminders</div>
+      </div>
+      <div class="preview-body">
+        <div class="preview-date">
+          <div class="preview-date-dot"></div>
+          <span id="previewDateStr">Friday, March 28 · Live preview</span>
+        </div>
+        <div class="sched-list" id="schedList"></div>
+        <div class="preview-summary" id="previewSummary"></div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</main>
+
+<!-- ── SAVE BAR ── -->
+<div class="save-bar" id="saveBar">
+  <div class="save-bar-info">
+    <div class="save-bar-dot"></div>
+    Unsaved changes
+  </div>
+  <div class="save-bar-actions">
+    <button class="tb-btn" onclick="discardChanges()">Discard</button>
+    <button class="tb-btn primary" onclick="saveSettings()">✓ Save Changes</button>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toastMsg">Schedule saved successfully!</span>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+/* ─── State ─────────────────────────────── */
+let isDirty = false;
+const state = {
+  startHour: 9, endHour: 18,
+  intervalMin: 45,
+  notifs: { ex: true, pos: true, hyd: true, eye: true, eod: true, morn: false, hrv: false }
+};
+
+/* ─── Cursor ────────────────────────────── */
+const cur = document.getElementById('cursor'), ringEl = document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ringEl.style.left=rx+'px';ringEl.style.top=ry+'px';requestAnimationFrame(a);})();
+document.querySelectorAll('button,a,label.toggle,input[type=range],input[type=time],.notif-card,.integ-card,.day-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ringEl.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>ringEl.classList.remove('hov'));
+});
+
+/* ─── Dirty flag ────────────────────────── */
+function markDirty(){
+  isDirty = true;
+  document.getElementById('saveBar').classList.add('visible');
+}
+function discardChanges(){
+  isDirty = false;
+  document.getElementById('saveBar').classList.remove('visible');
+  showToast('Changes discarded');
+}
+
+/* ─── Save ──────────────────────────────── */
+function saveSettings(){
+  isDirty = false;
+  document.getElementById('saveBar').classList.remove('visible');
+  showToast('Schedule saved! 🎉 Changes take effect immediately.');
+}
+function resetAll(){
+  showToast('Reset to default settings');
+  markDirty();
+}
+
+/* ─── Toast ─────────────────────────────── */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+/* ─── Days toggle ───────────────────────── */
+function toggleDay(btn){
+  btn.classList.toggle('active');
+  markDirty(); buildPreview();
+}
+
+/* ─── Slider ────────────────────────────── */
+function updateSlider(sliderId, valId, val, unit){
+  const pct = ((val - document.getElementById(sliderId).min) / (document.getElementById(sliderId).max - document.getElementById(sliderId).min)) * 100;
+  document.getElementById(sliderId).style.setProperty('--pct', pct+'%');
+  document.getElementById(valId).innerHTML = val + ' <span class="slider-unit">' + unit + '</span>';
+}
+function updateVolSlider(){
+  const s = document.getElementById('volSlider');
+  const pct = ((s.value - s.min) / (s.max - s.min)) * 100;
+  s.style.setProperty('--pct', pct+'%');
+}
+
+/* ─── Interval presets ──────────────────── */
+function setInterval(min){
+  document.getElementById('intervalSlider').value = min;
+  updateSlider('intervalSlider','intervalVal', min, 'minutes');
+  state.intervalMin = min;
+  document.querySelectorAll('#intervalPresets .pill').forEach(p=>p.classList.remove('active'));
+  // update notif freq display
+  document.getElementById('notifExFreq').textContent = min;
+  markDirty(); buildPreview();
+}
+
+/* ─── Snooze ────────────────────────────── */
+function setSnooze(btn, min){
+  document.querySelectorAll('.snooze-chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  markDirty();
+}
+
+/* ─── Pill exclusive ────────────────────── */
+function setPillExclusive(btn, group){
+  document.querySelectorAll(`.pill[data-group="${group}"]`).forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  markDirty();
+}
+
+/* ─── Notif toggles ─────────────────────── */
+function toggleNotif(key, checkbox){
+  state.notifs[key] = checkbox.checked;
+  const card = document.getElementById('notif-'+key);
+  if(checkbox.checked) card.classList.add('enabled');
+  else card.classList.remove('enabled');
+  buildPreview();
+}
+
+/* ─── Sound mode ────────────────────────── */
+function setSoundMode(mode, btn){
+  document.querySelectorAll('.sound-pill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  markDirty();
+}
+
+/* ─── Integration toggle ────────────────── */
+function toggleInteg(btn){
+  const card = btn.closest('.integ-card');
+  const statusEl = card.querySelector('.integ-status');
+  if(btn.textContent.trim()==='Connect'){
+    btn.textContent='Disconnect'; btn.classList.add('on');
+    card.classList.add('connected');
+    statusEl.classList.remove('off'); statusEl.classList.add('on');
+    statusEl.textContent = '✓ Connected';
+    showToast('Integration connected!');
+  } else {
+    btn.textContent='Connect'; btn.classList.remove('on');
+    card.classList.remove('connected');
+    statusEl.classList.add('off'); statusEl.classList.remove('on');
+    statusEl.textContent = 'Not connected';
+    showToast('Integration disconnected');
+  }
+  markDirty();
+}
+
+/* ─── Timeline builder ──────────────────── */
+function buildTimeline(){
+  const startVal = document.getElementById('startTime').value || '09:00';
+  const endVal   = document.getElementById('endTime').value   || '18:00';
+  const [sh,sm] = startVal.split(':').map(Number);
+  const [eh,em] = endVal.split(':').map(Number);
+  const startMin = sh*60+sm, endMin = eh*60+em;
+  const dayStart = 7*60, dayEnd = 20*60, span = dayEnd - dayStart;
+
+  const bar = document.getElementById('timelineBar');
+  const zone = document.getElementById('workZone');
+
+  // Work zone
+  const wLeft = ((startMin-dayStart)/span)*100;
+  const wWidth = ((endMin-startMin)/span)*100;
+  zone.style.left = wLeft+'%';
+  zone.style.width = wWidth+'%';
+
+  // Remove old dots
+  bar.querySelectorAll('.timeline-break-dot').forEach(d=>d.remove());
+
+  // Draw break dots
+  const interval = parseInt(document.getElementById('intervalSlider').value)||45;
+  // Simulate a meeting 11-12
+  const dndStart=11*60, dndEnd=12*60;
+  let t = startMin + interval;
+  while(t < endMin){
+    const pct = ((t-dayStart)/span)*100;
+    const dot = document.createElement('div');
+    dot.className = 'timeline-break-dot' + (t>=dndStart && t<=dndEnd ? ' dnd' : '');
+    dot.style.left = pct+'%';
+    bar.appendChild(dot);
+    t += interval;
+  }
+
+  // Hour labels
+  const labels = document.getElementById('hourLabels');
+  labels.innerHTML = '';
+  for(let h=7;h<=20;h+=2){
+    const pct = ((h*60-dayStart)/span)*100;
+    const lbl = document.createElement('span');
+    lbl.style.position='absolute';
+    lbl.style.left=pct+'%';
+    lbl.style.transform='translateX(-50%)';
+    lbl.textContent = h>=12 ? (h===12?'12p':`${h-12}p`) : `${h}a`;
+    labels.appendChild(lbl);
+  }
+  labels.style.position='relative';
+  labels.style.height='14px';
+}
+
+/* ─── Preview schedule ──────────────────── */
+function buildPreview(){
+  buildTimeline();
+
+  const startVal = document.getElementById('startTime').value || '09:00';
+  const endVal   = document.getElementById('endTime').value   || '18:00';
+  const [sh,sm] = startVal.split(':').map(Number);
+  const [eh,em] = endVal.split(':').map(Number);
+  const startMin = sh*60+sm, endMin = eh*60+em;
+  const interval = parseInt(document.getElementById('intervalSlider').value)||45;
+
+  const items = [];
+  // Morning posture
+  if(state.notifs.pos) items.push({type:'pos',min:startMin+5,name:'Posture Check',sub:'Is your screen at eye level?'});
+  // Morning warmup
+  if(state.notifs.morn) items.push({type:'ex',min:startMin,name:'Morning Warm-Up',sub:'3-min sequence · Neck + Back + Wrist'});
+
+  // Exercises
+  const exerciseNames = ['Chin Tucks + Shoulder Rolls','Wrist Extensor Stretch','Seated Cat-Cow','Hip Flexor Lunge','Ankle Pumps + Calf Raises','Wall Angels','Glute Squeezes','4-7-8 Deep Breathing','Seated Twist','Neck Side Stretch'];
+  const dndStart=11*60, dndEnd=12*60;
+  let ei=0, t=startMin+interval;
+  while(t<endMin){
+    const isDND = t>=dndStart && t<=dndEnd;
+    if(state.notifs.ex){
+      items.push({type: isDND?'dnd':'ex', min:t, name: isDND ? 'Skipped — Meeting detected' : exerciseNames[ei%exerciseNames.length], sub: isDND ? 'DND / Calendar block 11:00–12:00' : 'Exercise break · ~90 sec'});
+    }
+    ei++; t+=interval;
+  }
+
+  // Hydration
+  if(state.notifs.hyd){
+    let ht=startMin+90;
+    while(ht<endMin){ items.push({type:'hyd',min:ht,name:'Hydration Reminder',sub:'Drink a full glass of water 💧'}); ht+=90; }
+  }
+
+  // Eye breaks
+  if(state.notifs.eye){
+    let et=startMin+30;
+    while(et<endMin){ items.push({type:'eye',min:et,name:'Eye Break · 20-20-20',sub:'Look 20ft away for 20 seconds 👁️'}); et+=30; }
+  }
+
+  // Afternoon posture
+  if(state.notifs.pos) items.push({type:'pos',min:startMin+Math.floor((endMin-startMin)*0.6),name:'Posture Check',sub:'Feet flat? Back supported?'});
+
+  // EOD
+  if(state.notifs.eod) items.push({type:'eod',min:endMin,name:'End-of-Day Summary',sub:'Breaks completed · streak · pain score'});
+
+  // Sort
+  items.sort((a,b)=>a.min-b.min);
+
+  // De-dupe very close items
+  const filtered = [];
+  let lastMin = -99;
+  items.forEach(item=>{ if(item.min - lastMin >= 5){ filtered.push(item); lastMin = item.min; } });
+
+  // Count
+  const total = filtered.filter(i=>i.type!=='dnd').length;
+  document.getElementById('previewBadge').textContent = total + ' reminders';
+
+  // Render
+  const typeColors = {ex:'sdot ex',pos:'sdot pos',hyd:'sdot hyd',eye:'sdot eye',eod:'sdot eod',dnd:'sdot dnd'};
+  const typeLabels = {ex:'Exercise',pos:'Posture',hyd:'Hydration',eye:'Eye Break',eod:'Summary',dnd:'Skipped'};
+
+  const list = document.getElementById('schedList');
+  list.innerHTML = filtered.slice(0,14).map(item=>`
+    <div class="sched-item ${item.type==='dnd'?'dnd-item':''}">
+      <div class="sched-dot-wrap"><div class="${typeColors[item.type]||'sdot'}"></div></div>
+      <div class="sched-body">
+        <div class="sched-time">${formatTime(item.min)}</div>
+        <div class="sched-name">${item.name}</div>
+        <div class="sched-type">${typeLabels[item.type]||''} · ${item.sub}</div>
+      </div>
+    </div>
+  `).join('') + (filtered.length>14?`<div class="sched-item"><div class="sched-dot-wrap"><div class="sdot dnd"></div></div><div class="sched-body"><div class="sched-name" style="color:var(--muted)">+ ${filtered.length-14} more reminders…</div></div></div>`:'');
+
+  // Summary
+  const exCount = filtered.filter(i=>i.type==='ex').length;
+  const hydCount = filtered.filter(i=>i.type==='hyd').length;
+  const eyeCount = filtered.filter(i=>i.type==='eye').length;
+  const skipped = filtered.filter(i=>i.type==='dnd').length;
+  const workHours = ((endMin-startMin)/60).toFixed(1);
+  document.getElementById('previewSummary').innerHTML = `
+    <div class="ps-item"><div class="ps-val">${exCount}</div><div class="ps-label">Exercise breaks</div></div>
+    <div class="ps-item"><div class="ps-val">${eyeCount}</div><div class="ps-label">Eye breaks</div></div>
+    <div class="ps-item"><div class="ps-val">${hydCount}</div><div class="ps-label">Hydration pings</div></div>
+    <div class="ps-item"><div class="ps-val">${workHours}h</div><div class="ps-label">Work window</div></div>
+  `;
+}
+
+function formatTime(totalMin){
+  const h = Math.floor(totalMin/60), m = totalMin%60;
+  const ampm = h>=12?'PM':'AM';
+  const h12 = h%12||12;
+  return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+
+/* ─── Init ──────────────────────────────── */
+// Init sliders
+updateSlider('intervalSlider','intervalVal',45,'minutes');
+updateVolSlider();
+// Init date
+const now = new Date();
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months=['January','February','March','April','May','June','July','August','September','October'

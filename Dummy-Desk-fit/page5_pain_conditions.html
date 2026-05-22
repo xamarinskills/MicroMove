@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Pain Conditions</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07080D;
+  --surface: #0F1118;
+  --card: #13161F;
+  --card2: #181C27;
+  --border: rgba(255,255,255,0.07);
+  --accent: #C8F135;
+  --accent2: #35F1C8;
+  --accent3: #F1358C;
+  --accent4: #F1A935;
+  --accent5: #8C35F1;
+  --accent6: #358CF1;
+  --text: #F0F2F8;
+  --muted: #6B7280;
+  --sidebar-w: 240px;
+  --fd: 'Syne', sans-serif;
+  --fb: 'DM Sans', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;display:flex;overflow-x:hidden;cursor:none;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:.4;}
+
+/* Cursor */
+.cursor{position:fixed;width:10px;height:10px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:exclusion;}
+.cursor-ring{position:fixed;width:34px;height:34px;border:1.5px solid rgba(200,241,53,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s;}
+.cursor-ring.hov{width:56px;height:56px;border-color:rgba(200,241,53,.7);}
+
+/* Sidebar */
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 16px;position:fixed;left:0;top:0;bottom:0;z-index:50;}
+.sb-logo{font-family:var(--fd);font-weight:800;font-size:1.3rem;letter-spacing:-.03em;padding:0 8px 24px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.sb-logo span{color:var(--accent);}
+.sb-sec{font-size:.65rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 8px;margin-bottom:8px;}
+.sb-nav{list-style:none;margin-bottom:24px;}
+.sb-nav li{margin-bottom:2px;}
+.sb-nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;text-decoration:none;font-size:.84rem;color:var(--muted);cursor:none;transition:background .2s,color .2s;position:relative;}
+.sb-nav a:hover,.sb-nav a.active{background:rgba(200,241,53,.07);color:var(--text);}
+.sb-nav a.active{color:var(--accent);font-weight:500;}
+.sb-nav a.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2.5px;background:var(--accent);border-radius:0 2px 2px 0;}
+.nav-icon{font-size:1rem;width:20px;text-align:center;}
+.sb-bottom{margin-top:auto;}
+.sb-user{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:none;}
+.sb-avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#07080D;flex-shrink:0;}
+.sb-uname{font-size:.82rem;font-weight:500;}
+.sb-uplan{font-size:.7rem;color:var(--accent);}
+
+/* Main */
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;}
+
+/* Topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--border);background:rgba(7,8,13,.75);backdrop-filter:blur(20px);position:sticky;top:0;z-index:40;}
+.tb-left h1{font-family:var(--fd);font-size:1.2rem;font-weight:700;letter-spacing:-.02em;}
+.tb-left p{font-size:.78rem;color:var(--muted);margin-top:2px;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.tb-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 18px;border-radius:100px;font-family:var(--fb);font-size:.82rem;cursor:none;transition:all .2s;display:flex;align-items:center;gap:7px;}
+.tb-btn:hover{border-color:rgba(200,241,53,.25);background:rgba(200,241,53,.04);}
+.tb-btn.primary{background:var(--accent);color:#07080D;border-color:var(--accent);font-weight:600;}
+.tb-btn.primary:hover{box-shadow:0 0 28px rgba(200,241,53,.3);transform:translateY(-1px);}
+
+/* Content */
+.content{padding:28px 32px;display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start;}
+
+/* ── BODY MAP PANEL ── */
+.body-map-panel{position:sticky;top:88px;display:flex;flex-direction:column;gap:16px;animation:fadeUp .5s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+.map-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+.map-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.map-title{font-family:var(--fd);font-weight:700;font-size:.95rem;}
+.map-sub{font-size:.72rem;color:var(--muted);}
+.map-hint{font-size:.7rem;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.map-hint-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.7);}}
+
+.body-map-wrap{padding:20px;display:flex;justify-content:center;position:relative;}
+.body-svg{width:200px;height:420px;}
+
+/* SVG hotspots */
+.body-zone{cursor:none;transition:all .3s;}
+.body-zone:hover .zone-fill{opacity:.6;}
+.body-zone.selected .zone-fill{opacity:.9;}
+.zone-fill{opacity:.25;transition:opacity .3s;}
+.zone-label{font-family:var(--fd);font-size:9px;font-weight:700;fill:var(--text);pointer-events:none;text-anchor:middle;}
+.zone-count{font-family:var(--fd);font-size:8px;font-weight:600;fill:rgba(255,255,255,.5);pointer-events:none;text-anchor:middle;}
+.hotspot-ring{fill:none;stroke-width:1.5;stroke-dasharray:3,2;opacity:.5;animation:spinRing 6s linear infinite;}
+@keyframes spinRing{from{stroke-dashoffset:0;}to{stroke-dashoffset:-40;}}
+.body-zone.selected .hotspot-ring{opacity:1;}
+
+/* Region quick stats */
+.region-pills{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 20px;}
+.reg-pill{padding:5px 12px;border-radius:100px;border:1px solid var(--border);font-size:.7rem;color:var(--muted);cursor:none;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.reg-pill:hover{border-color:rgba(255,255,255,.15);color:var(--text);}
+.reg-pill.active{font-weight:500;}
+.rp-dot{width:7px;height:7px;border-radius:50%;}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px 20px;}
+.mini-stat{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.mini-val{font-family:var(--fd);font-size:1.3rem;font-weight:800;letter-spacing:-.04em;line-height:1;}
+.mini-label{font-size:.62rem;color:var(--muted);margin-top:3px;}
+
+/* ── RIGHT PANEL ── */
+.right-panel{display:flex;flex-direction:column;gap:20px;animation:fadeUp .5s ease .08s both;}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.search-wrap{position:relative;flex:1;min-width:200px;}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;}
+.search-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:100px;padding:10px 18px 10px 40px;color:var(--text);font-family:var(--fb);font-size:.83rem;outline:none;transition:border-color .2s,box-shadow .2s;cursor:text;}
+.search-input:focus{border-color:rgba(200,241,53,.3);box-shadow:0 0 0 3px rgba(200,241,53,.05);}
+.search-input::placeholder{color:var(--muted);}
+.sev-filter{display:flex;gap:6px;}
+.sev-btn{padding:8px 14px;border-radius:100px;border:1px solid var(--border);background:var(--card);font-size:.75rem;color:var(--muted);cursor:none;transition:all .2s;white-space:nowrap;}
+.sev-btn:hover{border-color:rgba(255,255,255,.15);color:var(--text);}
+.sev-btn.active-all{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:var(--text);}
+.sev-btn.active-high{background:rgba(241,53,140,.08);border-color:rgba(241,53,140,.25);color:var(--accent3);}
+.sev-btn.active-med{background:rgba(241,169,53,.08);border-color:rgba(241,169,53,.25);color:var(--accent4);}
+.sev-btn.active-low{background:rgba(200,241,53,.08);border-color:rgba(200,241,53,.25);color:var(--accent);}
+
+/* Cat tabs */
+.cat-tabs{display:flex;gap:8px;flex-wrap:wrap;}
+.cat-tab{padding:7px 16px;border-radius:100px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:.78rem;cursor:none;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.cat-tab:hover{border-color:rgba(255,255,255,.14);color:var(--text);}
+.cat-tab.active{font-weight:600;}
+.cat-tab .ct-count{font-size:.63rem;padding:1px 6px;border-radius:100px;background:rgba(0,0,0,.25);}
+.ct-all.active{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:var(--text);}
+.ct-upper.active{background:rgba(241,53,140,.08);border-color:rgba(241,53,140,.25);color:var(--accent3);}
+.ct-arm.active{background:rgba(241,169,53,.08);border-color:rgba(241,169,53,.25);color:var(--accent4);}
+.ct-back.active{background:rgba(53,140,241,.08);border-color:rgba(53,140,241,.25);color:var(--accent6);}
+.ct-hip.active{background:rgba(200,241,53,.08);border-color:rgba(200,241,53,.25);color:var(--accent);}
+.ct-eye.active{background:rgba(140,53,241,.08);border-color:rgba(140,53,241,.25);color:var(--accent5);}
+.ct-internal.active{background:rgba(53,241,200,.08);border-color:rgba(53,241,200,.25);color:var(--accent2);}
+
+/* Grid header */
+.grid-header{display:flex;align-items:center;justify-content:space-between;}
+.grid-title{font-family:var(--fd);font-weight:700;font-size:1rem;}
+.grid-count{font-size:.75rem;color:var(--muted);}
+
+/* Conditions grid */
+.cond-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.cond-card{background:var(--card);border:1px solid var(--border);border-radius:16px;cursor:none;transition:all .3s;animation:fadeUp .4s ease both;overflow:hidden;position:relative;}
+.cond-card:hover{transform:translateY(-3px);box-shadow:0 16px 48px rgba(0,0,0,.35);}
+.cond-card.selected{box-shadow:0 0 0 1.5px currentColor;}
+.cond-top{padding:16px 18px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.cond-emoji{font-size:1.8rem;line-height:1;flex-shrink:0;}
+.cond-sev{font-size:.65rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 10px;border-radius:100px;flex-shrink:0;}
+.sev-high{background:rgba(241,53,140,.1);border:1px solid rgba(241,53,140,.2);color:var(--accent3);}
+.sev-med{background:rgba(241,169,53,.1);border:1px solid rgba(241,169,53,.2);color:var(--accent4);}
+.sev-low{background:rgba(200,241,53,.1);border:1px solid rgba(200,241,53,.2);color:var(--accent);}
+.cond-body{padding:10px 18px 16px;}
+.cond-cat-badge{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;display:block;}
+.cond-name{font-family:var(--fd);font-weight:700;font-size:.98rem;line-height:1.2;margin-bottom:6px;}
+.cond-cause{font-size:.76rem;color:var(--muted);line-height:1.6;font-weight:300;margin-bottom:12px;}
+.cond-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.cond-tag{font-size:.64rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:2px 8px;border-radius:100px;color:var(--muted);}
+.cond-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(255,255,255,.05);}
+.cond-ex-count{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.cond-ex-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.cond-detail-btn{font-size:.72rem;color:var(--accent);font-weight:500;background:none;border:none;cursor:none;display:flex;align-items:center;gap:4px;transition:gap .2s;}
+.cond-detail-btn:hover{gap:7px;}
+.cond-bar{position:absolute;bottom:0;left:0;right:0;height:2px;opacity:.6;}
+
+/* Empty */
+.empty-state{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-emoji{font-size:2.5rem;display:block;margin-bottom:12px;}
+.empty-title{font-family:var(--fd);font-weight:700;font-size:1rem;color:var(--text);margin-bottom:6px;}
+
+/* ── DETAIL DRAWER ── */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(12px);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s;}
+.drawer-overlay.open{opacity:1;pointer-events:all;}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:540px;background:var(--surface);border-left:1px solid var(--border);z-index:201;transform:translateX(100%);transition:transform .4s cubic-bezier(.34,1.1,.64,1);overflow-y:auto;display:flex;flex-direction:column;}
+.drawer-overlay.open .drawer{transform:translateX(0);}
+
+.drawer-hero{padding:32px 32px 0;position:relative;}
+.drawer-close{position:absolute;top:20px;right:24px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:none;transition:background .2s;}
+.drawer-close:hover{background:rgba(255,255,255,.14);}
+.drawer-emoji{font-size:4rem;margin-bottom:16px;display:block;animation:popIn .5s cubic-bezier(.34,1.4,.64,1);}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+.drawer-cat{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.drawer-title{font-family:var(--fd);font-weight:800;font-size:1.8rem;letter-spacing:-.04em;line-height:1;margin-bottom:10px;}
+.drawer-badges{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.dbadge{padding:4px 12px;border-radius:100px;font-size:.7rem;font-weight:600;}
+.dbadge-sev-high{background:rgba(241,53,140,.1);border:1px solid rgba(241,53,140,.2);color:var(--accent3);}
+.dbadge-sev-med{background:rgba(241,169,53,.1);border:1px solid rgba(241,169,53,.2);color:var(--accent4);}
+.dbadge-sev-low{background:rgba(200,241,53,.1);border:1px solid rgba(200,241,53,.2);color:var(--accent);}
+.dbadge-pos{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);}
+.drawer-body{padding:0 32px 40px;flex:1;}
+
+.drawer-section{margin-bottom:24px;}
+.ds-title{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.ds-title::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.05);}
+
+.cause-box{background:rgba(241,53,140,.05);border:1px solid rgba(241,53,140,.12);border-radius:12px;padding:14px 16px;font-size:.82rem;color:var(--muted);line-height:1.7;font-weight:300;}
+.cause-box strong{color:var(--text);font-weight:500;}
+
+.solution-list{display:flex;flex-direction:column;gap:8px;}
+.sol-item{display:flex;gap:12px;padding:12px 14px;background:rgba(200,241,53,.04);border:1px solid rgba(200,241,53,.1);border-radius:12px;}
+.sol-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+.sol-body{}
+.sol-name{font-size:.82rem;font-weight:500;margin-bottom:2px;}
+.sol-desc{font-size:.74rem;color:var(--muted);line-height:1.6;font-weight:300;}
+
+.exercises-grid-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ex-mini-card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:none;transition:border-color .2s;}
+.ex-mini-card:hover{border-color:rgba(200,241,53,.2);}
+.ex-mini-emoji{font-size:1.2rem;}
+.ex-mini-name{font-size:.78rem;font-weight:500;}
+.ex-mini-dur{font-size:.67rem;color:var(--muted);}
+.start-btn{width:100%;background:var(--accent);color:#07080D;border:none;padding:13px;border-radius:12px;font-family:var(--fb);font-weight:700;font-size:.9rem;cursor:none;transition:transform .2s,box-shadow .2s;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(200,241,53,.3);}
+.stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;}
+.strip-item{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:center;}
+.strip-val{font-family:var(--fd);font-size:1.2rem;font-weight:700;letter-spacing:-.03em;line-height:1;}
+.strip-label{font-size:.63rem;color:var(--muted);margin-top:3px;}
+
+.warning-box{background:rgba(241,169,53,.05);border:1px solid rgba(241,169,53,.15);border-radius:12px;padding:12px 14px;font-size:.78rem;color:var(--muted);line-height:1.6;display:flex;gap:10px;}
+.warn-icon{font-size:1rem;flex-shrink:0;}
+
+@media(max-width:1100px){.content{grid-template-columns:1fr;}.body-map-panel{position:static;}}
+@media(max-width:768px){:root{--sidebar-w:0px;}.sidebar{display:none;}.content{padding:16px;}.drawer{width:100%;}}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sb-logo">Micro<span>Move</span></div>
+  <div class="sb-sec">Main</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="nav-icon">📊</span> Dashboard</a></li>
+    <li><a href="#"><span class="nav-icon">🏃</span> Exercises</a></li>
+    <li><a href="#"><span class="nav-icon">📅</span> Schedule</a></li>
+    <li><a href="#"><span class="nav-icon">📈</span> Progress</a></li>
+  </ul>
+  <div class="sb-sec">Wellness</div>
+  <ul class="sb-nav">
+    <li><a href="#" class="active"><span class="nav-icon">😣</span> Pain Conditions</a></li>
+    <li><a href="#"><span class="nav-icon">🏅</span> Badges</a></li>
+    <li><a href="#"><span class="nav-icon">👥</span> Team</a></li>
+  </ul>
+  <div class="sb-sec">Account</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="nav-icon">⚙️</span> Settings</a></li>
+    <li><a href="#"><span class="nav-icon">💎</span> Upgrade</a></li>
+  </ul>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar">AK</div>
+      <div><div class="sb-uname">Alex Kim</div><div class="sb-uplan">Pro Plan ✦</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <h1>Pain Conditions</h1>
+      <p>30 desk-related conditions · causes, risk levels & targeted exercise fixes</p>
+    </div>
+    <div class="tb-right">
+      <button class="tb-btn">📤 Export My Pain Report</button>
+      <button class="tb-btn primary">🎯 Build My Relief Plan</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- BODY MAP PANEL -->
+    <div class="body-map-panel">
+      <div class="map-card">
+        <div class="map-header">
+          <div>
+            <div class="map-title">Body Map</div>
+            <div class="map-sub">Click a zone to filter conditions</div>
+          </div>
+          <div class="map-hint"><div class="map-hint-dot"></div> Interactive</div>
+        </div>
+        <div class="body-map-wrap">
+          <!-- SVG Body Figure with clickable zones -->
+          <svg class="body-svg" viewBox="0 0 200 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Body silhouette base -->
+            <ellipse cx="100" cy="30" rx="20" ry="24" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <rect x="70" y="52" width="60" height="90" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <rect x="75" y="140" width="50" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <!-- Arms -->
+            <rect x="35" y="55" width="35" height="80" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <rect x="130" y="55" width="35" height="80" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <!-- Hands -->
+            <ellipse cx="52" cy="146" rx="14" ry="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <ellipse cx="148" cy="146" rx="14" ry="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <!-- Legs -->
+            <rect x="77" y="218" width="20" height="100" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <rect x="103" y="218" width="20" height="100" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <!-- Lower legs -->
+            <rect x="77" y="316" width="20" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <rect x="103" y="316" width="20" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <!-- Feet -->
+            <ellipse cx="87" cy="401" rx="15" ry="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <ellipse cx="113" cy="401" rx="15" ry="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+            <!-- ZONE: Head/Eyes -->
+            <g class="body-zone" id="zone-eye" onclick="zoneClick('eye',this)">
+              <ellipse cx="100" cy="30" rx="22" ry="26" class="zone-fill" fill="#8C35F1"/>
+              <circle cx="100" cy="30" r="28" stroke="#8C35F1" class="hotspot-ring"/>
+              <text x="100" y="27" class="zone-label">Eyes</text>
+              <text x="100" y="37" class="zone-count">3 conditions</text>
+            </g>
+
+            <!-- ZONE: Neck/Shoulders -->
+            <g class="body-zone" id="zone-upper" onclick="zoneClick('upper',this)">
+              <rect x="60" y="50" width="80" height="55" rx="10" class="zone-fill" fill="#F1358C"/>
+              <rect x="60" y="50" width="80" height="55" rx="10" stroke="#F1358C" class="hotspot-ring"/>
+              <text x="100" y="78" class="zone-label">Neck &amp; Shoulders</text>
+              <text x="100" y="90" class="zone-count">6 conditions</text>
+            </g>
+
+            <!-- ZONE: Arms/Wrists -->
+            <g class="body-zone" id="zone-arm" onclick="zoneClick('arm',this)">
+              <rect x="33" y="53" width="39" height="107" rx="10" class="zone-fill" fill="#F1A935"/>
+              <rect x="128" y="53" width="39" height="107" rx="10" class="zone-fill" fill="#F1A935"/>
+              <text x="52" y="100" class="zone-label" style="font-size:7px">Arm</text>
+              <text x="147" y="100" class="zone-label" style="font-size:7px">Arm</text>
+              <text x="52" y="110" class="zone-count" style="font-size:7px">5 cond.</text>
+              <text x="147" y="110" class="zone-count" style="font-size:7px">5 cond.</text>
+            </g>
+
+            <!-- ZONE: Back -->
+            <g class="body-zone" id="zone-back" onclick="zoneClick('back',this)">
+              <rect x="68" y="104" width="64" height="118" rx="8" class="zone-fill" fill="#358CF1"/>
+              <rect x="68" y="104" width="64" height="118" rx="8" stroke="#358CF1" class="hotspot-ring"/>
+              <text x="100" y="158" class="zone-label">Back &amp; Core</text>
+              <text x="100" y="170" class="zone-count">6 conditions</text>
+            </g>
+
+            <!-- ZONE: Hips/Legs -->
+            <g class="body-zone" id="zone-hip" onclick="zoneClick('hip',this)">
+              <rect x="70" y="215" width="60" height="185" rx="8" class="zone-fill" fill="#C8F135"/>
+              <rect x="70" y="215" width="60" height="185" rx="8" stroke="#C8F135" class="hotspot-ring"/>
+              <text x="100" y="308" class="zone-label">Hips &amp; Legs</text>
+              <text x="100" y="320" class="zone-count">7 conditions</text>
+            </g>
+
+            <!-- Internal (no zone on body — bottom indicator) -->
+          </svg>
+        </div>
+
+        <!-- Zone pills -->
+        <div class="region-pills">
+          <button class="reg-pill active" data-zone="all" onclick="zoneClick('all',null,this)" style="border-color:rgba(255,255,255,.15);color:var(--text);">
+            <div class="rp-dot" style="background:var(--text);"></div> All zones
+          </button>
+          <button class="reg-pill" data-zone="eye" onclick="zoneClick('eye',null,this)">
+            <div class="rp-dot" style="background:var(--accent5);"></div> Eyes
+          </button>
+          <button class="reg-pill" data-zone="upper" onclick="zoneClick('upper',null,this)">
+            <div class="rp-dot" style="background:var(--accent3);"></div> Neck
+          </button>
+          <button class="reg-pill" data-zone="arm" onclick="zoneClick('arm',null,this)">
+            <div class="rp-dot" style="background:var(--accent4);"></div> Arms
+          </button>
+          <button class="reg-pill" data-zone="back" onclick="zoneClick('back',null,this)">
+            <div class="rp-dot" style="background:var(--accent6);"></div> Back
+          </button>
+          <button class="reg-pill" data-zone="hip" onclick="zoneClick('hip',null,this)">
+            <div class="rp-dot" style="background:var(--accent);"></div> Legs
+          </button>
+          <button class="reg-pill" data-zone="internal" onclick="zoneClick('internal',null,this)">
+            <div class="rp-dot" style="background:var(--accent2);"></div> Internal
+          </button>
+        </div>
+
+        <!-- Mini stats -->
+        <div class="stats-row">
+          <div class="mini-stat">
+            <div class="mini-val" style="color:var(--accent3);">8</div>
+            <div class="mini-label">High Risk</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-val" style="color:var(--accent4);">14</div>
+            <div class="mini-label">Moderate</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-val" style="color:var(--accent);">8</div>
+            <div class="mini-label">Preventable</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Your pain profile card -->
+      <div class="map-card" style="padding:18px 20px;">
+        <div style="font-family:var(--fd);font-weight:700;font-size:.9rem;margin-bottom:4px;">🩺 Your Pain Profile</div>
+        <div style="font-size:.73rem;color:var(--muted);margin-bottom:14px;">Based on your onboarding answers</div>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="myPainList">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:.78rem;">
+            <span>🦒 Tech Neck</span><span style="color:var(--accent3);font-weight:600;">Active</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:.78rem;">
+            <span>🔥 Lumbar Pain</span><span style="color:var(--accent4);font-weight:600;">Moderate</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:.78rem;">
+            <span>✋ Carpal Tunnel</span><span style="color:var(--accent4);font-weight:600;">Moderate</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:.78rem;">
+            <span>👁️ Eye Strain</span><span style="color:var(--accent);font-weight:600;">Improving ↓</span>
+          </div>
+        </div>
+        <button class="tb-btn" style="width:100%;justify-content:center;margin-top:12px;font-size:.75rem;" onclick="window.alert('Pain profile editor — coming soon!')">Edit Pain Profile →</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" type="text" id="searchInput" placeholder="Search conditions, symptoms, body parts…" oninput="applyFilters()">
+        </div>
+        <div class="sev-filter">
+          <button class="sev-btn active-all" data-sev="all" onclick="setSev('all',this)">All</button>
+          <button class="sev-btn" data-sev="high" onclick="setSev('high',this)">🔴 High</button>
+          <button class="sev-btn" data-sev="medium" onclick="setSev('medium',this)">🟡 Medium</button>
+          <button class="sev-btn" data-sev="low" onclick="setSev('low',this)">🟢 Low</button>
+        </div>
+      </div>
+
+      <div class="cat-tabs">
+        <button class="cat-tab ct-all active" data-cat="all" onclick="setCat('all',this)">🔥 All <span class="ct-count">30</span></button>
+        <button class="cat-tab ct-upper" data-cat="upper" onclick="setCat('upper',this)">🦒 Neck & Shoulders <span class="ct-count">6</span></button>
+        <button class="cat-tab ct-arm" data-cat="arm" onclick="setCat('arm',this)">✋ Arms & Hands <span class="ct-count">5</span></button>
+        <button class="cat-tab ct-back" data-cat="back" onclick="setCat('back',this)">🔵 Back <span class="ct-count">6</span></button>
+        <button class="cat-tab ct-hip" data-cat="hip" onclick="setCat('hip',this)">🦵 Hips & Legs <span class="ct-count">7</span></button>
+        <button class="cat-tab ct-eye" data-cat="eye" onclick="setCat('eye',this)">👁️ Eyes & Head <span class="ct-count">3</span></button>
+        <button class="cat-tab ct-internal" data-cat="internal" onclick="setCat('internal',this)">🫁 Internal <span class="ct-count">3</span></button>
+      </div>
+
+      <div class="grid-header">
+        <div class="grid-title" id="gridTitle">All Conditions</div>
+        <div class="grid-count" id="gridCount">30 conditions</div>
+      </div>
+
+      <div class="cond-grid" id="condGrid"></div>
+    </div>
+  </div>
+</main>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawerOnBg(event)">
+  <div class="drawer" id="drawer">
+    <div class="drawer-hero">
+      <div class="drawer-close" onclick="closeDrawer()">✕</div>
+      <span class="drawer-emoji" id="dEmoji">🦒</span>
+      <div class="drawer-cat" id="dCat">Neck & Shoulders</div>
+      <div class="drawer-title" id="dTitle">Tech Neck</div>
+      <div class="drawer-badges" id="dBadges"></div>
+    </div>
+    <div class="drawer-body">
+      <div class="stat-strip" id="dStats"></div>
+      <div class="drawer-section">
+        <div class="ds-title">Root Cause</div>
+        <div class="cause-box" id="dCause"></div>
+      </div>
+      <div class="drawer-section">
+        <div class="ds-title">Solutions & Fixes</div>
+        <div class="solution-list" id="dSolutions"></div>
+      </div>
+      <div class="drawer-section">
+        <div class="ds-title">Targeted Exercises</div>
+        <div class="exercises-grid-mini" id="dExercises"></div>
+        <button class="start-btn" onclick="closeDrawer();window.alert('Opening exercise plan…')">▶ Start Relief Plan (90 sec)</button>
+      </div>
+      <div class="drawer-section">
+        <div class="ds-title">When to See a Doctor</div>
+        <div class="warning-box" id="dWarning"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ──────────────────────────────────────────── */
+const conditions = [
+  // NECK & SHOULDERS (zone: upper)
+  {id:1,zone:'upper',cat:'upper',emoji:'🦒',name:'Tech Neck',alias:'Cervical Forward Head Posture',severity:'high',cause:'Leaning your head forward to look at a screen adds up to 60 lbs of compressive force on the cervical spine. Every inch forward doubles the effective weight your neck must support.',fullCause:'<strong>Forward head posture</strong> shifts the head\'s center of mass in front of the spine. Each inch adds ~10 lbs of load — at 3 inches forward (typical desk posture), that\'s 42 extra pounds on your cervical spine all day long.',tags:['Cervical Spine','Posture','Headaches','Most Common'],solutions:[{icon:'🖥️',name:'Raise your monitor to eye level',desc:'Use a stand or stack books — your screen top should be at or slightly below eye level.'},{icon:'🎯',name:'Chin Tucks every 30 minutes',desc:'Pull chin straight back (making a "double chin"). Hold 5 sec, repeat 10×. Decompresses cervical spine.'},{icon:'🏋️',name:'Strengthen the deep neck flexors',desc:'These small muscles behind the cervical spine are the long-term fix. Chin tucks + nodding exercises rebuild them.'}],exercises:[{emoji:'🦒',name:'Chin Tucks',dur:'45s'},{emoji:'↔️',name:'Neck Side Stretch',dur:'30s'},{emoji:'🌊',name:'Neck Half Circles',dur:'45s'},{emoji:'💪',name:'Face Pulls',dur:'60s'}],warning:'⚠️ See a doctor if you experience numbness, tingling, or weakness radiating down your arm — this may indicate cervical radiculopathy requiring imaging.',stats:[{val:'60 lbs',label:'Extra load'},{val:'#1',label:'Most common'},{val:'92%',label:'Preventable'}]},
+
+  {id:2,zone:'upper',cat:'upper',emoji:'🧊',name:'Frozen Shoulder',alias:'Adhesive Capsulitis',severity:'high',cause:'Rounded shoulders from prolonged forward arm reach at a keyboard restrict the shoulder joint capsule. Lack of movement causes the capsule to thicken and stiffen.',fullCause:'<strong>Repeated protraction of the shoulders</strong> (reaching forward to type) overloads the anterior capsule while the posterior capsule shortens. Without regular range-of-motion work, adhesions form in the joint capsule.',tags:['Shoulder Joint','Range of Motion','Capsule'],solutions:[{icon:'🔄',name:'Shoulder rolls daily',desc:'10 backward rolls every 30 minutes keeps the joint mobile and prevents capsule adhesions.'},{icon:'🧗',name:'Wall Angel slides',desc:'The #1 exercise for restoring shoulder mobility — slide arms up and down a wall to mobilize the full capsule.'},{icon:'⚕️',name:'Physiotherapy if pain persists',desc:'Corticosteroid injections + guided ROM exercises are standard treatment for active frozen shoulder.'}],exercises:[{emoji:'🔄',name:'Shoulder Rolls',dur:'45s'},{emoji:'🧗',name:'Wall Angels',dur:'60s'},{emoji:'🎪',name:'Doorway Opener',dur:'30s'},{emoji:'💪',name:'Shoulder Blade Squeeze',dur:'60s'}],warning:'⚠️ See a doctor if you cannot raise your arm above shoulder height or significant pain persists beyond 2 weeks despite exercise.',stats:[{val:'6mo',label:'Avg duration'},{val:'5%',label:'Adults affected'},{val:'70%',label:'Preventable'}]},
+
+  {id:3,zone:'upper',cat:'upper',emoji:'⚡',name:'Thoracic Outlet Syndrome',alias:'TOS — Nerve/Vascular Compression',severity:'high',cause:'Slouching collapses the space between the collarbone and first rib, compressing the nerves and blood vessels (brachial plexus) that run to your arm.',fullCause:'<strong>Forward head posture and rounded shoulders</strong> reduce the thoracic outlet — the narrow passage between the clavicle and first rib. This compresses the brachial plexus and subclavian vessels, causing pain and paresthesia down the arm.',tags:['Nerves','Brachial Plexus','Numbness'],solutions:[{icon:'🎯',name:'Posture correction first',desc:'Fix the root cause — raise your screen, pull shoulders back, strengthen scapular stabilizers.'},{icon:'🔴',name:'Avoid heavy bags on one shoulder',desc:'Asymmetric loading compresses the outlet further. Switch to a backpack.'},{icon:'🏋️',name:'Scalene and pec minor stretches',desc:'These muscles often entrap the plexus. Doorway stretch + neck lateral flexion with arm depressed.'}],exercises:[{emoji:'🎯',name:'Doorway Chest Opener',dur:'30s'},{emoji:'🏋️',name:'Shoulder Blade Squeeze',dur:'60s'},{emoji:'↔️',name:'Neck Side Stretch',dur:'30s'},{emoji:'🔄',name:'Shoulder Rolls',dur:'45s'}],warning:'⚠️ Tingling in the pinky/ring finger + arm weakness = urgent evaluation. Vascular TOS (cold, discolored arm) needs emergency assessment.',stats:[{val:'Nerve',label:'Type: Neurogenic'},{val:'Rare',label:'Prevalence'},{val:'↑3×',label:'Desk workers'}]},
+
+  {id:4,zone:'upper',cat:'upper',emoji:'💢',name:'Tension Headaches',alias:'Cervicogenic Headache',severity:'medium',cause:'Tight neck and upper trapezius muscles from sustained poor posture compress the suboccipital nerves, causing pain that radiates from the base of the skull to the forehead.',fullCause:'<strong>Sustained isometric tension</strong> in the trapezius, sternocleidomastoid, and suboccipital muscles creates trigger points that refer pain to the head. Dehydration and screen glare compound the effect.',tags:['Headaches','Trigger Points','Suboccipital'],solutions:[{icon:'💧',name:'Drink 2–3L of water daily',desc:'Dehydration is one of the most common and overlooked triggers for tension headaches.'},{icon:'🔄',name:'Suboccipital release',desc:'Press fingertips at the base of your skull. Hold gentle sustained pressure for 60 seconds.'},{icon:'😎',name:'Apply the 20-20-20 rule',desc:'Reducing eye strain reduces the secondary headache trigger caused by ciliary muscle overuse.'}],exercises:[{emoji:'🦒',name:'Chin Tucks',dur:'45s'},{emoji:'↔️',name:'Neck Side Stretch',dur:'30s'},{emoji:'🌬️',name:'4-7-8 Breathing',dur:'90s'},{emoji:'🔄',name:'Shoulder Rolls',dur:'45s'}],warning:'⚠️ See a doctor for sudden severe headache ("thunderclap"), headache with fever/stiff neck, or first-ever severe headache.',stats:[{val:'78%',label:'Desk workers'},{val:'2–4×',label:'Per week avg'},{val:'↓60%',label:'With breaks'}]},
+
+  {id:5,zone:'upper',cat:'upper',emoji:'🎯',name:'Rounded Shoulders',alias:'Protracted Scapulae',severity:'medium',cause:'Constant forward reach to a keyboard tightens the pectoral muscles and weakens the rhomboids and mid-trapezius, pulling the shoulders into a permanently rounded position.',fullCause:'<strong>The pec minor shortens</strong> from sustained protraction, pulling the scapula into a tilted, winged position. Meanwhile the rhomboids and lower traps become inhibited from disuse — a muscular imbalance that worsens progressively.',tags:['Posture','Pectorals','Rhomboids','Scapula'],solutions:[{icon:'💪',name:'Strengthen rear deltoids',desc:'"Face pulls" and "W-raises" directly counteract the imbalance — 3×15 reps daily.'},{icon:'🚪',name:'Pec minor stretch twice daily',desc:'Doorway chest stretch at mid-chest height, 3 × 20 second holds each side.'},{icon:'🖥️',name:'Use an external keyboard',desc:'Wider key spacing allows elbows to stay closer to the body, reducing shoulder protraction.'}],exercises:[{emoji:'🏋️',name:'Shoulder Blade Squeeze',dur:'60s'},{emoji:'🧗',name:'Wall Angels',dur:'60s'},{emoji:'🎯',name:'Doorway Chest Opener',dur:'30s'},{emoji:'💪',name:'Face Pulls',dur:'60s'}],warning:'⚠️ Persistent scapular winging (shoulder blade protrudes visibly) can indicate serratus anterior weakness — see a physio.',stats:[{val:'67%',label:'Office workers'},{val:'Gradual',label:'Progression'},{val:'↓85%',label:'With exercise'}]},
+
+  {id:6,zone:'upper',cat:'upper',emoji:'🧠',name:'Cervical Spondylosis',alias:'Neck Arthritis / Disc Degeneration',severity:'high',cause:'Long-term mechanical overload from sustained forward head posture accelerates the degeneration of the cervical discs and facet joints, leading to bone spurs and chronic pain.',fullCause:'<strong>Repeated compressive loading</strong> of the cervical discs reduces their water content and height. The vertebral endplates develop osteophytes (bone spurs) that can compress exiting nerve roots.',tags:['Degenerative','Discs','Bone Spurs','Chronic'],solutions:[{icon:'🏊',name:'Low-impact activity daily',desc:'Swimming, walking, and cycling maintain disc hydration and slow degeneration without compressive load.'},{icon:'🪑',name:'Ergonomic chair with headrest',desc:'Provides cervical support during long sitting sessions to reduce sustained compression.'},{icon:'🧘',name:'Yoga and targeted stretching',desc:'Gentle cervical mobilization maintains range of motion — avoid aggressive manipulation.'}],exercises:[{emoji:'🦒',name:'Chin Tucks',dur:'45s'},{emoji:'🌊',name:'Neck Half Circles',dur:'45s'},{emoji:'↔️',name:'Neck Side Stretch',dur:'30s'},{emoji:'🌿',name:'Thread the Needle',dur:'60s'}],warning:'⚠️ Cervical myelopathy (cord compression) signs: clumsy hands, difficulty walking, bladder/bowel changes — seek urgent neurological assessment.',stats:[{val:'90%',label:'Adults 60+'},{val:'Slow',label:'Progression'},{val:'Early',label:'Prevention key'}]},
+
+  // ARMS & HANDS (zone: arm)
+  {id:7,zone:'arm',cat:'arm',emoji:'🖱️',name:'Carpal Tunnel Syndrome',alias:'Median Nerve Compression',severity:'high',cause:'Repetitive wrist flexion and extension during typing compresses the median nerve in the carpal tunnel, causing numbness, tingling, and pain in the first three fingers.',fullCause:'<strong>Sustained wrist extension while typing</strong> increases carpal tunnel pressure from 2.5 mmHg to 30+ mmHg. Over time, the median nerve becomes inflamed and compressed, leading to progressively worsening symptoms.',tags:['Median Nerve','Numbness','Tingling','Most Common'],solutions:[{icon:'⌨️',name:'Ergonomic keyboard and wrist rest',desc:'Keep wrists in neutral — not flexed up. A negative-tilt keyboard is ideal.'},{icon:'✋',name:'Wrist stretches every hour',desc:'Prayer stretch + wrist extensor stretch held 20 seconds each. Reduces intra-tunnel pressure.'},{icon:'🩼',name:'Night wrist splint if acute',desc:'Keeps wrist neutral during sleep when most people unconsciously flex the wrist.'}],exercises:[{emoji:'✋',name:'Wrist Extensor Stretch',dur:'30s'},{emoji:'🙏',name:'Prayer Stretch',dur:'30s'},{emoji:'⭕',name:'Wrist Circles',dur:'30s'},{emoji:'🖐️',name:'Fist to Fan',dur:'30s'}],warning:'⚠️ Constant numbness, weakness in thumb, or muscle wasting at the thumb base = urgent nerve conduction study. Surgery may be needed.',stats:[{val:'3–6%',label:'Population'},{val:'3×',label:'More in desk workers'},{val:'Night',label:'Worst symptoms'}]},
+
+  {id:8,zone:'arm',cat:'arm',emoji:'🎾',name:'Tennis Elbow',alias:'Lateral Epicondylitis',severity:'medium',cause:'Repetitive forearm extension from constant mouse use overloads the extensor carpi radialis brevis tendon at its attachment on the lateral epicondyle.',fullCause:'<strong>Micro-tears accumulate</strong> in the common extensor tendon from repeated gripping and clicking. Unlike the name suggests, 90% of cases are caused by desk work and manual labor, not tennis.',tags:['Tendon','Lateral Elbow','Mouse Use'],solutions:[{icon:'🖱️',name:'Switch to a vertical ergonomic mouse',desc:'Reduces forearm pronation and extensor loading by 70% compared to standard mouse posture.'},{icon:'💪',name:'Eccentric wrist extension exercises',desc:'Lower a light dumbbell (or water bottle) slowly 3 sec — eccentric loading is the proven rehab approach.'},{icon:'🧊',name:'Ice for 15 min after aggravating activity',desc:'Apply wrapped ice pack to lateral elbow. Reduces acute inflammation without medication.'}],exercises:[{emoji:'🎻',name:'Forearm Self-Massage',dur:'60s'},{emoji:'🎻',name:'Forearm Extensor Stretch',dur:'30s'},{emoji:'✊',name:'Forearm Extensor Stretch',dur:'30s'},{emoji:'⭕',name:'Wrist Circles',dur:'30s'}],warning:'⚠️ See a doctor if pain prevents you from lifting a coffee cup or extends to the wrist. PRP injections and physiotherapy are highly effective.',stats:[{val:'1–3%',label:'Population'},{val:'Mouse',label:'Primary cause'},{val:'6–12mo',label:'Avg recovery'}]},
+
+  {id:9,zone:'arm',cat:'arm',emoji:'👆',name:'Trigger Finger',alias:'Stenosing Tenosynovitis',severity:'medium',cause:'Repetitive clicking and gripping inflame the tendon sheath in the finger, causing the tendon to catch and "trigger" when the finger bends and straightens.',fullCause:'<strong>The A1 pulley at the base of the finger</strong> thickens from chronic irritation, constricting the flexor tendon. The tendon develops a nodule that catches on the pulley with each movement.',tags:['Tendon Sheath','Clicking','Gripping'],solutions:[{icon:'🖐️',name:'Fist to Fan stretch every hour',desc:'Gentle full-range movement prevents the nodule from adhering to the sheath.'},{icon:'🔥',name:'Warm soaks before work',desc:'Soak hands in warm water for 5 minutes before beginning keyboard/mouse work.'},{icon:'😴',name:'Rest and avoid repetitive gripping',desc:'Take keyboard breaks every 20 minutes. Use voice dictation when possible.'}],exercises:[{emoji:'🖐️',name:'Fist to Fan',dur:'30s'},{emoji:'🔤',name:'Finger Lifts',dur:'45s'},{emoji:'👍',name:'Thumb Circles',dur:'30s'},{emoji:'✋',name:'Wrist Extensor Stretch',dur:'30s'}],warning:'⚠️ If finger is locked in the bent position and cannot straighten, see a doctor same day — a cortisone injection or minor surgery is likely needed.',stats:[{val:'2%',label:'Population'},{val:'40–60',label:'Peak age'},{val:'High',label:'Cursor users'}]},
+
+  {id:10,zone:'arm',cat:'arm',emoji:'📱',name:"De Quervain's Tenosynovitis",alias:'Texting Thumb / Gamer\'s Thumb',severity:'medium',cause:'Excessive smartphone use and mouse gripping inflame the tendons controlling thumb movement (APL and EPB) where they pass through the first dorsal compartment at the wrist.',fullCause:'<strong>Repetitive pinch-grip and thumb extension</strong> from scrolling, clicking, and texting creates friction-based inflammation in the confined tendon sheath at the radial styloid.',tags:['Thumb','Texting','Radial Wrist Pain'],solutions:[{icon:'👍',name:'Thumb circles and stretches',desc:'Gentle ROM keeps the tendon gliding. Avoid aggressive stretching during acute pain.'},{icon:'🧊',name:'Ice 10 min, 3× daily during flares',desc:'Apply wrapped ice to the radial wrist to control the acute inflammatory response.'},{icon:'🩼',name:'Thumb spica splint at night',desc:'Immobilizes the CMC joint during sleep to allow healing. Available at pharmacies.'}],exercises:[{emoji:'👍',name:'Thumb Circles',dur:'30s'},{emoji:'🖐️',name:'Fist to Fan',dur:'30s'},{emoji:'🔤',name:'Finger Lifts',dur:'45s'},{emoji:'✋',name:'Wrist Extensor Stretch',dur:'30s'}],warning:"⚠️ Positive Finkelstein's test (sharp pain when you tuck thumb in fist and bend wrist down) = likely De Quervain's. Cortisone injection is very effective.",stats:[{val:'Radial',label:'Wrist pain site'},{val:'Female',label:'3× more common'},{val:'Acute',label:'Onset pattern'}]},
+
+  {id:11,zone:'arm',cat:'arm',emoji:'🦾',name:'Wrist Tendonitis',alias:'Flexor / Extensor Tendinopathy',severity:'low',cause:'Continuous typing without wrist support creates micro-trauma in the flexor and extensor tendons at the wrist. Unlike carpal tunnel, pain is diffuse along the tendon rather than in specific fingers.',fullCause:'<strong>Repetitive sub-maximal loading</strong> of the wrist tendons exceeds their recovery capacity, creating a state of chronic tendinopathy. The tendons become thickened and fail to heal between sessions.',tags:['Tendons','Wrist Pain','Typing'],solutions:[{icon:'🪑',name:'Wrist rest pad at your keyboard',desc:'Gel wrist rest keeps the wrist in neutral alignment and off hard desk edges.'},{icon:'⭕',name:'Wrist circles at every break',desc:'Full-range rotation lubricates the tendon sheath with synovial fluid.'},{icon:'💪',name:'Eccentric loading protocol',desc:'Slow resistance exercises (e.g., lowering a water bottle) stimulate tendon remodeling.'}],exercises:[{emoji:'⭕',name:'Wrist Circles',dur:'30s'},{emoji:'🙏',name:'Prayer Stretch',dur:'30s'},{emoji:'✋',name:'Wrist Extensor Stretch',dur:'30s'},{emoji:'🎻',name:'Forearm Self-Massage',dur:'60s'}],warning:'⚠️ If wrist pain wakes you at night or prevents you from typing for more than 10 minutes, see a physiotherapist — chronic tendinopathy needs structured loading rehab.',stats:[{val:'Gradual',label:'Onset'},{val:'Both',label:'Flexors & extensors'},{val:'Rest',label:'Key treatment'}]},
+
+  // BACK (zone: back)
+  {id:12,zone:'back',cat:'back',emoji:'🔥',name:'Lumbar Pain',alias:'Lower Back Pain / Lumbar Strain',severity:'high',cause:'Sitting in a posterior pelvic tilt (slumping) flattens the lumbar lordosis and compresses the anterior discs. 8 hours of this daily causes cumulative damage to the discs, facets, and posterior ligaments.',fullCause:'<strong>Slumping shifts load</strong> from the intervertebral discs\' nucleus to the posterior annulus and facet joints. Intradiscal pressure is 40% higher in a slumped sitting position vs. standing.',tags:['Lumbar Discs','Posture','Core Weakness'],solutions:[{icon:'🪑',name:'Lumbar support cushion',desc:'Maintains the lumbar lordosis in a seated position. Move it when you move — reset every sitting session.'},{icon:'🏃',name:'Stand and walk 5 minutes every hour',desc:'Breaks the compressive load cycle. Alternating sitting and standing drops disc pressure by 30%.'},{icon:'💪',name:'Core strengthening 3× per week',desc:'Dead bug, bird-dog, and pallof press stabilize the lumbar spine against dynamic loads.'}],exercises:[{emoji:'🐈',name:'Seated Cat-Cow',dur:'60s'},{emoji:'🎸',name:'Pelvic Tilts',dur:'60s'},{emoji:'🌅',name:'Standing Backbend',dur:'30s'},{emoji:'⚡',name:'Glute Bridge',dur:'60s'}],warning:'⚠️ Back pain radiating below the knee, or bladder/bowel dysfunction alongside back pain = urgent medical evaluation — possible cauda equina syndrome.',stats:[{val:'80%',label:'Lifetime prevalence'},{val:'#1',label:'Disability cause'},{val:'↓50%',label:'With micro-breaks'}]},
+
+  {id:13,zone:'back',cat:'back',emoji:'💥',name:'Herniated / Slipped Disc',alias:'Disc Herniation / Prolapse',severity:'high',cause:'Sustained lumbar flexion (slumping) increases pressure on the disc nucleus, which can force the inner disc material (nucleus pulposus) through a tear in the outer annulus, pressing on adjacent nerves.',fullCause:'<strong>Intradiscal pressure is highest during sustained flexion</strong> — exactly the position of desk sitting. Repeated cycles of high pressure eventually cause annular tears and nuclear migration, typically at L4-L5 or L5-S1.',tags:['Disc','Nerve Compression','L4-L5','L5-S1'],solutions:[{icon:'🚶',name:'Walk regularly — avoid prolonged sitting',desc:'Walking is the #1 evidence-based treatment for disc herniation. Aim for 30 min/day.'},{icon:'📐',name:'McKenzie extension exercises',desc:'Press-ups lying face down (in acute phase) centralize the disc material. Consult a physiotherapist.'},{icon:'🏊',name:'Swimming and water therapy',desc:'Unloads the spine while maintaining mobility and cardiovascular conditioning.'}],exercises:[{emoji:'🌅',name:'Standing Backbend',dur:'30s'},{emoji:'🌿',name:'Forward Fold Hang',dur:'45s'},{emoji:'🐈',name:'Seated Cat-Cow',dur:'60s'},{emoji:'🌊',name:'Side Bend Stretch',dur:'45s'}],warning:'⚠️ Leg weakness, foot drop, or loss of bladder/bowel control alongside back pain = EMERGENCY. Go to A&E immediately — surgical decompression may be needed.',stats:[{val:'5–20%',label:'Population affected'},{val:'L4–S1',label:'Most common level'},{val:'90%',label:'Resolve conservatively'}]},
+
+  {id:14,zone:'back',cat:'back',emoji:'⚡',name:'Sciatica',alias:'Sciatic Nerve Radiculopathy',severity:'high',cause:'A herniated lumbar disc or tight piriformis muscle compresses the sciatic nerve (L4-S3), causing pain, tingling, or numbness that shoots from the lower back down one leg, sometimes to the foot.',fullCause:'<strong>The sciatic nerve exits the lumbar spine</strong> through the sciatic notch. Disc material or piriformis spasm at this level compresses it, producing the classic dermatomal pain pattern down the posterior leg.',tags:['Sciatic Nerve','Leg Pain','Radiculopathy'],solutions:[{icon:'🧘',name:'Piriformis stretch daily',desc:'Figure-4 stretch (ankle over opposite knee) directly targets the muscle most often involved in sciatic compression.'},{icon:'👛',name:"Don't sit on your wallet",desc:'A wallet in the back pocket tilts the pelvis asymmetrically and can compress the sciatic nerve directly.'},{icon:'🚶',name:'Walk every 30 minutes',desc:'Movement pumps fluid through the spinal discs and reduces nerve root compression.'}],exercises:[{emoji:'🔵',name:'Pigeon Pose (Chair)',dur:'60s'},{emoji:'🦵',name:'Hip Flexor Lunge',dur:'60s'},{emoji:'🎯',name:'Seated Leg Lifts',dur:'60s'},{emoji:'🐈',name:'Seated Cat-Cow',dur:'60s'}],warning:'⚠️ Leg weakness, inability to walk on heels or toes, or saddle (groin/inner thigh) numbness = urgent spinal assessment.',stats:[{val:'40%',label:'Lifetime risk'},{val:'One-sided',label:'Typically'},{val:'6–12wk',label:'Typical resolution'}]},
+
+  {id:15,zone:'back',cat:'back',emoji:'🌀',name:'Thoracic Pain',alias:'Upper Back Pain / Kyphosis',severity:'medium',cause:'Hunching over a screen rounds the thoracic spine into an exaggerated kyphosis, stretching the posterior spinal ligaments and compressing the anterior vertebral bodies and costovertebral joints.',fullCause:'<strong>Sustained thoracic flexion</strong> elongates and weakens the posterior chain (erector spinae, rhomboids) while tightening the anterior chain (pec minor, anterior scalenes). The result is a progressive, structural rounding.',tags:['Thoracic Kyphosis','Upper Back','Posture'],solutions:[{icon:'🧱',name:'Foam roller thoracic extension',desc:'Place a foam roller perpendicular to the spine at mid-back. Extend over it for 30 seconds at each level.'},{icon:'🏋️',name:'Row exercises 3× per week',desc:'Cable rows, face pulls, and band pull-aparts directly strengthen the weakened posterior chain.'},{icon:'🪑',name:'Use a posture corrector brace',desc:'Provides proprioceptive feedback to train thoracic extension posture. Use 1–2 hours/day to build awareness.'}],exercises:[{emoji:'🌿',name:'Thread the Needle',dur:'60s'},{emoji:'🌀',name:'Seated Spinal Twist',dur:'45s'},{emoji:'🌅',name:'Standing Backbend',dur:'30s'},{emoji:'🧱',name:'Desk Push-Up',dur:'60s'}],warning:'⚠️ Thoracic pain with rib-cage pain, difficulty breathing, or fever can indicate non-musculoskeletal causes — seek medical evaluation.',stats:[{val:'55%',label:'Desk workers'},{val:'Gradual',label:'Onset'},{val:'Posture',label:'Primary fix'}]},
+
+  {id:16,zone:'back',cat:'back',emoji:'💫',name:'Degenerative Disc Disease',alias:'DDD / Spondylosis',severity:'medium',cause:'Long-term sedentary lifestyle reduces the nutrient diffusion into spinal discs (which have no blood supply). Discs slowly lose water content, height, and shock-absorbing ability over years.',fullCause:'<strong>Spinal discs receive nutrients through diffusion</strong> driven by movement and load cycling. Sustained static postures reduce this diffusion, accelerating desiccation and fibrous changes in the disc.',tags:['Chronic','Discs','Degenerative','Long-Term'],solutions:[{icon:'🏊',name:'Swimming 2–3× per week',desc:'Axial unloading while maintaining motion — ideal for DDD. Backstroke specifically mobilizes the lumbar spine.'},{icon:'🧘',name:'Daily yoga practice',desc:'Evidence shows yoga reduces DDD pain scores more than standard physical therapy alone.'},{icon:'⚖️',name:'Maintain healthy body weight',desc:'Each pound of body weight adds 4 lbs of compressive load on lumbar discs. BMI <25 is protective.'}],exercises:[{emoji:'🐈',name:'Seated Cat-Cow',dur:'60s'},{emoji:'🎸',name:'Pelvic Tilts',dur:'60s'},{emoji:'🌿',name:'Forward Fold Hang',dur:'45s'},{emoji:'🌊',name:'Side Bend Stretch',dur:'45s'}],warning:'⚠️ DDD is a radiological diagnosis — not all imaging findings cause pain. Avoid surgery unless conservative treatment fails for 6+ months AND you have neurological signs.',stats:[{val:'Lifetime',label:'Progressive'},{val:'L4–L5',label:'Most common level'},{val:'Exercise',label:'#1 treatment'}]},
+
+  {id:17,zone:'back',cat:'back',emoji:'💀',name:'Dead Butt Syndrome',alias:'Gluteal Amnesia / Dormant Glute Inhibition',severity:'medium',cause:'Prolonged sitting compresses and inhibits the gluteal muscles, which eventually "forget" how to fire properly. This triggers a cascade of compensatory dysfunction causing knee, hip, and lower back pain.',fullCause:'<strong>Neural inhibition of the glutes</strong> from sustained compression and hip flexion shortening causes the TFL, piriformis, and hamstrings to compensate. This alters gait mechanics and loads the lumbar spine asymmetrically.',tags:['Glutes','Inhibition','Compensation','Cascade'],solutions:[{icon:'💪',name:'Glute bridges 3× daily',desc:'10 reps with 3-second holds re-establishes the gluteal motor pattern. Do them before walking to "activate" the glutes.'},{icon:'🧗',name:'Squats at your desk',desc:'"Mini squats" — stand up, sit down slowly without hands, 10 reps. Multiple times per day.'},{icon:'🚶',name:'Take the stairs always',desc:'Stair climbing preferentially recruits the glutes over quads — a daily natural glute activation.'}],exercises:[{emoji:'💥',name:'Glute Squeezes',dur:'60s'},{emoji:'⚡',name:'Glute Bridge (Chair)',dur:'60s'},{emoji:'🚶',name:'Mini Squats',dur:'60s'},{emoji:'🦵',name:'Hip Flexor Lunge',dur:'60s'}],warning:'⚠️ Persistent knee pain, hip pain, or IT band issues alongside weak glutes = see a sports physiotherapist for a full movement screen and gait analysis.',stats:[{val:'Very',label:'Common (silent)'},{val:'Cascade',label:'Effect'},{val:'Fast',label:'To fix with activation'}]},
+
+  // HIPS & LEGS (zone: hip)
+  {id:18,zone:'hip',cat:'hip',emoji:'🦵',name:'Hip Flexor Tightness',alias:'Iliopsoas Shortening',severity:'medium',cause:'Sitting keeps the hip flexors (psoas, iliacus, rectus femoris) in a perpetually shortened position. After 6–8 hours, the muscle fibers remodel at this shorter length, chronically pulling the pelvis forward.',fullCause:'<strong>Sarcomere loss</strong> occurs in the iliopsoas during sustained hip flexion — the muscle literally loses contractile units to adapt to the shortened position. This anterior pelvic tilt compresses the lumbar spine and deactivates the glutes.',tags:['Iliopsoas','Psoas','Pelvis','Lower Back'],solutions:[{icon:'🦵',name:'Hip flexor lunge stretch, 3× daily',desc:'Step back, tuck pelvis slightly, lean gently forward. Hold 30 seconds. The most important desk stretch.'},{icon:'🖥️',name:'Use a standing desk for 2 hours',desc:'Alternating between sitting and standing prevents the cumulative shortening effect.'},{icon:'🚶',name:'Walk 10 minutes after every 60 min seated',desc:'Active hip extension during walking stretches the psoas dynamically.'}],exercises:[{emoji:'🦵',name:'Hip Flexor Lunge',dur:'60s'},{emoji:'🌅',name:'Standing Hip Flexor Pulse',dur:'60s'},{emoji:'🔵',name:'Pigeon Pose (Chair)',dur:'60s'},{emoji:'💥',name:'Glute Squeezes',dur:'60s'}],warning:'⚠️ Groin pain radiating to the inner thigh or hip clicking with pain (hip impingement) should be assessed by a physiotherapist or sports physician.',stats:[{val:'Nearly',label:'Universal in desk workers'},{val:'Insidious',label:'Onset'},{val:'Daily',label:'Stretching required'}]},
+
+  {id:19,zone:'hip',cat:'hip',emoji:'🔵',name:'Piriformis Syndrome',alias:'Pseudo-Sciatica',severity:'medium',cause:'The piriformis muscle, deep in the buttock, becomes tight and hypertrophied from sitting. It compresses the sciatic nerve as it passes through or beneath the muscle, mimicking disc-based sciatica.',fullCause:'<strong>The piriformis stabilizes the femur during sitting</strong>, but sustained static load causes it to shorten. In 15% of the population, the sciatic nerve passes directly through the muscle, making compression more likely.',tags:['Piriformis','Sciatic','Deep Glute','Buttock Pain'],solutions:[{icon:'🔵',name:'Figure-4 piriformis stretch 3× daily',desc:'Ankle over opposite knee. Lean gently forward. Hold 30 seconds. The most direct treatment available.'},{icon:'🪵',name:'Foam roll the piriformis',desc:'Sit on the roller, cross ankle over knee, slowly roll the deep external rotators. 90 seconds each side.'},{icon:'🚫',name:'Avoid sitting cross-legged',desc:'Cross-legged sitting internally rotates the femur and compresses the piriformis — a major aggravator.'}],exercises:[{emoji:'🔵',name:'Pigeon Pose (Chair)',dur:'60s'},{emoji:'🦋',name:'Butterfly Hip Opener',dur:'60s'},{emoji:'💥',name:'Glute Squeezes',dur:'60s'},{emoji:'🌅',name:'Hip Circles',dur:'45s'}],warning:'⚠️ If pain is constant, worsens significantly at night, or you experience progressive leg weakness, MRI to rule out disc herniation is warranted.',stats:[{val:'15%',label:'Have variant anatomy'},{val:'Buttock',label:'Pain location'},{val:'Stretching',label:'Primary treatment'}]},
+
+  {id:20,zone:'hip',cat:'hip',emoji:'🦶',name:'Ankle Swelling (Edema)',alias:'Dependent Edema / Venous Stasis',severity:'low',cause:'Sitting immobile allows hydrostatic pressure to drive fluid out of leg capillaries into surrounding tissue. Without the calf muscle pump working, fluid pools in the ankles and feet.',fullCause:'<strong>The calf muscle pump</strong> — the gastrocnemius and soleus contracting during walking — is responsible for returning 40% of venous blood from the legs to the heart. Inactivity eliminates this, causing venous pooling.',tags:['Circulation','Venous Return','Edema','Ankles'],solutions:[{icon:'🦶',name:'Ankle pumps every 30 minutes',desc:'15 reps of toe up, toe down. Takes 30 seconds. Activates the calf pump completely.'},{icon:'🧦',name:'Compression stockings (15–20 mmHg)',desc:'Graduated compression supports the veins and prevents fluid pooling during long sitting sessions.'},{icon:'🫀',name:'Elevate feet when possible',desc:'Rest feet on a footrest or elevated surface to use gravity to assist venous return.'}],exercises:[{emoji:'🦶',name:'Ankle Pumps',dur:'45s'},{emoji:'🌊',name:'Ankle Circles',dur:'30s'},{emoji:'🎪',name:'Calf Raises',dur:'60s'},{emoji:'🏃',name:'Seated Marching',dur:'60s'}],warning:'⚠️ Sudden onset unilateral (one-leg) swelling, warmth, and redness = possible DVT. Seek same-day medical attention.',stats:[{val:'1 in 3',label:'Desk workers affected'},{val:'Bilateral',label:'Typical presentation'},{val:'Fast',label:'Response to pumps'}]},
+
+  {id:21,zone:'hip',cat:'hip',emoji:'🩸',name:'Deep Vein Thrombosis',alias:'DVT / Blood Clot in Leg',severity:'high',cause:'Prolonged immobility eliminates the calf muscle pump, allowing blood to pool and clot in the deep veins of the calf or thigh. The clot can break free and travel to the lungs (pulmonary embolism).',fullCause:'<strong>Virchow\'s triad</strong> — venous stasis, hypercoagulability, and endothelial injury — is triggered by sustained immobility. Desk sitting plus dehydration creates significant DVT risk, especially on long flights.',tags:['Blood Clot','Emergency Risk','Veins','Pulmonary Embolism'],solutions:[{icon:'🚶',name:'Move your legs EVERY 30 minutes',desc:'Even a 2-minute walk activates the calf pump and maintains blood flow velocity in deep leg veins.'},{icon:'💧',name:'Stay hydrated — 2.5L per day minimum',desc:'Dehydration increases blood viscosity, directly raising clot risk.'},{icon:'🧦',name:'Wear compression stockings',desc:'Travel socks and desk socks (15–20 mmHg) significantly reduce DVT risk in high-risk settings.'}],exercises:[{emoji:'🦶',name:'Ankle Pumps',dur:'45s'},{emoji:'🎪',name:'Calf Raises',dur:'60s'},{emoji:'🏃',name:'Seated Marching',dur:'60s'},{emoji:'⚡',name:'Leg Shakeout',dur:'30s'}],warning:'⚠️ Calf swelling + warmth + redness = same-day A&E visit. Unexplained breathlessness or chest pain = call emergency services immediately — possible PE.',stats:[{val:'1–2',label:'Per 1,000 annually'},{val:'↑6×',label:'After 4hr immobility'},{val:'URGENT',label:'If suspected'}]},
+
+  {id:22,zone:'hip',cat:'hip',emoji:'🕷️',name:'Varicose Veins',alias:'Chronic Venous Insufficiency',severity:'medium',cause:'Prolonged sitting and standing without movement weakens the one-way valves in leg veins. Blood pools and pools, stretching the vein wall into the characteristic ropey, visible bulge.',fullCause:'<strong>Venous valve incompetence</strong> develops from sustained elevated venous pressure. Once valves fail, the condition is progressive — each additional hour of immobility further damages the vein wall.',tags:['Varicose','Veins','Valves','Cosmetic + Medical'],solutions:[{icon:'🧦',name:'Graduated compression stockings daily',desc:'20–30 mmHg compression is the standard conservative treatment for symptomatic varicose veins.'},{icon:'🦶',name:'Calf raises throughout the day',desc:'Standing calf raises are the most effective desk-based intervention for venous return.'},{icon:'🚰',name:'Elevate legs for 15 min after work',desc:'Lie with legs elevated above heart level. Drains pooled blood and relieves heaviness and pain.'}],exercises:[{emoji:'🎪',name:'Calf Raises',dur:'60s'},{emoji:'🦶',name:'Ankle Pumps',dur:'45s'},{emoji:'🌊',name:'Ankle Circles',dur:'30s'},{emoji:'🏃',name:'Seated Marching',dur:'60s'}],warning:'⚠️ Varicose veins with skin changes (darkening, hardening, ulceration) = chronic venous insufficiency requiring vascular surgeon assessment.',stats:[{val:'23%',label:'Adult prevalence'},{val:'2×',label:'More common in women'},{val:'Progressive',label:'Without treatment'}]},
+
+  {id:23,zone:'hip',cat:'hip',emoji:'🦴',name:'Knee Pain',alias:'Patellofemoral Syndrome / Stiff Knees',severity:'medium',cause:'Keeping legs bent at 90° for hours restricts blood flow to the knee joint and tightens the hamstrings, which increase the compressive load on the patellofemoral (kneecap) joint.',fullCause:'<strong>Weak vastus medialis oblique (VMO)</strong> from disuse allows the patella to track laterally, creating friction on the lateral femoral condyle. Tight hamstrings reduce knee extension ROM, compounding the issue.',tags:['Kneecap','Patellofemoral','Hamstrings','Quads'],solutions:[{icon:'🦵',name:'Leg extensions under your desk',desc:'Periodically straighten both legs fully under the desk. 30 seconds per hour of blood flow and ROM restoration.'},{icon:'💪',name:'Quad strengthening (VMO focus)',desc:'Single-leg press and terminal knee extensions specifically target the VMO — the patellar stabilizer.'},{icon:'🦿',name:'Hamstring stretches twice daily',desc:'Seated hamstring stretch with straight leg, hinging from the hip. 30 seconds each leg.'}],exercises:[{emoji:'🎯',name:'Seated Leg Lifts',dur:'60s'},{emoji:'🦿',name:'Seated Hamstring Stretch',dur:'45s'},{emoji:'🦩',name:'Quad Stretch',dur:'45s'},{emoji:'🎪',name:'Calf Raises',dur:'60s'}],warning:'⚠️ Knee swelling, locking, or giving way = joint pathology (meniscal tear, ligament injury). Requires orthopaedic assessment and likely MRI.',stats:[{val:'25%',label:'Young adults affected'},{val:'Bilateral',label:'Often both knees'},{val:'VMO',label:'Key muscle to train'}]},
+
+  {id:24,zone:'hip',cat:'hip',emoji:'🏃',name:'Hip Flexor Tightness (Iliopsoas)',alias:'Psoas Major Syndrome',severity:'medium',cause:'The psoas major, which connects the lumbar vertebrae to the femur, remains in constant contraction during sitting, causing deep groin and hip pain.',fullCause:'<strong>Psoas hypertonia</strong> creates an anterior shear force on the lumbar vertebrae in addition to the anterior pelvic tilt. It is often misdiagnosed as hip joint pathology but responds dramatically to stretching.',tags:['Psoas','Groin Pain','Deep Hip','Lower Back'],solutions:[{icon:'🛋️',name:'Couch stretch daily',desc:'Kneel with one shin against a sofa, other foot forward — the deepest hip flexor stretch available.'},{icon:'🚶',name:'Walking fast for 20 minutes',desc:'Brisk walking through the full gait cycle stretches the psoas dynamically with every step.'},{icon:'💆',name:'Psoas release massage',desc:'Lie on your back, press gently into the abdomen just inside the hip bone. Hold sustained pressure 60 sec.'}],exercises:[{emoji:'🦵',name:'Hip Flexor Lunge',dur:'60s'},{emoji:'🌅',name:'Hip Flexor Pulse',dur:'60s'},{emoji:'🌅',name:'Hip Circles',dur:'45s'},{emoji:'💥',name:'Glute Squeezes',dur:'60s'}],warning:'⚠️ True hip joint pain is felt deep in the groin and worsens with rotation — this requires hip X-ray to exclude osteoarthritis or labral tear.',stats:[{val:'Universal',label:'In desk workers'},{val:'Deep groin',label:'Pain location'},{val:'Lunge',label:'Key stretch'}]},
+
+  // EYES & HEAD (zone: eye)
+  {id:25,zone:'eye',cat:'eye',emoji:'👁️',name:'Digital Eye Strain',alias:'Computer Vision Syndrome (CVS)',severity:'medium',cause:'Staring at a fixed screen distance for hours reduces blinking by 60%, causing the corneal surface to dry. The eye\'s ciliary muscles, holding focus continuously, fatigue and cause headaches and blurred vision.',fullCause:'<strong>Normal blink rate is 15–20 times/minute</strong>. Screen use reduces this to 5–7 blinks/minute. The tear film breaks down, the corneal surface dries, and ciliary muscle fatigue produces asthenopia (eye fatigue).',tags:['Eyestrain','Blinking','CVS','Screen Time'],solutions:[{icon:'👁️',name:'20-20-20 rule religiously',desc:'Every 20 minutes, look at something 20 feet away for 20 seconds. Lets ciliary muscles relax completely.'},{icon:'💧',name:'Artificial tears 3× per day',desc:'Lubricating eye drops restore the tear film during heavy screen sessions.'},{icon:'🌓',name:'Match screen to ambient light',desc:'Screen should be 3–5× brighter than ambient light. Avoid working in very dark rooms with a bright screen.'}],exercises:[{emoji:'🌬️',name:'4-7-8 Breathing + Eye Rest',dur:'90s'},{emoji:'🌊',name:'20-20-20 Eye Reset',dur:'20s'},{emoji:'🌟',name:'Reach for the Sky',dur:'30s'},{emoji:'🏔️',name:'Mountain Pose Reset',dur:'30s'}],warning:'⚠️ Sudden vision changes, double vision, or eye pain = urgent ophthalmology assessment. Rule out glaucoma and retinal issues.',stats:[{val:'75%',label:'Screen workers affected'},{val:'↓60%',label:'Blink rate reduction'},{val:'20-20-20',label:'#1 solution'}]},
+
+  {id:26,zone:'eye',cat:'eye',emoji:'😴',name:'Dry Eyes',alias:'Keratoconjunctivitis Sicca',severity:'low',cause:'Reduced blinking during screen use causes the three-layer tear film to evaporate faster than it is replenished. The resulting corneal dryness causes burning, foreign-body sensation, and paradoxical tearing.',fullCause:'<strong>Screen glare and blue light</strong> inhibit blink reflex via the trigeminal nerve. Air conditioning further evaporates the already thin tear film. Contact lens wearers experience this 3× more severely.',tags:['Tear Film','Blinking','Burning','Contact Lenses'],solutions:[{icon:'💧',name:'Preservative-free artificial tears',desc:'Use during and after screen work. Preservatives in some eye drops cause chronic irritation with frequent use.'},{icon:'💨',name:'Humidifier at your desk',desc:'Raise ambient humidity above 40% — significantly reduces tear film evaporation rate.'},{icon:'😌',name:'Blink consciously 10× per break',desc:'Set an intention to blink fully and completely (not half-blinks). This resets the tear film.'}],exercises:[{emoji:'🌊',name:'20-20-20 Eye Reset',dur:'20s'},{emoji:'🌬️',name:'4-7-8 Breathing',dur:'90s'},{emoji:'🎯',name:'Sternum to Sky',dur:'30s'},{emoji:'💧',name:'Hydration Walk',dur:'90s'}],warning:'⚠️ Persistent dry eyes despite drops, corneal scarring risk, or autoimmune disease (Sjögren\'s) = ophthalmologist referral for punctal plugs or Restasis.',stats:[{val:'50%',label:'Screen workers affected'},{val:'↑Afternoon',label:'Severity pattern'},{val:'Humidity',label:'Key environmental fix'}]},
+
+  {id:27,zone:'eye',cat:'eye',emoji:'🤯',name:'Migraine',alias:'Ocular / Tension-Triggered Migraine',severity:'high',cause:'Screen blue light, eye strain, poor posture compressing cervical nerves, stress, and dehydration all act as migraine triggers in susceptible individuals. Desk work concentrates multiple triggers simultaneously.',fullCause:'<strong>Cortical spreading depression</strong> — the wave of neuronal inhibition that causes migraine — can be triggered by visual cortex overactivation from sustained blue-light exposure. Cervical nerve root irritation adds a second pathway.',tags:['Migraine','Blue Light','Triggers','Neurological'],solutions:[{icon:'🕶️',name:'Blue light glasses during screen work',desc:'FL-41 tinted lenses (rose-tinted) are specifically validated for migraine prophylaxis in photosensitive individuals.'},{icon:'📐',name:'Apply the 20-20-20 rule strictly',desc:'Prevents the visual cortex overactivation that can precede a migraine aura.'},{icon:'🌊',name:'Identify and avoid your triggers',desc:'Keep a migraine diary: track screen time, sleep, caffeine, stress, and hydration alongside attacks.'}],exercises:[{emoji:'🌬️',name:'4-7-8 Breathing',dur:'90s'},{emoji:'🌊',name:'20-20-20 Eye Reset',dur:'20s'},{emoji:'↔️',name:'Neck Side Stretch',dur:'30s'},{emoji:'🏔️',name:'Mountain Pose Reset',dur:'30s'}],warning:'⚠️ First-ever severe headache, headache with fever/stiff neck, or neurological symptoms (weakness, speech problems) with headache = emergency evaluation.',stats:[{val:'15%',label:'Population prevalence'},{val:'Screens',label:'Major modern trigger'},{val:'Women',label:'3× more common'}]},
+
+  // INTERNAL (zone: internal)
+  {id:28,zone:'internal',cat:'internal',emoji:'💨',name:'IBS / Digestive Pain',alias:'Irritable Bowel from Postural Compression',severity:'low',cause:'Sitting in a slumped posture compresses the abdomen, impairs intestinal peristalsis, and reduces vagal nerve tone — all of which worsen IBS symptoms. Dehydration from inactivity further slows gut transit.',fullCause:'<strong>The vagus nerve regulates gut motility</strong>. Chronic desk-posture stress reduces vagal tone, shifting the gut into a "fight or flight" state that slows peristalsis and increases gut hypersensitivity.',tags:['IBS','Digestion','Bloating','Vagus Nerve'],solutions:[{icon:'🪑',name:'Sit upright after eating',desc:'Slumping after lunch compresses the stomach and slows gastric emptying. Sit tall or take a short walk.'},{icon:'🚶',name:'Walk for 10 minutes after meals',desc:'Post-meal walking is the most evidence-based intervention for improving gastric emptying and reducing bloating.'},{icon:'🌾',name:'High-fiber diet and adequate water',desc:'Soluble fiber and 2.5L water per day maintain gut transit speed independent of posture.'}],exercises:[{emoji:'🌀',name:'Seated Spinal Twist',dur:'45s'},{emoji:'🐈',name:'Seated Cat-Cow',dur:'60s'},{emoji:'🌬️',name:'4-7-8 Breathing',dur:'90s'},{emoji:'💧',name:'Hydration Walk',dur:'90s'}],warning:'⚠️ Blood in stool, unintentional weight loss, or pain that wakes you at night alongside gut symptoms = urgent GI workup to exclude inflammatory bowel disease or malignancy.',stats:[{val:'10–15%',label:'Population IBS prevalence'},{val:'Posture',label:'Modifiable factor'},{val:'Walk',label:'Best intervention'}]},
+
+  {id:29,zone:'internal',cat:'internal',emoji:'😮‍💨',name:'Chest Tightness',alias:'Pec Minor Compression / Postural Dyspnea',severity:'medium',cause:'Hunched posture shortens the pectoral muscles, which compress the chest wall and reduce ribcage expansion. This restricts diaphragmatic breathing and can cause a sensation of chest tightness and reduced lung capacity.',fullCause:'<strong>A kyphotic thoracic spine</strong> reduces the anterior-posterior diameter of the chest, limiting the full excursion of the diaphragm. The scalenes and upper chest become the primary breathing muscles — shallow, inefficient, anxiety-inducing.',tags:['Chest','Breathing','Pectorals','Anxiety'],solutions:[{icon:'🚪',name:'Doorway chest stretch 3× daily',desc:'Opens the pec minor and anterior chest wall to restore full ribcage expansion capacity.'},{icon:'🌬️',name:'Diaphragmatic breathing exercises',desc:'Practice belly breathing (not chest breathing) for 5 minutes daily to retrain the breathing pattern.'},{icon:'🌟',name:"Reach for the Sky — 'Sternum to Sky' cue",desc:"Imagine a string pulling your sternum upward — this instantly expands the chest and corrects breathing posture."}],exercises:[{emoji:'🎯',name:'Doorway Chest Opener',dur:'30s'},{emoji:'🌬️',name:'4-7-8 Breathing',dur:'90s'},{emoji:'🌟',name:'Reach for the Sky',dur:'30s'},{emoji:'🎯',name:'Sternum to Sky',dur:'30s'}],warning:'⚠️ Chest pain with exertion, radiation to the arm or jaw, shortness of breath, or sweating = call emergency services immediately to rule out cardiac event.',stats:[{val:'Breathing',label:'Primary impact'},{val:'Gradual',label:'Onset'},{val:'Posture',label:'Root cause'}]},
+
+  {id:30,zone:'internal',cat:'internal',emoji:'😴',name:'Chronic Fatigue & Brain Fog',alias:'Sedentary Fatigue Syndrome',severity:'medium',cause:'A sedentary lifestyle reduces cardiovascular output, brain-derived neurotrophic factor (BDNF) production, and mitochondrial density in muscle cells. The result is persistent fatigue and cognitive sluggishness even without physical exertion.',fullCause:'<strong>Physical activity directly stimulates BDNF production</strong> — the brain\'s primary growth factor for neurons involved in learning, memory, and alertness. Inactivity rapidly reduces BDNF, explaining the brain fog of desk workers.',tags:['Fatigue','Brain Fog','BDNF','Cognitive','Energy'],solutions:[{icon:'🏃',name:'Micro-movement breaks every 45 minutes',desc:'Even 90 seconds of movement restores blood flow to the prefrontal cortex and boosts alertness for 20–30 minutes.'},{icon:'😴',name:'Protect 7–9 hours of quality sleep',desc:'Adenosine (sleep pressure) and BDNF restoration both require adequate sleep. No exercise compensates for poor sleep.'},{icon:'🧠',name:'Combine movement with cognitive tasks',desc:'Walking meetings, standing for phone calls — physical activity during cognitive work enhances both simultaneously.'}],exercises:[{emoji:'🌟',name:'Reach for the Sky',dur:'30s'},{emoji:'🌬️',name:'4-7-8 Breathing',dur:'90s'},{emoji:'🧘',name:'Full Body Shake',dur:'30s'},{emoji:'💧',name:'Hydration Walk',dur:'90s'}],warning:'⚠️ Fatigue lasting more than 6 months that is not relieved by rest = myalgic encephalomyelitis (ME/CFS) criteria. Requires specialist assessment.',stats:[{val:'BDNF',label:'Primary mechanism'},{val:'45-min',label:'Break interval'},{val:'Fast',label:'Improvement with movement'}]},
+];
+
+/* ── STATE ─────────────────────────────────── */
+let activeZone = 'all', activeCat = 'all', activeSev = 'all', searchQ = '';
+
+/* ── CURSOR ────────────────────────────────── */
+const cur = document.getElementById('cursor'), ringEl = document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ringEl.style.left=rx+'px';ringEl.style.top=ry+'px';requestAnimationFrame(a);})();
+document.querySelectorAll('button,a,.body-zone,.cond-card,.integ-card,.reg-pill,.cat-tab').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ringEl.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>ringEl.classList.remove('hov'));
+});
+
+/* ── BODY MAP ZONE CLICK ──────────────────── */
+function zoneClick(zone, svgEl, pillEl) {
+  activeZone = zone;
+  // SVG zones
+  document.querySelectorAll('.body-zone').forEach(z=>z.classList.remove('selected'));
+  if(svgEl) svgEl.classList.add('selected');
+  else if(zone!=='all'&&zone!=='internal') {
+    const z = document.getElementById('zone-'+zone);
+    if(z) z.classList.add('selected');
+  }
+  // Pills
+  document.querySelectorAll('.reg-pill').forEach(p=>{
+    p.classList.remove('active');
+    p.style.borderColor='';p.style.color='';
+  });
+  const activePill = pillEl || document.querySelector(`.reg-pill[data-zone="${zone}"]`);
+  if(activePill){
+    activePill.classList.add('active');
+    activePill.style.borderColor='rgba(255,255,255,.15)';
+    activePill.style.color='var(--text)';
+  }
+  // Sync cat tab if zone matches
+  const zoneMap = {upper:'upper',arm:'arm',back:'back',hip:'hip',eye:'eye',internal:'internal'};
+  if(zoneMap[zone]) {
+    setCat(zoneMap[zone], document.querySelector(`.cat-tab[data-cat="${zoneMap[zone]}"]`), true);
+  } else {
+    setCat('all', document.querySelector('.cat-tab[data-cat="all"]'), true);
+  }
+  applyFilters();
+}
+
+/* ── FILTERS ───────────────────────────────── */
+function setSev(sev, btn) {
+  activeSev = sev;
+  document.querySelectorAll('.sev-btn').forEach(b=>{b.className='sev-btn';});
+  btn.classList.add('active-'+sev);
+  applyFilters();
+}
+
+function setCat(cat, btn, fromZone=false) {
+  activeCat = cat;
+  if(!fromZone) { activeZone = cat==='all'?'all':cat; }
+  document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const titles = {all:'All Conditions',upper:'Neck & Shoulders',arm:'Arms & Hands',back:'Back & Core',hip:'Hips & Legs',eye:'Eyes & Head',internal:'Internal'};
+  document.getElementById('gridTitle').textContent = titles[cat]||'Conditions';
+  applyFilters();
+}
+
+function applyFilters() {
+  searchQ = document.getElementById('searchInput').value.toLowerCase();
+  const list = conditions.filter(c => {
+    const catOk = activeCat==='all' || c.cat===activeCat;
+    const sevOk = activeSev==='all' || c.severity===activeSev;
+    const qOk = !searchQ || c.name.toLowerCase().includes(searchQ)||c.alias.toLowerCase().includes(searchQ)||c.tags.some(t=>t.toLowerCase().includes(searchQ))||c.cause.toLowerCase().includes(searchQ);
+    return catOk && sevOk && qOk;
+  });
+  document.getElementById('gridCount').textContent = list.length + ' condition' + (list.length!==1?'s':'');
+  renderGrid(list);
+}
+
+/* ── RENDER GRID ───────────────────────────── */
+const catColors = {upper:'var(--accent3)',arm:'var(--accent4)',back:'var(--accent6)',hip:'var(--accent)',eye:'var(--accent5)',internal:'var(--accent2)'};
+const catLabels = {upper:'Neck & Shoulders',arm:'Arms & Hands',back:'Back & Core',hip:'Hips & Legs',eye:'Eyes & Head',internal:'Internal'};
+const sevLabel = {high:'🔴 High Risk',medium:'🟡 Moderate',low:'🟢 Preventable'};
+const sevClass = {high:'sev-high',medium:'sev-med',low:'sev-low'};
+
+function renderGrid(list) {
+  const grid = document.getElementById('condGrid');
+  if(!list.length){
+    grid.innerHTML=`<div class="empty-state"><span class="empty-emoji">🔍</span><div class="empty-title">No conditions found</div><div style="font-size:.8rem;color:var(--muted)">Try a different search or filter combination.</div></div>`;
+    return;
+  }
+  grid.innerHTML = list.map((c,i)=>`
+    <div class="cond-card" style="animation-delay:${i*.04}s;--c:${catColors[c.cat]}" onclick="openDrawer(${c.id})">
+      <div style="position:absolute;bottom:0;left:0;right:0;height:2px;background:${catColors[c.cat]};opacity:.5;"></div>
+      <div class="cond-top">
+        <span class="cond-emoji">${c.emoji}</span>
+        <span class="cond-sev ${sevClass[c.severity]}">${sevLabel[c.severity]}</span>
+      </div>
+      <div class="cond-body">
+        <span class="cond-cat-badge" style="color:${catColors[c.cat]}">${catLabels[c.cat]}</span>
+        <div class="cond-name">${c.name}</div>
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:6px;font-style:italic">${c.alias}</div>
+        <div class="cond-cause">${c.cause.slice(0,100)}…</div>
+        <div class="cond-tags">${c.tags.slice(0,3).map(t=>`<span class="cond-tag">${t}</span>`).join('')}</div>
+        <div class="cond-footer">
+          <div class="cond-ex-count"><div class="cond-ex-dot"></div>${c.exercises.length} targeted exercises</div>
+          <button class="cond-detail-btn">Full details →</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── DRAWER ────────────────────────────────── */
+function openDrawer(id) {
+  const c = conditions.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('dEmoji').textContent = c.emoji;
+  document.getElementById('dCat').textContent = catLabels[c.cat];
+  document.getElementById('dCat').style.color = catColors[c.cat];
+  document.getElementById('dTitle').textContent = c.name;
+  document.getElementById('dBadges').innerHTML = `
+    <span class="dbadge dbadge-sev-${c.severity}">${sevLabel[c.severity]}</span>
+    <span class="dbadge dbadge-pos">${catLabels[c.cat]}</span>
+    <span class="dbadge dbadge-pos" style="font-style:italic">${c.alias}</span>
+  `;
+  document.getElementById('dStats').innerHTML = c.stats.map(s=>`
+    <div class="strip-item"><div class="strip-val" style="color:${catColors[c.cat]}">${s.val}</div><div class="strip-label">${s.label}</div></div>
+  `).join('');
+  document.getElementById('dCause').innerHTML = c.fullCause;
+  document.getElementById('dSolutions').innerHTML = c.solutions.map(s=>`
+    <div class="sol-item">
+      <div class="sol-icon">${s.icon}</div>
+      <div class="sol-body"><div class="sol-name">${s.name}</div><div class="sol-desc">${s.desc}</div></div>
+    </div>
+  `).join('');
+  document.getElementById('dExercises').innerHTML = c.exercises.map(e=>`
+    <div class="ex-mini-card">
+      <div class="ex-mini-emoji">${e.emoji}</div>
+      <div><div class="ex-mini-name">${e.name}</div><div class="ex-mini-dur">⏱ ${e.dur}</div></div>
+    </div>
+  `).join('');
+  document.getElementById('dWarning').innerHTML = `<div class="warn-icon">⚕️</div><div>${c.warning}</div>`;
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeDrawerOnBg(e) { if(e.target===document.getElementById('drawerOverlay')) closeDrawer(); }
+
+/* ── INIT ──────────────────────────────────── */
+renderGrid(conditions);
+</script>
+</body>
+</html>

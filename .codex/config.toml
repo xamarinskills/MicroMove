@@ -1,0 +1,16 @@
+[mcp_servers.code-review-graph]
+args = ["serve"]
+command = "code-review-graph"
+
+[mcp_servers.supabase-mcp-server]
+args = [
+    "-y",
+    "@supabase/mcp-server-supabase@latest",
+    "--supabase-url",
+    "https://yibuufuvvxdlltagsaex.supabase.co",
+    "--supabase-anon-key",
+    "sb_publishable_Dkw5QhE2t3RTvzqfPK9EZA_2VxkY_wY",
+    "--access-token",
+    "sb_secret_ftkCi8jMeKWAf4U3ZB2-Ew_gKSrGmtS",
+]
+command = "npx"

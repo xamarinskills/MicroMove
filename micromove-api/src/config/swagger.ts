@@ -1,0 +1,86 @@
+import swaggerJsdoc from 'swagger-jsdoc';
+
+const options: swaggerJsdoc.Options = {
+  definition: {
+    openapi: '3.0.3',
+    info: {
+      title: 'MicroMove API',
+      version: '1.0.0',
+      description: 'Complete backend API for MicroMove wellness SaaS. All authenticated endpoints require a Supabase JWT Bearer token.',
+    },
+    servers: [
+      {
+        url: '/api',
+        description: 'API base path',
+      },
+    ],
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Supabase JWT from POST /api/auth/signin response',
+        },
+      },
+      schemas: {
+        ApiSuccess: { type: 'object' },
+        ApiError: { type: 'object' },
+        Pagination: { type: 'object' },
+        UserProfile: { type: 'object' },
+        UserSettings: { type: 'object' },
+        UserStreak: { type: 'object' },
+        UserOnboarding: { type: 'object' },
+        Exercise: { type: 'object' },
+        ExerciseWithMedia: { type: 'object' },
+        ExerciseCategory: { type: 'object' },
+        ExerciseFavourite: { type: 'object' },
+        ScheduledSession: { type: 'object' },
+        SessionExercise: { type: 'object' },
+        WorkoutPlan: { type: 'object' },
+        ProgressLog: { type: 'object' },
+        UserMetric: { type: 'object' },
+        Goal: { type: 'object' },
+        Condition: { type: 'object' },
+        UserCondition: { type: 'object' },
+        Badge: { type: 'object' },
+        UserBadge: { type: 'object' },
+        Leaderboard: { type: 'object' },
+        ProgramTemplate: { type: 'object' },
+        ProgramAssignment: { type: 'object' },
+        Team: { type: 'object' },
+        TeamMember: { type: 'object' },
+        TeamStats: { type: 'object' },
+        SubscriptionPlan: { type: 'object' },
+        Subscription: { type: 'object' },
+        Invoice: { type: 'object' },
+        PaymentMethod: { type: 'object' },
+        DashboardResponse: { type: 'object' },
+        DashboardStats: { type: 'object' },
+        NextSession: { type: 'object' },
+        HealthScore: { type: 'object' },
+        WeeklyProgressEntry: { type: 'object' },
+        PainTrendEntry: { type: 'object' },
+        PainTrackerEntry: { type: 'object' },
+        StreakCalendar: { type: 'object' },
+      },
+    },
+    tags: [
+      { name: 'Authentication' },
+      { name: 'Dashboard' },
+      { name: 'Exercises' },
+      { name: 'Schedule' },
+      { name: 'Conditions' },
+      { name: 'Progress' },
+      { name: 'Badges' },
+      { name: 'Challenges' },
+      { name: 'Teams' },
+      { name: 'Settings' },
+      { name: 'Billing' },
+      { name: 'Webhooks' }
+    ]
+  },
+  apis: ['./src/routes/**/*.ts'],
+};
+
+export const swaggerSpec = swaggerJsdoc(options);
