@@ -1,10 +1,8 @@
 // src/components/Hero.jsx
-
-import { useState } from 'react';
-import AuthModal from './AuthModal';
+import { useNavigate } from 'react-router-dom';
 
 export default function Hero() {
-  const [showAuth, setShowAuth] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <section className="hero">
@@ -31,7 +29,7 @@ export default function Hero() {
       </p>
 
       <div className="hero-actions">
-        <button className="btn-primary" onClick={() => setShowAuth(true)}>
+        <button className="btn-primary" onClick={() => navigate('/signup')}>
           Start for Free
           <span className="btn-arrow">↗</span>
         </button>
@@ -97,8 +95,6 @@ export default function Hero() {
           <span>Wrist Reset · 60 sec</span>
         </div>
       </div>
-
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
     </section>
   );
 }

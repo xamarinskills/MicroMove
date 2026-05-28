@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { planNamingMap, painAreas } from '../onboardingData';
 
 export default function Step4Summary({ data, isLaunching }) {
@@ -12,7 +12,7 @@ export default function Step4Summary({ data, isLaunching }) {
       const sM = sh * 60 + sm;
       const eM = eh * 60 + em;
       return Math.floor((eM - sM) / breakInterval);
-    } catch (e) {
+    } catch {
       return 12;
     }
   };
@@ -88,26 +88,20 @@ export default function Step4Summary({ data, isLaunching }) {
 }
 
 function Confetti() {
-  const [pieces, setPieces] = useState([]);
-
-  useEffect(() => {
+  const [pieces] = useState(() => {
     const cols = ['#C8F135', '#35F1C8', '#F1358C', '#F1A935', '#8C35F1', '#358CF1', '#fff'];
-    const p = [];
-    for (let i = 0; i < 100; i++) {
-      p.push({
-        id: i,
-        sz: 5 + Math.random() * 9,
-        color: cols[Math.floor(Math.random() * cols.length)],
-        left: Math.random() * 100,
-        delay: Math.random() * 0.7,
-        duration: 2 + Math.random() * 2.5,
-        tx: (Math.random() - 0.5) * 320,
-        r: Math.random() * 720,
-        isRound: Math.random() > 0.5
-      });
-    }
-    setPieces(p);
-  }, []);
+    return Array.from({ length: 100 }, (_, i) => ({
+      id: i,
+      sz: 5 + Math.random() * 9,
+      color: cols[Math.floor(Math.random() * cols.length)],
+      left: Math.random() * 100,
+      delay: Math.random() * 0.7,
+      duration: 2 + Math.random() * 2.5,
+      tx: (Math.random() - 0.5) * 320,
+      r: Math.random() * 720,
+      isRound: Math.random() > 0.5
+    }));
+  });
 
   return (
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1000, overflow: 'hidden' }}>

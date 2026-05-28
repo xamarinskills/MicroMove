@@ -1,224 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppSidebar from '../../components/shared/AppSidebar';
+import Cursor from '../../components/Cursor';
+import { useBadges } from '../../hooks/useBadges';
 import './Badges.css';
 
 /* ─────────────────────────────────────────
-   BADGE DATA
+   CAT CONFIG (display metadata only)
 ───────────────────────────────────────── */
-const BADGES = [
-  /* ── CONSISTENCY ── */
-  {
-    id:'first_step', cat:'consistency', emoji:'🌱', name:'First Step',
-    desc:'Complete your very first break. Every journey starts with one small move.',
-    difficulty:'beginner', status:'unlocked', progress:100, requirement:1, current:1,
-    earnedDate:'Jan 1', reqLabel:'1 break completed',
-    color:'var(--ac)', colorRgb:'200,241,53',
-    tip:'Awarded the moment you finish your first 90-second break session.'
-  },
-  {
-    id:'early_bird', cat:'consistency', emoji:'🌅', name:'Early Bird',
-    desc:'Complete your first break before 9:00 AM. Start the day moving, not stiff.',
-    difficulty:'beginner', status:'unlocked', progress:100, requirement:1, current:1,
-    earnedDate:'Jan 2', reqLabel:'1 pre-9AM break',
-    color:'var(--ac)', colorRgb:'200,241,53',
-    tip:'Log a break any day before 9:00 AM during your scheduled work window.'
-  },
-  {
-    id:'on_track', cat:'consistency', emoji:'🎯', name:'On Track',
-    desc:'Complete 5 breaks in a single day. Hit the sweet spot for all-day pain relief.',
-    difficulty:'intermediate', status:'unlocked', progress:100, requirement:5, current:5,
-    earnedDate:'Jan 8', reqLabel:'5 breaks in one day',
-    color:'var(--ac)', colorRgb:'200,241,53',
-    tip:'All 5 breaks must be completed on the same calendar day.'
-  },
-  {
-    id:'perfect_day', cat:'consistency', emoji:'💯', name:'Perfect Day',
-    desc:"Zero skipped reminders in a full workday. Every single break taken — no excuses.",
-    difficulty:'intermediate', status:'in-progress', progress:78, requirement:9, current:7,
-    reqLabel:'9/9 breaks in one day',
-    color:'var(--a4)', colorRgb:'241,169,53',
-    tip:'Complete every scheduled break from your first to your last of the day without snoozing or skipping.'
-  },
-  {
-    id:'double_digits', cat:'consistency', emoji:'🔟', name:'Double Digits',
-    desc:'Hit 10 breaks in a single day. Achieved by adjusting to 20-min intervals or starting early.',
-    difficulty:'advanced', status:'in-progress', progress:60, requirement:10, current:6,
-    reqLabel:'10 breaks in one day',
-    color:'var(--a3)', colorRgb:'241,53,140',
-    tip:'Requires 10+ completed breaks on the same calendar day — try a 20-min interval setting.'
-  },
-  {
-    id:'iron_consistency', cat:'consistency', emoji:'🔩', name:'Iron Consistency',
-    desc:'Maintain a 17-day unbroken streak without missing a single scheduled break day.',
-    difficulty:'advanced', status:'in-progress', progress:82, requirement:17, current:14,
-    reqLabel:'17-day streak',
-    color:'var(--a3)', colorRgb:'241,53,140',
-    tip:"You're at 14 days. Three more days of completing at least 1 break and this badge is yours."
-  },
 
-  /* ── HYDRATION ── */
-  {
-    id:'hydrated', cat:'hydration', emoji:'💧', name:'Hydrated',
-    desc:'Log your first glass of water using a hydration reminder. Small habit, huge difference.',
-    difficulty:'beginner', status:'unlocked', progress:100, requirement:1, current:1,
-    earnedDate:'Jan 1', reqLabel:'1 hydration logged',
-    color:'var(--a6)', colorRgb:'53,140,241',
-    tip:'Tap the hydration reminder notification and confirm you drank water.'
-  },
-  {
-    id:'hydration_pro', cat:'hydration', emoji:'🚰', name:'Hydration Pro',
-    desc:'Drink water 5 times in a single workday, prompted by MicroMove reminders.',
-    difficulty:'intermediate', status:'unlocked', progress:100, requirement:5, current:5,
-    earnedDate:'Jan 15', reqLabel:'5 hydrations in one day',
-    color:'var(--a6)', colorRgb:'53,140,241',
-    tip:'Five confirmed hydration check-ins on the same calendar day unlocks this badge.'
-  },
-  {
-    id:'hydration_hero', cat:'hydration', emoji:'🌊', name:'Hydration Hero',
-    desc:'Log water intake every day for 10 consecutive days. Consistency is the real superpower.',
-    difficulty:'intermediate', status:'in-progress', progress:60, requirement:10, current:6,
-    reqLabel:'10-day hydration streak',
-    color:'var(--a6)', colorRgb:'53,140,241',
-    tip:'At least one confirmed hydration per day keeps the streak alive.'
-  },
-  {
-    id:'water_master', cat:'hydration', emoji:'🏆', name:'Water Master',
-    desc:'Complete 50 total hydration check-ins across your entire MicroMove journey.',
-    difficulty:'advanced', status:'in-progress', progress:72, requirement:50, current:36,
-    reqLabel:'50 hydrations total',
-    color:'var(--a6)', colorRgb:'53,140,241',
-    tip:'Cumulative across all days — every confirmed water reminder counts.'
-  },
-
-  /* ── EYE CARE ── */
-  {
-    id:'eyes_relaxed', cat:'eyecare', emoji:'👁️', name:'Eyes Relaxed',
-    desc:'Perform the 20-20-20 rule once. Look 20 feet away for 20 seconds — your retinas thank you.',
-    difficulty:'beginner', status:'unlocked', progress:100, requirement:1, current:1,
-    earnedDate:'Jan 2', reqLabel:'1 eye break completed',
-    color:'var(--a2)', colorRgb:'53,241,200',
-    tip:'Complete any single Eye Break 20-20-20 notification.'
-  },
-  {
-    id:'blink_master', cat:'eyecare', emoji:'✨', name:'Blink Master',
-    desc:'Complete 20 eye breaks total. Reduced blinking from screens is the silent daily damage — this reverses it.',
-    difficulty:'intermediate', status:'unlocked', progress:100, requirement:20, current:20,
-    earnedDate:'Feb 10', reqLabel:'20 eye breaks total',
-    color:'var(--a2)', colorRgb:'53,241,200',
-    tip:'All 20-20-20 breaks count cumulatively regardless of which day they were taken.'
-  },
-  {
-    id:'eye_guardian', cat:'eyecare', emoji:'🔬', name:'Eye Guardian',
-    desc:'Complete 50 eye breaks across your journey. Your ciliary muscles are officially in recovery mode.',
-    difficulty:'advanced', status:'in-progress', progress:74, requirement:50, current:37,
-    reqLabel:'50 eye breaks total',
-    color:'var(--a2)', colorRgb:'53,241,200',
-    tip:"You're 13 eye breaks away. That's about 4 more days at your current pace."
-  },
-  {
-    id:'zen_breather', cat:'eyecare', emoji:'🧘', name:'Zen Breather',
-    desc:'Complete 20 deep breathing exercises. The 4-7-8 method rewires your stress response over time.',
-    difficulty:'advanced', status:'locked', progress:40, requirement:20, current:8,
-    reqLabel:'20 breathing exercises',
-    color:'var(--a2)', colorRgb:'53,241,200',
-    tip:'Only Full Body Reset breathing exercises count toward this badge.'
-  },
-
-  /* ── EXERCISES ── */
-  {
-    id:'stretch_master', cat:'exercises', emoji:'🤸', name:'Stretch Master',
-    desc:'Complete 10 stretch exercises across any session. Your body is officially being listened to.',
-    difficulty:'intermediate', status:'unlocked', progress:100, requirement:10, current:10,
-    earnedDate:'Jan 20', reqLabel:'10 exercises completed',
-    color:'var(--a3)', colorRgb:'241,53,140',
-    tip:'Any exercise from any category counts. Cumulative across all your sessions.'
-  },
-  {
-    id:'neck_ninja', cat:'exercises', emoji:'🦒', name:'Neck Ninja',
-    desc:'Complete 30 neck and shoulder exercises. Tech neck is officially your nemesis — and you\'re winning.',
-    difficulty:'intermediate', status:'in-progress', progress:83, requirement:30, current:25,
-    reqLabel:'30 neck exercises',
-    color:'var(--a3)', colorRgb:'241,53,140',
-    tip:'Only exercises in the Neck & Shoulders category count toward this badge.'
-  },
-  {
-    id:'back_defender', cat:'exercises', emoji:'🔵', name:'Back Defender',
-    desc:'Complete 25 back and core exercises. Lumbar discs rehydrate during movement — every rep counts.',
-    difficulty:'intermediate', status:'in-progress', progress:56, requirement:25, current:14,
-    reqLabel:'25 back exercises',
-    color:'var(--a3)', colorRgb:'241,53,140',
-    tip:'Only Back & Core category exercises count. Cat-Cow, seated twists, pelvic tilts all qualify.'
-  },
-  {
-    id:'centurion', cat:'exercises', emoji:'💪', name:'Centurion',
-    desc:'Complete 100 total exercise sessions across your entire MicroMove journey. A true movement habit.',
-    difficulty:'advanced', status:'unlocked', progress:100, requirement:100, current:267,
-    earnedDate:'Mar 1', reqLabel:'100 exercises completed',
-    color:'var(--a3)', colorRgb:'241,53,140',
-    tip:"You smashed it — 267 exercises logged. This one was unlocked way back on Mar 1."
-  },
-  {
-    id:'wrist_warrior', cat:'exercises', emoji:'🖱️', name:'Wrist Warrior',
-    desc:'Complete 20 wrist and hand exercises. Repetitive strain has met its match.',
-    difficulty:'beginner', status:'locked', progress:35, requirement:20, current:7,
-    reqLabel:'20 wrist exercises',
-    color:'var(--a3)', colorRgb:'241,53,140',
-    tip:'Only Wrists & Hands category exercises count — wrist circles, extensor stretches, finger fans.'
-  },
-
-  /* ── STREAKS ── */
-  {
-    id:'week_warrior', cat:'streaks', emoji:'⚡', name:'Week Warrior',
-    desc:'Maintain a 7-day streak — completing at least one break every day for a full week.',
-    difficulty:'beginner', status:'unlocked', progress:100, requirement:7, current:14,
-    earnedDate:'Jan 8', reqLabel:'7-day streak',
-    color:'var(--a4)', colorRgb:'241,169,53',
-    tip:'Complete at least one exercise break per day for 7 consecutive days.'
-  },
-  {
-    id:'fortnight', cat:'streaks', emoji:'🗓️', name:'Fortnight Force',
-    desc:'Maintain a 14-day unbroken streak. Two full weeks of daily movement — you\'re reshaping habits.',
-    difficulty:'intermediate', status:'unlocked', progress:100, requirement:14, current:14,
-    earnedDate:'Mar 27', reqLabel:'14-day streak',
-    color:'var(--a4)', colorRgb:'241,169,53',
-    tip:"You just unlocked this! Your current 14-day streak hit the target today."
-  },
-  {
-    id:'unstoppable', cat:'streaks', emoji:'🚀', name:'Unstoppable',
-    desc:'Achieve a 30-day streak. A full month of daily breaks — this is no longer a habit, it\'s who you are.',
-    difficulty:'advanced', status:'in-progress', progress:47, requirement:30, current:14,
-    reqLabel:'30-day streak',
-    color:'var(--a4)', colorRgb:'241,169,53',
-    tip:"You're at day 14. Keep going every day for 16 more and this legendary badge is yours."
-  },
-
-  /* ── MILESTONES ── */
-  {
-    id:'pain_crusher', cat:'milestones', emoji:'💊', name:'Pain Crusher',
-    desc:'Achieve a pain score of 2.0 or below. You started at 7.4 — this proves movement is medicine.',
-    difficulty:'advanced', status:'in-progress', progress:60, requirement:2.0, current:3.2,
-    reqLabel:'Pain score ≤ 2.0',
-    color:'var(--a5)', colorRgb:'140,53,241',
-    tip:"You're at 3.2 — keep your neck and eye breaks consistent and you'll crack 2.0 within weeks."
-  },
-  {
-    id:'health_champion', cat:'milestones', emoji:'🏆', name:'Health Champion',
-    desc:'Reach a health score of 90 or above. The top tier — fewer than 5% of MicroMove users get here.',
-    difficulty:'advanced', status:'locked', progress:94, requirement:90, current:85,
-    reqLabel:'Health score ≥ 90',
-    color:'var(--a5)', colorRgb:'140,53,241',
-    tip:"You're at 85. Just 5 more points — roughly 2–3 more weeks at your current consistency rate."
-  }
-];
-
-const RECENT = [
-  { id:'fortnight', when:'Today · just now' },
-  { id:'centurion', when:'Mar 1 · 14 days ago' },
-  { id:'blink_master', when:'Feb 10 · 35 days ago' },
-  { id:'stretch_master', when:'Jan 20 · 55 days ago' },
-  { id:'hydration_pro', when:'Jan 15 · 60 days ago' },
-];
 
 const CAT_CONFIG = {
   consistency: { label:'Consistency', color:'var(--ac)', rgb:'200,241,53' },
@@ -228,28 +18,122 @@ const CAT_CONFIG = {
   streaks:     { label:'Streaks',     color:'var(--a4)', rgb:'241,169,53' },
   milestones:  { label:'Milestones',  color:'var(--a5)', rgb:'140,53,241' },
 };
+const DEFAULT_CAT = { label: 'General', color: 'var(--ac)', rgb: '200,241,53' };
+const relDate = (iso) => {
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (d === 0) return 'Today';
+  if (d === 1) return 'Yesterday';
+  if (d < 7) return `${d} days ago`;
+  return new Date(iso).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+};
 
 /* ─────────────────────────────────────────
    BADGE COMPONENT
 ───────────────────────────────────────── */
 export default function BadgesPage() {
   const navigate = useNavigate();
+  // ── API hook ──────────────────────────────
+  const {
+    catalogue, userBadges,
+    showCelebration, setShowCelebration,
+    notifyBadge, isEarned, getProgress, getEarnedDate, totalPoints, totalEarned,
+  } = useBadges();
+
+  const catalogueData = catalogue.data ?? [];
+  const userBadgesData = userBadges.data;
+  const inProgressCount = userBadgesData?.in_progress?.length ?? 0;
+  const totalCatalogue = catalogueData.length;
+  const overallPct = totalCatalogue > 0 ? Math.round((totalEarned / totalCatalogue) * 100) : 0;
+
+  // Derive categories from catalogue
+  const categories = useMemo(() => [...new Set(catalogueData.map(b => b.category))], [catalogueData]);
+
+  // Recent earned (last 5)
+  const recentEarned = useMemo(() => {
+    if (!userBadgesData?.earned) return [];
+    return [...userBadgesData.earned]
+      .sort((a, b) => new Date(b.earned_at).getTime() - new Date(a.earned_at).getTime())
+      .slice(0, 5);
+  }, [userBadgesData]);
+
   const [activeTab, setActiveTab] = useState('all');
   const [sortVal, setSortVal] = useState('default');
   const [toastMsg, setToastMsg] = useState('');
   const [toastShow, setToastShow] = useState(false);
   const toastTimeoutRef = useRef(null);
 
-  // Modal State
+  // Modal State — also handles unnotified celebration
   const [modalOpen, setModalOpen] = useState(false);
   const [modalData, setModalData] = useState({ emoji: '', name: '', desc: '' });
-  
+
   // Confetti container
   const [confetti, setConfetti] = useState([]);
 
+  const spawnConfetti = () => {
+    const colors = ['#C8F135','#35F1C8','#F1358C','#F1A935','#8C35F1','#358CF1','#fff'];
+    const pieces = [];
+    for (let i = 0; i < 80; i++) {
+        const sz = 6 + Math.random() * 9;
+        const isCircle = Math.random() > .5;
+        pieces.push({
+            id: i,
+            sz,
+            isCircle,
+            color: colors[Math.floor(Math.random()*colors.length)],
+            left: 20 + Math.random() * 60,
+            top: 20 + Math.random() * 30,
+            duration: 2 + Math.random() * 2,
+            delay: Math.random() * 0.6,
+            tx: (Math.random() - .5) * 300,
+            r: Math.random() * 720
+        });
+    }
+    setConfetti(pieces);
+    setTimeout(() => {
+        setConfetti([]);
+    }, 3500);
+  };
+
+  // Open celebration for unnotified badge from hook
+  useEffect(() => {
+    if (showCelebration) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- showing celebration modal on external badge notification is intentional
+      setModalData({ emoji: showCelebration.emoji || '🏅', name: showCelebration.name, desc: showCelebration.description || '' });
+      setModalOpen(true);
+      spawnConfetti();
+    }
+  }, [showCelebration]);
+
+  // Convert catalogue to shape expected by existing UI
+  const BADGES_API = useMemo(() => catalogueData.map(b => {
+    const earned = isEarned(b.id);
+    const progress = getProgress(b.id);
+    const earnedDate = getEarnedDate(b.id);
+    const cat = b.category;
+    const catConf = CAT_CONFIG[cat] || DEFAULT_CAT;
+    const isSecret = b.is_secret && !earned;
+    return {
+      id: b.id,
+      cat,
+      emoji: isSecret ? '🔒' : (b.emoji || b.icon_url || '🏅'),
+      name: isSecret ? '???' : b.name,
+      desc: isSecret ? 'Keep earning to reveal.' : b.description,
+      difficulty: b.difficulty || 'beginner',
+      status: earned ? 'unlocked' : progress > 0 ? 'in-progress' : 'locked',
+      progress: earned ? 100 : progress,
+      requirement: b.requirement ?? 1,
+      current: b.current ?? 0,
+      earnedDate: earnedDate ? new Date(earnedDate).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '',
+      reqLabel: b.requirement_label || `${b.requirement} required`,
+      color: catConf.color,
+      colorRgb: catConf.rgb,
+      tip: b.tip || b.description || '',
+      points: b.points,
+    };
+  }), [catalogueData, userBadgesData, isEarned, getProgress, getEarnedDate]);
+
   // Filter & Sort Logic
-  let filtered = activeTab === 'all' ? [...BADGES] : BADGES.filter(b => b.cat === activeTab);
-  
+  let filtered = activeTab === 'all' ? [...BADGES_API] : BADGES_API.filter(b => b.cat === activeTab);
   if (sortVal === 'unlocked') {
     filtered.sort((a,b) => (b.status === 'unlocked' ? 1 : 0) - (a.status === 'unlocked' ? 1 : 0));
   } else if (sortVal === 'progress') {
@@ -278,31 +162,10 @@ export default function BadgesPage() {
 
   const closeUnlock = () => {
     setModalOpen(false);
-  };
-
-  const spawnConfetti = () => {
-    const colors = ['#C8F135','#35F1C8','#F1358C','#F1A935','#8C35F1','#358CF1','#fff'];
-    const pieces = [];
-    for (let i = 0; i < 80; i++) {
-        const sz = 6 + Math.random() * 9;
-        const isCircle = Math.random() > .5;
-        pieces.push({
-            id: i,
-            sz,
-            isCircle,
-            color: colors[Math.floor(Math.random()*colors.length)],
-            left: 20 + Math.random() * 60,
-            top: 20 + Math.random() * 30,
-            duration: 2 + Math.random() * 2,
-            delay: Math.random() * 0.6,
-            tx: (Math.random() - .5) * 300,
-            r: Math.random() * 720
-        });
+    if (showCelebration) {
+      notifyBadge.mutate(showCelebration.id);
+      setShowCelebration(null);
     }
-    setConfetti(pieces);
-    setTimeout(() => {
-        setConfetti([]);
-    }, 3500);
   };
 
   const handleDemoUnlock = () => {
@@ -326,6 +189,7 @@ export default function BadgesPage() {
   // Progress Bar Animation Ref
   const [barsAnimated, setBarsAnimated] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setBarsAnimated(false);
     const t = setTimeout(() => setBarsAnimated(true), 100);
     return () => clearTimeout(t);
@@ -339,6 +203,7 @@ export default function BadgesPage() {
 
   return (
     <div className="badges-page">
+      <Cursor />
       <AppSidebar />
       <div className="main">
         {/* TOPBAR */}
@@ -367,36 +232,36 @@ export default function BadgesPage() {
               {/* Left */}
               <div className="bg-sh-left">
                 <div className="bg-sh-greeting"><div className="bg-gdot"></div>Your Achievement Hub</div>
-                <h1 className="bg-sh-title">8 Badges<br/><span>Earned.</span></h1>
-                <p className="bg-sh-sub">You've unlocked 8 of 24 badges. Keep hitting your breaks to earn more — you're 3 days from your next unlock.</p>
+                <h1 className="bg-sh-title">{totalEarned} Badges<br/><span>Earned.</span></h1>
+                <p className="bg-sh-sub">You've unlocked {totalEarned} of {totalCatalogue} badges. Keep hitting your breaks to earn more.</p>
                 <div className="bg-overall-prog-wrap">
                   <div className="bg-opl-row">
                     <span className="bg-opl-lbl">Overall Progress</span>
-                    <span className="bg-opl-val">8 / 24 unlocked</span>
+                    <span className="bg-opl-val">{totalEarned} / {totalCatalogue} unlocked</span>
                   </div>
                   <div className="bg-overall-bar">
                     <div 
                         className="bg-overall-bar-fill" 
-                        style={{ width: overallAnimated ? '33%' : '0%', transition: 'width 2s cubic-bezier(0.4, 0, 0.2, 1)' }}
+                        style={{ width: overallAnimated ? `${overallPct}%` : '0%', transition: 'width 2s cubic-bezier(0.4, 0, 0.2, 1)' }}
                     ></div>
                   </div>
-                  <div className="bg-overall-bar-subtext">33% complete · 16 badges remaining · Next: Iron Consistency (3 days away)</div>
+                  <div className="bg-overall-bar-subtext">{overallPct}% complete · {totalCatalogue - totalEarned} badges remaining</div>
                 </div>
               </div>
 
               {/* Center */}
               <div className="bg-sh-stats">
                 <div className="bg-sh-stat">
-                  <div className="bg-sh-stat-v" style={{color: 'var(--ac)'}}>6/6 <span style={{fontSize: '1rem', opacity: .5}}>cat</span></div>
-                  <div className="bg-sh-stat-l">Categories with progress</div>
+                  <div className="bg-sh-stat-v" style={{color: 'var(--ac)'}}>{totalPoints} <span style={{fontSize: '1rem', opacity: .5}}>XP</span></div>
+                  <div className="bg-sh-stat-l">Total points earned</div>
                 </div>
                 <div className="bg-sh-stat">
-                  <div className="bg-sh-stat-v" style={{color: '#F1A935'}}>7 <span style={{fontSize: '1rem', opacity: .5}}>in-prog</span></div>
+                  <div className="bg-sh-stat-v" style={{color: '#F1A935'}}>{inProgressCount} <span style={{fontSize: '1rem', opacity: .5}}>in-prog</span></div>
                   <div className="bg-sh-stat-l">Badges actively in progress</div>
                 </div>
                 <div className="bg-sh-stat">
-                  <div className="bg-sh-stat-v" style={{color: 'var(--accent2)'}}>267 <span style={{fontSize: '1rem', opacity: .5}}>actions</span></div>
-                  <div className="bg-sh-stat-l">Total qualifying actions logged</div>
+                  <div className="bg-sh-stat-v" style={{color: 'var(--accent2)'}}>{totalEarned} <span style={{fontSize: '1rem', opacity: .5}}>earned</span></div>
+                  <div className="bg-sh-stat-l">Badges unlocked so far</div>
                 </div>
               </div>
 
@@ -414,8 +279,8 @@ export default function BadgesPage() {
                     <circle className="bg-sring-fill" cx="80" cy="80" r="70" />
                   </svg>
                   <div className="bg-sring-center">
-                    <div className="bg-sring-n">14</div>
-                    <div className="bg-sring-l">day streak</div>
+                    <div className="bg-sring-n">{totalEarned}</div>
+                  <div className="bg-sring-l">badges</div>
                   </div>
                 </div>
                 <div className="bg-sring-sub">Personal best 🔥<br/><strong>3 days</strong> to Iron Consistency</div>
@@ -430,23 +295,23 @@ export default function BadgesPage() {
               <div className="bg-section-sub">Your latest achievements — keep the momentum going</div>
             </div>
             <div className="bg-recent-row">
-              {RECENT.map(r => {
-                const b = BADGES.find(x => x.id === r.id);
-                if(!b) return null;
-                const cat = CAT_CONFIG[b.cat];
+              {recentEarned.map((earned, i) => {
+                const b = BADGES_API.find(x => x.id === earned.badge_id || x.id === earned.id);
+                if (!b) return null;
+                const cat = CAT_CONFIG[b.cat] || DEFAULT_CAT;
                 return (
-                  <div key={b.id} className="bg-recent-badge" onClick={() => handleBadgeClick(b)}>
+                  <div key={earned.id} className="bg-recent-badge" onClick={() => handleBadgeClick(b)} style={{animationDelay:`${i*.05}s`}}>
                     <div className="bg-rb-emo-wrap">
                       <span className="bg-rb-emo">{b.emoji}</span>
                       <div className="bg-rb-shine">✓</div>
                     </div>
                     <div className="bg-rb-body">
-                      <div className="bg-rb-cat-tag" style={{ background: `rgba(${cat.rgb},.1)`, border: `1px solid rgba(${cat.rgb},.2)`, color: cat.color }}>
+                      <div className="bg-rb-cat-tag" style={{ background:`rgba(${cat.rgb},.1)`, border:`1px solid rgba(${cat.rgb},.2)`, color:cat.color }}>
                         {cat.label}
                       </div>
                       <div className="bg-rb-name">{b.name}</div>
-                      <div className="bg-rb-desc">{b.desc.substring(0,60)}…</div>
-                      <div className="bg-rb-when">🕐 {r.when}</div>
+                      <div className="bg-rb-desc">{b.desc?.substring(0,60)}…</div>
+                      <div className="bg-rb-when">🕐 {relDate(earned.earned_at)}</div>
                     </div>
                   </div>
                 );
@@ -457,13 +322,17 @@ export default function BadgesPage() {
           {/* FILTER BAR */}
           <div className="bg-filter-bar">
             <div className="bg-cat-tabs">
-              <button className={`bg-cat-tab ct-all ${activeTab === 'all' ? 'active' : ''}`} onClick={() => setActiveTab('all')}>🔥 All <span className="tab-cnt">24</span></button>
-              <button className={`bg-cat-tab ct-consistency ${activeTab === 'consistency' ? 'active' : ''}`} onClick={() => setActiveTab('consistency')}>📈 Consistency <span className="tab-cnt">6</span></button>
-              <button className={`bg-cat-tab ct-hydration ${activeTab === 'hydration' ? 'active' : ''}`} onClick={() => setActiveTab('hydration')}>💧 Hydration <span className="tab-cnt">4</span></button>
-              <button className={`bg-cat-tab ct-eyecare ${activeTab === 'eyecare' ? 'active' : ''}`} onClick={() => setActiveTab('eyecare')}>👁️ Eye Care <span className="tab-cnt">4</span></button>
-              <button className={`bg-cat-tab ct-exercises ${activeTab === 'exercises' ? 'active' : ''}`} onClick={() => setActiveTab('exercises')}>🏋️ Exercises <span className="tab-cnt">5</span></button>
-              <button className={`bg-cat-tab ct-streaks ${activeTab === 'streaks' ? 'active' : ''}`} onClick={() => setActiveTab('streaks')}>🔥 Streaks <span className="tab-cnt">3</span></button>
-              <button className={`bg-cat-tab ct-milestones ${activeTab === 'milestones' ? 'active' : ''}`} onClick={() => setActiveTab('milestones')}>🏆 Milestones <span className="tab-cnt">2</span></button>
+              <button className={`bg-cat-tab ct-all ${activeTab === 'all' ? 'active' : ''}`} onClick={() => setActiveTab('all')}>🔥 All <span className="tab-cnt">{totalCatalogue}</span></button>
+              {categories.map(cat => {
+                const conf = CAT_CONFIG[cat] || DEFAULT_CAT;
+                const catEmojis = { consistency:'📈', hydration:'💧', eyecare:'👁️', exercises:'🏋️', streaks:'🔥', milestones:'🏆' };
+                const count = BADGES_API.filter(b => b.cat === cat).length;
+                return (
+                  <button key={cat} className={`bg-cat-tab ct-${cat} ${activeTab === cat ? 'active' : ''}`} onClick={() => setActiveTab(cat)}>
+                    {catEmojis[cat] || '🎯'} {conf.label} <span className="tab-cnt">{count}</span>
+                  </button>
+                );
+              })}
             </div>
             <div className="bg-filter-right">
               <select className="bg-sort-sel" value={sortVal} onChange={e => setSortVal(e.target.value)}>

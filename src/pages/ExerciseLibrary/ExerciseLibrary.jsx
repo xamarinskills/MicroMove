@@ -90,6 +90,8 @@ export default function ExerciseLibrary() {
             onCategoryChange={setSelectedCategory}
             selectedDifficulty={selectedDifficulty}
             onDifficultyChange={setSelectedDifficulty}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
             resultCount={filteredExercises.length}
           />
 

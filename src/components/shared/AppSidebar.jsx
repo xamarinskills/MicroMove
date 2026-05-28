@@ -18,8 +18,14 @@ const navAccount = [
   { icon: '🚀', label: 'Onboarding', href: '/onboarding' },
 ];
 
+import { useAuth } from '../../hooks/useAuth';
+
 export default function AppSidebar() {
   const { pathname } = useLocation();
+  const { user } = useAuth();
+  const displayName = user?.display_name || 'Alex Kim';
+  const plan = user?.plan || 'pro';
+  const formattedPlan = plan.charAt(0).toUpperCase() + plan.slice(1).replace('_', ' ');
 
   return (
     <aside className="sidebar">
@@ -33,10 +39,10 @@ export default function AppSidebar() {
 
       <div className="sb-bottom">
         <div className="sb-user">
-          <div className="sb-avatar">AK</div>
+          <div className="sb-avatar">{displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}</div>
           <div>
-            <div className="sb-user-name">Alex Kim</div>
-            <div className="sb-user-plan">Pro Plan ✦</div>
+            <div className="sb-user-name">{displayName}</div>
+            <div className="sb-user-plan">{formattedPlan} Plan ✦</div>
           </div>
         </div>
       </div>

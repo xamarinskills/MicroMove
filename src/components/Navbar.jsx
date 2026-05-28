@@ -1,27 +1,22 @@
 // src/components/Navbar.jsx
-
-import { useState } from 'react';
-import AuthModal from './AuthModal';
+import { Link } from 'react-router-dom';
 
 export default function Navbar() {
-  const [showAuth, setShowAuth] = useState(false);
-
   return (
-    <>
-      <nav>
-        <div className="nav-logo">Micro<span>Move</span></div>
-        <ul className="nav-links">
-          <li><a href="#features">Features</a></li>
-          <li><a href="#exercises">Exercises</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#teams">For Teams</a></li>
-        </ul>
-        <button className="nav-cta" onClick={() => setShowAuth(true)}>
+    <nav>
+      <div className="nav-logo">Micro<span>Move</span></div>
+      <ul className="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#exercises">Exercises</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#teams">For Teams</a></li>
+      </ul>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <Link to="/login" style={{ color: 'var(--text)', fontSize: '0.85rem', fontWeight: 600, textDecoration: 'none' }}>Log in</Link>
+        <Link to="/signup" className="nav-cta" style={{ textDecoration: 'none' }}>
           Start Free →
-        </button>
-      </nav>
-
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
-    </>
+        </Link>
+      </div>
+    </nav>
   );
 }

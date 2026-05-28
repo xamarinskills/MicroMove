@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Sidebar from '../../components/shared/AppSidebar';
+import AppSidebar from '../../components/shared/AppSidebar';
 import Cursor from '../../components/Cursor';
+import { useAuth } from '../../hooks/useAuth';
+import UpgradeBanner from '../../components/UpgradeBanner';
 import './Progress.css';
 
 /* ─── Data ─── */
@@ -95,6 +97,9 @@ function useCounter(target, duration = 1800) {
 /* ─── Component ─── */
 export default function ProgressPage() {
   const navigate = useNavigate();
+  const { meetsplan, hasFeature } = useAuth();
+  const isBasicPlus = meetsplan('basic_plus');
+  const hasAi = hasFeature('ai_insights');
   const [toast, setToast] = useState({ show: false, msg: '' });
   const [sessionFilter, setSessionFilter] = useState('today');
   const healthNum = useCounter(85);
@@ -111,11 +116,11 @@ export default function ProgressPage() {
   };
 
   return (
-    <div className="progress-page app-container">
+    <div className="dashboard-layout">
       <Cursor />
-      <Sidebar activePage="progress" />
+      <AppSidebar />
 
-      <main className="main-content">
+      <main className="dash-main progress-page">
 
         {/* ── Topbar ── */}
         <header className="topbar">
@@ -147,7 +152,7 @@ export default function ProgressPage() {
           </div>
         </header>
 
-        <div className="content">
+        <div className="dash-content">
 
           {/* ── Export nudge banner ── */}
           <div className="export-card">
@@ -239,28 +244,31 @@ export default function ProgressPage() {
               </div>
             </div>
 
-            <div className="pg-card" style={{ animationDelay: '0.14s' }}>
-              <div className="card-h"><div><div className="card-t">😌 Pain Improvements</div><div className="card-s">Since you started · Jan → Mar</div></div></div>
-              <div className="card-b">
-                <div className="pain-improve-list">
-                  {PAIN_DATA.map(p => (
-                    <div key={p.name} className="pi-item">
-                      <div className="pi-row">
-                        <div className="pi-name"><span className="pi-emo">{p.emo}</span>{p.name}</div>
-                        <div className="pi-scores">
-                          <span className="pi-bef">{p.bef}</span>
-                          <span className="pi-aft">{p.aft}</span>
-                          <span className="pi-delta">↓{p.pct}%</span>
+            <div className="pg-card" style={{ animationDelay: '0.14s', position: 'relative', overflow: 'hidden' }}>
+              <div style={{ filter: !isBasicPlus ? 'blur(6px)' : 'none', pointerEvents: !isBasicPlus ? 'none' : 'auto', transition: 'filter 0.3s' }}>
+                <div className="card-h"><div><div className="card-t">😌 Pain Improvements</div><div className="card-s">Since you started · Jan → Mar</div></div></div>
+                <div className="card-b">
+                  <div className="pain-improve-list">
+                    {PAIN_DATA.map(p => (
+                      <div key={p.name} className="pi-item">
+                        <div className="pi-row">
+                          <div className="pi-name"><span className="pi-emo">{p.emo}</span>{p.name}</div>
+                          <div className="pi-scores">
+                            <span className="pi-bef">{p.bef}</span>
+                            <span className="pi-aft">{p.aft}</span>
+                            <span className="pi-delta">↓{p.pct}%</span>
+                          </div>
                         </div>
+                        <div className="pi-bar-bg"><div className={`pi-bar-fill pi-${p.type}`} style={{ width: `${p.pct}%` }} /></div>
                       </div>
-                      <div className="pi-bar-bg"><div className={`pi-bar-fill pi-${p.type}`} style={{ width: `${p.pct}%` }} /></div>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ marginTop: '16px', padding: '11px 13px', background: 'rgba(200,241,53,.05)', border: '1px solid rgba(200,241,53,.14)', borderRadius: '10px', fontSize: '0.76rem', color: 'var(--mu2)', lineHeight: 1.55 }}>
-                  🎯 <strong style={{ color: 'var(--accent)' }}>Tip:</strong> Hip tightness needs more lunge stretches. We've added 2 extra hip breaks to your afternoon schedule.
+                    ))}
+                  </div>
+                  <div style={{ marginTop: '16px', padding: '11px 13px', background: 'rgba(200,241,53,.05)', border: '1px solid rgba(200,241,53,.14)', borderRadius: '10px', fontSize: '0.76rem', color: 'var(--mu2)', lineHeight: 1.55 }}>
+                    🎯 <strong style={{ color: 'var(--accent)' }}>Tip:</strong> Hip tightness needs more lunge stretches. We've added 2 extra hip breaks to your afternoon schedule.
+                  </div>
                 </div>
               </div>
+              {!isBasicPlus && <UpgradeBanner featureName="Pain Improvements" requiredPlan="basic_plus" />}
             </div>
           </div>
 
@@ -451,24 +459,27 @@ export default function ProgressPage() {
             </div>
 
             {/* AI Insights */}
-            <div className="pg-card" style={{ animationDelay: '0.26s' }}>
-              <div className="card-h">
-                <div><div className="card-t">🤖 AI Progress Insights</div><div className="card-s">Generated from your 90-day data</div></div>
-                <div className="live-pill">Live</div>
-              </div>
-              <div className="card-b">
-                <div className="insight-row">
-                  {INSIGHTS.map((ins, i) => (
-                    <div key={i} className={`ins ${ins.type}`}>
-                      <div className="ins-ico">{ins.icon}</div>
-                      <div>
-                        <div className="ins-t">{ins.title}</div>
-                        <div className="ins-d">{ins.desc}</div>
+            <div className="pg-card" style={{ animationDelay: '0.26s', position: 'relative', overflow: 'hidden' }}>
+              <div style={{ filter: !hasAi ? 'blur(6px)' : 'none', pointerEvents: !hasAi ? 'none' : 'auto', transition: 'filter 0.3s' }}>
+                <div className="card-h">
+                  <div><div className="card-t">🤖 AI Progress Insights</div><div className="card-s">Generated from your 90-day data</div></div>
+                  <div className="live-pill">Live</div>
+                </div>
+                <div className="card-b">
+                  <div className="insight-row">
+                    {INSIGHTS.map((ins, i) => (
+                      <div key={i} className={`ins ${ins.type}`}>
+                        <div className="ins-ico">{ins.icon}</div>
+                        <div>
+                          <div className="ins-t">{ins.title}</div>
+                          <div className="ins-d">{ins.desc}</div>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
+              {!hasAi && <UpgradeBanner featureName="AI Insights" requiredPlan="pro" />}
             </div>
           </div>
 

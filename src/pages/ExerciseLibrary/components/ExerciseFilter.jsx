@@ -12,6 +12,15 @@ export default function ExerciseFilter({
 }) {
   return (
     <div className="filter-bar">
+      <input
+        className="filter-search"
+        type="search"
+        placeholder="Search exercises…"
+        value={searchQuery}
+        onChange={(e) => onSearchChange(e.target.value)}
+        aria-label="Search exercises"
+      />
+
       <span className="filter-label">Category</span>
       {CATEGORIES.map(cat => (
         <button 

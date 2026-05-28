@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import './Dashboard.css';
 import Cursor from '../../components/Cursor';
 import AppSidebar from '../../components/shared/AppSidebar';
@@ -15,15 +15,15 @@ import ActivityLog from './components/ActivityLog';
 import PainTracker from './components/PainTracker';
 
 function OnboardingChecklist() {
-  const [complete, setComplete] = useState(false);
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    const isComplete = localStorage.getItem('onboarding_complete') === 'true';
-    const savedData = localStorage.getItem('onboarding_data');
-    setComplete(isComplete);
-    if (savedData) setData(JSON.parse(savedData));
-  }, []);
+  const [complete] = useState(
+    () => localStorage.getItem('onboarding_complete') === 'true'
+  );
+  const [data] = useState(
+    () => {
+      const saved = localStorage.getItem('onboarding_data');
+      return saved ? JSON.parse(saved) : null;
+    }
+  );
 
   if (complete) return null;
 

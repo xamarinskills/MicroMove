@@ -1,0 +1,329 @@
+import React, { useState, useMemo } from 'react';
+import { useBadges, BadgeCatalogueItem } from '../../hooks/useBadges';
+import './Badges.css';
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+const CONFETTI_COLORS = ['#C8F135', '#35F1C8', '#F1358C', '#F1A935', '#358CF1'];
+
+function relativeDate(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const days = Math.floor(diff / 86400000);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days} days ago`;
+  if (days < 30) return `${Math.floor(days / 7)}w ago`;
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+const CAT_EMOJIS: Record<string, string> = {
+  consistency: '📈', hydration: '💧', eyecare: '👁️',
+  exercises: '🏋️', streaks: '🔥', milestones: '🏆', all: '🔥',
+};
+
+function ConfettiPieces() {
+  const pieces = Array.from({ length: 20 }, (_, i) => ({
+    id: i,
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    left: `${Math.random() * 100}%`,
+    delay: `${Math.random() * 1.5}s`,
+    duration: `${2 + Math.random() * 1.5}s`,
+  }));
+  return (
+    <div className="confetti-wrap">
+      {pieces.map((p) => (
+        <div
+          key={p.id}
+          className="confetti-piece"
+          style={{ background: p.color, left: p.left, animationDelay: p.delay, animationDuration: p.duration }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ── Main Component ──────────────────────────────────────────────────────────
+
+export default function Badges() {
+  const {
+    catalogue, userBadges, leaderboard,
+    showCelebration, setShowCelebration, setLeaderboardEnabled,
+    notifyBadge, isEarned, getProgress, getEarnedDate, totalPoints, totalEarned,
+  } = useBadges();
+
+  const [activeTab, setActiveTab] = useState<'badges' | 'leaderboard'>('badges');
+  const [activeCat, setActiveCat] = useState('all');
+  const [sortBy, setSortBy] = useState('default');
+
+  const catalogueData = catalogue.data ?? [];
+  const userBadgesData = userBadges.data;
+
+  // Derive categories from catalogue
+  const categories = useMemo(() => {
+    const cats = [...new Set(catalogueData.map((b) => b.category))];
+    return cats;
+  }, [catalogueData]);
+
+  const totalCatalogue = catalogueData.length;
+
+  // Filter + sort
+  const filteredBadges = useMemo(() => {
+    let list = activeCat === 'all' ? catalogueData : catalogueData.filter((b) => b.category === activeCat);
+    if (sortBy === 'unlocked') {
+      const order: Record<string, number> = { unlocked: 0, 'in-progress': 1, locked: 2 };
+      list = [...list].sort((a, b) => {
+        const aStatus = isEarned(a.id) ? 0 : getProgress(a.id) > 0 ? 1 : 2;
+        const bStatus = isEarned(b.id) ? 0 : getProgress(b.id) > 0 ? 1 : 2;
+        return aStatus - bStatus;
+      });
+    } else if (sortBy === 'progress') {
+      list = [...list].sort((a, b) => getProgress(b.id) - getProgress(a.id));
+    } else if (sortBy === 'name') {
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return list;
+  }, [catalogueData, activeCat, sortBy, userBadgesData]);
+
+  // Recent earned (last 5 by earned_at desc)
+  const recentEarned = useMemo(() => {
+    if (!userBadgesData?.earned) return [];
+    return [...userBadgesData.earned]
+      .sort((a, b) => new Date(b.earned_at).getTime() - new Date(a.earned_at).getTime())
+      .slice(0, 5);
+  }, [userBadgesData]);
+
+  const handleTabSwitch = (tab: 'badges' | 'leaderboard') => {
+    setActiveTab(tab);
+    if (tab === 'leaderboard') setLeaderboardEnabled(true);
+  };
+
+  const handleDismissCelebration = () => {
+    if (showCelebration) {
+      notifyBadge.mutate(showCelebration.id);
+      setShowCelebration(null);
+    }
+  };
+
+  const overallPct = totalCatalogue > 0 ? Math.round((totalEarned / totalCatalogue) * 100) : 0;
+  const inProgressCount = userBadgesData?.in_progress.length ?? 0;
+
+  return (
+    <div className="content">
+      {/* ── SUMMARY HERO ── */}
+      <div className="summary-hero">
+        <div className="sh-inner">
+          {/* Left */}
+          <div className="sh-left">
+            <div className="sh-greeting"><div className="gdot"></div>Your Achievement Hub</div>
+            <h1 className="sh-title">{totalEarned} Badges<br /><span>Earned.</span></h1>
+            <p className="sh-sub">
+              You've unlocked {totalEarned} of {totalCatalogue} badges. Keep hitting your breaks to earn more.
+            </p>
+            <div className="overall-prog-wrap">
+              <div className="opl-row">
+                <span className="opl-lbl">Overall Progress</span>
+                <span className="opl-val">{totalEarned} / {totalCatalogue} unlocked</span>
+              </div>
+              <div className="overall-bar">
+                <div className="overall-bar-fill" style={{ width: `${overallPct}%` }}></div>
+              </div>
+              <div className="overall-bar-subtext">
+                {overallPct}% complete · {totalCatalogue - totalEarned} badges remaining
+              </div>
+            </div>
+          </div>
+
+          {/* Centre stats */}
+          <div className="sh-stats">
+            <div className="sh-stat">
+              <div className="sh-stat-v" style={{ color: 'var(--accent)' }}>
+                {totalPoints} <span style={{ fontSize: '1rem', opacity: .5 }}>XP</span>
+              </div>
+              <div className="sh-stat-l">Total points earned</div>
+            </div>
+            <div className="sh-stat">
+              <div className="sh-stat-v" style={{ color: 'var(--accent4)' }}>
+                {inProgressCount} <span style={{ fontSize: '1rem', opacity: .5 }}>in-prog</span>
+              </div>
+              <div className="sh-stat-l">Badges actively in progress</div>
+            </div>
+            <div className="sh-stat">
+              <div className="sh-stat-v" style={{ color: 'var(--accent2)' }}>
+                {totalEarned} <span style={{ fontSize: '1rem', opacity: .5 }}>earned</span>
+              </div>
+              <div className="sh-stat-l">Badges unlocked so far</div>
+            </div>
+          </div>
+
+          {/* Right: streak ring */}
+          <div className="sh-right">
+            <div className="streak-ring-wrap">
+              <svg className="sring-svg" viewBox="0 0 160 160" width="160" height="160">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#C8F135" />
+                    <stop offset="100%" stopColor="#35F1C8" />
+                  </linearGradient>
+                </defs>
+                <circle className="sring-bg" cx="80" cy="80" r="70" />
+                <circle className="sring-fill" cx="80" cy="80" r="70" />
+              </svg>
+              <div className="sring-center">
+                <div className="sring-n">{totalEarned}</div>
+                <div className="sring-l">badges</div>
+              </div>
+            </div>
+            <div className="sring-sub">Keep earning 🔥</div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── RECENTLY UNLOCKED ── */}
+      {recentEarned.length > 0 && (
+        <div className="recent-section">
+          <div className="section-hdr">
+            <div className="section-title"><div className="dot"></div>Recently Unlocked</div>
+            <div className="section-sub">Your latest achievements — keep the momentum going</div>
+          </div>
+          <div className="recent-row">
+            {recentEarned.map((earned, i) => {
+              const badge = catalogueData.find((b) => b.id === earned.badge_id || b.id === earned.id);
+              return (
+                <div key={earned.id} className="recent-card" style={{ animationDelay: `${i * 0.06}s` }}>
+                  <div className="rc-emo">{badge?.emoji || badge?.icon_url || '🏅'}</div>
+                  <div>
+                    <div className="rc-name">{badge?.name || 'Badge'}</div>
+                    <div className="rc-date">{relativeDate(earned.earned_at)}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── PAGE TABS ── */}
+      <div className="page-tabs">
+        <button className={`page-tab ${activeTab === 'badges' ? 'active' : ''}`} onClick={() => handleTabSwitch('badges')}>🏅 Badges</button>
+        <button className={`page-tab ${activeTab === 'leaderboard' ? 'active' : ''}`} onClick={() => handleTabSwitch('leaderboard')}>🏆 Leaderboard</button>
+      </div>
+
+      {activeTab === 'badges' && (
+        <>
+          {/* ── FILTER BAR ── */}
+          <div className="filter-bar">
+            <div className="cat-tabs">
+              <button className={`cat-tab ct-all ${activeCat === 'all' ? 'active' : ''}`} onClick={() => setActiveCat('all')}>
+                🔥 All <span className="tab-cnt">{totalCatalogue}</span>
+              </button>
+              {categories.map((cat) => {
+                const count = catalogueData.filter((b) => b.category === cat).length;
+                return (
+                  <button
+                    key={cat}
+                    className={`cat-tab ct-${cat} ${activeCat === cat ? 'active' : ''}`}
+                    onClick={() => setActiveCat(cat)}
+                  >
+                    {CAT_EMOJIS[cat] || '🎯'} {cat.charAt(0).toUpperCase() + cat.slice(1)} <span className="tab-cnt">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="filter-right">
+              <select className="sort-sel" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                <option value="default">Sort: Default</option>
+                <option value="unlocked">Unlocked First</option>
+                <option value="progress">Most Progress</option>
+                <option value="name">A → Z</option>
+              </select>
+            </div>
+          </div>
+
+          {/* ── BADGE GRID ── */}
+          <div className="badge-grid">
+            {filteredBadges.length === 0 ? (
+              <div className="badge-grid-empty">
+                <div className="empty-ico">🔍</div>
+                <div>No badges found in this category.</div>
+              </div>
+            ) : (
+              filteredBadges.map((badge, i) => {
+                const earned = isEarned(badge.id);
+                const progress = getProgress(badge.id);
+                const earnedDate = getEarnedDate(badge.id);
+                const isSecret = badge.is_secret && !earned;
+                const status = earned ? 'earned' : progress > 0 ? 'in-progress' : 'locked';
+
+                return (
+                  <div
+                    key={badge.id}
+                    className={`badge-card ${status}`}
+                    style={{ animationDelay: `${i * 0.03}s` }}
+                  >
+                    <span className="badge-emo">{isSecret ? '🔒' : (badge.emoji || badge.icon_url || '🏅')}</span>
+                    <div className="badge-name">{isSecret ? '???' : badge.name}</div>
+                    <div className="badge-desc">{isSecret ? 'Keep earning to reveal this secret badge.' : badge.description}</div>
+                    {badge.points > 0 && !isSecret && <div className="badge-pts">+{badge.points} XP</div>}
+                    {earned && earnedDate && (
+                      <div className="badge-date">Earned {new Date(earnedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
+                    )}
+                    {!earned && (
+                      <>
+                        <div className="badge-prog-bg">
+                          <div className="badge-prog-fill" style={{ width: `${progress}%` }}></div>
+                        </div>
+                        <div className="badge-locked-lbl">{progress}% complete</div>
+                      </>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </>
+      )}
+
+      {activeTab === 'leaderboard' && (
+        <div className="leaderboard-list">
+          {leaderboard.isLoading && (
+            <div style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>Loading leaderboard…</div>
+          )}
+          {leaderboard.data?.leaderboard.map((entry) => {
+            const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : null;
+            const initials = entry.display_name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
+            return (
+              <div key={entry.user_id} className={`lb-row ${entry.rank <= 3 ? 'top-3' : ''}`}>
+                <div className="lb-rank" style={{ color: entry.rank <= 3 ? 'var(--accent)' : 'var(--muted)' }}>
+                  {medal || `#${entry.rank}`}
+                </div>
+                <div className="lb-avatar">{initials}</div>
+                <div className="lb-name">{entry.display_name}</div>
+                <div style={{ fontSize: '.72rem', color: 'var(--muted)' }}>{entry.badge_count} badges</div>
+                <div className="lb-pts">{entry.total_points} XP</div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ── UNLOCK CELEBRATION MODAL ── */}
+      <div className={`unlock-overlay ${showCelebration ? 'open' : ''}`}>
+        <div className="unlock-modal">
+          <ConfettiPieces />
+          <span className="um-badge-shine">
+            {showCelebration?.emoji || showCelebration?.icon_url || '🏅'}
+          </span>
+          <div className="um-label">🎉 Badge Unlocked!</div>
+          <div className="um-name">{showCelebration?.name}</div>
+          <div className="um-desc">{showCelebration?.description}</div>
+          {showCelebration?.points && (
+            <div className="um-pts">+{showCelebration.points} XP earned</div>
+          )}
+          <button className="um-dismiss" onClick={handleDismissCelebration}>
+            Awesome! Keep Going →
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

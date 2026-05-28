@@ -1,10 +1,8 @@
 // src/components/CTASection.jsx
-
-import { useState } from 'react';
-import AuthModal from './AuthModal';
+import { useNavigate } from 'react-router-dom';
 
 export default function CTASection() {
-  const [showAuth, setShowAuth] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <section className="cta-section">
@@ -17,13 +15,11 @@ export default function CTASection() {
         Free forever for individuals. Takes 60 seconds to set up. Start your first streak today.
       </p>
       <div className="cta-buttons reveal reveal-delay-2">
-        <button className="btn-large" onClick={() => setShowAuth(true)}>
+        <button className="btn-large" onClick={() => navigate('/signup')}>
           Get MicroMove Free →
         </button>
         <button className="btn-outline">For Teams &amp; Companies</button>
       </div>
-
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
     </section>
   );
 }

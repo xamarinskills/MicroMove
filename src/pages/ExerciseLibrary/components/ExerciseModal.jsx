@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import PostureChecker from '../../../components/PostureChecker';
 
 const CIRCUMFERENCE = 502.65; // 2 * PI * 80
@@ -11,20 +11,22 @@ export default function ExerciseModal({ exercise, isOpen, onClose, onNext }) {
   const [showPosture, setShowPosture] = useState(false);
   const timerRef = useRef(null);
 
-  useEffect(() => {
-    if (isOpen) {
-      resetTimer();
-    }
-    return () => clearInterval(timerRef.current);
-  }, [isOpen, exercise]);
-
-  const resetTimer = () => {
+  const resetTimer = useCallback(() => {
     clearInterval(timerRef.current);
     setTimeLeft(exercise.dur);
     setIsRunning(false);
     setIsCompleted(false);
     setCurrentStep(0);
-  };
+  }, [exercise.dur]);
+
+  useEffect(() => {
+    if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resetting timer on modal open is intentional
+      resetTimer();
+    }
+    return () => clearInterval(timerRef.current);
+  }, [isOpen, exercise, resetTimer]);
+
 
   const startTimer = () => {
     if (isRunning) return;
@@ -62,6 +64,7 @@ export default function ExerciseModal({ exercise, isOpen, onClose, onNext }) {
       Math.floor(progress * exercise.steps.length),
       exercise.steps.length - 1
     );
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- updating current step on time change is intentional
     setCurrentStep(stepIdx);
   }, [timeLeft, exercise.dur, exercise.steps]);
 

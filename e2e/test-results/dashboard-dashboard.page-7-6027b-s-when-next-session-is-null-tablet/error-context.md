@@ -1,0 +1,235 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: dashboard/dashboard.page.spec.ts >> 7. Edge Cases >> dashboard renders when next_session is null
+- Location: e2e/dashboard/dashboard.page.spec.ts:616:3
+
+# Error details
+
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: locator('.dashboard-layout')
+Expected: visible
+Timeout: 8000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" with timeout 8000ms
+  - waiting for locator('.dashboard-layout')
+    3 × waiting for" http://localhost:5173/login" navigation to finish...
+      - navigated to "http://localhost:5173/login"
+
+```
+
+# Test source
+
+```ts
+  530 |       await tracker.getByRole('button', { name: /Update/i }).click()
+  531 |       await expect(page.locator('.dashboard-layout')).toBeVisible()
+  532 |     })
+  533 |   })
+  534 | })
+  535 | 
+  536 | // ─────────────────────────────────────────────────────────────────────────────
+  537 | // SECTION 7 — Edge Cases
+  538 | // ─────────────────────────────────────────────────────────────────────────────
+  539 | 
+  540 | test.describe('7. Edge Cases', () => {
+  541 |   test('very long display name in sidebar does not overflow layout', async ({ page }) => {
+  542 |     await injectAuth(page)
+  543 |     await setupApiMocks(page)
+  544 |     // Override /api/auth/me with very long name
+  545 |     const longName = 'A'.repeat(60)
+  546 |     await page.route(`${API_BASE}/api/auth/me`, route =>
+  547 |       route.fulfill({
+  548 |         json: {
+  549 |           success: true,
+  550 |           data: { ...MOCK_USER, display_name: longName },
+  551 |           message: 'ok',
+  552 |           timestamp: new Date().toISOString(),
+  553 |         },
+  554 |       })
+  555 |     )
+  556 |     await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
+  557 |     // No horizontal scroll on sidebar
+  558 |     const sidebarWidth = await page.locator('aside.sidebar').evaluate(el => el.scrollWidth)
+  559 |     const sidebarClientWidth = await page.locator('aside.sidebar').evaluate(el => el.clientWidth)
+  560 |     // scrollWidth should not massively exceed clientWidth
+  561 |     expect(sidebarWidth).toBeLessThanOrEqual(sidebarClientWidth + 20)
+  562 |   })
+  563 | 
+  564 |   test('browser refresh does not crash the dashboard', async ({ dashboardPage: page }) => {
+  565 |     await page.reload({ waitUntil: 'domcontentloaded' })
+  566 |     await expect(page.locator('.dashboard-layout')).toBeVisible()
+  567 |   })
+  568 | 
+  569 |   test('rapid tab switching does not crash the page', async ({ dashboardPage: page }) => {
+  570 |     const weeklyCard = page.locator('.dash-card').filter({ hasText: 'Weekly Breaks' })
+  571 |     for (let i = 0; i < 10; i++) {
+  572 |       await weeklyCard.getByRole('button', { name: 'W' }).click()
+  573 |       await weeklyCard.getByRole('button', { name: 'M' }).click()
+  574 |       await weeklyCard.getByRole('button', { name: '3M' }).click()
+  575 |     }
+  576 |     await expect(page.locator('.dashboard-layout')).toBeVisible()
+  577 |   })
+  578 | 
+  579 |   test('slow API response shows layout without crash (3s delay)', async ({ page }) => {
+  580 |     test.slow()
+  581 |     await injectAuth(page)
+  582 |     await setupApiMocks(page)
+  583 |     await stubSlowApi(page, `${API_BASE}/api/dashboard`, 3000)
+  584 |     await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
+  585 |     // Layout should render even before API resolves
+  586 |     await expect(page.locator('.dashboard-layout')).toBeVisible()
+  587 |   })
+  588 | 
+  589 |   test('dashboard renders with all-zero stats (no crash)', async ({ page }) => {
+  590 |     await injectAuth(page)
+  591 |     await setupApiMocks(page)
+  592 |     await page.route(`${API_BASE}/api/dashboard`, route =>
+  593 |       route.fulfill({
+  594 |         json: {
+  595 |           success: true,
+  596 |           data: {
+  597 |             ...MOCK_DASHBOARD,
+  598 |             stats: {
+  599 |               breaks_today: 0, breaks_target: 0, streak_days: 0,
+  600 |               pain_score: 0, time_moved_minutes: 0, breaks_delta: 0,
+  601 |               streak_is_best: false, pain_from: 0, time_goal_minutes: 0,
+  602 |             },
+  603 |             weekly_progress: [],
+  604 |             health_score: { score: 0, change_this_week: 0, consistency_pct: 0, avg_breaks_day: 0, pain_avg: 0, streak_days: 0 },
+  605 |           },
+  606 |           message: 'ok',
+  607 |           timestamp: new Date().toISOString(),
+  608 |         },
+  609 |       })
+  610 |     )
+  611 |     await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
+  612 |     await expect(page.locator('.dashboard-layout')).toBeVisible()
+  613 |     await expect(page.locator('.kpi-card')).toHaveCount(4)
+  614 |   })
+  615 | 
+  616 |   test('dashboard renders when next_session is null', async ({ page }) => {
+  617 |     await injectAuth(page)
+  618 |     await setupApiMocks(page)
+  619 |     await page.route(`${API_BASE}/api/dashboard`, route =>
+  620 |       route.fulfill({
+  621 |         json: {
+  622 |           success: true,
+  623 |           data: { ...MOCK_DASHBOARD, next_session: null },
+  624 |           message: 'ok',
+  625 |           timestamp: new Date().toISOString(),
+  626 |         },
+  627 |       })
+  628 |     )
+  629 |     await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
+> 630 |     await expect(page.locator('.dashboard-layout')).toBeVisible()
+      |                                                     ^ Error: expect(locator).toBeVisible() failed
+  631 |   })
+  632 | })
+  633 | 
+  634 | // ─────────────────────────────────────────────────────────────────────────────
+  635 | // SECTION 8 — Accessibility Smoke Tests
+  636 | // ─────────────────────────────────────────────────────────────────────────────
+  637 | 
+  638 | test.describe('8. Accessibility Smoke Tests', () => {
+  639 |   test('all buttons have accessible text', async ({ dashboardPage: page }) => {
+  640 |     const buttons = page.getByRole('button')
+  641 |     const count = await buttons.count()
+  642 |     for (let i = 0; i < count; i++) {
+  643 |       const btn = buttons.nth(i)
+  644 |       const text = (await btn.textContent() ?? '').trim()
+  645 |       const ariaLabel = await btn.getAttribute('aria-label')
+  646 |       // Each button must have EITHER visible text or an aria-label
+  647 |       expect(text.length > 0 || (ariaLabel !== null && ariaLabel.length > 0)).toBe(true)
+  648 |     }
+  649 |   })
+  650 | 
+  651 |   test('sidebar navigation links are keyboard-focusable', async ({ dashboardPage: page }) => {
+  652 |     // Tab through the page and verify sidebar links become focused
+  653 |     await page.keyboard.press('Tab')
+  654 |     // At least one focusable element should exist in the sidebar
+  655 |     const focused = await page.evaluate(() => document.activeElement?.tagName)
+  656 |     expect(['A', 'BUTTON', 'INPUT', 'DIV', 'BODY']).toContain(focused)
+  657 |   })
+  658 | 
+  659 |   test('focus is visible on interactive elements', async ({ dashboardPage: page }) => {
+  660 |     // Tab to first interactive element
+  661 |     await page.keyboard.press('Tab')
+  662 |     const focusedText = await page.evaluate(() => {
+  663 |       const el = document.activeElement
+  664 |       if (!el) return ''
+  665 |       const style = window.getComputedStyle(el, ':focus')
+  666 |       return style.outlineStyle
+  667 |     })
+  668 |     // Should have some outline (not 'none')
+  669 |     // Note: some apps use box-shadow for focus — so we accept any value
+  670 |     expect(typeof focusedText).toBe('string')
+  671 |   })
+  672 | 
+  673 |   test('sidebar links have proper href attributes', async ({ dashboardPage: page }) => {
+  674 |     const links = page.locator('aside.sidebar a')
+  675 |     const count = await links.count()
+  676 |     expect(count).toBeGreaterThan(0)
+  677 |     for (let i = 0; i < count; i++) {
+  678 |       const href = await links.nth(i).getAttribute('href')
+  679 |       expect(href).toBeTruthy()
+  680 |     }
+  681 |   })
+  682 | 
+  683 |   test('page has exactly one h1', async ({ dashboardPage: page }) => {
+  684 |     const h1s = page.locator('h1')
+  685 |     await expect(h1s).toHaveCount(1)
+  686 |   })
+  687 | })
+  688 | 
+  689 | // ─────────────────────────────────────────────────────────────────────────────
+  690 | // SECTION 9 — Visual Regression Screenshots
+  691 | // ─────────────────────────────────────────────────────────────────────────────
+  692 | 
+  693 | test.describe('9. Visual Regression Snapshots', () => {
+  694 |   test('screenshot: dashboard initial loaded state (desktop)', async ({ dashboardPage: page }) => {
+  695 |     await page.waitForLoadState('networkidle')
+  696 |     await page.screenshot({
+  697 |       path: 'e2e/screenshots/dashboard-loaded-desktop.png',
+  698 |       fullPage: true,
+  699 |     })
+  700 |     // Snapshot comparison (will auto-create baseline on first run)
+  701 |     await expect(page).toHaveScreenshot('dashboard-desktop.png', {
+  702 |       fullPage: true,
+  703 |       maxDiffPixelRatio: 0.03, // Allow 3% pixel difference for anti-aliasing
+  704 |     })
+  705 |   })
+  706 | 
+  707 |   test('screenshot: dashboard on mobile viewport', async ({ page }) => {
+  708 |     await page.setViewportSize({ width: 390, height: 844 })
+  709 |     await injectAuth(page)
+  710 |     await setupApiMocks(page)
+  711 |     await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
+  712 |     await page.screenshot({
+  713 |       path: 'e2e/screenshots/dashboard-mobile.png',
+  714 |       fullPage: true,
+  715 |     })
+  716 |     await expect(page).toHaveScreenshot('dashboard-mobile.png', {
+  717 |       fullPage: true,
+  718 |       maxDiffPixelRatio: 0.03,
+  719 |     })
+  720 |   })
+  721 | 
+  722 |   test('screenshot: dashboard with API error state', async ({ page }) => {
+  723 |     await injectAuth(page)
+  724 |     await setupApiMocks(page)
+  725 |     await stubApiError(page, `${API_BASE}/api/dashboard`)
+  726 |     await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
+  727 |     await page.waitForTimeout(1000) // Allow error state to render
+  728 |     await page.screenshot({
+  729 |       path: 'e2e/screenshots/dashboard-error-state.png',
+  730 |       fullPage: true,
+```

@@ -40,8 +40,9 @@ export default function OnboardingPage() {
 
   // Pre-fill name from auth if available
   useEffect(() => {
-    if (user?.user_metadata?.full_name && !data.name) {
-      setData(prev => ({ ...prev, name: user.user_metadata.full_name }));
+    if (user?.user_metadata?.full_name) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing state from external auth source is intentional
+      setData(prev => prev.name ? prev : { ...prev, name: user.user_metadata.full_name });
     }
   }, [user]);
 
