@@ -53,6 +53,10 @@ const envSchema = z.object({
 
   // ── Optional Email Provider ───────────────────────────────────────────────
   RESEND_API_KEY: z.string().optional(),
+
+  // ── Optional Stripe (billing — not required for auth/core flows) ──────────
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
 });
 
 /** Inferred TypeScript type of the validated environment. */

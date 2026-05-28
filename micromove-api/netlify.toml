@@ -1,0 +1,28 @@
+[build]
+  # Build TypeScript → dist/
+  command         = "npm ci && npm run build"
+  # Publish a minimal static stub (API has no static files)
+  publish         = "public"
+  # Netlify will package every .js file found here as a Lambda function
+  functions       = "netlify/functions"
+
+[functions]
+  # Bundle with esbuild so node_modules are included automatically
+  node_bundler    = "esbuild"
+
+# ─── Rewrite /api/* → the serverless function ──────────────────────────────
+# With force = true this takes priority over any static files.
+[[redirects]]
+  from   = "/api/*"
+  to     = "/.netlify/functions/api/:splat"
+  status = 200
+  force  = true
+
+[[redirects]]
+  from   = "/health"
+  to     = "/.netlify/functions/api/health"
+  status = 200
+  force  = true
+
+[context.production.environment]
+  NODE_ENV = "production"
