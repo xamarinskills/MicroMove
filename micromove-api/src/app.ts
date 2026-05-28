@@ -46,10 +46,21 @@ export function createApp(): Application {
     }),
   );
 
-  // ── 2. CORS ─────────────────────────────────────────────────────────────
+  // ── 2. CORS ─────────────────────────────────────────────────────────────────────
+  // Supports comma-separated FRONTEND_URL for multiple allowed origins,
+  // e.g. "https://micro-move.netlify.app,http://localhost:5174"
+  const allowedOrigins = env.FRONTEND_URL.split(',').map((u) => u.trim());
   app.use(
     cors({
-      origin: isDev ? true : env.FRONTEND_URL,
+      origin: isDev
+        ? true
+        : (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin)) {
+              callback(null, true);
+            } else {
+              callback(new Error(`CORS: origin '${origin}' not allowed`));
+            }
+          },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],

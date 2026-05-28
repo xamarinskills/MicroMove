@@ -39,9 +39,11 @@ const envSchema = z.object({
     .default('development'),
 
   // ── CORS ─────────────────────────────────────────────────────────────────
+  // Supports a single URL OR comma-separated list of URLs.
+  // Example: https://micro-move.netlify.app,http://localhost:5174
   FRONTEND_URL: z
     .string({ required_error: 'FRONTEND_URL is required' })
-    .url('FRONTEND_URL must be a valid URL (e.g. http://localhost:5173)'),
+    .default('http://localhost:5174'),
 
   // ── Password Reset ────────────────────────────────────────────────────────
   PASSWORD_RESET_REDIRECT_URL: z
