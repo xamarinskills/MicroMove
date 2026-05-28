@@ -24,8 +24,7 @@ function createLimiter(
 ): RateLimitRequestHandler {
   return rateLimit({
     windowMs:               opts.windowMs,
-    // In development/test: effectively unlimited. In production: use configured max.
-    max:                    ['development', 'test'].includes(process.env.NODE_ENV ?? '') ? 999999 : opts.max,
+    max:                    opts.max,
     standardHeaders:        true,
     legacyHeaders:          false,
     skipSuccessfulRequests: opts.skipSuccessfulRequests ?? false,
@@ -34,7 +33,9 @@ function createLimiter(
       error(res, opts.message, 429, ErrorCodes.RATE_LIMITED);
     },
     keyGenerator: (req) => req.ip ?? 'unknown',
-    skip: () => false,
+    // Skip rate-limiting in test environment (checked per-request so tests
+    // can toggle NODE_ENV at runtime to test the limiter itself).
+    skip: () => ['development', 'test'].includes(process.env.NODE_ENV ?? ''),
   });
 }
 

@@ -3,9 +3,9 @@ import { body } from 'express-validator';
 import { forgotPasswordLimiter } from '@/middleware/rateLimiter';
 import { handleValidationErrors } from '@/middleware/validate';
 import { supabaseAnon } from '@/config/supabase';
-import { env } from '@/config/env';
 import { success } from '@/utils/response';
 import { logger } from '@/utils/logger';
+import { getSafeRedirectUrl } from '@/utils/redirect';
 
 const router = Router();
 
@@ -141,7 +141,7 @@ async function forgotPasswordHandler(req: Request, res: Response): Promise<void>
 
   // ── Step 2: Trigger password reset via Supabase ─────────────────────────────
   const { error: resetError } = await supabaseAnon.auth.resetPasswordForEmail(email, {
-    redirectTo: `${env.FRONTEND_URL}/auth/reset-password`,
+    redirectTo: getSafeRedirectUrl(req, '/auth/reset-password'),
   });
 
   // ── Step 3: Log internally — NEVER expose outcome to client ─────────────────

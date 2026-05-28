@@ -5,6 +5,7 @@ import { handleValidationErrors } from '@/middleware/validate';
 import { supabaseAnon, supabaseAdmin } from '@/config/supabase';
 import { success } from '@/utils/response';
 import { logger } from '@/utils/logger';
+import { getSafeRedirectUrl } from '@/utils/redirect';
 
 const router = Router();
 
@@ -262,6 +263,9 @@ async function resendVerificationHandler(req: Request, res: Response): Promise<v
   const { error: resendError } = await supabaseAnon.auth.resend({
     type:  'signup',
     email: targetEmail,
+    options: {
+      emailRedirectTo: getSafeRedirectUrl(req, '/auth/verify-email'),
+    },
   });
 
   // ── Log internally — NEVER expose outcome ────────────────────────────────────

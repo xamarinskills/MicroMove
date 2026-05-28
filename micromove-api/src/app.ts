@@ -55,7 +55,15 @@ export function createApp(): Application {
       origin: isDev
         ? true
         : (origin, callback) => {
-            if (!origin || allowedOrigins.includes(origin)) {
+            if (!origin) {
+              callback(null, true);
+              return;
+            }
+            if (
+              allowedOrigins.includes(origin) ||
+              origin === 'https://qa-micro-move.netlify.app' ||
+              /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin)
+            ) {
               callback(null, true);
             } else {
               callback(new Error(`CORS: origin '${origin}' not allowed`));

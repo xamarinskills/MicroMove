@@ -3,9 +3,9 @@ import { body } from 'express-validator';
 import { authLimiter } from '@/middleware/rateLimiter';
 import { handleValidationErrors } from '@/middleware/validate';
 import { supabaseAnon } from '@/config/supabase';
-import { env } from '@/config/env';
 import { success, error, ErrorCodes } from '@/utils/response';
 import { logger } from '@/utils/logger';
+import { getSafeRedirectUrl } from '@/utils/redirect';
 
 const router = Router();
 
@@ -230,7 +230,7 @@ async function signupHandler(req: Request, res: Response): Promise<void> {
         display_name: `${first_name} ${last_name}`,
         timezone:     timezone ?? 'UTC',
       },
-      emailRedirectTo: `${env.FRONTEND_URL}/auth/verify-email`,
+      emailRedirectTo: getSafeRedirectUrl(req, '/auth/verify-email'),
     },
   });
 

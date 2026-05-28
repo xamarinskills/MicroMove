@@ -20,6 +20,9 @@ describe('POST /api/auth/resend-verification', () => {
     expect(mockSupabase.auth.resend).toHaveBeenCalledWith({
       type: 'signup',
       email: 'user@example.com',
+      options: {
+        emailRedirectTo: 'http://localhost:5173/auth/verify-email',
+      },
     });
   });
 

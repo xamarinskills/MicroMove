@@ -55,13 +55,15 @@ describe('POST /api/auth/forgot-password', () => {
     });
     
     const originalEnv = process.env.NODE_ENV;
-    process.env.NODE_ENV = 'development';
+    // Set to 'production' so the skip callback returns false (limit is enforced).
+    // In 'test' or 'development' mode, skip() returns true and the limiter is bypassed.
+    process.env.NODE_ENV = 'production';
 
     await supertest(app).post('/api/auth/forgot-password').send({ email: 'test@example.com' });
     await supertest(app).post('/api/auth/forgot-password').send({ email: 'test@example.com' });
     await supertest(app).post('/api/auth/forgot-password').send({ email: 'test@example.com' });
     
-    // By this point, at least 4 requests have been made to this IP.
+    // 4th request — should now be rate limited
     const res = await supertest(app)
       .post('/api/auth/forgot-password')
       .send({ email: 'test@example.com' });
