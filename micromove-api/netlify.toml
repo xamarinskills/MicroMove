@@ -7,11 +7,10 @@
   functions       = "netlify/functions"
 
 [functions]
-  # Bundle with esbuild so node_modules are included automatically
-  node_bundler    = "esbuild"
+  # nft (Node File Tracing) handles complex Express apps with native deps better than esbuild
+  node_bundler    = "nft"
 
-# ─── Rewrite /api/* → the serverless function ──────────────────────────────
-# With force = true this takes priority over any static files.
+# ─── Rewrite /api/* → the serverless function ────────────────────────────────────
 [[redirects]]
   from   = "/api/*"
   to     = "/.netlify/functions/api/:splat"
