@@ -5,7 +5,7 @@ import hpp from 'hpp';
 import morgan from 'morgan';
 import mongoSanitize from 'express-mongo-sanitize';
 import swaggerUi from 'swagger-ui-express';
-import { env } from '@/config/env';
+import { env, envValidationError } from '@/config/env';
 import { swaggerSpec } from '@/config/swagger';
 import { errorHandler } from '@/middleware/errorHandler';
 import { generalLimiter } from '@/middleware/rateLimiter';
@@ -135,6 +135,10 @@ export function createApp(): Application {
    *         description: API is running
    */
   app.get('/health', (_req: Request, res: Response) => {
+    if (envValidationError) {
+      error(res, `Environment Validation Failed:\n${envValidationError}`, 500, ErrorCodes.INTERNAL_ERROR);
+      return;
+    }
     success(res, { status: 'ok', version: '1.0.0', timestamp: new Date().toISOString() }, 'Healthy');
   });
 

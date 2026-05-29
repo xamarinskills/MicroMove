@@ -62,6 +62,8 @@ const envSchema = z.object({
 /** Inferred TypeScript type of the validated environment. */
 export type Env = z.infer<typeof envSchema>;
 
+export let envValidationError: string | null = null;
+
 function validateEnv(): Env {
   const result = envSchema.safeParse(process.env);
 
@@ -70,12 +72,28 @@ function validateEnv(): Env {
       .map((issue) => `  ✖  ${issue.path.join('.')} — ${issue.message}`)
       .join('\n');
 
+    envValidationError = formatted;
+
     console.error(
       '\n❌  Environment validation failed. Fix the following before starting:\n' +
         formatted +
         '\n\n   Copy .env.example → .env and fill in your Supabase credentials.\n',
     );
-    process.exit(1);
+
+    if (!process.env.NETLIFY && !process.env.LAMBDA_TASK_ROOT) {
+      process.exit(1);
+    }
+
+    // Return dummy data to allow routes to register without throwing undefined errors
+    return {
+      SUPABASE_URL: process.env.SUPABASE_URL || 'https://dummy.supabase.co',
+      SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || 'dummy',
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy',
+      PORT: 3001,
+      NODE_ENV: 'production',
+      FRONTEND_URL: process.env.FRONTEND_URL || 'https://micro-move.netlify.app',
+      PASSWORD_RESET_REDIRECT_URL: process.env.PASSWORD_RESET_REDIRECT_URL || 'https://micro-move.netlify.app/reset-password',
+    };
   }
 
   return result.data;

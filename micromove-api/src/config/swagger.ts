@@ -80,7 +80,16 @@ const options: swaggerJsdoc.Options = {
       { name: 'Webhooks' }
     ]
   },
-  apis: ['./src/routes/**/*.ts'],
+  apis: process.env.NODE_ENV === 'production'
+    ? ['./dist/routes/**/*.js']
+    : ['./src/routes/**/*.ts'],
 };
 
-export const swaggerSpec = swaggerJsdoc(options);
+let spec = {};
+try {
+  spec = swaggerJsdoc(options);
+} catch (err) {
+  console.error('Failed to generate Swagger spec:', err);
+}
+
+export const swaggerSpec = spec;

@@ -1,7 +1,7 @@
 [build]
-  # No build command — we deploy pre-built dist/ directly.
-  # TypeScript is compiled locally before deploy (npm run build was already run).
-  command         = "npm install --production"
+  # Install ALL dependencies (including devDeps for TypeScript compiler) then compile.
+  # dist/ is in .gitignore so Netlify must build it fresh every deploy.
+  command         = "npm install && npm run build"
   publish         = "public"
   functions       = "netlify/functions"
 
