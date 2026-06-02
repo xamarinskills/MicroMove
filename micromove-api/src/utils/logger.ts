@@ -69,8 +69,11 @@ const transports: winston.transport[] = [
   new winston.transports.Console(),
 ];
 
-// In production, also write to files
-if (env.NODE_ENV === 'production') {
+// In production, also write to files — BUT NOT in serverless (Lambda/Netlify)
+// where the filesystem is read-only and mkdirSync('logs') would crash the function.
+const isServerless = !!(process.env.NETLIFY || process.env.LAMBDA_TASK_ROOT || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+if (env.NODE_ENV === 'production' && !isServerless) {
   transports.push(
     new winston.transports.File({
       filename: 'logs/error.log',
