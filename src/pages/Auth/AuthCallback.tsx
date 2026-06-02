@@ -27,6 +27,38 @@ export default function AuthCallback() {
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
+    // 1. Check for errors in the hash fragment (e.g. #error=access_denied&error_code=otp_expired)
+    const hash = window.location.hash;
+    if (hash && hash.startsWith('#')) {
+      const hashParams = new URLSearchParams(hash.substring(1));
+      const error = hashParams.get('error');
+      const errorCode = hashParams.get('error_code');
+      const errorDescription = hashParams.get('error_description');
+
+      if (error || errorCode || errorDescription) {
+        console.error('[AuthCallback] Hash contains error:', errorDescription || error);
+        setErrorMsg(
+          errorDescription
+            ? decodeURIComponent(errorDescription.replace(/\+/g, ' '))
+            : 'The confirmation link is invalid or has expired. Please try signing in again.'
+        );
+        setStatus('error');
+        return;
+      }
+    }
+
+    // 2. Check for errors in the query parameters (PKCE flow error fallback)
+    const errorQuery = searchParams.get('error');
+    const errorDescQuery = searchParams.get('error_description');
+    if (errorQuery || errorDescQuery) {
+      console.error('[AuthCallback] Query contains error:', errorDescQuery || errorQuery);
+      setErrorMsg(
+        errorDescQuery || 'The confirmation link is invalid or has expired. Please try signing in again.'
+      );
+      setStatus('error');
+      return;
+    }
+
     const tokenHash = searchParams.get('token_hash');
     const type = searchParams.get('type') as 'email' | 'recovery' | null;
 

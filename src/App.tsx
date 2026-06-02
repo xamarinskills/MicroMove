@@ -7,6 +7,9 @@ import AppLayout from './components/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary, { withErrorBoundary } from './components/ErrorBoundary';
 
+// ── Landing Page ────────────────────────────────────────────────────────────
+import LandingPage from './pages/LandingPage';
+
 // ── Auth Pages ──────────────────────────────────────────────────────────────
 import Login from './pages/Auth/Login';
 import Signup from './pages/Auth/Signup';
@@ -56,13 +59,14 @@ export default function App() {
 
   return (
     <Routes>
-      {/* Root redirect */}
+      {/* Root — show Landing for guests, redirect authenticated users to dashboard */}
       <Route
         path="/"
-        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />}
+        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <LandingPage />}
       />
 
       {/* ── Public Routes ── */}
+      <Route path="/landing"                  element={<LandingPage />} />
       <Route path="/login"                    element={<Login />} />
       <Route path="/signup"                   element={<Signup />} />
 
@@ -101,7 +105,7 @@ export default function App() {
       </Route>
 
       {/* ── Catch-all ── */}
-      <Route path="*" element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />} />
+      <Route path="*" element={<Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />} />
     </Routes>
   );
 }
