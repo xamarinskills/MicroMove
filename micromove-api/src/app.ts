@@ -63,8 +63,8 @@ export function createApp(): Application {
               allowedOrigins.includes(origin) ||
               origin === 'https://qa-micro-move.netlify.app' ||
               origin === 'https://micromove-xamarinskills.netlify.app' ||
-              /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin) ||
-              /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(origin)
+              /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(origin) ||
+              /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin)
             ) {
               callback(null, true);
             } else {
