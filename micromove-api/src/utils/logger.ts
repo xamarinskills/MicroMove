@@ -69,8 +69,12 @@ const transports: winston.transport[] = [
   new winston.transports.Console(),
 ];
 
-// In production, also write to files
-if (env.NODE_ENV === 'production') {
+// File transports only work on a writable filesystem.
+// Netlify Functions and Lambda have read-only filesystems — skip file logging there.
+// In production on a real server (non-serverless), also write to files.
+const isServerless = !!(process.env.NETLIFY || process.env.LAMBDA_TASK_ROOT || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+if (env.NODE_ENV === 'production' && !isServerless) {
   transports.push(
     new winston.transports.File({
       filename: 'logs/error.log',
