@@ -1,7 +1,6 @@
 [build]
-  # Install ALL dependencies (including devDeps for TypeScript compiler) then compile.
-  # dist/ is in .gitignore so Netlify must build it fresh every deploy.
-  command         = "npm install && npm run build"
+  # dist/ is pre-built locally and uploaded via Netlify API deploy.
+  # No build command needed — Netlify just bundles the uploaded function files.
   publish         = "public"
   functions       = "netlify/functions"
 
