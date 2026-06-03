@@ -83,8 +83,10 @@ export default function Signup() {
         } else {
           setGlobalError(err.message || 'Signup failed. Please try again.');
         }
+      } else if (err instanceof TypeError && err.message === 'Failed to fetch') {
+        setGlobalError('Unable to reach the server. Please check your connection and try again.');
       } else {
-        setGlobalError('An unexpected error occurred.');
+        setGlobalError('An unexpected error occurred. Please try again.');
       }
     }
   });
