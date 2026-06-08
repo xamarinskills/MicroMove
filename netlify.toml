@@ -5,7 +5,7 @@
 
 # ─── Production (main branch) ─────────────────────────────────────────────────
 [context.production]
-  command = "npm install && npm run build --mode production"
+  command = "npm install && npm run build -- --mode production"
 
 [context.production.environment]
   VITE_ENV = "production"
@@ -15,14 +15,14 @@
   command = "npm install && npm run build"
 
 [context."qa"]
-  command = "npm install && npm run build --mode staging"
+  command = "npm install && npm run build -- --mode staging"
 
 [context."qa".environment]
   VITE_ENV = "qa"
 
 # ─── DEV (dev branch) ─────────────────────────────────────────────────────────
 [context."dev"]
-  command = "npm install && npm run build --mode development"
+  command = "npm install && npm run build -- --mode development"
 
 [context."dev".environment]
   VITE_ENV = "development"
