@@ -19,17 +19,23 @@
   status = 200
   force  = true
 
+# SPA fallback for React Router
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+
 # ─── Production (main) ────────────────────────────────────────────────────────
 [context.production.environment]
   NODE_ENV     = "production"
-  FRONTEND_URL = "https://micromove-xamarinskills.netlify.app"
+  FRONTEND_URL = "https://micro-move.netlify.app"
 
 # ─── QA (qa branch) ───────────────────────────────────────────────────────────
 [context."qa".environment]
   NODE_ENV     = "production"
-  FRONTEND_URL = "https://qa--micromove-xamarinskills.netlify.app"
+  FRONTEND_URL = "https://qa-micromove.netlify.app"
 
 # ─── DEV (dev branch) ─────────────────────────────────────────────────────────
 [context."dev".environment]
   NODE_ENV     = "production"
-  FRONTEND_URL = "https://dev--micromove-xamarinskills.netlify.app"
+  FRONTEND_URL = "https://dev-micromove.netlify.app"
