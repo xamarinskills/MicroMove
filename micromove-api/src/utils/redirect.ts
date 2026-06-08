@@ -29,7 +29,7 @@ export function getSafeRedirectUrl(req: Request, path: string): string {
   const isAllowed =
     allowedOrigins.includes(originUrl) ||
     originUrl.startsWith('http://localhost:') ||
-    originUrl === 'https://qa-micro-move.netlify.app' ||
+    /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(originUrl) ||
     /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(originUrl);
 
   if (isAllowed) {

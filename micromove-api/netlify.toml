@@ -1,11 +1,10 @@
 [build]
-  # dist/ is pre-built locally and uploaded via Netlify API deploy.
-  # No build command needed — Netlify just bundles the uploaded function files.
-  publish         = "public"
-  functions       = "netlify/functions"
+  command   = "npm install --production"
+  publish   = "public"
+  functions = "netlify/functions"
 
 [functions]
-  node_bundler    = "nft"
+  node_bundler = "nft"
 
 # ─── Rewrite /api/* → the serverless function ─────────────────────────────────
 [[redirects]]
@@ -20,5 +19,17 @@
   status = 200
   force  = true
 
+# ─── Production (main) ────────────────────────────────────────────────────────
 [context.production.environment]
-  NODE_ENV = "production"
+  NODE_ENV     = "production"
+  FRONTEND_URL = "https://micromove-xamarinskills.netlify.app"
+
+# ─── QA (qa branch) ───────────────────────────────────────────────────────────
+[context."qa".environment]
+  NODE_ENV     = "production"
+  FRONTEND_URL = "https://qa--micromove-xamarinskills.netlify.app"
+
+# ─── DEV (dev branch) ─────────────────────────────────────────────────────────
+[context."dev".environment]
+  NODE_ENV     = "production"
+  FRONTEND_URL = "https://dev--micromove-xamarinskills.netlify.app"

@@ -59,13 +59,13 @@ export function createApp(): Application {
               callback(null, true);
               return;
             }
-            if (
+            const isAllowed =
               allowedOrigins.includes(origin) ||
-              origin === 'https://qa-micro-move.netlify.app' ||
-              origin === 'https://micromove-xamarinskills.netlify.app' ||
+              // All Netlify branch-deploy preview URLs for both sites
               /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(origin) ||
-              /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin)
-            ) {
+              /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin);
+
+            if (isAllowed) {
               callback(null, true);
             } else {
               callback(new Error(`CORS: origin '${origin}' not allowed`));
