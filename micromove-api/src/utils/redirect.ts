@@ -29,8 +29,16 @@ export function getSafeRedirectUrl(req: Request, path: string): string {
   const isAllowed =
     allowedOrigins.includes(originUrl) ||
     originUrl.startsWith('http://localhost:') ||
+    // Named environment sites
+    originUrl === 'https://dev-micromove.netlify.app' ||
+    originUrl === 'https://qa-micromove.netlify.app' ||
+    originUrl === 'https://micro-move.netlify.app' ||
+    originUrl === 'https://micromove-xamarinskills.netlify.app' ||
+    // Netlify branch-deploy preview patterns
     /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(originUrl) ||
-    /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(originUrl);
+    /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(originUrl) ||
+    /^https:\/\/[a-z0-9-]+--dev-micromove\.netlify\.app$/.test(originUrl) ||
+    /^https:\/\/[a-z0-9-]+--qa-micromove\.netlify\.app$/.test(originUrl);
 
   if (isAllowed) {
     return `${originUrl}${path}`;

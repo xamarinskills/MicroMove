@@ -61,9 +61,16 @@ export function createApp(): Application {
             }
             const isAllowed =
               allowedOrigins.includes(origin) ||
-              // All Netlify branch-deploy preview URLs for both sites
+              // Named environment sites
+              origin === 'https://dev-micromove.netlify.app' ||
+              origin === 'https://qa-micromove.netlify.app' ||
+              origin === 'https://micro-move.netlify.app' ||
+              origin === 'https://micromove-xamarinskills.netlify.app' ||
+              // Netlify branch-deploy preview URLs for all site patterns
               /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(origin) ||
-              /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin);
+              /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin) ||
+              /^https:\/\/[a-z0-9-]+--dev-micromove\.netlify\.app$/.test(origin) ||
+              /^https:\/\/[a-z0-9-]+--qa-micromove\.netlify\.app$/.test(origin);
 
             if (isAllowed) {
               callback(null, true);
