@@ -61,16 +61,22 @@ export function createApp(): Application {
             }
             const isAllowed =
               allowedOrigins.includes(origin) ||
-              // Named environment sites
+              // Named environment sites (Netlify)
               origin === 'https://dev-micromove.netlify.app' ||
               origin === 'https://qa-micromove.netlify.app' ||
               origin === 'https://micro-move.netlify.app' ||
               origin === 'https://micromove-xamarinskills.netlify.app' ||
+              // Named environment sites (Vercel)
+              origin === 'https://dev-micromove.vercel.app' ||
+              origin === 'https://qa-micromove.vercel.app' ||
+              origin === 'https://micro-move-rho.vercel.app' ||
               // Netlify branch-deploy preview URLs for all site patterns
               /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(origin) ||
               /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin) ||
               /^https:\/\/[a-z0-9-]+--dev-micromove\.netlify\.app$/.test(origin) ||
-              /^https:\/\/[a-z0-9-]+--qa-micromove\.netlify\.app$/.test(origin);
+              /^https:\/\/[a-z0-9-]+--qa-micromove\.netlify\.app$/.test(origin) ||
+              // Vercel deployment preview URLs
+              /^https:\/\/[a-z0-9-]+-xamarinskills-projects\.vercel\.app$/.test(origin);
 
             if (isAllowed) {
               callback(null, true);
