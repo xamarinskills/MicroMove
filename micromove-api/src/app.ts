@@ -62,6 +62,7 @@ export function createApp(): Application {
             if (
               allowedOrigins.includes(origin) ||
               origin === 'https://qa-micro-move.netlify.app' ||
+              origin === 'https://qa-micromove.netlify.app' ||
               origin === 'https://micromove-xamarinskills.netlify.app' ||
               origin === 'https://dev-micromove.vercel.app' ||
               /^https:\/\/dev-micromove[a-z0-9-]*\.vercel\.app$/.test(origin) ||
