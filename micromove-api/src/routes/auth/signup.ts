@@ -267,6 +267,12 @@ async function signupHandler(req: Request, res: Response): Promise<void> {
     }
 
     // Any other Supabase error is an unexpected server-side problem
+    console.error('Supabase signUp error details:', {
+      message: supabaseError.message,
+      status:  supabaseError.status,
+      email,
+      rawError: supabaseError,
+    });
     logger.error('Supabase signUp error', {
       message: supabaseError.message,
       status:  supabaseError.status,
