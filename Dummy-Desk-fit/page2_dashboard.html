@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080D;
+    --surface: #0F1118;
+    --card: #13161F;
+    --card2: #161924;
+    --border: rgba(255,255,255,0.07);
+    --accent: #C8F135;
+    --accent2: #35F1C8;
+    --accent3: #F1358C;
+    --accent4: #F1A935;
+    --text: #F0F2F8;
+    --muted: #6B7280;
+    --sidebar-w: 240px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+    cursor: none;
+  }
+  /* Noise */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: 0.35;
+  }
+  /* Cursor */
+  .cursor { position: fixed; top: 0; left: 0; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); mix-blend-mode: exclusion; transition: width .3s, height .3s; }
+  .cursor-ring { position: fixed; top: 0; left: 0; width: 32px; height: 32px; border: 1.5px solid rgba(200,241,53,0.4); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .3s, height .3s; }
+  .cursor-ring.hov { width: 50px; height: 50px; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 24px 16px;
+    position: fixed; left: 0; top: 0; bottom: 0;
+    z-index: 50;
+  }
+  .sb-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -0.03em;
+    padding: 0 8px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .sb-logo span { color: var(--accent); }
+  .sb-section-label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .sb-nav { list-style: none; margin-bottom: 24px; }
+  .sb-nav li { margin-bottom: 2px; }
+  .sb-nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 400;
+    color: var(--muted);
+    cursor: none;
+    transition: background 0.2s, color 0.2s;
+    position: relative;
+  }
+  .sb-nav a:hover, .sb-nav a.active { background: rgba(200,241,53,0.07); color: var(--text); }
+  .sb-nav a.active { color: var(--accent); font-weight: 500; }
+  .sb-nav a.active::before {
+    content: '';
+    position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 2.5px; background: var(--accent); border-radius: 0 2px 2px 0;
+  }
+  .sb-nav .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+  .sb-nav .nav-badge {
+    margin-left: auto;
+    background: rgba(200,241,53,0.12);
+    color: var(--accent);
+    font-size: 0.65rem; font-weight: 600;
+    padding: 2px 7px; border-radius: 100px;
+  }
+  .sb-bottom { margin-top: auto; }
+  .sb-user {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: none;
+  }
+  .sb-avatar {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: #07080D;
+    flex-shrink: 0;
+  }
+  .sb-user-name { font-size: 0.82rem; font-weight: 500; }
+  .sb-user-plan { font-size: 0.7rem; color: var(--accent); }
+  .sb-streak-banner {
+    background: linear-gradient(135deg, rgba(200,241,53,0.1), rgba(200,241,53,0.04));
+    border: 1px solid rgba(200,241,53,0.2);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sb-streak-fire { font-size: 1.6rem; animation: fireShake 1.5s ease-in-out infinite; }
+  @keyframes fireShake {
+    0%,100%{transform:rotate(-4deg) scale(1);}
+    50%{transform:rotate(4deg) scale(1.1);}
+  }
+  .sb-streak-num {
+    font-family: var(--font-display);
+    font-size: 1.5rem; font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .sb-streak-label { font-size: 0.7rem; color: var(--muted); }
+
+  /* MAIN */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(7,8,13,0.6);
+    backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .topbar-left h1 {
+    font-family: var(--font-display);
+    font-size: 1.2rem; font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .topbar-left p { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .tb-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    cursor: none;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tb-btn:hover { border-color: rgba(200,241,53,0.25); background: rgba(200,241,53,0.05); }
+  .tb-btn.primary { background: var(--accent); color: #07080D; border-color: var(--accent); font-weight: 600; }
+  .tb-btn.primary:hover { box-shadow: 0 0 20px rgba(200,241,53,0.3); }
+  .tb-notif {
+    position: relative;
+    width: 36px; height: 36px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; cursor: none;
+    transition: border-color 0.2s;
+  }
+  .tb-notif:hover { border-color: rgba(200,241,53,0.25); }
+  .tb-notif::after {
+    content: '3';
+    position: absolute; top: -4px; right: -4px;
+    width: 16px; height: 16px;
+    background: var(--accent3);
+    border-radius: 50%;
+    font-size: 0.58rem; font-weight: 700; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* CONTENT */
+  .content { padding: 28px 32px; }
+
+  /* KPI ROW */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    position: relative; overflow: hidden;
+    cursor: none;
+    transition: border-color 0.3s, transform 0.3s;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+  .kpi-card:hover { border-color: rgba(200,241,53,0.15); transform: translateY(-2px); }
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.1s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.2s; }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .kpi-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 400; letter-spacing: 0.04em; }
+  .kpi-icon { font-size: 1rem; }
+  .kpi-val {
+    font-family: var(--font-display);
+    font-size: 2.2rem; font-weight: 800;
+    letter-spacing: -0.05em; line-height: 1;
+    margin-bottom: 6px;
+  }
+  .kpi-val .unit { font-size: 1rem; font-weight: 600; opacity: 0.6; }
+  .kpi-delta { font-size: 0.72rem; display: flex; align-items: center; gap: 4px; }
+  .kpi-delta.up { color: var(--accent); }
+  .kpi-delta.down { color: var(--accent3); }
+  .kpi-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: rgba(255,255,255,0.05);
+  }
+  .kpi-bar-fill {
+    height: 100%;
+    border-radius: 0 2px 2px 0;
+    transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* MAIN GRID */
+  .main-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; margin-bottom: 24px; }
+
+  /* HEALTH SCORE */
+  .health-score-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    animation: fadeSlideUp 0.6s ease 0.25s both;
+  }
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+  .card-title { font-family: var(--font-display); font-weight: 700; font-size: 1rem; margin-bottom: 3px; }
+  .card-sub { font-size: 0.75rem; color: var(--muted); }
+  .card-actions { display: flex; gap: 8px; }
+  .tab-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); font-family: var(--font-body);
+    font-size: 0.72rem; padding: 5px 12px;
+    border-radius: 100px; cursor: none;
+    transition: all 0.2s;
+  }
+  .tab-btn.active, .tab-btn:hover { background: rgba(200,241,53,0.08); border-color: rgba(200,241,53,0.25); color: var(--accent); }
+
+  /* CHART — Weekly Bar */
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; margin-bottom: 16px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+  .bar {
+    width: 100%; border-radius: 6px 6px 0 0;
+    cursor: none;
+    position: relative;
+    transition: opacity 0.2s;
+    animation: barGrow 1.2s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .bar:hover { opacity: 0.8; }
+  .bar::after {
+    content: attr(data-val);
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 0.62rem; font-weight: 600; color: var(--text);
+    opacity: 0; transition: opacity 0.2s;
+    background: var(--card2); padding: 2px 6px; border-radius: 4px;
+    white-space: nowrap;
+  }
+  .bar:hover::after { opacity: 1; }
+  @keyframes barGrow {
+    from { transform: scaleY(0); transform-origin: bottom; }
+    to { transform: scaleY(1); transform-origin: bottom; }
+  }
+  .bar.accent { background: var(--accent); }
+  .bar.dim { background: rgba(200,241,53,0.18); }
+  .bar.today { background: linear-gradient(180deg, var(--accent), rgba(200,241,53,0.6)); box-shadow: 0 0 16px rgba(200,241,53,0.25); }
+  .bar-day { font-size: 0.67rem; color: var(--muted); }
+  .bar-day.today-label { color: var(--accent); font-weight: 600; }
+  .chart-legend { display: flex; gap: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* PAIN LINE CHART */
+  .pain-chart { position: relative; height: 120px; margin: 8px 0 16px; }
+  .pain-svg { width: 100%; height: 100%; overflow: visible; }
+  .pain-line { fill: none; stroke: var(--accent3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: drawLine 2s ease 0.5s forwards; }
+  .pain-area { fill: url(#areaGrad); opacity: 0.6; stroke: none; }
+  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+  .pain-dots circle { animation: popIn 0.4s ease both; }
+  @keyframes popIn { from { r: 0; opacity: 0; } to { r: 4; opacity: 1; } }
+
+  /* STREAK CARD */
+  .streak-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    display: flex; flex-direction: column;
+    animation: fadeSlideUp 0.6s ease 0.3s both;
+  }
+  .score-ring-wrap { display: flex; justify-content: center; margin: 20px 0; position: relative; }
+  .score-svg { width: 160px; height: 160px; transform: rotate(-90deg); }
+  .score-bg { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 12; }
+  .score-fill {
+    fill: none; stroke: var(--accent); stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 408;
+    stroke-dashoffset: 408;
+    animation: scoreDraw 2s cubic-bezier(0.34,1.2,0.64,1) 0.6s forwards;
+    filter: drop-shadow(0 0 8px rgba(200,241,53,0.5));
+  }
+  @keyframes scoreDraw { to { stroke-dashoffset: 61; } }
+  .score-fill-2 {
+    fill: none; stroke: rgba(200,241,53,0.12); stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 408;
+    stroke-dashoffset: 0;
+  }
+  .score-center {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .score-num {
+    font-family: var(--font-display);
+    font-size: 2.6rem; font-weight: 800;
+    letter-spacing: -0.06em; line-height: 1;
+    color: var(--accent);
+    animation: countUp 2s ease 0.6s both;
+  }
+  @keyframes countUp {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .score-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .score-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .score-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .score-item-val { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; letter-spacing: -0.04em; }
+  .score-item-label { font-size: 0.67rem; color: var(--muted); margin-top: 2px; }
+
+  /* STREAK CALENDAR */
+  .streak-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.6s ease 0.35s both;
+  }
+  .streak-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 20px; }
+  .streak-day-label { font-size: 0.62rem; color: var(--muted); text-align: center; padding-bottom: 4px; }
+  .streak-day {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.04);
+    cursor: none;
+    transition: transform 0.2s;
+    position: relative;
+  }
+  .streak-day:hover { transform: scale(1.2); }
+  .streak-day.done { background: var(--accent); border-color: var(--accent); box-shadow: 0 2px 8px rgba(200,241,53,0.25); }
+  .streak-day.done::after {
+    content: '✓';
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.55rem; font-weight: 700; color: #07080D;
+  }
+  .streak-day.partial { background: rgba(200,241,53,0.25); border-color: rgba(200,241,53,0.3); }
+  .streak-day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .streak-day.future { opacity: 0.3; }
+
+  /* ACTIVITY LOG */
+  .activity-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .log-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    animation: fadeSlideUp 0.6s ease 0.4s both;
+  }
+  .log-list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .log-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: none;
+  }
+  .log-item:hover { border-color: rgba(200,241,53,0.12); background: rgba(200,241,53,0.03); }
+  .log-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+  .log-icon.green { background: rgba(200,241,53,0.1); }
+  .log-icon.teal { background: rgba(53,241,200,0.1); }
+  .log-icon.pink { background: rgba(241,53,140,0.1); }
+  .log-icon.orange { background: rgba(241,169,53,0.1); }
+  .log-body { flex: 1; }
+  .log-title { font-size: 0.82rem; font-weight: 500; }
+  .log-meta { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+  .log-time { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+  .log-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; color: #07080D; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* PAIN TRACKER */
+  .pain-tracker-list { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .pain-item { display: flex; flex-direction: column; gap: 6px; }
+  .pain-row { display: flex; align-items: center; justify-content: space-between; }
+  .pain-name { font-size: 0.8rem; font-weight: 400; }
+  .pain-score-wrap { display: flex; align-items: center; gap: 8px; }
+  .pain-before { font-size: 0.7rem; color: var(--accent3); text-decoration: line-through; }
+  .pain-after { font-size: 0.8rem; font-weight: 600; color: var(--accent); }
+  .pain-prog-bg {
+    height: 5px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .pain-prog-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .pain-prog-fill.improving { background: var(--accent); }
+  .pain-prog-fill.neutral { background: var(--accent4); }
+
+  /* UPCOMING */
+  .upcoming-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    animation: fadeSlideUp 0.6s ease 0.45s both;
+  }
+  .schedule-timeline { margin-top: 16px; display: flex; flex-direction: column; gap: 0; position: relative; }
+  .schedule-timeline::before {
+    content: '';
+    position: absolute; left: 16px; top: 8px; bottom: 8px;
+    width: 1px; background: var(--border);
+  }
+  .sched-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 0;
+    cursor: none;
+  }
+  .sched-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    position: relative; z-index: 1;
+  }
+  .sched-dot.done { background: var(--accent); }
+  .sched-dot.now { background: var(--accent); box-shadow: 0 0 0 4px rgba(200,241,53,0.2); animation: nowPulse 2s ease-in-out infinite; }
+  @keyframes nowPulse { 0%,100%{box-shadow: 0 0 0 4px rgba(200,241,53,0.2);} 50%{box-shadow: 0 0 0 8px rgba(200,241,53,0.08);} }
+  .sched-dot.future { background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
+  .sched-body { flex: 1; }
+  .sched-time { font-size: 0.68rem; color: var(--muted); }
+  .sched-ex { font-size: 0.82rem; font-weight: 500; }
+  .sched-cat { font-size: 0.68rem; color: var(--muted); }
+  .sched-status-done { font-size: 0.68rem; color: var(--accent); font-weight: 500; }
+  .sched-status-now { font-size: 0.68rem; color: var(--accent); font-weight: 600; animation: blink 1.5s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+
+  /* LIVE BREAK CARD */
+  .live-card {
+    background: linear-gradient(135deg, rgba(200,241,53,0.08), rgba(200,241,53,0.02));
+    border: 1px solid rgba(200,241,53,0.25);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 20px;
+    animation: fadeSlideUp 0.6s ease 0.1s both;
+    position: relative; overflow: hidden;
+  }
+  .live-card::before {
+    content: '';
+    position: absolute; top: -50%; right: -50%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200,241,53,0.06) 0%, transparent 70%);
+  }
+  .live-icon {
+    width: 56px; height: 56px;
+    background: rgba(200,241,53,0.12);
+    border: 1px solid rgba(200,241,53,0.25);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; flex-shrink: 0;
+  }
+  .live-body { flex: 1; }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(200,241,53,0.12);
+    border: 1px solid rgba(200,241,53,0.25);
+    color: var(--accent);
+    font-size: 0.67rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 100px;
+    margin-bottom: 8px;
+  }
+  .live-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; animation: pulse-dot 1.5s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.6);} }
+  .live-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .live-desc { font-size: 0.8rem; color: var(--muted); }
+  .live-right { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .live-timer {
+    font-family: var(--font-display);
+    font-size: 2rem; font-weight: 800;
+    letter-spacing: -0.05em; color: var(--accent);
+    line-height: 1;
+  }
+  .live-prog {
+    width: 120px; height: 4px;
+    background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden;
+  }
+  .live-prog-fill {
+    height: 100%; background: var(--accent); border-radius: 100px;
+    animation: liveProgress 45s linear infinite;
+  }
+  @keyframes liveProgress { from{width:0;} to{width:100%;} }
+  .live-btn {
+    background: var(--accent); color: #07080D;
+    border: none; padding: 8px 18px;
+    border-radius: 100px; font-family: var(--font-body);
+    font-weight: 600; font-size: 0.78rem; cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .live-btn:hover { transform: scale(1.04); box-shadow: 0 8px 24px rgba(200,241,53,0.3); }
+
+  /* SEPARATOR */
+  .sep { height: 1px; background: var(--border); margin: 4px 0 24px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .activity-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 0px; }
+    .sidebar { display: none; }
+    .content { padding: 16px; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">Micro<span>Move</span></div>
+
+  <div class="sb-streak-banner">
+    <div class="sb-streak-fire">🔥</div>
+    <div>
+      <div class="sb-streak-num">14</div>
+      <div class="sb-streak-label">Day Streak</div>
+    </div>
+  </div>
+
+  <div class="sb-section-label">Main</div>
+  <ul class="sb-nav">
+    <li><a href="#" class="active"><span class="nav-icon">📊</span> Dashboard</a></li>
+    <li><a href="#"><span class="nav-icon">🏃</span> Exercises <span class="nav-badge">50+</span></a></li>
+    <li><a href="#"><span class="nav-icon">📅</span> Schedule</a></li>
+    <li><a href="#"><span class="nav-icon">📈</span> Progress</a></li>
+  </ul>
+
+  <div class="sb-section-label">Wellness</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="nav-icon">😣</span> Pain Tracker</a></li>
+    <li><a href="#"><span class="nav-icon">🏅</span> Badges</a></li>
+    <li><a href="#"><span class="nav-icon">👥</span> Team</a></li>
+  </ul>
+
+  <div class="sb-section-label">Account</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="nav-icon">⚙️</span> Settings</a></li>
+    <li><a href="#"><span class="nav-icon">💎</span> Upgrade</a></li>
+  </ul>
+
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar">AK</div>
+      <div>
+        <div class="sb-user-name">Alex Kim</div>
+        <div class="sb-user-plan">Pro Plan ✦</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Good morning, Alex 👋</h1>
+      <p>Friday, March 27 · 9 breaks scheduled today</p>
+    </div>
+    <div class="topbar-right">
+      <button class="tb-btn">📤 Export Report</button>
+      <button class="tb-btn primary">▶ Start Break Now</button>
+      <div class="tb-notif">🔔</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- LIVE BREAK BANNER -->
+    <div class="live-card">
+      <div class="live-icon">🧘</div>
+      <div class="live-body">
+        <div class="live-badge"><div class="live-dot"></div> Next Break In</div>
+        <div class="live-title">Seated Cat-Cow + Shoulder Rolls</div>
+        <div class="live-desc">Back & Core · Neck & Shoulders · 90 seconds total</div>
+      </div>
+      <div class="live-right">
+        <div class="live-timer">12:34</div>
+        <div class="live-prog"><div class="live-prog-fill"></div></div>
+        <button class="live-btn">Start Early →</button>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <div class="kpi-label">Breaks Today</div>
+          <div class="kpi-icon">☑️</div>
+        </div>
+        <div class="kpi-val">6<span class="unit">/9</span></div>
+        <div class="kpi-delta up">↑ 2 more than yesterday</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:67%;background:var(--accent);"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <div class="kpi-label">Streak</div>
+          <div class="kpi-icon">🔥</div>
+        </div>
+        <div class="kpi-val">14<span class="unit">d</span></div>
+        <div class="kpi-delta up">↑ Personal best!</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:90%;background:var(--accent4);"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <div class="kpi-label">Pain Score</div>
+          <div class="kpi-icon">💊</div>
+        </div>
+        <div class="kpi-val" style="color:var(--accent);">3.2<span class="unit">/10</span></div>
+        <div class="kpi-delta up">↓ From 7.4 last month</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:32%;background:var(--accent);"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <div class="kpi-label">Time Moved</div>
+          <div class="kpi-icon">⏱️</div>
+        </div>
+        <div class="kpi-val">9<span class="unit">min</span></div>
+        <div class="kpi-delta up">↑ On track for 14min goal</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:64%;background:var(--accent2);"></div></div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+      <!-- LEFT: Charts -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Weekly Activity Chart -->
+        <div class="health-score-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Weekly Breaks Completed</div>
+              <div class="card-sub">Target: 9 breaks/day · This week avg: 7.4</div>
+            </div>
+            <div class="card-actions">
+              <button class="tab-btn active">W</button>
+              <button class="tab-btn">M</button>
+              <button class="tab-btn">3M</button>
+            </div>
+          </div>
+          <div class="bar-chart">
+            <div class="bar-col">
+              <div class="bar-wrap"><div class="bar dim" style="height:55%;animation-delay:0.05s" data-val="5 breaks"></div></div>
+              <div class="bar-day">Mon</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-wrap"><div class="bar accent" style="height:78%;animation-delay:0.1s" data-val="7 breaks"></div></div>
+              <div class="bar-day">Tue</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-wrap"><div class="bar accent" style="height:89%;animation-delay:0.15s" data-val="8 breaks"></div></div>
+              <div class="bar-day">Wed</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-wrap"><div class="bar accent" style="height:100%;animation-delay:0.2s" data-val="9 breaks ✓"></div></div>
+              <div class="bar-day">Thu</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-wrap"><div class="bar today" style="height:67%;animation-delay:0.25s" data-val="6/9 so far"></div></div>
+              <div class="bar-day today-label">Today</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-wrap"><div class="bar dim" style="height:20%;opacity:0.3;animation-delay:0.3s" data-val="Upcoming"></div></div>
+              <div class="bar-day" style="opacity:0.4;">Sat</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-wrap"><div class="bar dim" style="height:20%;opacity:0.3;animation-delay:0.35s" data-val="Upcoming"></div></div>
+              <div class="bar-day" style="opacity:0.4;">Sun</div>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent);"></div> Completed</div>
+            <div class="legend-dot" style="background:rgba(200,241,53,0.2);border-radius:2px;width:8px;height:8px;margin-left:8px;"></div>
+            <div class="legend-item">Below target</div>
+          </div>
+        </div>
+
+        <!-- Pain Reduction Chart -->
+        <div class="health-score-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Pain Reduction Over Time</div>
+              <div class="card-sub">Self-reported pain score (0 = no pain, 10 = severe)</div>
+            </div>
+            <div class="card-actions">
+              <button class="tab-btn active">30d</button>
+              <button class="tab-btn">90d</button>
+            </div>
+          </div>
+          <div class="pain-chart">
+            <svg class="pain-svg" viewBox="0 0 600 120" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F1358C" stop-opacity="0.2"/>
+                  <stop offset="100%" stop-color="#F1358C" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="pain-area" d="M 0 30 C 60 32, 100 50, 150 60 C 200 70, 230 78, 280 82 C 330 86, 380 90, 440 94 C 480 96, 530 99, 600 100 L 600 120 L 0 120 Z"/>
+              <path class="pain-line" d="M 0 30 C 60 32, 100 50, 150 60 C 200 70, 230 78, 280 82 C 330 86, 380 90, 440 94 C 480 96, 530 99, 600 100"/>
+              <g class="pain-dots">
+                <circle cx="0" cy="30" r="4" fill="#F1358C" style="animation-delay:2s"/>
+                <circle cx="150" cy="60" r="4" fill="#F1358C" style="animation-delay:2.2s"/>
+                <circle cx="300" cy="83" r="4" fill="#F1A935" style="animation-delay:2.4s"/>
+                <circle cx="450" cy="95" r="4" fill="#C8F135" style="animation-delay:2.6s"/>
+                <circle cx="600" cy="100" r="4" fill="#C8F135" style="animation-delay:2.8s"/>
+              </g>
+              <!-- Y axis labels -->
+              <text x="4" y="33" font-size="9" fill="#6B7280">7.4</text>
+              <text x="4" y="103" font-size="9" fill="#6B7280">3.2</text>
+            </svg>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.67rem;color:var(--muted);padding:0 4px;">
+            <span>Mar 1</span><span>Mar 7</span><span>Mar 14</span><span>Mar 21</span><span>Mar 27</span>
+          </div>
+          <div style="margin-top:14px;padding:12px 14px;background:rgba(200,241,53,0.05);border:1px solid rgba(200,241,53,0.12);border-radius:10px;font-size:0.78rem;">
+            🎉 Your pain score dropped <strong style="color:var(--accent);">57%</strong> this month. Neck pain leads the improvement at <strong style="color:var(--accent);">−4.1 points</strong>.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Health Score + Streak Calendar -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Health Score Ring -->
+        <div class="streak-card">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="card-title">Health Score</div>
+              <div class="card-sub">Based on consistency & pain</div>
+            </div>
+            <div style="font-size:0.7rem;color:var(--accent);background:rgba(200,241,53,0.08);border:1px solid rgba(200,241,53,0.2);padding:4px 10px;border-radius:100px;">+12 this week</div>
+          </div>
+          <div class="score-ring-wrap">
+            <svg class="score-svg" viewBox="0 0 160 160">
+              <circle class="score-bg" cx="80" cy="80" r="65"/>
+              <circle class="score-fill-2" cx="80" cy="80" r="65"/>
+              <circle class="score-fill" cx="80" cy="80" r="65"/>
+            </svg>
+            <div class="score-center">
+              <div class="score-num">85</div>
+              <div class="score-label">out of 100</div>
+            </div>
+          </div>
+          <div class="score-breakdown">
+            <div class="score-item">
+              <div class="score-item-val" style="color:var(--accent);">94%</div>
+              <div class="score-item-label">Consistency</div>
+            </div>
+            <div class="score-item">
+              <div class="score-item-val" style="color:var(--accent2);">3.2</div>
+              <div class="score-item-label">Pain Score</div>
+            </div>
+            <div class="score-item">
+              <div class="score-item-val" style="color:var(--accent4);">7.4</div>
+              <div class="score-item-label">Avg Breaks/Day</div>
+            </div>
+            <div class="score-item">
+              <div class="score-item-val" style="color:var(--accent3);">🔥14</div>
+              <div class="score-item-label">Day Streak</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Streak Calendar -->
+        <div class="streak-section" style="padding:20px;margin:0;">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="card-title">March Streak</div>
+              <div class="card-sub">22/27 days complete</div>
+            </div>
+            <div style="font-size:0.7rem;color:var(--muted);">🔥 Best: 14d</div>
+          </div>
+          <div class="streak-calendar">
+            <div class="streak-day-label">M</div><div class="streak-day-label">T</div><div class="streak-day-label">W</div>
+            <div class="streak-day-label">T</div><div class="streak-day-label">F</div><div class="streak-day-label">S</div><div class="streak-day-label">S</div>
+            <!-- Week 1 -->
+            <div class="streak-day future"></div>
+            <div class="streak-day future"></div>
+            <div class="streak-day future"></div>
+            <div class="streak-day future"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <!-- Week 2 -->
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day partial"></div>
+            <div class="streak-day future"></div>
+            <!-- Week 3 -->
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <!-- Week 4 -->
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day done"></div>
+            <div class="streak-day today done"></div>
+            <div class="streak-day future"></div>
+            <div class="streak-day future"></div>
+          </div>
+        </div>
+
+        <!-- Today's Schedule -->
+        <div class="upcoming-card" style="margin:0;">
+          <div class="card-title">Today's Schedule</div>
+          <div class="card-sub" style="font-size:0.72rem;color:var(--muted);margin-top:2px;">9 breaks · 9AM–6PM</div>
+          <div class="schedule-timeline">
+            <div class="sched-item">
+              <div class="sched-dot done">✓</div>
+              <div class="sched-body">
+                <div class="sched-time">9:00 AM</div>
+                <div class="sched-ex">Neck Stretches + Shoulder Rolls</div>
+              </div>
+              <div class="sched-status-done">Done</div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-dot done">✓</div>
+              <div class="sched-body">
+                <div class="sched-time">10:30 AM</div>
+                <div class="sched-ex">Wrist Reset + Chin Tucks</div>
+              </div>
+              <div class="sched-status-done">Done</div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-dot now">▶</div>
+              <div class="sched-body">
+                <div class="sched-time">12:00 PM</div>
+                <div class="sched-ex">Cat-Cow + Hip Flexor Stretch</div>
+              </div>
+              <div class="sched-status-now">Now</div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-dot future">4</div>
+              <div class="sched-body">
+                <div class="sched-time">1:30 PM</div>
+                <div class="sched-ex">Ankle Pumps + Glute Squeezes</div>
+              </div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-dot future">5</div>
+              <div class="sched-body">
+                <div class="sched-time">3:00 PM</div>
+                <div class="sched-ex">Wall Angels + Pelvic Tilts</div>
+              </div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-dot future">+4</div>
+              <div class="sched-body">
+                <div class="sched-ex" style="color:var(--muted);">4 more today...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="activity-row">
+
+      <!-- Recent Activity Log -->
+      <div class="log-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recent Activity</div>
+            <div class="card-sub">Today's completed breaks</div>
+          </div>
+          <button class="tab-btn">View All</button>
+        </div>
+        <div class="log-list">
+          <div class="log-item">
+            <div class="log-icon green">🧘</div>
+            <div class="log-body">
+              <div class="log-title">Seated Cat-Cow</div>
+              <div class="log-meta">Back & Core · 60 sec · 8 reps</div>
+            </div>
+            <div class="log-time">9:02 AM</div>
+            <div class="log-check">✓</div>
+          </div>
+          <div class="log-item">
+            <div class="log-icon teal">✋</div>
+            <div class="log-body">
+              <div class="log-title">Wrist Extensor Stretch</div>
+              <div class="log-meta">Wrists & Hands · 30 sec each</div>
+            </div>
+            <div class="log-time">9:03 AM</div>
+            <div class="log-check">✓</div>
+          </div>
+          <div class="log-item">
+            <div class="log-icon orange">🦒</div>
+            <div class="log-body">
+              <div class="log-title">Chin Tucks + Neck Rolls</div>
+              <div class="log-meta">Neck & Shoulders · 45 sec</div>
+            </div>
+            <div class="log-time">10:31 AM</div>
+            <div class="log-check">✓</div>
+          </div>
+          <div class="log-item">
+            <div class="log-icon pink">💪</div>
+            <div class="log-body">
+              <div class="log-title">Glute Squeezes</div>
+              <div class="log-meta">Hips & Glutes · 60 sec · 10 reps</div>
+            </div>
+            <div class="log-time">10:32 AM</div>
+            <div class="log-check">✓</div>
+          </div>
+          <div class="log-item">
+            <div class="log-icon green">🌬️</div>
+            <div class="log-body">
+              <div class="log-title">4-7-8 Deep Breathing</div>
+              <div class="log-meta">Full Body Reset · 3 rounds</div>
+            </div>
+            <div class="log-time">11:45 AM</div>
+            <div class="log-check">✓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pain Tracker -->
+      <div class="log-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Pain Tracker</div>
+            <div class="card-sub">Your focus areas · Before vs Now</div>
+          </div>
+          <button class="tab-btn">Update</button>
+        </div>
+        <div class="pain-tracker-list">
+          <div class="pain-item">
+            <div class="pain-row">
+              <div class="pain-name">🦒 Tech Neck</div>
+              <div class="pain-score-wrap">
+                <span class="pain-before">8.1</span>
+                <span class="pain-after">2.4 ↓</span>
+              </div>
+            </div>
+            <div class="pain-prog-bg"><div class="pain-prog-fill improving" style="width:75%;"></div></div>
+          </div>
+          <div class="pain-item">
+            <div class="pain-row">
+              <div class="pain-name">🔥 Lower Back</div>
+              <div class="pain-score-wrap">
+                <span class="pain-before">6.5</span>
+                <span class="pain-after">3.1 ↓</span>
+              </div>
+            </div>
+            <div class="pain-prog-bg"><div class="pain-prog-fill improving" style="width:52%;"></div></div>
+          </div>
+          <div class="pain-item">
+            <div class="pain-row">
+              <div class="pain-name">🖱️ Wrist / Carpal</div>
+              <div class="pain-score-wrap">
+                <span class="pain-before">5.2</span>
+                <span class="pain-after">3.8 ↓</span>
+              </div>
+            </div>
+            <div class="pain-prog-bg"><div class="pain-prog-fill improving" style="width:27%;"></div></div>
+          </div>
+          <div class="pain-item">
+            <div class="pain-row">
+              <div class="pain-name">👁️ Eye Strain</div>
+              <div class="pain-score-wrap">
+                <span class="pain-before">7.0</span>
+                <span class="pain-after">2.0 ↓</span>
+              </div>
+            </div>
+            <div class="pain-prog-bg"><div class="pain-prog-fill improving" style="width:71%;"></div></div>
+          </div>
+          <div class="pain-item">
+            <div class="pain-row">
+              <div class="pain-name">🦵 Hip Tightness</div>
+              <div class="pain-score-wrap">
+                <span class="pain-before">4.8</span>
+                <span class="pain-after">4.1 ↓</span>
+              </div>
+            </div>
+            <div class="pain-prog-bg"><div class="pain-prog-fill neutral" style="width:15%;"></div></div>
+          </div>
+          <div style="margin-top:12px;padding:12px;background:rgba(200,241,53,0.04);border:1px solid rgba(200,241,53,0.1);border-radius:10px;font-size:0.75rem;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--accent);">Tip:</strong> Hip tightness needs more lunge stretches. We've added 2 extra hip breaks to your afternoon schedule.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<script>
+// Cursor
+const cur = document.getElementById('cursor'), ring = document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function anim(){
+  rx+=(mx-rx)*0.1; ry+=(my-ry)*0.1;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(anim);
+})();
+document.querySelectorAll('button,a,.kpi-card,.log-item,.streak-day,.sched-item,.bar,.score-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hov'));
+});
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const siblings = this.parentElement.querySelectorAll('.tab-btn');
+    siblings.forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Animate KPI bars on load
+setTimeout(() => {
+  document.querySelectorAll('.kpi-bar-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0';
+    setTimeout(() => { bar.style.transition = 'width 1.4s cubic-bezier(0.4,0,0.2,1)'; bar.style.width = w; }, 100);
+  });
+  document.querySelectorAll('.pain-prog-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0';
+    setTimeout(() => { bar.style.transition = 'width 1.6s cubic-bezier(0.4,0,0.2,1)'; bar.style.width = w; }, 400);
+  });
+}, 200);
+
+// Animate health score counter
+let scoreVal = 0;
+const scoreEl = document.querySelector('.score-num');
+const scoreTimer = setInterval(() => {
+  scoreVal += 2;
+  if (scoreVal >= 85) { scoreVal = 85; clearInterval(scoreTimer); }
+  scoreEl.textContent = scoreVal;
+}, 25);
+
+// Animate live timer countdown
+let secs = 12 * 60 + 34;
+const timerEl = document.querySelector('.live-timer');
+setInterval(() => {
+  if (secs <= 0) secs = 45 * 60;
+  secs--;
+  const m = Math.floor(secs / 60), s = secs % 60;
+  timerEl.textContent = m + ':' + String(s).padStart(2,'0');
+}, 1000);
+</script>
+</body>
+</html>

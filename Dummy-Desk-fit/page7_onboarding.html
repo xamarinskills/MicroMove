@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Get Started</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080D;--surf:#0C0F18;--card:#111520;--card2:#161B28;
+  --bor:rgba(255,255,255,.07);--bor2:rgba(255,255,255,.13);
+  --ac:#C8F135;--a2:#35F1C8;--a3:#F1358C;--a4:#F1A935;--a5:#8C35F1;--a6:#358CF1;
+  --txt:#EFF1F8;--mu:#4B5563;--mu2:#8B96A8;
+  --fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);min-height:100vh;cursor:none;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:.4;}
+
+/* blobs */
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.08;pointer-events:none;z-index:0;}
+.b1{width:600px;height:600px;background:var(--ac);top:-200px;right:-180px;animation:bf 9s ease-in-out infinite;}
+.b2{width:450px;height:450px;background:var(--a2);bottom:-100px;left:-80px;animation:bf 11s ease-in-out infinite reverse;}
+.b3{width:260px;height:260px;background:var(--a3);top:50%;left:50%;animation:bf 7s ease-in-out infinite 2s;}
+@keyframes bf{0%,100%{transform:translate(0,0)scale(1);}33%{transform:translate(20px,-28px)scale(1.04);}66%{transform:translate(-15px,18px)scale(.97);}}
+
+/* cursor */
+.cursor{position:fixed;width:10px;height:10px;background:var(--ac);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);mix-blend-mode:exclusion;}
+.cur-ring{position:fixed;width:34px;height:34px;border:1.5px solid rgba(200,241,53,.42);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .28s,height .28s,border-color .28s;}
+.cur-ring.hov{width:52px;height:52px;border-color:rgba(200,241,53,.7);}
+
+/* header */
+.hdr{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px 40px;background:rgba(7,8,13,.75);backdrop-filter:blur(20px);border-bottom:1px solid var(--bor);}
+.logo{font-family:var(--fd);font-weight:800;font-size:1.25rem;letter-spacing:-.03em;text-decoration:none;color:var(--txt);}
+.logo span{color:var(--ac);}
+.skip-btn{background:none;border:1px solid var(--bor);color:var(--mu2);padding:7px 16px;border-radius:100px;font-family:var(--fb);font-size:.78rem;cursor:none;transition:all .2s;}
+.skip-btn:hover{border-color:var(--bor2);color:var(--txt);}
+
+/* progress bar */
+.prog-wrap{position:fixed;top:61px;left:0;right:0;z-index:49;background:rgba(7,8,13,.5);backdrop-filter:blur(10px);border-bottom:1px solid var(--bor);padding:14px 40px;display:flex;align-items:center;gap:10px;}
+.prog-step{display:flex;align-items:center;gap:8px;cursor:none;}
+.prog-dot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--bor2);display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:var(--mu2);transition:all .35s cubic-bezier(.34,1.2,.64,1);flex-shrink:0;}
+.prog-dot.active{background:rgba(200,241,53,.12);border-color:var(--ac);color:var(--ac);box-shadow:0 0 0 4px rgba(200,241,53,.1);}
+.prog-dot.done{background:var(--ac);border-color:var(--ac);color:#07080D;}
+.prog-lbl{font-size:.72rem;font-weight:500;color:var(--mu2);white-space:nowrap;transition:color .3s;}
+.prog-step.cur .prog-lbl{color:var(--txt);}
+.prog-line{flex:1;height:1px;background:rgba(255,255,255,.06);position:relative;overflow:hidden;}
+.prog-line-fill{position:absolute;top:0;left:0;height:100%;background:var(--ac);transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+/* body */
+.body{padding:148px 20px 100px;min-height:100vh;position:relative;z-index:1;}
+.inner{max-width:960px;margin:0 auto;}
+
+/* step panels */
+.step{display:none;}
+.step.active{display:block;animation:stepIn .45s cubic-bezier(.34,1.1,.64,1);}
+@keyframes stepIn{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+
+/* eye */
+.step-eye{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.eye-pill{background:rgba(200,241,53,.1);border:1px solid rgba(200,241,53,.25);color:var(--ac);font-size:.67rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:4px 13px;border-radius:100px;}
+.eye-tag{font-size:.73rem;color:var(--mu2);}
+
+/* typo */
+.step-title{font-family:var(--fd);font-weight:800;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.04em;line-height:1.05;margin-bottom:9px;}
+.step-sub{font-size:.93rem;color:var(--mu2);font-weight:300;line-height:1.65;margin-bottom:32px;max-width:520px;}
+.step-sub span{color:var(--ac);font-weight:500;}
+
+/* bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;padding:14px 40px;background:rgba(7,8,13,.88);backdrop-filter:blur(24px);border-top:1px solid var(--bor);display:flex;align-items:center;justify-content:space-between;}
+.back-btn{background:none;border:1px solid var(--bor);color:var(--mu2);padding:11px 24px;border-radius:100px;font-family:var(--fb);font-size:.84rem;cursor:none;transition:all .2s;display:flex;align-items:center;gap:8px;}
+.back-btn:hover{border-color:var(--bor2);color:var(--txt);}
+.back-btn:disabled{opacity:.28;pointer-events:none;}
+.next-btn{background:var(--ac);color:#07080D;border:none;padding:13px 36px;border-radius:100px;font-family:var(--fb);font-weight:700;font-size:.9rem;cursor:none;transition:all .25s;display:flex;align-items:center;gap:8px;}
+.next-btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(200,241,53,.32);}
+.step-counter{font-size:.77rem;color:var(--mu2);}
+.step-counter b{color:var(--txt);}
+
+/* ── shared form ── */
+.form-lbl{font-size:.69rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu2);display:block;margin-bottom:7px;}
+.form-inp{width:100%;background:var(--card);border:1px solid var(--bor);border-radius:12px;padding:12px 15px;color:var(--txt);font-family:var(--fb);font-size:.9rem;outline:none;transition:border-color .2s,box-shadow .2s;cursor:text;}
+.form-inp:focus{border-color:rgba(200,241,53,.35);box-shadow:0 0 0 3px rgba(200,241,53,.07);}
+.form-inp::placeholder{color:var(--mu);}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:100px;outline:none;cursor:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ac);cursor:none;box-shadow:0 0 0 3px rgba(200,241,53,.2);}
+
+/* ═══ STEP 1 ═══ */
+.s1-layout{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px;}
+.role-card{background:var(--card);border:1.5px solid var(--bor);border-radius:12px;padding:13px 14px;cursor:none;transition:all .22s;display:flex;align-items:center;gap:11px;}
+.role-card:hover{border-color:var(--bor2);}
+.role-card.sel{background:rgba(200,241,53,.07);border-color:rgba(200,241,53,.32);}
+.rc-emo{font-size:1.3rem;flex-shrink:0;}
+.rc-lbl{font-size:.83rem;font-weight:500;}
+.rc-sub{font-size:.67rem;color:var(--mu2);}
+.screen-row{display:flex;gap:8px;margin-top:6px;}
+.sc-c{flex:1;background:var(--card);border:1.5px solid var(--bor);border-radius:11px;padding:11px 8px;text-align:center;cursor:none;transition:all .22s;}
+.sc-c:hover{border-color:var(--bor2);}
+.sc-c.sel{background:rgba(200,241,53,.07);border-color:rgba(200,241,53,.32);}
+.sc-v{font-family:var(--fd);font-size:1.1rem;font-weight:800;letter-spacing:-.04em;color:var(--ac);}
+.sc-l{font-size:.64rem;color:var(--mu2);margin-top:2px;}
+.aside-box{background:var(--card);border:1px solid var(--bor);border-radius:18px;padding:24px;position:relative;overflow:hidden;}
+.aside-glow{position:absolute;top:-50px;right:-50px;width:180px;height:180px;background:radial-gradient(circle,rgba(200,241,53,.1) 0%,transparent 70%);pointer-events:none;}
+.aside-ico{font-size:2rem;margin-bottom:12px;}
+.aside-t{font-family:var(--fd);font-weight:700;font-size:.95rem;margin-bottom:10px;}
+.aside-ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.aside-ul li{display:flex;align-items:flex-start;gap:9px;font-size:.79rem;line-height:1.55;color:var(--mu2);}
+.aside-chk{width:16px;height:16px;border-radius:50%;background:rgba(200,241,53,.1);border:1px solid rgba(200,241,53,.25);display:flex;align-items:center;justify-content:center;font-size:.54rem;color:var(--ac);flex-shrink:0;margin-top:2px;}
+.aside-note{margin-top:16px;padding:11px 13px;background:rgba(200,241,53,.05);border:1px solid rgba(200,241,53,.14);border-radius:10px;font-size:.73rem;color:var(--mu2);line-height:1.6;}
+
+/* ═══ STEP 2 ═══ */
+.s2-layout{display:grid;grid-template-columns:270px 1fr;gap:32px;}
+.bmap-card{background:var(--card);border:1px solid var(--bor);border-radius:18px;padding:18px;position:sticky;top:130px;}
+.bmap-t{font-family:var(--fd);font-weight:700;font-size:.88rem;margin-bottom:3px;}
+.bmap-s{font-size:.69rem;color:var(--mu2);margin-bottom:14px;}
+.bmap-svg-w{display:flex;justify-content:center;}
+.body-svg{width:170px;height:360px;}
+.bzone{cursor:none;transition:all .25s;}
+.bzone:hover .bz-fill{opacity:.5;}
+.bzone.sel .bz-fill{opacity:.82;}
+.bz-fill{opacity:.15;transition:opacity .25s;}
+.bzone.sel .bz-ring{opacity:1!important;}
+.bz-ring{fill:none;stroke-width:1.5;stroke-dasharray:4,3;opacity:.36;animation:sr 5s linear infinite;}
+@keyframes sr{from{stroke-dashoffset:0;}to{stroke-dashoffset:-50;}}
+.bmap-legend{margin-top:14px;display:flex;flex-direction:column;gap:5px;}
+.bl-item{display:flex;align-items:center;gap:7px;font-size:.7rem;cursor:none;padding:5px 9px;border-radius:8px;border:1px solid transparent;transition:all .18s;}
+.bl-item:hover,.bl-item.sel{background:rgba(255,255,255,.03);border-color:var(--bor);}
+.bl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.bl-cnt{margin-left:auto;font-size:.62rem;color:var(--mu2);}
+.sel-count{margin-top:12px;padding:9px 11px;background:rgba(200,241,53,.05);border:1px solid rgba(200,241,53,.14);border-radius:9px;font-size:.71rem;color:var(--ac);text-align:center;transition:all .25s;}
+/* pain cards */
+.pain-grid-s2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.pain-c{background:var(--card);border:1.5px solid var(--bor);border-radius:14px;padding:14px 16px;cursor:none;transition:all .28s;position:relative;overflow:hidden;}
+.pain-c::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(200,241,53,.03));opacity:0;transition:opacity .25s;}
+.pain-c:hover{border-color:var(--bor2);transform:translateY(-2px);}
+.pain-c:hover::before{opacity:1;}
+.pain-c.sel{transform:translateY(-2px);}
+.pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.pc-emo{font-size:1.5rem;}
+.pc-chk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--bor2);display:flex;align-items:center;justify-content:center;font-size:.62rem;transition:all .22s;flex-shrink:0;}
+.pain-c.sel .pc-chk{background:var(--ac);border-color:var(--ac);color:#07080D;}
+.pc-name{font-family:var(--fd);font-weight:700;font-size:.9rem;margin-bottom:4px;}
+.pc-desc{font-size:.71rem;color:var(--mu2);line-height:1.55;margin-bottom:11px;}
+.sev-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.sev-lbl{font-size:.63rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu2);}
+.sev-val{font-family:var(--fd);font-size:.82rem;font-weight:700;color:var(--ac);}
+.sev-sl{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:100px;background:rgba(255,255,255,.07);outline:none;cursor:none;}
+.sev-sl::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--ac);cursor:none;box-shadow:0 0 0 3px rgba(200,241,53,.18);}
+.sev-sl:disabled{opacity:.28;pointer-events:none;}
+
+/* ═══ STEP 3 ═══ */
+.s3-layout{display:grid;grid-template-columns:1fr 305px;gap:28px;}
+.sch-sec{margin-bottom:24px;}
+.sch-ttl{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu2);margin-bottom:12px;display:flex;align-items:center;gap:9px;}
+.sch-ttl::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.05);}
+.int-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;}
+.int-card{background:var(--card);border:1.5px solid var(--bor);border-radius:11px;padding:11px 7px;text-align:center;cursor:none;transition:all .22s;}
+.int-card:hover{border-color:var(--bor2);}
+.int-card.sel{background:rgba(200,241,53,.08);border-color:rgba(200,241,53,.32);}
+.icn{font-family:var(--fd);font-size:1.2rem;font-weight:800;letter-spacing:-.04em;color:var(--ac);}
+.icu{font-size:.6rem;color:var(--mu2);}
+.icd{font-size:.58rem;color:var(--mu2);margin-top:3px;line-height:1.3;}
+.days-row{display:flex;gap:7px;}
+.day-btn{flex:1;aspect-ratio:1;border-radius:9px;border:1.5px solid var(--bor);background:var(--card);color:var(--mu2);font-size:.69rem;font-weight:600;cursor:none;transition:all .22s;display:flex;align-items:center;justify-content:center;}
+.day-btn:hover{border-color:var(--bor2);color:var(--txt);}
+.day-btn.on{background:rgba(200,241,53,.08);border-color:rgba(200,241,53,.32);color:var(--ac);}
+.time-pair{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.tf-box{background:var(--card);border:1px solid var(--bor);border-radius:11px;padding:11px 14px;transition:border-color .2s;}
+.tf-box:focus-within{border-color:rgba(200,241,53,.32);}
+.tf-box label{font-size:.62rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mu2);display:block;margin-bottom:5px;}
+.tf-box input[type=time]{background:none;border:none;color:var(--txt);font-family:var(--fd);font-size:1.15rem;font-weight:700;outline:none;cursor:none;width:100%;}
+.tf-box input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.4);}
+.notif-list{display:flex;flex-direction:column;gap:7px;}
+.nt-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--card);border:1px solid var(--bor);border-radius:11px;cursor:none;transition:border-color .25s;}
+.nt-row.on{border-color:rgba(200,241,53,.18);background:rgba(200,241,53,.03);}
+.nt-l{display:flex;align-items:center;gap:10px;}
+.nt-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.nt-name{font-size:.82rem;font-weight:500;}
+.nt-freq{font-size:.68rem;color:var(--mu2);}
+.tog{position:relative;width:38px;height:21px;flex-shrink:0;cursor:none;}
+.tog input{opacity:0;width:0;height:0;position:absolute;}
+.tog-sl{position:absolute;inset:0;background:rgba(255,255,255,.08);border:1px solid var(--bor);border-radius:100px;transition:all .25s;}
+.tog-sl::after{content:'';position:absolute;width:15px;height:15px;left:2px;top:2px;background:var(--mu);border-radius:50%;transition:transform .25s cubic-bezier(.34,1.4,.64,1),background .25s;}
+.tog input:checked+.tog-sl{background:rgba(200,241,53,.15);border-color:rgba(200,241,53,.42);}
+.tog input:checked+.tog-sl::after{transform:translateX(17px);background:var(--ac);}
+/* preview panel */
+.pv-panel{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;position:sticky;top:130px;}
+.pvt{font-family:var(--fd);font-weight:700;font-size:.88rem;margin-bottom:2px;}
+.pvs{font-size:.67rem;color:var(--mu2);margin-bottom:14px;}
+.pv-tl{display:flex;flex-direction:column;position:relative;}
+.pv-tl::before{content:'';position:absolute;left:8px;top:8px;bottom:8px;width:1px;background:var(--bor);}
+.pv-item{display:flex;align-items:flex-start;gap:9px;padding:6px 0;}
+.pvdot{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.52rem;font-weight:700;flex-shrink:0;position:relative;z-index:1;}
+.pvde{background:var(--ac);color:#07080D;}
+.pvdp{background:rgba(53,241,200,.2);color:var(--a2);}
+.pvdh{background:rgba(53,140,241,.2);color:var(--a6);}
+.pvdy{background:rgba(140,53,241,.2);color:var(--a5);}
+.pvdo{background:rgba(241,169,53,.2);color:var(--a4);}
+.pv-t{font-size:.6rem;color:var(--mu2);}
+.pv-n{font-size:.73rem;font-weight:500;}
+.pv-sum{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;}
+.pvsi{background:rgba(255,255,255,.03);border:1px solid var(--bor);border-radius:8px;padding:8px;text-align:center;}
+.pvsv{font-family:var(--fd);font-size:1rem;font-weight:700;letter-spacing:-.04em;color:var(--ac);}
+.pvsl{font-size:.58rem;color:var(--mu2);margin-top:2px;}
+
+/* ═══ STEP 4 ═══ */
+.s4-wrap{max-width:640px;margin:0 auto;text-align:center;}
+.launch-card{background:var(--card);border:1px solid rgba(200,241,53,.22);border-radius:22px;padding:30px;position:relative;overflow:hidden;margin-bottom:24px;text-align:left;}
+.launch-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(200,241,53,.07),transparent 55%);pointer-events:none;}
+.lp-name{font-family:var(--fd);font-size:1.9rem;font-weight:800;letter-spacing:-.05em;color:var(--ac);margin-bottom:5px;animation:popIn .6s cubic-bezier(.34,1.4,.64,1);}
+@keyframes popIn{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:scale(1);}}
+.lp-tag{font-size:.84rem;color:var(--mu2);font-weight:300;margin-bottom:20px;}
+.lp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.lps{background:rgba(255,255,255,.04);border:1px solid var(--bor);border-radius:11px;padding:13px;}
+.lps-v{font-family:var(--fd);font-size:1.3rem;font-weight:800;letter-spacing:-.04em;margin-bottom:3px;}
+.lps-l{font-size:.64rem;color:var(--mu2);}
+.launch-focus{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;}
+.lf{background:rgba(200,241,53,.08);border:1px solid rgba(200,241,53,.2);color:var(--ac);font-size:.73rem;padding:4px 12px;border-radius:100px;font-weight:500;}
+.launch-cl{display:flex;flex-direction:column;gap:7px;}
+.lc-i{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,.025);border:1px solid var(--bor);border-radius:9px;font-size:.79rem;}
+.lc-ico{width:22px;height:22px;border-radius:7px;background:rgba(200,241,53,.1);display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;}
+.launch-btn{width:100%;background:var(--ac);color:#07080D;border:none;padding:16px;border-radius:100px;font-family:var(--fb);font-weight:700;font-size:.95rem;cursor:none;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:12px;}
+.launch-btn:hover{transform:translateY(-3px);box-shadow:0 16px 48px rgba(200,241,53,.35);}
+.launch-sub{font-size:.73rem;color:var(--mu2);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--ac);animation:gdp 2s ease-in-out infinite;display:inline-block;margin-right:5px;}
+@keyframes gdp{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.6);}}
+
+/* confetti */
+.cfp{position:fixed;pointer-events:none;z-index:9990;animation:cff var(--d,3s) ease var(--dl,0s) forwards;}
+@keyframes cff{0%{transform:translate(0,0) rotate(0);opacity:1;}100%{transform:translate(var(--tx,0),calc(100vh + 50px)) rotate(var(--r,360deg));opacity:0;}}
+
+@media(max-width:860px){.s1-layout,.s2-layout,.s3-layout{grid-template-columns:1fr;}.int-cards{grid-template-columns:repeat(3,1fr);}.pain-grid-s2{grid-template-columns:1fr;}}
+@media(max-width:600px){.hdr,.bottom-nav{padding:14px 18px;}.prog-wrap{padding:12px 18px;}.prog-lbl{display:none;}.body{padding:138px 16px 90px;}}
+</style>
+</head>
+<body>
+
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cur-ring" id="ring"></div>
+
+<!-- Header -->
+<header class="hdr">
+  <a class="logo" href="page1_landing.html">Micro<span>Move</span></a>
+  <button class="skip-btn" onclick="goStep(4)">Skip setup →</button>
+</header>
+
+<!-- Progress bar -->
+<div class="prog-wrap">
+  <div class="prog-step cur" id="ps1"><div class="prog-dot active" id="pd1">1</div><div class="prog-lbl">About You</div></div>
+  <div class="prog-line"><div class="prog-line-fill" id="pl1" style="width:0%"></div></div>
+  <div class="prog-step" id="ps2"><div class="prog-dot" id="pd2">2</div><div class="prog-lbl">Pain Areas</div></div>
+  <div class="prog-line"><div class="prog-line-fill" id="pl2" style="width:0%"></div></div>
+  <div class="prog-step" id="ps3"><div class="prog-dot" id="pd3">3</div><div class="prog-lbl">Schedule</div></div>
+  <div class="prog-line"><div class="prog-line-fill" id="pl3" style="width:0%"></div></div>
+  <div class="prog-step" id="ps4"><div class="prog-dot" id="pd4">4</div><div class="prog-lbl">Launch Plan</div></div>
+</div>
+
+<!-- Main body -->
+<div class="body">
+<div class="inner">
+
+<!-- ═══ STEP 1 ═══ -->
+<div class="step active" id="step1">
+  <div class="step-eye"><div class="eye-pill">Step 1 of 4</div><div class="eye-tag">Takes 60 seconds</div></div>
+  <h1 class="step-title">Let's personalise<br>your experience.</h1>
+  <p class="step-sub">Tell us who you are so MicroMove can build the perfect break schedule — targeting <span>your pain</span>, your hours, your rhythm.</p>
+  <div class="s1-layout">
+    <div>
+      <div style="margin-bottom:20px;">
+        <label class="form-lbl">Your First Name</label>
+        <input class="form-inp" type="text" id="uName" placeholder="e.g. Alex" oninput="updPlan()">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label class="form-lbl">Your Role</label>
+        <div class="role-grid">
+          <div class="role-card sel" onclick="selRole(this,'Software Engineer')"><span class="rc-emo">💻</span><div><div class="rc-lbl">Software Engineer</div><div class="rc-sub">Code · debug · ship</div></div></div>
+          <div class="role-card" onclick="selRole(this,'Designer')"><span class="rc-emo">🎨</span><div><div class="rc-lbl">Designer</div><div class="rc-sub">Figma · pixels</div></div></div>
+          <div class="role-card" onclick="selRole(this,'Manager')"><span class="rc-emo">📊</span><div><div class="rc-lbl">Manager / Lead</div><div class="rc-sub">Meetings · strategy</div></div></div>
+          <div class="role-card" onclick="selRole(this,'Remote Worker')"><span class="rc-emo">🏠</span><div><div class="rc-lbl">Remote Worker</div><div class="rc-sub">WFH · no commute</div></div></div>
+          <div class="role-card" onclick="selRole(this,'Student')"><span class="rc-emo">📚</span><div><div class="rc-lbl">Student</div><div class="rc-sub">Study sessions</div></div></div>
+          <div class="role-card" onclick="selRole(this,'Other')"><span class="rc-emo">🙋</span><div><div class="rc-lbl">Other</div><div class="rc-sub">I sit at a desk</div></div></div>
+        </div>
+      </div>
+      <div>
+        <label class="form-lbl">Daily Screen Time</label>
+        <div class="screen-row">
+          <div class="sc-c sel" onclick="selScreen(this,'4-6h')"><div class="sc-v">4–6h</div><div class="sc-l">Moderate</div></div>
+          <div class="sc-c" onclick="selScreen(this,'6-8h')"><div class="sc-v">6–8h</div><div class="sc-l">Heavy</div></div>
+          <div class="sc-c" onclick="selScreen(this,'8h+')"><div class="sc-v">8h+</div><div class="sc-l">Extreme</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="aside-box">
+      <div class="aside-glow"></div>
+      <div class="aside-ico">🎯</div>
+      <div class="aside-t">What MicroMove does for you</div>
+      <ul class="aside-ul">
+        <li><div class="aside-chk">✓</div>Delivers 60–90 second exercise breaks every 45 min — timed to your work hours</li>
+        <li><div class="aside-chk">✓</div>Learns your pain points — prioritises exercises that target them specifically</li>
+        <li><div class="aside-chk">✓</div>Auto-pauses during calendar meetings — never interrupts deep work</li>
+        <li><div class="aside-chk">✓</div>Tracks your health score, pain trends, and streaks over time</li>
+        <li><div class="aside-chk">✓</div>Free forever for individuals. Takes 60 seconds to set up.</li>
+      </ul>
+      <div class="aside-note"><strong style="color:var(--ac)">Did you know?</strong> Just 90 seconds of movement every 45 minutes can reduce desk-related neck and back pain by up to 50% in just 3 weeks.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 2 ═══ -->
+<div class="step" id="step2">
+  <div class="step-eye"><div class="eye-pill">Step 2 of 4</div><div class="eye-tag">Select all that apply</div></div>
+  <h1 class="step-title">Where does it hurt?</h1>
+  <p class="step-sub">Select your pain areas and rate the severity. MicroMove will prioritise exercises that <span>fix exactly these spots</span> — nothing generic.</p>
+  <div class="s2-layout">
+    <!-- Body map -->
+    <div>
+      <div class="bmap-card">
+        <div class="bmap-t">Body Map</div>
+        <div class="bmap-s">Click zones to filter · tap cards to select</div>
+        <div class="bmap-svg-w">
+          <svg class="body-svg" viewBox="0 0 170 360">
+            <!-- Silhouette -->
+            <ellipse cx="85" cy="27" rx="17" ry="21" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <rect x="58" y="46" width="54" height="80" rx="9" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <rect x="64" y="124" width="42" height="70" rx="7" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <rect x="26" y="48" width="30" height="70" rx="9" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <rect x="114" y="48" width="30" height="70" rx="9" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <ellipse cx="41" cy="128" rx="12" ry="10" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <ellipse cx="129" cy="128" rx="12" ry="10" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <rect x="66" y="192" width="17" height="88" rx="7" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <rect x="87" y="192" width="17" height="88" rx="7" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <rect x="66" y="278" width="17" height="68" rx="7" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <rect x="87" y="278" width="17" height="68" rx="7" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <ellipse cx="74" cy="350" rx="13" ry="7" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <ellipse cx="96" cy="350" rx="13" ry="7" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+            <!-- Clickable zones -->
+            <g class="bzone" id="bz-neck" onclick="togZone('neck')">
+              <ellipse cx="85" cy="27" rx="19" ry="23" class="bz-fill" fill="#F1358C"/>
+              <circle cx="85" cy="27" r="26" stroke="#F1358C" class="bz-ring"/>
+              <text x="85" y="55" text-anchor="middle" font-size="7" fill="rgba(255,255,255,.45)" font-family="Syne">Neck</text>
+            </g>
+            <g class="bzone" id="bz-back" onclick="togZone('back')">
+              <rect x="56" y="44" width="58" height="82" rx="9" class="bz-fill" fill="#358CF1"/>
+              <rect x="56" y="44" width="58" height="82" rx="9" stroke="#358CF1" class="bz-ring"/>
+              <text x="85" y="90" text-anchor="middle" font-size="7" fill="rgba(255,255,255,.45)" font-family="Syne">Back</text>
+            </g>
+            <g class="bzone" id="bz-wrist" onclick="togZone('wrist')">
+              <rect x="24" y="46" width="34" height="92" rx="9" class="bz-fill" fill="#F1A935"/>
+              <rect x="112" y="46" width="34" height="92" rx="9" class="bz-fill" fill="#F1A935"/>
+              <text x="41" y="88" text-anchor="middle" font-size="6.5" fill="rgba(255,255,255,.45)" font-family="Syne">Arm</text>
+              <text x="129" y="88" text-anchor="middle" font-size="6.5" fill="rgba(255,255,255,.45)" font-family="Syne">Arm</text>
+            </g>
+            <g class="bzone" id="bz-hip" onclick="togZone('hip')">
+              <rect x="61" y="122" width="48" height="73" rx="7" class="bz-fill" fill="#C8F135"/>
+              <rect x="61" y="122" width="48" height="73" rx="7" stroke="#C8F135" class="bz-ring"/>
+              <text x="85" y="161" text-anchor="middle" font-size="7" fill="rgba(0,0,0,.6)" font-family="Syne">Hips</text>
+            </g>
+            <g class="bzone" id="bz-legs" onclick="togZone('legs')">
+              <rect x="59" y="190" width="52" height="164" rx="7" class="bz-fill" fill="#8C35F1"/>
+              <rect x="59" y="190" width="52" height="164" rx="7" stroke="#8C35F1" class="bz-ring"/>
+              <text x="85" y="272" text-anchor="middle" font-size="7" fill="rgba(255,255,255,.45)" font-family="Syne">Legs</text>
+            </g>
+            <g class="bzone" id="bz-eyes" onclick="togZone('eyes')">
+              <ellipse cx="85" cy="17" rx="15" ry="13" class="bz-fill" fill="#35F1C8"/>
+              <text x="85" y="20" text-anchor="middle" font-size="6.5" fill="rgba(0,0,0,.5)" font-family="Syne">Eyes</text>
+            </g>
+          </svg>
+        </div>
+        <div class="bmap-legend">
+          <div class="bl-item sel" id="bl-all" onclick="togZone('all')"><div class="bl-dot" style="background:var(--txt)"></div>All zones<span class="bl-cnt">8 areas</span></div>
+          <div class="bl-item" id="bl-neck" onclick="togZone('neck')"><div class="bl-dot" style="background:#F1358C"></div>Neck &amp; Shoulders<span class="bl-cnt">2</span></div>
+          <div class="bl-item" id="bl-back" onclick="togZone('back')"><div class="bl-dot" style="background:#358CF1"></div>Back &amp; Core<span class="bl-cnt">2</span></div>
+          <div class="bl-item" id="bl-wrist" onclick="togZone('wrist')"><div class="bl-dot" style="background:#F1A935"></div>Wrists &amp; Arms<span class="bl-cnt">1</span></div>
+          <div class="bl-item" id="bl-hip" onclick="togZone('hip')"><div class="bl-dot" style="background:#C8F135"></div>Hips &amp; Glutes<span class="bl-cnt">1</span></div>
+          <div class="bl-item" id="bl-legs" onclick="togZone('legs')"><div class="bl-dot" style="background:#8C35F1"></div>Legs &amp; Circulation<span class="bl-cnt">1</span></div>
+          <div class="bl-item" id="bl-eyes" onclick="togZone('eyes')"><div class="bl-dot" style="background:#35F1C8"></div>Eyes &amp; Head<span class="bl-cnt">1</span></div>
+        </div>
+        <div class="sel-count" id="selCount">1 pain area selected</div>
+      </div>
+    </div>
+    <!-- Pain cards -->
+    <div class="pain-grid-s2" id="painGrid">
+      <div class="pain-c sel" data-id="neck" data-zone="neck" style="border-color:rgba(241,53,140,.32);background:rgba(241,53,140,.04)" onclick="togPain(this,'neck')">
+        <div class="pc-top"><span class="pc-emo">🦒</span><div class="pc-chk">✓</div></div>
+        <div class="pc-name">Tech Neck</div>
+        <div class="pc-desc">Forward head posture adds up to 60 lbs of compressive load on your cervical spine.</div>
+        <div class="sev-row"><span class="sev-lbl">Severity</span><span class="sev-val" id="sv-neck">6</span></div>
+        <input type="range" class="sev-sl" min="1" max="10" value="6" oninput="updSev(this,'neck')" onmousedown="event.stopPropagation()" style="background:linear-gradient(to right,var(--ac) 55%,rgba(255,255,255,.07) 55%)">
+      </div>
+      <div class="pain-c" data-id="shoulder" data-zone="neck" onclick="togPain(this,'shoulder')">
+        <div class="pc-top"><span class="pc-emo">🧊</span><div class="pc-chk"></div></div>
+        <div class="pc-name">Frozen Shoulder</div>
+        <div class="pc-desc">Rounded shoulders from sustained typing. Restricted capsule, anterior chest tightness.</div>
+        <div class="sev-row"><span class="sev-lbl">Severity</span><span class="sev-val" id="sv-shoulder" style="color:var(--mu2)">—</span></div>
+        <input type="range" class="sev-sl" min="1" max="10" value="4" disabled onmousedown="event.stopPropagation()" oninput="updSev(this,'shoulder')" style="opacity:.28">
+      </div>
+      <div class="pain-c" data-id="back" data-zone="back" onclick="togPain(this,'back')">
+        <div class="pc-top"><span class="pc-emo">🔥</span><div class="pc-chk"></div></div>
+        <div class="pc-name">Lower Back Pain</div>
+        <div class="pc-desc">Slumping compresses lumbar discs. The most common desk injury worldwide.</div>
+        <div class="sev-row"><span class="sev-lbl">Severity</span><span class="sev-val" id="sv-back" style="color:var(--mu2)">—</span></div>
+        <input type="range" class="sev-sl" min="1" max="10" value="5" disabled onmousedown="event.stopPropagation()" oninput="updSev(this,'back')" style="opacity:.28">
+      </div>
+      <div class="pain-c" data-id="upper_back" data-zone="back" onclick="togPain(this,'upper_back')">
+        <div class="pc-top"><span class="pc-emo">🌀</span><div class="pc-chk"></div></div>
+        <div class="pc-name">Upper Back / Thoracic</div>
+        <div class="pc-desc">Hunching rounds the thoracic spine, tightens pectorals, weakens rhomboids.</div>
+        <div class="sev-row"><span class="sev-lbl">Severity</span><span class="sev-val" id="sv-upper_back" style="color:var(--mu2)">—</span></div>
+        <input type="range" class="sev-sl" min="1" max="10" value="4" disabled onmousedown="event.stopPropagation()" oninput="updSev(this,'upper_back')" style="opacity:.28">
+      </div>
+      <div class="pain-c" data-id="wrist" data-zone="wrist" onclick="togPain(this,'wrist')">
+        <div class="pc-top"><span class="pc-emo">🖱️</span><div class="pc-chk"></div></div>
+        <div class="pc-name">Carpal Tunnel / Wrist</div>
+        <div class="pc-desc">Repetitive typing compresses the median nerve. Numbness, tingling, weakness.</div>
+        <div class="sev-row"><span class="sev-lbl">Severity</span><span class="sev-val" id="sv-wrist" style="color:var(--mu2)">—</span></div>
+        <input type="range" class="sev-sl" min="1" max="10" value="4" disabled onmousedown="event.stopPropagation()" oninput="updSev(this,'wrist')" style="opacity:.28">
+      </div>
+      <div class="pain-c" data-id="hip" data-zone="hip" onclick="togPain(this,'hip')">
+        <div class="pc-top"><span class="pc-emo">🦵</span><div class="pc-chk"></div></div>
+        <div class="pc-name">Tight Hips / Glutes</div>
+        <div class="pc-desc">Shortened hip flexors and dormant glutes from sitting. Cascades to knee &amp; back pain.</div>
+        <div class="sev-row"><span class="sev-lbl">Severity</span><span class="sev-val" id="sv-hip" style="color:var(--mu2)">—</span></div>
+        <input type="range" class="sev-sl" min="1" max="10" value="4" disabled onmousedown="event.stopPropagation()" oninput="updSev(this,'hip')" style="opacity:.28">
+      </div>
+      <div class="pain-c" data-id="legs" data-zone="legs" onclick="togPain(this,'legs')">
+        <div class="pc-top"><span class="pc-emo">🦶</span><div class="pc-chk"></div></div>
+        <div class="pc-name">Legs / Ankle Swelling</div>
+        <div class="pc-desc">Inactivity eliminates the calf pump. Venous pooling, DVT risk, stiff knees, oedema.</div>
+        <div class="sev-row"><span class="sev-lbl">Severity</span><span class="sev-val" id="sv-legs" style="color:var(--mu2)">—</span></div>
+        <input type="range" class="sev-sl" min="1" max="10" value="3" disabled onmousedown="event.stopPropagation()" oninput="updSev(this,'legs')" style="opacity:.28">
+      </div>
+      <div class="pain-c" data-id="eyes" data-zone="eyes" onclick="togPain(this,'eyes')">
+        <div class="pc-top"><span class="pc-emo">👁️</span><div class="pc-chk"></div></div>
+        <div class="pc-name">Eye Strain / Headaches</div>
+        <div class="pc-desc">Reduced blinking, ciliary fatigue from prolonged screen focus. Dry eyes, headaches.</div>
+        <div class="sev-row"><span class="sev-lbl">Severity</span><span class="sev-val" id="sv-eyes" style="color:var(--mu2)">—</span></div>
+        <input type="range" class="sev-sl" min="1" max="10" value="5" disabled onmousedown="event.stopPropagation()" oninput="updSev(this,'eyes')" style="opacity:.28">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 3 ═══ -->
+<div class="step" id="step3">
+  <div class="step-eye"><div class="eye-pill">Step 3 of 4</div><div class="eye-tag">Fully adjustable later in Settings</div></div>
+  <h1 class="step-title">Build your schedule.</h1>
+  <p class="step-sub">Set when and how often MicroMove nudges you. We <span>auto-pause during meetings</span> and respect your deep-work time.</p>
+  <div class="s3-layout">
+    <div>
+      <div class="sch-sec">
+        <div class="sch-ttl">Break frequency</div>
+        <div class="int-cards">
+          <div class="int-card" onclick="selInt(this,20)"><div class="icn">20</div><div class="icu">min</div><div class="icd">Intense relief</div></div>
+          <div class="int-card" onclick="selInt(this,30)"><div class="icn">30</div><div class="icu">min</div><div class="icd">Physio recommended</div></div>
+          <div class="int-card sel" onclick="selInt(this,45)"><div class="icn">45</div><div class="icu">min</div><div class="icd">Default — ideal</div></div>
+          <div class="int-card" onclick="selInt(this,60)"><div class="icn">60</div><div class="icu">min</div><div class="icd">Light mode</div></div>
+          <div class="int-card" onclick="selInt(this,90)"><div class="icn">90</div><div class="icu">min</div><div class="icd">Minimal</div></div>
+        </div>
+      </div>
+      <div class="sch-sec">
+        <div class="sch-ttl">Work days</div>
+        <div class="days-row">
+          <button class="day-btn on" onclick="this.classList.toggle('on');bldPrev()">Mon</button>
+          <button class="day-btn on" onclick="this.classList.toggle('on');bldPrev()">Tue</button>
+          <button class="day-btn on" onclick="this.classList.toggle('on');bldPrev()">Wed</button>
+          <button class="day-btn on" onclick="this.classList.toggle('on');bldPrev()">Thu</button>
+          <button class="day-btn on" onclick="this.classList.toggle('on');bldPrev()">Fri</button>
+          <button class="day-btn" onclick="this.classList.toggle('on');bldPrev()">Sat</button>
+          <button class="day-btn" onclick="this.classList.toggle('on');bldPrev()">Sun</button>
+        </div>
+      </div>
+      <div class="sch-sec">
+        <div class="sch-ttl">Work hours</div>
+        <div class="time-pair">
+          <div class="tf-box"><label>Work Starts</label><input type="time" value="09:00" id="tStart" oninput="bldPrev()"></div>
+          <div class="tf-box"><label>Work Ends</label><input type="time" value="18:00" id="tEnd" oninput="bldPrev()"></div>
+        </div>
+      </div>
+      <div class="sch-sec">
+        <div class="sch-ttl">Notification types</div>
+        <div class="notif-list">
+          <div class="nt-row on"><div class="nt-l"><div class="nt-ico" style="background:rgba(200,241,53,.1)">🏃</div><div><div class="nt-name">Exercise Breaks</div><div class="nt-freq">Core feature — always on</div></div></div><label class="tog"><input type="checkbox" checked disabled><span class="tog-sl"></span></label></div>
+          <div class="nt-row on" id="nt-pos"><div class="nt-l"><div class="nt-ico" style="background:rgba(53,241,200,.1)">🪑</div><div><div class="nt-name">Posture Check</div><div class="nt-freq">2× daily</div></div></div><label class="tog"><input type="checkbox" checked onchange="this.closest('.nt-row').classList.toggle('on',this.checked);bldPrev()"><span class="tog-sl"></span></label></div>
+          <div class="nt-row on" id="nt-hyd"><div class="nt-l"><div class="nt-ico" style="background:rgba(53,140,241,.1)">💧</div><div><div class="nt-name">Hydration Reminder</div><div class="nt-freq">Every 90 min</div></div></div><label class="tog"><input type="checkbox" checked onchange="this.closest('.nt-row').classList.toggle('on',this.checked);bldPrev()"><span class="tog-sl"></span></label></div>
+          <div class="nt-row on" id="nt-eye"><div class="nt-l"><div class="nt-ico" style="background:rgba(140,53,241,.1)">👁️</div><div><div class="nt-name">Eye Break 20-20-20</div><div class="nt-freq">Every 30 min</div></div></div><label class="tog"><input type="checkbox" checked onchange="this.closest('.nt-row').classList.toggle('on',this.checked);bldPrev()"><span class="tog-sl"></span></label></div>
+          <div class="nt-row" id="nt-eod"><div class="nt-l"><div class="nt-ico" style="background:rgba(241,169,53,.1)">📊</div><div><div class="nt-name">End-of-Day Summary</div><div class="nt-freq">Daily at end of work</div></div></div><label class="tog"><input type="checkbox" onchange="this.closest('.nt-row').classList.toggle('on',this.checked);bldPrev()"><span class="tog-sl"></span></label></div>
+        </div>
+      </div>
+    </div>
+    <!-- Live preview -->
+    <div class="pv-panel">
+      <div class="pvt">📋 Today's Schedule Preview</div>
+      <div class="pvs">Live — updates as you adjust settings</div>
+      <div class="pv-tl" id="pvTl"></div>
+      <div class="pv-sum" id="pvSum"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 4 ═══ -->
+<div class="step" id="step4">
+  <div class="s4-wrap">
+    <div class="step-eye" style="justify-content:center;">
+      <div class="eye-pill">Step 4 of 4</div>
+      <div class="eye-tag"><span class="live-dot"></span>Your plan is ready</div>
+    </div>
+    <h1 class="step-title" style="text-align:center;margin-bottom:10px;">Your personalised plan<br>is <span style="color:var(--ac)">ready to launch.</span></h1>
+    <p class="step-sub" style="text-align:center;margin:0 auto 28px;">Based on your pain profile and work schedule, we've built a custom routine targeting your exact problem areas — not a generic template.</p>
+    <div class="launch-card">
+      <div class="lp-name" id="planName">The Desk Warrior Plan</div>
+      <div class="lp-tag" id="planTag">Built for desk workers · 1 pain area targeted · 45-min breaks</div>
+      <div class="lp-stats">
+        <div class="lps"><div class="lps-v" id="planBr" style="color:var(--ac)">12</div><div class="lps-l">Breaks per day</div></div>
+        <div class="lps"><div class="lps-v" id="planEx" style="color:var(--a2)">10</div><div class="lps-l">Target exercises</div></div>
+        <div class="lps"><div class="lps-v" id="planMn" style="color:var(--a4)">18min</div><div class="lps-l">Daily movement</div></div>
+      </div>
+      <div style="font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu2);margin-bottom:9px;">Your focus areas</div>
+      <div class="launch-focus" id="planFocus"><div class="lf">🦒 Tech Neck</div></div>
+      <div class="launch-cl" id="planChecklist"></div>
+    </div>
+    <button class="launch-btn" id="launchBtn" onclick="launchPlan()">🚀 Launch My Plan</button>
+    <div class="launch-sub">Adjustable anytime in Settings · Free forever · No credit card required</div>
+  </div>
+</div>
+
+</div><!-- inner -->
+</div><!-- body -->
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+  <button class="back-btn" id="backBtn" onclick="prevStep()" disabled>← Back</button>
+  <div class="step-counter">Step <b id="stepNum">1</b> of 4</div>
+  <button class="next-btn" id="nextBtn" onclick="nextStep()">Continue →</button>
+</div>
+
+<script>
+/* ── Cursor ─────────────────── */
+const CUR=document.getElementById('cursor'),RING=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;CUR.style.left=mx+'px';CUR.style.top=my+'px';});
+(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;RING.style.left=rx+'px';RING.style.top=ry+'px';requestAnimationFrame(a);})();
+document.querySelectorAll('button,a,.role-card,.pain-c,.int-card,.bzone,.bl-item,.day-btn,.nt-row,.sc-c').forEach(el=>{el.addEventListener('mouseenter',()=>RING.classList.add('hov'));el.addEventListener('mouseleave',()=>RING.classList.remove('hov'));});
+
+/* ── State ─────────────────── */
+let curStep=1;
+let selPain=new Set(['neck']);
+let selZone='all';
+let selInterval=45;
+let selRole='Software Engineer';
+let selScreen='4-6h';
+const zoneMap={neck:'neck',shoulder:'neck',back:'back',upper_back:'back',wrist:'wrist',hip:'hip',legs:'legs',eyes:'eyes'};
+const zoneColors={neck:'#F1358C',back:'#358CF1',wrist:'#F1A935',hip:'#C8F135',legs:'#8C35F1',eyes:'#35F1C8'};
+function h2r(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`rgba(${r},${g},${b},${a})`;}
+
+/* ── Navigation ──────────────── */
+function goStep(n){
+  const prev=document.getElementById('step'+curStep);
+  // Update progress for forward movement
+  if(n>curStep){
+    // mark done
+    for(let i=curStep;i<n;i++){
+      document.getElementById('pd'+i).classList.remove('active');
+      document.getElementById('pd'+i).classList.add('done');
+      document.getElementById('pd'+i).textContent='✓';
+      if(i<4) document.getElementById('pl'+i).style.width='100%';
+    }
+  } else {
+    // going back — undo done states
+    for(let i=n;i<=curStep;i++){
+      document.getElementById('pd'+i).classList.remove('done');
+      document.getElementById('pd'+i).textContent=i;
+      if(i<=4 && i>1) document.getElementById('pl'+(i-1)).style.width='0%';
+    }
+  }
+  // deactivate all
+  document.querySelectorAll('.prog-step').forEach(s=>s.classList.remove('cur'));
+  document.querySelectorAll('.prog-dot').forEach(d=>d.classList.remove('active'));
+  // activate target
+  curStep=n;
+  document.getElementById('ps'+n).classList.add('cur');
+  document.getElementById('pd'+n).classList.remove('done');
+  document.getElementById('pd'+n).textContent=n;
+  document.getElementById('pd'+n).classList.add('active');
+  // show/hide panels
+  prev.classList.remove('active');
+  document.getElementById('step'+n).classList.add('active');
+  // update nav
+  document.getElementById('stepNum').textContent=n;
+  document.getElementById('backBtn').disabled=(n===1);
+  document.getElementById('nextBtn').textContent=n===4?'🚀 Launch →':'Continue →';
+  if(n===4) bldLaunch();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextStep(){if(curStep<4)goStep(curStep+1);else launchPlan();}
+function prevStep(){if(curStep>1)goStep(curStep-1);}
+
+/* ── Step 1 ──────────────────── */
+let planName='Software Engineer';
+function selRole(el,role){document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');selRole=role;planName=role;}
+function selScreen(el,sc){document.querySelectorAll('.sc-c').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');selScreen=sc;}
+function updPlan(){/* updates plan name on step 4 */}
+
+/* ── Step 2 — Body Map ───────── */
+function togZone(zone){
+  selZone=zone;
+  // update SVG zones
+  document.querySelectorAll('.bzone').forEach(z=>z.classList.remove('sel'));
+  if(zone!=='all'&&zone!=='neck'&&zone!=='back'&&zone!=='wrist'&&zone!=='hip'&&zone!=='legs'&&zone!=='eyes'){
+    // handle compound zones
+  } else if(zone!=='all'){
+    const bz=document.getElementById('bz-'+zone);
+    if(bz)bz.classList.add('sel');
+  }
+  // update legend
+  document.querySelectorAll('.bl-item').forEach(b=>b.classList.remove('sel'));
+  const bl=document.getElementById('bl-'+zone);
+  if(bl)bl.classList.add('sel');
+  // filter cards
+  document.querySelectorAll('.pain-c').forEach(c=>{
+    const cz=c.dataset.zone;
+    c.style.display=(zone==='all'||cz===zone)?'':'none';
+  });
+}
+
+function togPain(card,id){
+  const z=card.dataset.zone;
+  if(card.classList.contains('sel')){
+    card.classList.remove('sel');
+    selPain.delete(id);
+    deactCard(card);
+    card.style.borderColor='';
+    card.style.background='';
+  } else {
+    card.classList.add('sel');
+    selPain.add(id);
+    actCard(card,id);
+  }
+  // sync body zone highlight
+  const bz=document.getElementById('bz-'+z);
+  const anyInZone=[...document.querySelectorAll(`.pain-c.sel[data-zone="${z}"]`)].length>0;
+  if(anyInZone){if(bz)bz.classList.add('sel');}
+  else{if(bz)bz.classList.remove('sel');}
+  updSelCount();
+}
+
+function actCard(card,id){
+  const z=card.dataset.zone;
+  const col=zoneColors[z]||'#C8F135';
+  card.style.borderColor=h2r(col,.32);
+  card.style.background=h2r(col,.04);
+  card.querySelector('.pc-chk').textContent='✓';
+  const sl=card.querySelector('.sev-sl');
+  sl.disabled=false; sl.style.opacity='1';
+  const sv=document.getElementById('sv-'+id);
+  if(sv){sv.style.color='var(--ac)';sv.textContent=sl.value;}
+  updSliderTrack(sl);
+}
+function deactCard(card){
+  card.querySelector('.pc-chk').textContent='';
+  const sl=card.querySelector('.sev-sl');
+  sl.disabled=true; sl.style.opacity='.28';
+  const id=card.dataset.id;
+  const sv=document.getElementById('sv-'+id);
+  if(sv){sv.style.color='var(--mu2)';sv.textContent='—';}
+}
+function updSev(sl,id){
+  updSliderTrack(sl);
+  const sv=document.getElementById('sv-'+id);
+  if(sv) sv.textContent=sl.value;
+}
+function updSliderTrack(sl){
+  const pct=((sl.value-sl.min)/(sl.max-sl.min)*100)+'%';
+  sl.style.background=`linear-gradient(to right,var(--ac) ${pct},rgba(255,255,255,.07) ${pct})`;
+}
+function updSelCount(){
+  const c=selPain.size;
+  document.getElementById('selCount').textContent=c===0?'No pain areas selected yet':`${c} pain area${c!==1?'s':''} selected`;
+}
+
+/* ── Step 3 — Schedule ───────── */
+function selInt(card,min){
+  document.querySelectorAll('.int-card').forEach(c=>c.classList.remove('sel'));
+  card.classList.add('sel');
+  selInterval=min;
+  bldPrev();
+}
+function fmtT(m){const h=Math.floor(m/60),mi=m%60,ap=h>=12?'PM':'AM',h12=h%12||12;return`${h12}:${String(mi).padStart(2,'0')} ${ap}`;}
+function bldPrev(){
+  const sv=document.getElementById('tStart').value||'09:00';
+  const ev=document.getElementById('tEnd').value||'18:00';
+  const[sh,sm]=sv.split(':').map(Number),[eh,em]=ev.split(':').map(Number);
+  const sM=sh*60+sm,eM=eh*60+em;
+  const posOn=document.querySelector('#nt-pos input')?.checked;
+  const hydOn=document.querySelector('#nt-hyd input')?.checked;
+  const eyeOn=document.querySelector('#nt-eye input')?.checked;
+  const eodOn=document.querySelector('#nt-eod input')?.checked;
+  const its=[];
+  if(posOn)its.push({t:'pos',m:sM+10,n:'Posture Check'});
+  const exNames=['Chin Tucks + Shoulder Rolls','Wrist Reset + Cat-Cow','Hip Flexor Stretch','Ankle Pumps + Calf Raises','4-7-8 Deep Breathing','Wall Angels + Neck Rolls','Glute Squeezes','Seated Hamstring Stretch'];
+  let t=sM+selInterval,ei=0;
+  while(t<eM){its.push({t:'ex',m:t,n:exNames[ei%exNames.length]});t+=selInterval;ei++;}
+  if(hydOn){let ht=sM+90;while(ht<eM){its.push({t:'hyd',m:ht,n:'Hydration Reminder'});ht+=90;}}
+  if(eyeOn){let et=sM+30;while(et<eM){its.push({t:'eye',m:et,n:'Eye Break 20-20-20'});et+=30;}}
+  if(posOn)its.push({t:'pos',m:sM+Math.floor((eM-sM)*.65),n:'Posture Check'});
+  if(eodOn)its.push({t:'eod',m:eM,n:'End-of-Day Summary'});
+  its.sort((a,b)=>a.m-b.m);
+  const dd=[];let last=-99;
+  its.forEach(i=>{if(i.m-last>=5){dd.push(i);last=i.m;}});
+  const dc={ex:'pvde',pos:'pvdp',hyd:'pvdh',eye:'pvdy',eod:'pvdo'};
+  const dt={ex:'▶',pos:'🪑',hyd:'💧',eye:'👁',eod:'📊'};
+  const tl=document.getElementById('pvTl');
+  tl.innerHTML=dd.slice(0,11).map(i=>`<div class="pv-item"><div class="pvdot ${dc[i.t]||'pvde'}">${dt[i.t]||'▶'}</div><div class="pv-body"><div class="pv-t">${fmtT(i.m)}</div><div class="pv-n">${i.n}</div></div></div>`).join('')+(dd.length>11?`<div class="pv-item"><div class="pvdot" style="background:rgba(255,255,255,.06);color:var(--mu2)">+${dd.length-11}</div><div><div class="pv-n" style="color:var(--mu2)">more reminders…</div></div></div>`:'');
+  const exCnt=dd.filter(i=>i.t==='ex').length;
+  const wh=((eM-sM)/60).toFixed(1);
+  document.getElementById('pvSum').innerHTML=`<div class="pvsi"><div class="pvsv">${exCnt}</div><div class="pvsl">Breaks/day</div></div><div class="pvsi"><div class="pvsv">${wh}h</div><div class="pvsl">Work window</div></div><div class="pvsi"><div class="pvsv">${Math.round(exCnt*1.5)}min</div><div class="pvsl">Movement/day</div></div><div class="pvsi"><div class="pvsv">${dd.length}</div><div class="pvsl">Total nudges</div></div>`;
+}
+
+/* ── Step 4 — Launch ─────────── */
+function bldLaunch(){
+  const uname=document.getElementById('uName').value.trim();
+  const nameMap={'Software Engineer':"The Coder's Relief Plan",'Designer':"The Creator's Flow Plan",'Manager':"The Executive Reset Plan",'Remote Worker':"The WFH Warrior Plan",'Student':"The Study Break Plan",'Other':"The Desk Warrior Plan"};
+  document.getElementById('planName').textContent=(uname?uname+"'s ":'')+(nameMap[selRole]||'The Desk Warrior Plan');
+  const sv=document.getElementById('tStart').value||'09:00';
+  const ev=document.getElementById('tEnd').value||'18:00';
+  const[sh,sm]=sv.split(':').map(Number),[eh,em]=ev.split(':').map(Number);
+  const sM=sh*60+sm,eM=eh*60+em;
+  const br=Math.floor((eM-sM)/selInterval);
+  document.getElementById('planTag').textContent=`Built for ${selRole}s · ${selPain.size} pain area${selPain.size!==1?'s':''} targeted · ${selInterval}-min breaks`;
+  document.getElementById('planBr').textContent=br;
+  document.getElementById('planEx').textContent=Math.min(50,selPain.size*4+6);
+  document.getElementById('planMn').textContent=Math.round(br*1.5)+'min';
+  const pl={neck:'🦒 Tech Neck',shoulder:'🧊 Shoulders',back:'🔥 Lower Back',upper_back:'🌀 Upper Back',wrist:'🖱️ Wrists',hip:'🦵 Hips',eyes:'👁️ Eye Strain',legs:'🦶 Legs'};
+  document.getElementById('planFocus').innerHTML=[...selPain].map(p=>`<div class="lf">${pl[p]||p}</div>`).join('')||'<div class="lf">🎯 General Wellness</div>';
+  document.getElementById('planChecklist').innerHTML=`
+    <div class="lc-i"><div class="lc-ico">⏰</div>Break every <strong style="margin:0 4px">${selInterval} minutes</strong> during ${fmtT(sM)} – ${fmtT(eM)}</div>
+    <div class="lc-i"><div class="lc-ico">🎯</div>Exercises prioritised for <strong style="margin:0 4px">${selPain.size>0?selPain.size+' selected pain areas':'general wellness'}</strong></div>
+    <div class="lc-i"><div class="lc-ico">📅</div>Auto-pauses during <strong style="margin:0 4px">calendar meetings</strong> — never interrupts flow</div>
+    <div class="lc-i"><div class="lc-ico">🔥</div>Streak tracking starts <strong style="margin:0 4px">today</strong> — first break at ${fmtT(sM+selInterval)}</div>
+    <div class="lc-i"><div class="lc-ico">📊</div>Pain baseline set — track your <strong style="margin:0 4px">30-day improvement</strong></div>
+  `;
+}
+
+/* ── Launch ──────────────────── */
+function launchPlan(){
+  spawnConfetti();
+  const btn=document.getElementById('launchBtn');
+  btn.textContent='✓ Plan Launched! Opening Dashboard…';
+  btn.style.background='var(--a2)';
+  document.getElementById('nextBtn').textContent='Go to Dashboard →';
+  setTimeout(()=>{
+    window.location.href='page8_progress.html';
+  },2200);
+}
+
+function spawnConfetti(){
+  const cols=['#C8F135','#35F1C8','#F1358C','#F1A935','#8C35F1','#358CF1','#fff'];
+  for(let i=0;i<100;i++){
+    const el=document.createElement('div');
+    el.className='cfp';
+    const sz=5+Math.random()*9;
+    el.style.cssText=`width:${sz}px;height:${sz}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};left:${Math.random()*100}vw;top:-20px;--d:${2+Math.random()*2.5}s;--dl:${Math.random()*.7}s;--tx:${(Math.random()-.5)*320}px;--r:${Math.random()*720}deg;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),(3.5+Math.random()*1.5)*1000);
+  }
+}
+
+/* ── Init ────────────────────── */
+// pre-activate neck card
+actCard(document.querySelector('[data-id="neck"]'),'neck');
+document.getElementById('bz-neck').classList.add('sel');
+document.getElementById('bl-all').classList.add('sel');
+updSelCount();
+bldPrev();
+</script>
+</body>
+</html>

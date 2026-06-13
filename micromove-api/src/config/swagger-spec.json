@@ -1,0 +1,4678 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MicroMove API",
+    "version": "1.0.0",
+    "description": "Complete backend API for MicroMove wellness SaaS. All authenticated endpoints require a Supabase JWT Bearer token."
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "API base path"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Supabase JWT from POST /api/auth/signin response"
+      }
+    },
+    "schemas": {
+      "ApiSuccess": {
+        "type": "object"
+      },
+      "ApiError": {
+        "type": "object"
+      },
+      "Pagination": {
+        "type": "object"
+      },
+      "UserProfile": {
+        "type": "object"
+      },
+      "UserSettings": {
+        "type": "object"
+      },
+      "UserStreak": {
+        "type": "object"
+      },
+      "UserOnboarding": {
+        "type": "object"
+      },
+      "Exercise": {
+        "type": "object"
+      },
+      "ExerciseWithMedia": {
+        "type": "object"
+      },
+      "ExerciseCategory": {
+        "type": "object"
+      },
+      "ExerciseFavourite": {
+        "type": "object"
+      },
+      "ScheduledSession": {
+        "type": "object"
+      },
+      "SessionExercise": {
+        "type": "object"
+      },
+      "WorkoutPlan": {
+        "type": "object"
+      },
+      "ProgressLog": {
+        "type": "object"
+      },
+      "UserMetric": {
+        "type": "object"
+      },
+      "Goal": {
+        "type": "object"
+      },
+      "Condition": {
+        "type": "object"
+      },
+      "UserCondition": {
+        "type": "object"
+      },
+      "Badge": {
+        "type": "object"
+      },
+      "UserBadge": {
+        "type": "object"
+      },
+      "Leaderboard": {
+        "type": "object"
+      },
+      "ProgramTemplate": {
+        "type": "object"
+      },
+      "ProgramAssignment": {
+        "type": "object"
+      },
+      "Team": {
+        "type": "object"
+      },
+      "TeamMember": {
+        "type": "object"
+      },
+      "TeamStats": {
+        "type": "object"
+      },
+      "SubscriptionPlan": {
+        "type": "object"
+      },
+      "Subscription": {
+        "type": "object"
+      },
+      "Invoice": {
+        "type": "object"
+      },
+      "PaymentMethod": {
+        "type": "object"
+      },
+      "DashboardResponse": {
+        "type": "object"
+      },
+      "DashboardStats": {
+        "type": "object"
+      },
+      "NextSession": {
+        "type": "object"
+      },
+      "HealthScore": {
+        "type": "object"
+      },
+      "WeeklyProgressEntry": {
+        "type": "object"
+      },
+      "PainTrendEntry": {
+        "type": "object"
+      },
+      "PainTrackerEntry": {
+        "type": "object"
+      },
+      "StreakCalendar": {
+        "type": "object"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Dashboard"
+    },
+    {
+      "name": "Exercises"
+    },
+    {
+      "name": "Schedule"
+    },
+    {
+      "name": "Conditions"
+    },
+    {
+      "name": "Progress"
+    },
+    {
+      "name": "Badges"
+    },
+    {
+      "name": "Challenges"
+    },
+    {
+      "name": "Teams"
+    },
+    {
+      "name": "Settings"
+    },
+    {
+      "name": "Billing"
+    },
+    {
+      "name": "Webhooks"
+    }
+  ],
+  "paths": {
+    "/api/auth/forgot-password": {
+      "post": {
+        "summary": "Request a password reset email",
+        "description": "Triggers a Supabase Auth password reset email for the given address.\n\n**⚠️ Security design — always returns 200:**\nThis endpoint always returns HTTP 200 regardless of whether the email\naddress exists in the system. This is intentional and prevents user\nenumeration attacks: an attacker cannot determine whether a given email\nis registered by observing the response code or message.\n\nThe response does not confirm whether the email exists.\nA random artificial delay is applied to prevent timing-based enumeration.\n\n**Rate limit:** 3 requests per hour per IP (stricter than auth limiter\nto prevent email-bombing a victim's inbox).\n",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "alex@company.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Always returned — regardless of whether the email exists.\nIf an account was found, a reset link has been sent.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "email_sent": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "If an account exists for this email, a reset link has been sent."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid email format.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Validation failed. Please check the highlighted fields.",
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "field": "email",
+                        "message": "Please provide a valid email address."
+                      }
+                    ]
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Too many password reset requests. Please wait 1 hour before requesting again.",
+                  "error": {
+                    "code": "RATE_LIMITED"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "summary": "Get current user profile and settings",
+        "description": "Retrieves the authenticated user's combined profile and application settings\nfrom `public.profiles` and `public.user_settings`.\n\nAlso implicitly updates the user's `last_seen_at` timestamp.\n",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "profile": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "username": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "display_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "avatar_url": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "bio": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "role": {
+                              "type": "string"
+                            },
+                            "plan": {
+                              "type": "string"
+                            },
+                            "email": {
+                              "type": "string"
+                            },
+                            "email_verified": {
+                              "type": "boolean"
+                            },
+                            "is_active": {
+                              "type": "boolean"
+                            },
+                            "last_seen_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "created_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updated_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
+                        },
+                        "settings": {
+                          "type": "object",
+                          "description": "User application settings"
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Profile retrieved."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "429": {
+            "description": "Rate limit exceeded."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update current user profile",
+        "description": "Updates the authenticated user's profile in `public.profiles`.\nAccepts one or more of `display_name`, `username`, `avatar_url`, `bio`, and `timezone`.\n\nIf `username` is provided, it must be unique across all users.\n",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "example": "Alex Kim"
+                  },
+                  "username": {
+                    "type": "string",
+                    "example": "alex_kim99"
+                  },
+                  "avatar_url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "bio": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "example": "Europe/London"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated successfully."
+          },
+          "400": {
+            "description": "Validation error or no updatable fields provided."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "409": {
+            "description": "Username already taken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "This username is already taken. Please choose another.",
+                  "error": {
+                    "code": "USERNAME_TAKEN"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/auth/resend-verification": {
+      "post": {
+        "summary": "Resend email verification code",
+        "description": "Resends the Supabase Auth signup verification email.\n\n**Optional email change:** If `new_email` is provided and differs from\n`email`, the account's email address is updated via the Admin API before\nsending the new verification — allowing a user who mistyped their\noriginal email to correct it without losing their account.\n\n**⚠️ Always returns 200** regardless of whether the email exists.\nThis prevents user enumeration — attackers cannot probe for registered\naddresses using this endpoint.\n\n**RateLimit headers:** The `RateLimit-Limit`, `RateLimit-Remaining`,\nand `RateLimit-Reset` headers are included in every response (including\n200s) so the frontend can implement a countdown timer before offering\nthe \"Resend\" button again.\n\n**Rate limit:** 3 requests per hour per IP — strict to prevent\nemail-bombing a victim's inbox.\n",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "The email address the account was registered with.",
+                    "example": "alex@company.com"
+                  },
+                  "new_email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Optional. Provide to change the email before resending. Must be a valid email different from `email`.\n",
+                    "example": "alex.morgan@company.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Always returned — regardless of whether the email exists.\nRateLimit-Remaining header shows attempts left in the current window.\n",
+            "headers": {
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer",
+                  "example": 3
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer",
+                  "example": 2
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer",
+                  "description": "Unix timestamp when the window resets."
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "email_sent": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "target_email": {
+                          "type": "string",
+                          "description": "The email address the verification was sent to.",
+                          "example": "alex.morgan@company.com"
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "If this email is registered and unverified, a new code has been sent."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid email format.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Validation failed. Please check the highlighted fields.",
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "field": "email",
+                        "message": "Please provide a valid email address."
+                      }
+                    ]
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded — 3 resends per hour.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Too many resend requests. Please wait 1 hour before requesting another verification email.",
+                  "error": {
+                    "code": "RATE_LIMITED"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password": {
+      "patch": {
+        "summary": "Set a new password using a recovery token",
+        "description": "Completes the password reset flow initiated by POST /api/auth/forgot-password.\n\n**Recovery flow:**\n1. User clicks the magic link in the reset email.\n2. The React frontend receives the `#access_token=xxx&type=recovery` hash\n   and exchanges it for a session via `supabase.auth.exchangeCodeForSession()`.\n3. The frontend calls this endpoint with the session token in\n   `Authorization: Bearer <access_token>` and the new password in the body.\n\n**Security on success:**\nAll other active sessions for this user are invalidated after the password\nis changed — this evicts any attacker who may have obtained access.\n\n**Rate limit:** 5 requests per 15 minutes per IP (auth limiter).\n",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "new_password",
+                  "confirm_password"
+                ],
+                "properties": {
+                  "new_password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "description": "Min 8 chars. Must contain 1 uppercase, 1 lowercase, 1 number.",
+                    "example": "NewSecure456"
+                  },
+                  "confirm_password": {
+                    "type": "string",
+                    "description": "Must exactly match new_password.",
+                    "example": "NewSecure456"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password updated — all other sessions invalidated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "password_updated": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "other_sessions_invalidated": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Password updated successfully. All other sessions have been signed out."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Same password submitted, or validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "same_password": {
+                    "summary": "New password is identical to current password",
+                    "value": {
+                      "success": false,
+                      "data": null,
+                      "message": "Your new password cannot be the same as your current password.",
+                      "error": {
+                        "code": "SAME_PASSWORD"
+                      },
+                      "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "validation_error": {
+                    "summary": "Password complexity not met",
+                    "value": {
+                      "success": false,
+                      "data": null,
+                      "message": "Validation failed. Please check the highlighted fields.",
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "details": [
+                          {
+                            "field": "confirm_password",
+                            "message": "Passwords do not match."
+                          }
+                        ]
+                      },
+                      "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid recovery token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Authentication required. Please sign in.",
+                  "error": {
+                    "code": "UNAUTHENTICATED"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error on request fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Too many login attempts from this IP. Please wait 15 minutes and try again.",
+                  "error": {
+                    "code": "RATE_LIMITED"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Unable to update password. Please try again later.",
+                  "error": {
+                    "code": "INTERNAL_ERROR"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/signin": {
+      "post": {
+        "summary": "Sign in to MicroMove",
+        "description": "Authenticates a user with email and password via Supabase Auth.\nReturns a JWT access token and refresh token on success.\n\n**Email verification required.** If the user's email is not confirmed,\nthe endpoint returns `403 EMAIL_NOT_VERIFIED`. The response body\nincludes the `email` field so the frontend can offer a resend\nverification button without requiring the user to re-enter it.\n\n**Rate limit:** 5 requests per 15 minutes per IP.\n",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "alex@company.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "Secure123"
+                  },
+                  "remember": {
+                    "type": "boolean",
+                    "description": "Session duration hint for the client. Does not affect token TTL.",
+                    "example": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "access_token": {
+                          "type": "string",
+                          "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                        },
+                        "refresh_token": {
+                          "type": "string",
+                          "example": "v1.MZx..."
+                        },
+                        "expires_at": {
+                          "type": "integer",
+                          "description": "Unix timestamp (seconds) when the access token expires.",
+                          "example": 1234567890
+                        },
+                        "token_type": {
+                          "type": "string",
+                          "example": "bearer"
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                            },
+                            "email": {
+                              "type": "string",
+                              "example": "alex@company.com"
+                            },
+                            "display_name": {
+                              "type": "string",
+                              "example": "Alex Kim"
+                            },
+                            "avatar_url": {
+                              "type": "string",
+                              "nullable": true,
+                              "example": null
+                            },
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "user",
+                                "coach",
+                                "admin"
+                              ],
+                              "example": "user"
+                            },
+                            "plan": {
+                              "type": "string",
+                              "enum": [
+                                "free",
+                                "basic",
+                                "pro",
+                                "team"
+                              ],
+                              "example": "free"
+                            },
+                            "email_verified": {
+                              "type": "boolean",
+                              "example": true
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Signed in successfully."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid email or password.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Invalid email or password.",
+                  "error": {
+                    "code": "INVALID_CREDENTIALS"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Either the email address has not been verified yet, or the account\nhas been suspended. Distinguish the two cases using `error.code`:\n- `EMAIL_NOT_VERIFIED` — response includes `data.email` for resend flow\n- `ACCOUNT_SUSPENDED` — contact support\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "email_not_verified": {
+                    "summary": "Email not confirmed yet",
+                    "value": {
+                      "success": false,
+                      "data": {
+                        "email": "alex@company.com"
+                      },
+                      "message": "Please verify your email before signing in.",
+                      "error": {
+                        "code": "EMAIL_NOT_VERIFIED"
+                      },
+                      "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "account_suspended": {
+                    "summary": "Account deactivated",
+                    "value": {
+                      "success": false,
+                      "data": null,
+                      "message": "Your account has been suspended. Please contact support.",
+                      "error": {
+                        "code": "ACCOUNT_SUSPENDED"
+                      },
+                      "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Validation failed. Please check the highlighted fields.",
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "field": "email",
+                        "message": "Please provide a valid email address."
+                      }
+                    ]
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Too many login attempts from this IP. Please wait 15 minutes and try again.",
+                  "error": {
+                    "code": "RATE_LIMITED"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Unable to sign in. Please try again later.",
+                  "error": {
+                    "code": "INTERNAL_ERROR"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/signout": {
+      "post": {
+        "summary": "Sign out of MicroMove",
+        "description": "Invalidates the user's current session by calling Supabase Auth signOut.\n\n**Idempotent by design.** If the token is already expired or has been\nrevoked, the endpoint still returns `200`. This prevents the client\nfrom getting stuck on sign-out if the session has already lapsed.\n\n**Scope parameter:**\n- `local` *(default)* — revoke only the current token\n- `global` — revoke all sessions for this user across all devices\n- `others` — revoke all other sessions, keep the current one active\n\n**Rate limit:** 100 requests per 15 minutes per IP (general limiter).\n",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "local",
+                      "global",
+                      "others"
+                    ],
+                    "default": "local",
+                    "description": "Controls which sessions are invalidated.\nDefaults to `local` (current session only).\n",
+                    "example": "local"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed out successfully (or session was already invalid).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Signed out successfully."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token provided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Authentication required. Please sign in.",
+                  "error": {
+                    "code": "UNAUTHENTICATED"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid scope value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Validation failed. Please check the highlighted fields.",
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "field": "scope",
+                        "message": "scope must be one of: 'local', 'global', or 'others'."
+                      }
+                    ]
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Unable to sign out. Please try again later.",
+                  "error": {
+                    "code": "INTERNAL_ERROR"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/signup": {
+      "post": {
+        "summary": "Register a new MicroMove account",
+        "description": "Creates a new user account via Supabase Auth and sends a verification\nemail to the provided address. The session/token is NOT returned on\nsignup — the user must verify their email before signing in.\n\n**Rate limit:** 5 requests per 15 minutes per IP.\n",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "first_name",
+                  "last_name",
+                  "email",
+                  "password",
+                  "accept_terms"
+                ],
+                "properties": {
+                  "first_name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 50,
+                    "example": "Alex"
+                  },
+                  "last_name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 50,
+                    "example": "Morgan"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "alex@company.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "description": "Min 8 chars. Must contain 1 uppercase, 1 lowercase, 1 number.",
+                    "example": "Secure123"
+                  },
+                  "accept_terms": {
+                    "type": "boolean",
+                    "description": "Must be true. User must accept terms and conditions.",
+                    "example": true
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA timezone string (optional, defaults to UTC).",
+                    "example": "America/New_York"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created — verification email sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "alex@company.com"
+                        },
+                        "email_confirmed": {
+                          "type": "boolean",
+                          "example": false
+                        },
+                        "verification_sent": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Account created. Check your email to verify."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email address is already registered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "An account with this email already exists.",
+                  "error": {
+                    "code": "CONFLICT"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed — one or more fields are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Validation failed. Please check the highlighted fields.",
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "field": "password",
+                        "message": "Password must contain at least one uppercase letter."
+                      }
+                    ]
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Too many login attempts from this IP. Please wait 15 minutes and try again.",
+                  "error": {
+                    "code": "RATE_LIMITED"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Unable to create account. Please try again later.",
+                  "error": {
+                    "code": "INTERNAL_ERROR"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/verify-email": {
+      "post": {
+        "summary": "Verify email address with a 6-digit OTP",
+        "description": "Confirms ownership of the email address using the 6-digit OTP sent by\nSupabase when the user signed up.\n\nOn success, the endpoint returns a complete Supabase session (access\ntoken + refresh token) so the user is automatically signed in without\na separate login step. The `is_new_user` flag hints to the frontend\nwhether to redirect to onboarding (true) or the main dashboard (false).\n\n**OTP TTL:** Supabase OTPs expire after 10 minutes by default.\nUse `POST /api/auth/resend-verification` to request a new code.\n\n**Rate limit:** 10 attempts per 15 minutes per IP to prevent\nbrute-forcing the 6-digit code space (1,000,000 combinations).\n",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "otp"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "alex@company.com"
+                  },
+                  "otp": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$",
+                    "description": "6-digit numeric code from the Supabase verification email.",
+                    "example": "483921"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email verified — session issued, user is now signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "access_token": {
+                          "type": "string",
+                          "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                        },
+                        "refresh_token": {
+                          "type": "string",
+                          "example": "v1.MZx..."
+                        },
+                        "expires_at": {
+                          "type": "integer",
+                          "example": 1234567890
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "email": {
+                              "type": "string",
+                              "example": "alex@company.com"
+                            },
+                            "display_name": {
+                              "type": "string",
+                              "example": "Alex Kim"
+                            },
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "user",
+                                "coach",
+                                "admin"
+                              ],
+                              "example": "user"
+                            },
+                            "plan": {
+                              "type": "string",
+                              "enum": [
+                                "free",
+                                "basic",
+                                "pro",
+                                "team"
+                              ],
+                              "example": "free"
+                            },
+                            "email_verified": {
+                              "type": "boolean",
+                              "example": true
+                            }
+                          }
+                        },
+                        "is_new_user": {
+                          "type": "boolean",
+                          "description": "true if the user verified within 30 minutes of signup. Frontend should redirect to onboarding when true.\n",
+                          "example": true
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Email verified successfully! Welcome to MicroMove."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid OTP or expired code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "token_expired": {
+                    "summary": "OTP has expired (10-min TTL)",
+                    "value": {
+                      "success": false,
+                      "data": null,
+                      "message": "Your verification code has expired. Please request a new one.",
+                      "error": {
+                        "code": "TOKEN_EXPIRED"
+                      },
+                      "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "invalid_otp": {
+                    "summary": "Wrong code entered",
+                    "value": {
+                      "success": false,
+                      "data": null,
+                      "message": "Incorrect code. Please check and try again.",
+                      "error": {
+                        "code": "INVALID_OTP"
+                      },
+                      "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "validation_error": {
+                    "summary": "OTP not 6 digits",
+                    "value": {
+                      "success": false,
+                      "data": null,
+                      "message": "Validation failed. Please check the highlighted fields.",
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "details": [
+                          {
+                            "field": "otp",
+                            "message": "Verification code must be exactly 6 digits."
+                          }
+                        ]
+                      },
+                      "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Too many verification attempts. Please wait 15 minutes and try again.",
+                  "error": {
+                    "code": "RATE_LIMITED"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Unable to verify email. Please try again later.",
+                  "error": {
+                    "code": "INTERNAL_ERROR"
+                  },
+                  "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/badges/leaderboard": {
+      "get": {
+        "summary": "Get the global or team badge leaderboard",
+        "description": "Returns the top users ranked by total_points. Global scope shows users with public profiles. Team scope (requires auth) filters to the caller's team members. Results include badge count, streak, and display identity.\n",
+        "tags": [
+          "Badges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "global",
+                "team"
+              ],
+              "default": "global"
+            },
+            "description": "Leaderboard scope — global (public profiles) or team (authenticated)"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 50,
+              "default": 25
+            },
+            "description": "Number of leaderboard entries to return (10–50)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Leaderboard retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/badges": {
+      "get": {
+        "summary": "List all public badges",
+        "description": "Returns all non-secret badges available in the system. Optionally filter by category. Heavily cached.",
+        "tags": [
+          "Badges"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter badges by category slug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Badges retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/badges/user/{badge_id}/notify": {
+      "post": {
+        "summary": "Mark a badge as notified (seen)",
+        "description": "Called after the badge unlock celebration modal is shown. Sets notified=true for the specified badge, owned by the authenticated user. Idempotent — safe to call multiple times.",
+        "tags": [
+          "Badges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "badge_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The UUID of the badge to mark as notified"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Badge marked as notified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "404": {
+            "description": "user_badge record not found or ownership check failed."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/badges/user/unnotified": {
+      "get": {
+        "summary": "Get unnotified (unseen) earned badges",
+        "description": "Returns all badges earned by the authenticated user that have not yet been marked as notified. Used to trigger the badge unlock celebration overlay on the frontend.",
+        "tags": [
+          "Badges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unnotified badges retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/badges/user": {
+      "get": {
+        "summary": "Get current user's earned badges and points total",
+        "description": "Returns all badges earned by the authenticated user, joined with badge details, plus streaks total_points and an unnotified count.",
+        "tags": [
+          "Badges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User badge data retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/billing/subscription/cancel": {
+      "post": {
+        "summary": "Cancel current subscription",
+        "description": "Cancels the active Stripe subscription.",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cancel_reason": {
+                    "type": "string"
+                  },
+                  "cancel_immediately": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Subscription cancelled."
+          },
+          "404": {
+            "description": "No active subscription found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/billing/checkout": {
+      "post": {
+        "summary": "Create a Stripe checkout session",
+        "description": "Initializes a subscription checkout session and returns the Stripe checkout URL.",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "plan_id"
+                ],
+                "properties": {
+                  "plan_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "billing_cycle": {
+                    "type": "string",
+                    "enum": [
+                      "month",
+                      "year"
+                    ]
+                  },
+                  "coupon_code": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checkout URL generated."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "404": {
+            "description": "Plan not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/billing/subscription": {
+      "get": {
+        "summary": "Get current subscription",
+        "description": "Returns the user's active subscription joined with plan details.",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current subscription details."
+          },
+          "404": {
+            "description": "No active subscription found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/billing/invoices": {
+      "get": {
+        "summary": "Get user invoices",
+        "description": "Returns a list of the user's past invoices.",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of invoices."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/billing/payment-methods": {
+      "get": {
+        "summary": "Get user payment methods",
+        "description": "Returns a list of active payment methods. Never returns raw card numbers.",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of payment methods."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/billing/plans": {
+      "get": {
+        "summary": "List available subscription plans",
+        "description": "Returns all active public subscription plans ordered by price asc.",
+        "tags": [
+          "Billing"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of active subscription plans."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/billing/validate-coupon": {
+      "get": {
+        "summary": "Validate a discount coupon",
+        "description": "Validates a coupon code dynamically checking expiration and redemption limits.",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Validation result."
+          },
+          "400": {
+            "description": "Missing coupon code."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/challenges": {
+      "post": {
+        "summary": "Create a new program template (challenge)",
+        "description": "Creates a new challenge template assigned to the caller.",
+        "tags": [
+          "Challenges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "duration_weeks": {
+                    "type": "integer"
+                  },
+                  "difficulty": {
+                    "type": "string",
+                    "enum": [
+                      "beginner",
+                      "intermediate",
+                      "advanced",
+                      "all_levels"
+                    ]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "is_public": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Template created successfully."
+          },
+          "400": {
+            "description": "Validation schema errors."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "get": {
+        "summary": "List program templates (challenges)",
+        "description": "Returns a paginated list of program templates. Use scope=public for browsing the public library. Use scope=mine (requires auth) to list templates created by the caller.\n",
+        "tags": [
+          "Challenges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "public",
+                "mine"
+              ],
+              "default": "public"
+            }
+          },
+          {
+            "in": "query",
+            "name": "difficulty",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "beginner",
+                "intermediate",
+                "advanced",
+                "all_levels"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Challenges retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "scope=mine requires authentication."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/challenges/{id}": {
+      "get": {
+        "summary": "Get challenge details and sessions",
+        "description": "Fetches the program template and its scheduled sessions (ordered by week and day). If authenticated, also checks if the user has an active assignment for it.\n",
+        "tags": [
+          "Challenges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Challenge details retrieved successfully."
+          },
+          "404": {
+            "description": "Challenge not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/challenges/{id}/join": {
+      "post": {
+        "summary": "Join a challenge",
+        "description": "Enrolls the authenticated user in a program template.",
+        "tags": [
+          "Challenges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully joined challenge."
+          },
+          "404": {
+            "description": "Template not found or not public."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/challenges/leaderboard/{template_id}": {
+      "get": {
+        "summary": "Get leaderboard for a challenge",
+        "description": "Returns top participants for a program template ordered by progress percentage.",
+        "tags": [
+          "Challenges"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Leaderboard retrieved."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/challenges/my-assignments": {
+      "get": {
+        "summary": "List active challenges assigned to user",
+        "description": "Returns the logged-in user's active challenge assignments with template details.",
+        "tags": [
+          "Challenges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignments retrieved."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/challenges/assignments/{id}/progress": {
+      "patch": {
+        "summary": "Update progress of a challenge assignment",
+        "description": "Updates the progress percentage. Autocompletes if reaching 100%.",
+        "tags": [
+          "Challenges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "progress_pct"
+                ],
+                "properties": {
+                  "progress_pct": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Progress updated."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "404": {
+            "description": "Assignment not found or ownership failed."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/conditions/{slug}": {
+      "get": {
+        "summary": "Retrieves a condition by slug",
+        "description": "Fetches a single medical condition matching the slug parameter. Automatically joins and groups safety restriction dictionaries (safe vs blocked exercises).",
+        "tags": [
+          "Conditions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Hyphenated condition slug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Condition not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/conditions": {
+      "get": {
+        "summary": "List all conditions",
+        "description": "Retrieves publicly readable conditions. Supports filtering by body_region and text search.",
+        "tags": [
+          "Conditions"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "body_region",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter conditions specifically impacting a body region"
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Full text search against the condition name"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved conditions array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/conditions/user/safe-exercises": {
+      "get": {
+        "summary": "Retrieves safe exercises tailored to user's medical tracking",
+        "description": "Aggregates active medical conditions, compiles a global blacklist of dynamically restricted movement interactions, and natively serves an EXERCISE library array with those dangers completely removed.",
+        "tags": [
+          "Conditions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "Result offset cursor"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            },
+            "description": "Result limit per page (10-50)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of explicitly safe exercises."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/conditions/user": {
+      "post": {
+        "summary": "Track a new medical condition",
+        "description": "Adds a medical condition to the authenticated user's tracked history profile. If it already exists, merges the state and ensures it is active.",
+        "tags": [
+          "Conditions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "condition_id"
+                ],
+                "properties": {
+                  "condition_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "mild",
+                      "moderate",
+                      "severe"
+                    ]
+                  },
+                  "onset_date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tracked successfully."
+          },
+          "400": {
+            "description": "Validation schema errors."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "get": {
+        "summary": "List user's active tracked conditions",
+        "description": "Retrieves all active medical conditions that the authenticated caller has marked into their profile tracking.",
+        "tags": [
+          "Conditions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/conditions/user/{id}": {
+      "delete": {
+        "summary": "Soft-delete a tracked condition",
+        "description": "Toggles `is_active` to false for a tracked condition, effectively muting its influence on safe-exercise calculations without dropping clinical histories.",
+        "tags": [
+          "Conditions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The UUID of the user_condition row"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Soft deleted successfully."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "404": {
+            "description": "Ownership check failed or not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a tracked condition",
+        "description": "Updates severity, notes, or active status of a historically tracked condition. Validates caller ownership before mutating.",
+        "tags": [
+          "Conditions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The UUID of the user_condition row"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "mild",
+                      "moderate",
+                      "severe",
+                      null
+                    ]
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
+                  "onset_date": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated successfully."
+          },
+          "400": {
+            "description": "Validation schema errors."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "404": {
+            "description": "Ownership check failed or not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "summary": "Retrieve full dashboard data for the authenticated user",
+        "description": "Calls the `get_dashboard_data` Postgres RPC to return all 9 sections of the user's dashboard in one round-trip. Plan gating is enforced by the RPC — free-tier users get an empty weekly_progress, null health_score, and empty pain_trend / pain_tracker arrays. Returns 404 when the user profile is missing (signal to redirect to onboarding).\n",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dashboard data retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "404": {
+            "description": "User profile not found — redirect to onboarding."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/dashboard/pain-logs": {
+      "get": {
+        "summary": "Get historical pain score logs",
+        "description": "Returns pain score entries from `progress_logs` for the specified window. Restricted to basic+ plans — free users receive 403 PLAN_REQUIRED.\n",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                7,
+                14,
+                30,
+                90
+              ],
+              "default": 30
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pain logs retrieved successfully."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "403": {
+            "description": "Free plan — upgrade to access pain history."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/dashboard/pain-score": {
+      "post": {
+        "summary": "Log a pain score entry",
+        "description": "Appends a new pain_score entry to `progress_logs` (append-only) and simultaneously upserts the latest snapshot into `user_metrics`.\n",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "recorded_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pain score logged successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/dashboard/realtime-config": {
+      "get": {
+        "summary": "Get Supabase Realtime channel configuration for dashboard",
+        "description": "Returns the Supabase URL, anon key (safe to expose), and the exact channel definitions the client should subscribe to for live dashboard updates. NEVER returns the service_role key.\n",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Realtime config retrieved successfully."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Environment misconfigured."
+          }
+        }
+      }
+    },
+    "/api/dashboard/sessions/{id}/complete": {
+      "patch": {
+        "summary": "Complete a scheduled session",
+        "description": "Transitions a session to `completed`. Validates that `completed_at` (if provided) is within ±5 minutes of the server clock. The streak engine fires automatically via a Postgres DB trigger — no manual call needed.\n",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mood_after": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "completed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Session completed successfully."
+          },
+          "400": {
+            "description": "completed_at is more than 5 minutes from server time."
+          },
+          "403": {
+            "description": "Ownership check failed."
+          },
+          "409": {
+            "description": "Invalid status transition."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/dashboard/sessions/{id}/start": {
+      "patch": {
+        "summary": "Start a scheduled session",
+        "description": "Transitions a session from `scheduled` to `in_progress`. Returns 403 if the session belongs to another user, 409 if the current status is not `scheduled`.\n",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session started successfully."
+          },
+          "403": {
+            "description": "Session belongs to another user."
+          },
+          "409": {
+            "description": "Invalid status transition."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/dashboard/streak/calendar": {
+      "get": {
+        "summary": "Get streak calendar data for a given month",
+        "description": "Returns streak stats and the set of dates the user completed at least one session in the requested month. Month label is always computed dynamically — never hardcoded.\n",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "schema": {
+              "type": "string",
+              "example": "2025-04"
+            },
+            "description": "Target month in YYYY-MM format. Defaults to the current month."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calendar data retrieved successfully."
+          },
+          "400": {
+            "description": "Invalid month format."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/exercises/{id}/favourite": {
+      "post": {
+        "summary": "Favourite an exercise",
+        "description": "Adds an exercise to the authenticated user's favourites list. Idempotent (safe to call multiple times).",
+        "tags": [
+          "Exercises"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The UUID of the exercise to favourite"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully favourited the exercise.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove an exercise from favourites",
+        "description": "Removes an exercise from the authenticated user's favourites list. Idempotent.",
+        "tags": [
+          "Exercises"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The UUID of the exercise to remove from favourites"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exercises/categories": {
+      "get": {
+        "summary": "List all exercise categories",
+        "description": "Retrieves all exercise categories ordered by sort_order. This endpoint is public and heavily cached.",
+        "tags": [
+          "Exercises"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved categories.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exercises/{id}": {
+      "get": {
+        "summary": "Retrieves a specific exercise",
+        "description": "Fetches an exercise by its UUID, including its category, all media elements, and defined tags. Increments play count implicitly. Gated based on subscription limits.",
+        "tags": [
+          "Exercises"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exercise UUID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Plan requirement restricts access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Exercise not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/exercises": {
+      "get": {
+        "summary": "List exercises",
+        "description": "Retrieves a paginated list of exercises, optionally filtered by category, search text, or difficulty. Results are restricted by the requester's active plan tier.",
+        "tags": [
+          "Exercises"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Category ID to filter by"
+          },
+          {
+            "in": "query",
+            "name": "difficulty",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "beginner",
+                "intermediate",
+                "advanced",
+                "all_levels"
+              ]
+            },
+            "description": "Difficulty level filter"
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Full text search string matching"
+          },
+          {
+            "in": "query",
+            "name": "is_featured",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter purely to featured metrics"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "Result offset cursor"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            },
+            "description": "Result limit per page (10-50)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exercises/favourites": {
+      "get": {
+        "summary": "List user's favourite exercises",
+        "description": "Retrieves all exercises that the authenticated user has favourited, including primary media and categories.",
+        "tags": [
+          "Exercises"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved favourite exercises.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/progress/goals": {
+      "post": {
+        "summary": "Store explicitly mapped tracking goal boundaries safely globally.",
+        "tags": [
+          "Progress"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "metric",
+                  "target_value"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "metric": {
+                    "type": "string"
+                  },
+                  "target_value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "target_date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successfully recorded globally."
+          },
+          "400": {
+            "description": "Validation schema errors."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal Error."
+          }
+        }
+      },
+      "get": {
+        "summary": "Retrieve categorized tracking goals constraints gracefully",
+        "tags": [
+          "Progress"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Output grouping bounds natively collected safely matching schemas"
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal Error."
+          }
+        }
+      }
+    },
+    "/api/progress/metrics": {
+      "post": {
+        "summary": "Log a tracking metric natively into chronologically flat layouts",
+        "description": "Appends a specific log structure securely tied to user profile. Snapshot constraints like pain_score safely bounce directly mapping to user_metrics maps simultaneously across arrays!",
+        "tags": [
+          "Progress"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "metric",
+                  "value"
+                ],
+                "properties": {
+                  "metric": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "session_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "recorded_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successfully recorded globally."
+          },
+          "400": {
+            "description": "Validation schema errors."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal Error."
+          }
+        }
+      },
+      "get": {
+        "summary": "Extract specific user metrics logging details and their tracking calculation trends map.",
+        "tags": [
+          "Progress"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "metric",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Type of metric filter bound parsing constraints natively"
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logs and metric trends collected cleanly."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal Error."
+          }
+        }
+      }
+    },
+    "/api/progress/onboarding": {
+      "get": {
+        "summary": "Retrieve user mapping extracting boundaries dynamically tracking onboarding logic cleanly",
+        "tags": [
+          "Progress"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Output grouping bounds natively collected safely matching schemas"
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal Error."
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update onboarding progress",
+        "description": "Saves the user's current onboarding step and data. Idempotent — safe to call multiple times.",
+        "tags": [
+          "Progress"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "step_reached": {
+                    "type": "integer"
+                  },
+                  "fitness_level": {
+                    "type": "string"
+                  },
+                  "primary_goals": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "work_setup": {
+                    "type": "string"
+                  },
+                  "hours_at_desk": {
+                    "type": "number"
+                  },
+                  "breaks_per_day": {
+                    "type": "integer"
+                  },
+                  "answers": {
+                    "type": "object"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "in_progress",
+                      "completed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Onboarding status updated."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/progress/overview": {
+      "get": {
+        "summary": "Retrieve aggregate progress overview",
+        "description": "Fetches unified health, streak, and time matrices. Premium users (basic+) receive explicit access to computed pain-score tracking trends natively calculated across a trailing 30-day epoch.",
+        "tags": [
+          "Progress"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Overview aggregated successfully."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/progress/sessions": {
+      "get": {
+        "summary": "Retrieve session histories and chart tracking groupings",
+        "description": "Aggregates historical metrics grouping temporally for Chart UI plotting. Enforces heavy plan-gates evaluating maximum lookup horizons natively (7 days vs unbound).",
+        "tags": [
+          "Progress"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sessions pulled successfully."
+          },
+          "400": {
+            "description": "Invalid timeframe structure payload variables."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/progress/goals/{id}": {
+      "patch": {
+        "summary": "Update a fitness goal",
+        "description": "Updates progress or status of a user-owned goal. Ownership verified before mutation.",
+        "tags": [
+          "Progress"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "current_value": {
+                    "type": "number"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "achieved",
+                      "paused"
+                    ]
+                  },
+                  "target_date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Goal updated."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "404": {
+            "description": "Goal not found or not owned by user."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings/account": {
+      "delete": {
+        "summary": "Irreversibly delete user account",
+        "description": "Deletes the authenticated user's account and all associated data (via Postgres ON DELETE CASCADE). Requires explicit confirmation string and the user's current password.\n",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "confirmation",
+                  "password"
+                ],
+                "properties": {
+                  "confirmation": {
+                    "type": "string",
+                    "description": "Must exactly equal 'DELETE MY ACCOUNT'"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "Current account password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account successfully deleted."
+          },
+          "400": {
+            "description": "Confirmation text mismatch."
+          },
+          "401": {
+            "description": "Invalid password."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "summary": "Get user settings and profile data",
+        "description": "Returns the full settings object embedded with profile data for the Settings page.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/settings/accessibility": {
+      "patch": {
+        "summary": "Update accessibility configurations",
+        "description": "Merges accessibility preferences (reduced motion, high contrast, font scale) into the preferences column.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reduce_motion": {
+                    "type": "boolean"
+                  },
+                  "high_contrast": {
+                    "type": "boolean"
+                  },
+                  "font_scale": {
+                    "type": "number",
+                    "minimum": 0.8,
+                    "maximum": 1.4
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accessibility preferences updated."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings/appearance": {
+      "patch": {
+        "summary": "Update appearance preferences",
+        "description": "Merges appearance configurations (theme, accent color, font size) into the preferences column.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "theme": {
+                    "type": "string",
+                    "enum": [
+                      "dark",
+                      "light",
+                      "auto"
+                    ]
+                  },
+                  "accent_color": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "font_size": {
+                    "type": "string",
+                    "enum": [
+                      "sm",
+                      "md",
+                      "lg"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Appearance preferences updated."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings/exercise-preferences": {
+      "patch": {
+        "summary": "Update exercise preferences",
+        "description": "Merges exercise-related preferences into the JSONB preferences column without replacing existing values.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "preferred_categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "preferred_difficulty": {
+                    "type": "string",
+                    "enum": [
+                      "beginner",
+                      "intermediate",
+                      "advanced",
+                      "all_levels"
+                    ]
+                  },
+                  "audio_coaching_enabled": {
+                    "type": "boolean"
+                  },
+                  "reduce_motion": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Exercise preferences updated."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings/notifications": {
+      "patch": {
+        "summary": "Update notification settings",
+        "description": "Updates the user_settings table with notification preferences.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "notif_breaks": {
+                    "type": "boolean"
+                  },
+                  "notif_reminders": {
+                    "type": "boolean"
+                  },
+                  "notif_achievements": {
+                    "type": "boolean"
+                  },
+                  "notif_coach_msgs": {
+                    "type": "boolean"
+                  },
+                  "notif_quiet_start": {
+                    "type": "string",
+                    "format": "time"
+                  },
+                  "notif_quiet_end": {
+                    "type": "string",
+                    "format": "time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notifications updated."
+          },
+          "400": {
+            "description": "Validation error or no fields."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings/privacy": {
+      "patch": {
+        "summary": "Update privacy settings",
+        "description": "Modifies privacy choices across profiles and user_settings simultaneously.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "analytics_enabled": {
+                    "type": "boolean"
+                  },
+                  "profile_public": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Privacy preferences updated."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings/profile": {
+      "patch": {
+        "summary": "Update user profile",
+        "description": "Updates the main profile attributes. Checks username uniqueness.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "username": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 30
+                  },
+                  "avatar_url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "bio": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated."
+          },
+          "400": {
+            "description": "Validation error or no fields."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "409": {
+            "description": "Username already taken."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings/schedule": {
+      "patch": {
+        "summary": "Update working schedule settings",
+        "description": "Updates the user_settings table with schedule preferences.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "work_start": {
+                    "type": "string",
+                    "format": "time",
+                    "example": "09:00"
+                  },
+                  "work_end": {
+                    "type": "string",
+                    "format": "time",
+                    "example": "17:00"
+                  },
+                  "break_interval_min": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 120
+                  },
+                  "break_duration_min": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Schedule updated."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/teams": {
+      "post": {
+        "summary": "Create a new team",
+        "description": "Creates a team and automatically adds the caller as the owner. Requires a pro or team plan.\n",
+        "tags": [
+          "Teams"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "slug"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string",
+                    "description": "URL-safe identifier (lowercase, hyphens, no spaces)"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Team created successfully."
+          },
+          "400": {
+            "description": "Validation errors."
+          },
+          "403": {
+            "description": "Plan does not allow team creation."
+          },
+          "409": {
+            "description": "Slug already taken."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/teams/{teamId}/export": {
+      "get": {
+        "summary": "Export a wellness report for the team (coach+, premium only)",
+        "description": "Generates a comprehensive JSON wellness report for the last 30 days. Strictly rate-limited to 5 requests/hour to prevent abuse. Requires coach role and premium (pro/team) plan.\n",
+        "tags": [
+          "Teams"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "teamId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report generated successfully."
+          },
+          "403": {
+            "description": "Insufficient role or plan."
+          },
+          "429": {
+            "description": "Export rate limit exceeded."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/teams/{teamId}/members": {
+      "get": {
+        "summary": "List all members of a team",
+        "description": "Returns members joined with their profile data. Requires at least 'member' role.",
+        "tags": [
+          "Teams"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "teamId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Members retrieved successfully."
+          },
+          "403": {
+            "description": "Not a member of this team."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/teams/{teamId}": {
+      "get": {
+        "summary": "Get team details",
+        "description": "Returns team info, member count, and owner profile. Requires at least 'member' role.",
+        "tags": [
+          "Teams"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "teamId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Team details retrieved."
+          },
+          "403": {
+            "description": "Not a team member."
+          },
+          "404": {
+            "description": "Team not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/teams/{teamId}/members/invite": {
+      "post": {
+        "summary": "Invite a user to the team by email",
+        "description": "Looks up an existing user profile by email (case-insensitive), then inserts them as a member. Requires 'coach' role or above. The lookup uses the profiles table to avoid exposing auth metadata and avoid the cost of listing all users.\n",
+        "tags": [
+          "Teams"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "teamId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Member added successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "403": {
+            "description": "Insufficient role."
+          },
+          "404": {
+            "description": "No user found with that email."
+          },
+          "409": {
+            "description": "User is already a member."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/teams/my": {
+      "get": {
+        "summary": "Get all teams the authenticated user belongs to",
+        "description": "Returns teams the user is a member of along with their role in each.",
+        "tags": [
+          "Teams"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Teams retrieved successfully."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/teams/{teamId}/members/{userId}": {
+      "delete": {
+        "summary": "Remove a member from the team",
+        "description": "Removes a member. The team owner cannot remove themselves. Requires 'owner' role.\n",
+        "tags": [
+          "Teams"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "teamId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Member removed successfully."
+          },
+          "400": {
+            "description": "Cannot remove yourself as owner."
+          },
+          "403": {
+            "description": "Insufficient role."
+          },
+          "404": {
+            "description": "Member not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/teams/{teamId}/stats": {
+      "get": {
+        "summary": "HR wellness dashboard for a team (coach+)",
+        "description": "Aggregates wellness metrics across all team members including break counts, average pain score, participation rate, and a per-member breakdown. Requires premium (pro/team) plan and coach role.\n",
+        "tags": [
+          "Teams"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "teamId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Team wellness stats retrieved."
+          },
+          "403": {
+            "description": "Insufficient role or plan."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/webhooks/stripe": {
+      "post": {
+        "summary": "Stripe webhook handler",
+        "description": "Receives and processes Stripe webhook events. Must use raw body middleware (not JSON) — mounted in app.ts BEFORE express.json(). Signature is verified via stripe.webhooks.constructEvent(). payment_transactions is APPEND-ONLY.\n",
+        "tags": [
+          "Webhooks"
+        ],
+        "responses": {
+          "200": {
+            "description": "Event received and processed."
+          },
+          "400": {
+            "description": "Invalid signature or malformed event."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+import { Router } from 'express';
+import overviewRouter from './overview';
+import sessionsRouter from './sessions';
+import getMetricsRouter from './getMetrics';
+import addMetricRouter from './addMetric';
+import getGoalsRouter from './getGoals';
+import addGoalRouter from './addGoal';
+import updateGoalRouter from './updateGoal';
+import getOnboardingRouter from './getOnboarding';
+import updateOnboardingRouter from './updateOnboarding';
+
+/**
+ * Progress router barrel — mounts all progress sub-routes.
+ * 
+ * Final route table (relative to /api/progress):
+ *   GET    /overview         (requireAuth)
+ *   GET    /sessions         (requireAuth)
+ *   GET    /metrics          (requireAuth)
+ *   POST   /metrics          (requireAuth)
+ *   GET    /goals            (requireAuth)
+ *   POST   /goals            (requireAuth)
+ *   PATCH  /goals/:id        (requireAuth)
+ *   GET    /onboarding       (requireAuth)
+ *   PATCH  /onboarding       (requireAuth)
+ */
+const progressRouter = Router();
+
+progressRouter.use('/overview', overviewRouter);
+progressRouter.use('/sessions', sessionsRouter);
+
+progressRouter.use('/metrics', addMetricRouter);
+progressRouter.use('/metrics', getMetricsRouter);
+
+progressRouter.use('/goals/:id', updateGoalRouter);
+progressRouter.use('/goals', addGoalRouter);
+progressRouter.use('/goals', getGoalsRouter);
+
+progressRouter.use('/onboarding', updateOnboardingRouter);
+progressRouter.use('/onboarding', getOnboardingRouter);
+
+export default progressRouter;

@@ -1,0 +1,11 @@
+# Exclude macOS node_modules — Netlify re-installs for Linux
+node_modules/
+
+# Exclude dev/test files not needed in production
+coverage/
+*.log
+logs/
+.DS_Store
+
+# Keep dist/ (pre-built TypeScript output) — do NOT ignore it
+# Note: dist/ is in .gitignore but we want Netlify to have it

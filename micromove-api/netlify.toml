@@ -1,0 +1,24 @@
+[build]
+  # dist/ is pre-built locally and uploaded via Netlify API deploy.
+  # No build command needed — Netlify just bundles the uploaded function files.
+  publish         = "public"
+  functions       = "netlify/functions"
+
+[functions]
+  node_bundler    = "nft"
+
+# ─── Rewrite /api/* → the serverless function ─────────────────────────────────
+[[redirects]]
+  from   = "/api/*"
+  to     = "/.netlify/functions/api/:splat"
+  status = 200
+  force  = true
+
+[[redirects]]
+  from   = "/health"
+  to     = "/.netlify/functions/api/health"
+  status = 200
+  force  = true
+
+[context.production.environment]
+  NODE_ENV = "production"

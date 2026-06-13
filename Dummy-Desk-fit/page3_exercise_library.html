@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Exercise Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#07080D; --surface:#0F1118; --card:#13161F; --card2:#181B26;
+    --border:rgba(255,255,255,0.07);
+    --accent:#C8F135; --a2:#35F1C8; --a3:#F1358C; --a4:#F1A935; --a5:#8C35F1; --a6:#358CF1;
+    --text:#F0F2F8; --muted:#6B7280;
+    --sw:240px; --fd:'Syne',sans-serif; --fb:'DM Sans',sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;display:flex;overflow-x:hidden;cursor:none;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:.35;}
+
+  /* Cursor */
+  #cur{position:fixed;width:10px;height:10px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:exclusion;transition:width .3s,height .3s;}
+  #rng{position:fixed;width:34px;height:34px;border:1.5px solid rgba(200,241,53,.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s;}
+  #rng.h{width:52px;height:52px;}
+
+  /* Sidebar */
+  .sb{width:var(--sw);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 16px;position:fixed;left:0;top:0;bottom:0;z-index:50;}
+  .sb-logo{font-family:var(--fd);font-weight:800;font-size:1.3rem;letter-spacing:-.03em;padding:0 8px 24px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+  .sb-logo span{color:var(--accent);}
+  .sb-lbl{font-size:.65rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 8px;margin-bottom:8px;}
+  .sb-nav{list-style:none;margin-bottom:24px;}
+  .sb-nav li{margin-bottom:2px;}
+  .sb-nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;text-decoration:none;font-size:.84rem;color:var(--muted);cursor:none;transition:background .2s,color .2s;position:relative;}
+  .sb-nav a:hover{background:rgba(200,241,53,.06);color:var(--text);}
+  .sb-nav a.on{background:rgba(200,241,53,.08);color:var(--accent);font-weight:500;}
+  .sb-nav a.on::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2.5px;background:var(--accent);border-radius:0 2px 2px 0;}
+  .sb-nav .ni{font-size:1rem;width:20px;text-align:center;}
+  .sb-nav .nb{margin-left:auto;background:rgba(200,241,53,.12);color:var(--accent);font-size:.65rem;font-weight:600;padding:2px 7px;border-radius:100px;}
+  .sb-btm{margin-top:auto;}
+  .sb-user{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:none;}
+  .sb-av{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--a2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#07080D;flex-shrink:0;}
+
+  /* Main */
+  .mn{margin-left:var(--sw);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+
+  /* Topbar */
+  .tb{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--border);background:rgba(7,8,13,.7);backdrop-filter:blur(20px);position:sticky;top:0;z-index:40;}
+  .tb h1{font-family:var(--fd);font-size:1.2rem;font-weight:700;letter-spacing:-.02em;}
+  .tb p{font-size:.78rem;color:var(--muted);margin-top:1px;}
+  .tb-r{display:flex;align-items:center;gap:10px;}
+  .btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:100px;font-family:var(--fb);font-size:.8rem;cursor:none;transition:all .2s;display:flex;align-items:center;gap:6px;}
+  .btn:hover{border-color:rgba(200,241,53,.25);color:var(--text);background:rgba(200,241,53,.04);}
+  .btn.p{background:var(--accent);color:#07080D;border-color:var(--accent);font-weight:600;}
+  .btn.p:hover{box-shadow:0 0 24px rgba(200,241,53,.3);}
+  .srch{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:100px;padding:8px 16px;transition:border-color .2s;}
+  .srch:focus-within{border-color:rgba(200,241,53,.3);}
+  .srch input{background:none;border:none;outline:none;color:var(--text);font-family:var(--fb);font-size:.82rem;width:160px;}
+  .srch input::placeholder{color:var(--muted);}
+
+  /* Content */
+  .ct{padding:28px 32px;flex:1;}
+
+  /* Quick stats */
+  .qs{display:flex;gap:16px;margin-bottom:28px;padding:16px 20px;background:var(--card);border:1px solid var(--border);border-radius:16px;animation:ci .5s ease both;}
+  .qi{display:flex;align-items:center;gap:10px;}
+  .qi-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+  .qi-v{font-family:var(--fd);font-size:1.1rem;font-weight:700;letter-spacing:-.04em;line-height:1.1;}
+  .qi-l{font-size:.68rem;color:var(--muted);}
+  .qdiv{width:1px;background:var(--border);align-self:stretch;}
+
+  /* Filter bar */
+  .fb{display:flex;align-items:center;gap:10px;margin-bottom:28px;flex-wrap:wrap;}
+  .flbl{font-size:.72rem;color:var(--muted);font-weight:500;letter-spacing:.04em;white-space:nowrap;}
+  .fdiv{width:1px;height:28px;background:var(--border);margin:0 4px;}
+  .fc{background:var(--card);border:1px solid var(--border);color:var(--muted);font-family:var(--fb);font-size:.78rem;padding:7px 14px;border-radius:100px;cursor:none;transition:all .2s;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .fc:hover{border-color:rgba(255,255,255,.15);color:var(--text);}
+  .fc.on{font-weight:500;}
+  .fc.a-all.on{background:rgba(240,242,248,.08);border-color:rgba(240,242,248,.2);color:var(--text);}
+  .fc.a-neck.on{background:rgba(200,241,53,.1);border-color:rgba(200,241,53,.3);color:var(--accent);}
+  .fc.a-back.on{background:rgba(53,241,200,.1);border-color:rgba(53,241,200,.3);color:var(--a2);}
+  .fc.a-wrist.on{background:rgba(241,53,140,.1);border-color:rgba(241,53,140,.3);color:var(--a3);}
+  .fc.a-hip.on{background:rgba(241,169,53,.1);border-color:rgba(241,169,53,.3);color:var(--a4);}
+  .fc.a-legs.on{background:rgba(140,53,241,.1);border-color:rgba(140,53,241,.3);color:var(--a5);}
+  .fc.a-full.on{background:rgba(53,140,241,.1);border-color:rgba(53,140,241,.3);color:var(--a6);}
+  .cdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+  .df{display:flex;gap:6px;}
+  .db{background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:.75rem;padding:6px 12px;border-radius:100px;cursor:none;transition:all .2s;}
+  .db:hover,.db.on{border-color:rgba(200,241,53,.3);color:var(--accent);background:rgba(200,241,53,.06);}
+  .rc{margin-left:auto;font-size:.75rem;color:var(--muted);white-space:nowrap;}
+  .rc span{color:var(--accent);font-weight:600;}
+
+  /* Grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+
+  /* Card */
+  .ec{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:none;transition:border-color .3s,transform .3s,box-shadow .3s;animation:ci .5s ease both;position:relative;}
+  .ec:hover{border-color:rgba(200,241,53,.18);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.3);}
+  .ec.hid{display:none;}
+  .ec.feat{grid-column:span 2;}
+  @keyframes ci{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+  .ev{height:140px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;font-size:3.5rem;}
+  .ev-bg{position:absolute;inset:0;opacity:.1;transition:opacity .3s;filter:blur(24px);}
+  .ec:hover .ev-bg{opacity:.2;}
+  .ev-e{z-index:1;animation:ef 3s ease-in-out infinite;}
+  @keyframes ef{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-8px) scale(1.06);}}
+  .ec.feat .ev{height:180px;}
+  .ec.feat .ev-e{font-size:4.5rem;}
+
+  .eb{padding:16px 18px 18px;}
+  .ecr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .bdg{font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:100px;}
+  .bn{background:rgba(200,241,53,.12);color:var(--accent);}
+  .bb{background:rgba(53,241,200,.12);color:var(--a2);}
+  .bw{background:rgba(241,53,140,.12);color:var(--a3);}
+  .bh{background:rgba(241,169,53,.12);color:var(--a4);}
+  .bl{background:rgba(140,53,241,.12);color:var(--a5);}
+  .bf{background:rgba(53,140,241,.12);color:var(--a6);}
+  .dif{display:flex;gap:3px;}
+  .dp{width:5px;height:5px;border-radius:1px;background:rgba(255,255,255,.1);}
+  .dp.on{background:var(--accent);}
+  .en{font-family:var(--fd);font-weight:700;font-size:1rem;margin-bottom:6px;letter-spacing:-.01em;}
+  .ed{font-size:.75rem;color:var(--muted);line-height:1.55;font-weight:300;margin-bottom:14px;}
+  .em{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .em-i{display:flex;align-items:center;gap:4px;font-size:.72rem;color:var(--muted);}
+  .eac{display:flex;gap:8px;}
+  .es{flex:1;background:var(--accent);color:#07080D;border:none;padding:9px 0;border-radius:10px;font-family:var(--fb);font-weight:600;font-size:.78rem;cursor:none;transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:5px;}
+  .es:hover{transform:scale(1.02);box-shadow:0 8px 24px rgba(200,241,53,.25);}
+  .ef2{width:36px;height:36px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;cursor:none;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .2s;}
+  .ef2:hover{background:rgba(241,53,140,.1);border-color:rgba(241,53,140,.25);transform:scale(1.1);}
+  .ef2.fv{background:rgba(241,53,140,.12);border-color:rgba(241,53,140,.3);}
+
+  /* Modal */
+  .mo{position:fixed;inset:0;background:rgba(7,8,13,.88);backdrop-filter:blur(16px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+  .mo.open{opacity:1;pointer-events:all;}
+  .tm{background:var(--card);border:1px solid rgba(200,241,53,.2);border-radius:28px;padding:36px 40px;width:460px;max-width:calc(100vw - 40px);position:relative;box-shadow:0 40px 80px rgba(0,0,0,.6);transform:scale(.92);transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+  .mo.open .tm{transform:scale(1);}
+  .mc{position:absolute;top:16px;right:16px;width:32px;height:32px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:50%;cursor:none;display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--muted);transition:background .2s,color .2s;}
+  .mc:hover{background:rgba(241,53,140,.12);color:var(--a3);}
+  .mbr{display:flex;align-items:center;gap:8px;margin-bottom:20px;}
+  .mbd{font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:100px;}
+  .mld{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pd 1.5s ease-in-out infinite;}
+  @keyframes pd{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.6);}}
+  .me{font-size:3.5rem;text-align:center;display:block;margin-bottom:8px;animation:ef 3s ease-in-out infinite;}
+  .mn2{font-family:var(--fd);font-weight:800;font-size:1.6rem;letter-spacing:-.04em;text-align:center;margin-bottom:6px;}
+  .mcat{text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:28px;}
+  .rw{display:flex;justify-content:center;margin-bottom:24px;position:relative;}
+  .rs{width:180px;height:180px;transform:rotate(-90deg);}
+  .rt{fill:none;stroke:rgba(255,255,255,.05);stroke-width:10;}
+  .rf{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .9s linear;filter:drop-shadow(0 0 10px rgba(200,241,53,.5));}
+  .rc2{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+  .rt2{font-family:var(--fd);font-size:2.8rem;font-weight:800;letter-spacing:-.06em;color:var(--accent);line-height:1;}
+  .rl{font-size:.68rem;color:var(--muted);margin-top:4px;letter-spacing:.04em;text-transform:uppercase;}
+  .mst{display:flex;flex-direction:column;gap:8px;margin-bottom:24px;}
+  .msp{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:10px;font-size:.8rem;color:var(--muted);transition:background .2s,border-color .2s;}
+  .msp.cur{background:rgba(200,241,53,.06);border-color:rgba(200,241,53,.2);color:var(--text);}
+  .msp.dn{opacity:.4;text-decoration:line-through;}
+  .sn{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;flex-shrink:0;}
+  .msp.cur .sn{background:var(--accent);color:#07080D;}
+  .msp.dn .sn{background:rgba(200,241,53,.2);color:var(--accent);}
+  .ctrls{display:flex;gap:10px;}
+  .cb{flex:1;padding:12px;border-radius:12px;font-family:var(--fb);font-weight:600;font-size:.85rem;cursor:none;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .cs{background:var(--accent);color:#07080D;border:none;}
+  .cs:hover{box-shadow:0 8px 28px rgba(200,241,53,.3);transform:translateY(-1px);}
+  .cp{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);}
+  .cp:hover{background:rgba(255,255,255,.1);}
+  .ck{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);flex:0 0 auto;width:44px;}
+  .ck:hover{color:var(--text);}
+  .dv{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 0;}
+  .dv.sh{display:flex;}
+  .dc{font-size:4rem;animation:pp .5s cubic-bezier(.34,1.56,.64,1);margin-bottom:12px;}
+  @keyframes pp{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .dt{font-family:var(--fd);font-size:1.6rem;font-weight:800;letter-spacing:-.04em;color:var(--accent);margin-bottom:6px;}
+  .ds{font-size:.85rem;color:var(--muted);margin-bottom:24px;}
+  .da{display:flex;gap:10px;}
+  .dab{padding:11px 22px;border-radius:100px;font-family:var(--fb);font-size:.82rem;cursor:none;transition:all .2s;}
+  .dp2{background:var(--accent);color:#07080D;border:none;font-weight:600;}
+  .dp2:hover{box-shadow:0 8px 24px rgba(200,241,53,.3);}
+  .ds2{background:var(--card2);border:1px solid var(--border);color:var(--muted);}
+  .ds2:hover{color:var(--text);}
+
+  /* Empty */
+  .emp{display:none;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;text-align:center;grid-column:1/-1;}
+  .emp.sh{display:flex;}
+
+  @media(max-width:900px){
+    :root{--sw:0px;}
+    .sb{display:none;}
+    .ct{padding:20px 16px;}
+    .ec.feat{grid-column:span 1;}
+    .qs{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+<div id="cur"></div><div id="rng"></div>
+
+<!-- MODAL -->
+<div class="mo" id="mo">
+  <div class="tm">
+    <div class="mc" id="mClose">✕</div>
+    <div id="exV">
+      <div class="mbr"><div class="mld"></div><div class="mbd" id="mBdg"></div></div>
+      <span class="me" id="mEmj"></span>
+      <div class="mn2" id="mNm"></div>
+      <div class="mcat" id="mCat"></div>
+      <div class="rw">
+        <svg class="rs" viewBox="0 0 180 180">
+          <circle class="rt" cx="90" cy="90" r="80"/>
+          <circle class="rf" id="rf" cx="90" cy="90" r="80" stroke-dasharray="502" stroke-dashoffset="0"/>
+        </svg>
+        <div class="rc2"><div class="rt2" id="rT">1:00</div><div class="rl" id="rL">Ready</div></div>
+      </div>
+      <div class="mst" id="mSt"></div>
+      <div class="ctrls">
+        <button class="cb cs" id="cS">▶ Start</button>
+        <button class="cb cp" id="cP" style="display:none">⏸ Pause</button>
+        <button class="cb ck" id="cK" title="Skip">⏭</button>
+      </div>
+    </div>
+    <div class="dv" id="dV">
+      <div class="dc">🎉</div>
+      <div class="dt">Nailed it!</div>
+      <div class="ds" id="dMsg"></div>
+      <div class="da">
+        <button class="dab dp2" id="dNext">Next Exercise →</button>
+        <button class="dab ds2" id="dClose">Back to Library</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">Micro<span>Move</span></div>
+  <div class="sb-lbl">Main</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="ni">📊</span>Dashboard</a></li>
+    <li><a href="#" class="on"><span class="ni">🏃</span>Exercises<span class="nb">50+</span></a></li>
+    <li><a href="#"><span class="ni">📅</span>Schedule</a></li>
+    <li><a href="#"><span class="ni">📈</span>Progress</a></li>
+  </ul>
+  <div class="sb-lbl">Wellness</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="ni">😣</span>Pain Tracker</a></li>
+    <li><a href="#"><span class="ni">🏅</span>Badges</a></li>
+    <li><a href="#"><span class="ni">👥</span>Team</a></li>
+  </ul>
+  <div class="sb-lbl">Account</div>
+  <ul class="sb-nav">
+    <li><a href="#"><span class="ni">⚙️</span>Settings</a></li>
+    <li><a href="#"><span class="ni">💎</span>Upgrade</a></li>
+  </ul>
+  <div class="sb-btm">
+    <div class="sb-user"><div class="sb-av">AK</div><div><div style="font-size:.82rem;font-weight:500;">Alex Kim</div><div style="font-size:.7rem;color:var(--accent);">Pro Plan ✦</div></div></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="mn">
+  <div class="tb">
+    <div><h1>Exercise Library</h1><p>18 exercises · 6 categories · No equipment needed</p></div>
+    <div class="tb-r">
+      <div class="srch"><span style="color:var(--muted);font-size:.85rem;">🔍</span><input type="text" placeholder="Search exercises…" id="si"></div>
+      <button class="btn p" id="randBtn">🎲 Random Break</button>
+    </div>
+  </div>
+
+  <div class="ct">
+    <!-- Quick stats -->
+    <div class="qs">
+      <div class="qi"><div class="qi-ic" style="background:rgba(200,241,53,.1);">✅</div><div><div class="qi-v" style="color:var(--accent);">6</div><div class="qi-l">Done today</div></div></div>
+      <div class="qdiv"></div>
+      <div class="qi"><div class="qi-ic" style="background:rgba(241,53,140,.1);">❤️</div><div><div class="qi-v" style="color:var(--a3);">8</div><div class="qi-l">Favourited</div></div></div>
+      <div class="qdiv"></div>
+      <div class="qi"><div class="qi-ic" style="background:rgba(53,241,200,.1);">🏆</div><div><div class="qi-v" style="color:var(--a2);">23</div><div class="qi-l">This week</div></div></div>
+      <div class="qdiv"></div>
+      <div class="qi"><div class="qi-ic" style="background:rgba(140,53,241,.1);">⏱️</div><div><div class="qi-v" style="color:var(--a5);">34<span style="font-size:.7rem;opacity:.6;">m</span></div><div class="qi-l">Total moved</div></div></div>
+      <div class="qdiv"></div>
+      <div class="qi"><div class="qi-ic" style="background:rgba(241,169,53,.1);">🔥</div><div><div class="qi-v" style="color:var(--a4);">14d</div><div class="qi-l">Streak</div></div></div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="fb">
+      <span class="flbl">Category</span>
+      <button class="fc a-all on" data-cat="all">All</button>
+      <button class="fc a-neck" data-cat="neck"><span class="cdot" style="background:var(--accent)"></span>Neck</button>
+      <button class="fc a-back" data-cat="back"><span class="cdot" style="background:var(--a2)"></span>Back</button>
+      <button class="fc a-wrist" data-cat="wrist"><span class="cdot" style="background:var(--a3)"></span>Wrist</button>
+      <button class="fc a-hip" data-cat="hip"><span class="cdot" style="background:var(--a4)"></span>Hips</button>
+      <button class="fc a-legs" data-cat="legs"><span class="cdot" style="background:var(--a5)"></span>Legs</button>
+      <button class="fc a-full" data-cat="full"><span class="cdot" style="background:var(--a6)"></span>Full Body</button>
+      <div class="fdiv"></div>
+      <span class="flbl">Difficulty</span>
+      <div class="df">
+        <button class="db on" data-diff="all">All</button>
+        <button class="db" data-diff="1">Gentle</button>
+        <button class="db" data-diff="2">Moderate</button>
+        <button class="db" data-diff="3">Active</button>
+      </div>
+      <div class="rc">Showing <span id="rn">18</span> exercises</div>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid" id="grid"></div>
+    <div class="emp" id="emp">
+      <div style="font-size:3rem;margin-bottom:16px;opacity:.5;">🔍</div>
+      <div style="font-family:var(--fd);font-size:1.1rem;font-weight:700;margin-bottom:6px;">No exercises found</div>
+      <div style="font-size:.82rem;color:var(--muted);">Try a different category or search term</div>
+    </div>
+  </div>
+</main>
+
+<script>
+const EX=[
+  {id:1,name:'Chin Tucks',cat:'neck',e:'🦒',d:1,dur:45,reps:'10 reps',b:'bn',bt:'Neck',bg:'rgba(200,241,53,.07)',desc:'Gently retract chin to decompress the cervical spine — the #1 fix for tech neck and forward head posture.',steps:['Sit tall, shoulders relaxed','Pull chin straight back slowly','Hold 5 sec — feel the neck stretch','Release and repeat 10 times'],pain:'Tech Neck · Headaches',feat:false},
+  {id:2,name:'Seated Cat-Cow',cat:'back',e:'🐈',d:1,dur:60,reps:'8 reps',b:'bb',bt:'Back',bg:'rgba(53,241,200,.07)',desc:'Flow between arching and rounding the spine to mobilise every vertebra. The best single exercise for lumbar relief.',steps:['Sit at edge of chair, feet flat','Inhale — arch back, lift chest (Cow)','Exhale — round spine, drop chin (Cat)','Flow for 8 full, controlled rounds'],pain:'Lower Back · Disc Compression',feat:true},
+  {id:3,name:'Wrist Extensor Stretch',cat:'wrist',e:'✋',d:1,dur:40,reps:'30s each',b:'bw',bt:'Wrist',bg:'rgba(241,53,140,.07)',desc:'Extend arm and pull fingers back with the other hand. Essential daily prevention for carpal tunnel syndrome.',steps:['Extend right arm straight forward','Use left hand to pull fingers back','Hold 15–20 seconds, breathe deeply','Switch hands and repeat'],pain:'Carpal Tunnel · Tendonitis',feat:false},
+  {id:4,name:'Hip Flexor Lunge',cat:'hip',e:'🦵',d:2,dur:60,reps:'20s each',b:'bh',bt:'Hips',bg:'rgba(241,169,53,.07)',desc:'Step one foot back and open the hip. Directly counters hours of sitting that shorten hip flexors and tilt the pelvis.',steps:['Step one foot back behind you','Soft bend in front knee','Tuck pelvis slightly forward','Hold 20 sec feeling front hip. Switch'],pain:'Hip Tightness · Lower Back',feat:false},
+  {id:5,name:'Ankle Pumps',cat:'legs',e:'👟',d:1,dur:60,reps:'15 reps',b:'bl',bt:'Legs',bg:'rgba(140,53,241,.07)',desc:'Lift toes up then press them down in a gas-pedal rhythm. Pumps blood back toward the heart and prevents DVT.',steps:['Sit upright with feet on floor','Lift both toes toward your shins','Press firmly back down','Maintain rhythmic pumps for 60 sec'],pain:'DVT Prevention · Ankle Swelling',feat:false},
+  {id:6,name:'Stand & Reach',cat:'full',e:'🌟',d:1,dur:30,reps:'10s hold',b:'bf',bt:'Full Body',bg:'rgba(53,140,241,.07)',desc:'Interlace fingers and press palms to the ceiling. Decompresses every joint in your spine in a single movement.',steps:['Stand up from your chair','Interlace all fingers overhead','Push palms toward ceiling, grow tall','Hold 10 sec, breathe. Repeat 3×'],pain:'Spine Compression · Fatigue',feat:false},
+  {id:7,name:'Shoulder Rolls',cat:'neck',e:'🔄',d:1,dur:45,reps:'10 fwd, 10 back',b:'bn',bt:'Neck',bg:'rgba(200,241,53,.07)',desc:'Full circular shoulder rotations to loosen the upper trapezius and break up tension from hunching over a keyboard.',steps:['Sit or stand with arms loose','Roll shoulders slowly upward','Pull back, then drop down firmly','10 forward circles, then 10 backward'],pain:'Rounded Shoulders · Trap Tightness',feat:false},
+  {id:8,name:'Seated Twist',cat:'back',e:'🌀',d:1,dur:40,reps:'10s each side',b:'bb',bt:'Back',bg:'rgba(53,241,200,.07)',desc:'Hold your chair and rotate your torso fully to look behind you. Relieves spinal stiffness and stimulates digestion.',steps:['Sit upright at edge of seat','Place right hand on left knee','Left hand behind on chair','Rotate left, hold 10 sec. Switch sides'],pain:'Spinal Stiffness · Digestive Pain',feat:false},
+  {id:9,name:'Fist to Fan',cat:'wrist',e:'🖐️',d:1,dur:40,reps:'10 reps',b:'bw',bt:'Wrist',bg:'rgba(241,53,140,.07)',desc:'Squeeze into a fist then spread fingers wide. Improves grip mobility and reduces trigger finger and joint stiffness.',steps:['Hold both hands in front','Squeeze into tight fists for 2 sec','Spread fingers wide as possible','Alternate rapidly — 10 full cycles'],pain:'Trigger Finger · Stiff Joints',feat:false},
+  {id:10,name:'Glute Squeezes',cat:'hip',e:'💪',d:1,dur:60,reps:'10 reps',b:'bh',bt:'Hips',bg:'rgba(241,169,53,.07)',desc:'Squeeze and hold glutes while seated. Fires up dormant muscles to prevent dead-butt syndrome and knee pain cascade.',steps:['Sit tall with feet flat on floor','Squeeze both glutes hard','Hold 5 sec — feel the activation','Release fully, rest 2 sec, repeat 10×'],pain:'Dead Butt Syndrome · Knee Pain',feat:false},
+  {id:11,name:'Calf Raises',cat:'legs',e:'🦶',d:2,dur:60,reps:'15 reps',b:'bl',bt:'Legs',bg:'rgba(140,53,241,.07)',desc:'Rise onto tiptoes slowly and lower with control. Drives blood circulation through the lower legs to prevent varicose veins.',steps:['Stand behind chair, hold lightly','Rise slowly onto tiptoes','Pause 1 second at the top','Lower with control. Repeat 15 reps'],pain:'Varicose Veins · Circulation',feat:false},
+  {id:12,name:'4-7-8 Breathing',cat:'full',e:'🌬️',d:1,dur:60,reps:'3 rounds',b:'bf',bt:'Full Body',bg:'rgba(53,140,241,.07)',desc:'Inhale 4s, hold 7s, exhale 8s. Activates the parasympathetic system to melt stress and reduce muscle tension instantly.',steps:['Sit tall with hands on lap','Inhale through nose — 4 seconds','Hold breath — 7 seconds','Exhale through mouth — 8 seconds'],pain:'Stress · Tension · Fatigue',feat:false},
+  {id:13,name:'Wall Angels',cat:'neck',e:'🪽',d:2,dur:60,reps:'8 reps',b:'bn',bt:'Neck',bg:'rgba(200,241,53,.07)',desc:'Stand against a wall, arms in W, then slide up to Y. One of the most effective exercises for correcting rounded shoulders.',steps:['Back flat against a wall','Arms in "W" at shoulder height','Slowly slide arms up to "Y"','Keep back and arms touching wall. ×8'],pain:'Rounded Shoulders · Thoracic Pain',feat:false},
+  {id:14,name:'Standing Backbend',cat:'back',e:'🌈',d:2,dur:30,reps:'3 reps',b:'bb',bt:'Back',bg:'rgba(53,241,200,.07)',desc:'Hands on lower back, gently arch backward. Directly counters the forward flexion posture that dominates desk work.',steps:['Stand with feet shoulder-width','Place both hands on lower back','Gently arch backward, look slightly up','Hold 5 sec, return slowly. Repeat 3×'],pain:'Kyphosis · Upper Back Pain',feat:false},
+  {id:15,name:'Thumb Circles',cat:'wrist',e:'👍',d:1,dur:30,reps:'10s each way',b:'bw',bt:'Wrist',bg:'rgba(241,53,140,.07)',desc:'Rotate thumb in wide full circles. Prevents De Quervain\'s tenosynovitis caused by excessive phone and mouse use.',steps:['Hold one hand in front','Extend thumb out wide','Rotate in full circles — 5 clockwise','Then 5 counter-clockwise. Switch hands'],pain:'Texting Thumb · Thumb Tendonitis',feat:false},
+  {id:16,name:'Figure-4 Hip Stretch',cat:'hip',e:'🪑',d:2,dur:60,reps:'30s each',b:'bh',bt:'Hips',bg:'rgba(241,169,53,.07)',desc:'Cross ankle over knee and lean gently forward. Opens the piriformis muscle to relieve sciatic nerve compression.',steps:['Sit upright in your chair','Cross right ankle over left knee','Sit tall, lean very slightly forward','Hold 30 sec — feel outer hip. Switch'],pain:'Piriformis Syndrome · Sciatica',feat:false},
+  {id:17,name:'Seated Leg Lifts',cat:'legs',e:'🦿',d:2,dur:60,reps:'10 reps each',b:'bl',bt:'Legs',bg:'rgba(140,53,241,.07)',desc:'Extend one leg and hold it parallel to the floor. Activates the quad, loosens stiff knees, and improves lower circulation.',steps:['Sit upright at edge of chair','Extend right leg until fully straight','Hold 3 seconds, flex foot','Lower slowly. 10 reps, then switch'],pain:'Knee Stiffness · Circulation',feat:false},
+  {id:18,name:'Mini Squats',cat:'full',e:'🏋️',d:3,dur:60,reps:'10 reps',b:'bf',bt:'Full Body',bg:'rgba(53,140,241,.07)',desc:'Stand up from your chair and lower back slowly without using hands. The ultimate desk exercise for legs and glutes.',steps:['Stand in front of your chair','Lower down slowly — 3 full seconds','Hover just above seat, pause 1 sec','Drive back up powerfully. Repeat 10×'],pain:'Glute Weakness · Leg Fatigue',feat:true},
+];
+
+let cat='all',diff='all',q='',favs=new Set([2,6,12]),curEx=null;
+let tInterval=null,tSecs=60,tTotal=60,tRun=false;
+const CIRC=502;
+
+function render(){
+  const g=document.getElementById('grid'),em=document.getElementById('emp');
+  const f=EX.filter(e=>{
+    const cOk=cat==='all'||e.cat===cat;
+    const dOk=diff==='all'||e.d===Number(diff);
+    const sOk=!q||e.name.toLowerCase().includes(q)||e.desc.toLowerCase().includes(q)||e.pain.toLowerCase().includes(q);
+    return cOk&&dOk&&sOk;
+  });
+  document.getElementById('rn').textContent=f.length;
+  g.innerHTML='';
+  if(!f.length){em.classList.add('sh');return;}
+  em.classList.remove('sh');
+  f.forEach((ex,i)=>{
+    const fav=favs.has(ex.id);
+    const pips=[1,2,3].map(p=>`<div class="dp ${p<=ex.d?'on':''}"></div>`).join('');
+    const c=document.createElement('div');
+    c.className=`ec ${ex.feat?'feat':''}`;
+    c.style.animationDelay=(i*.04)+'s';
+    c.dataset.id=ex.id;
+    c.innerHTML=`
+      <div class="ev" style="background:${ex.bg.replace('.07','.05')};">
+        <div class="ev-bg" style="background:${ex.bg};"></div>
+        <span class="ev-e" style="animation-delay:${i*.25}s">${ex.e}</span>
+      </div>
+      <div class="eb">
+        <div class="ecr"><span class="bdg ${ex.b}">${ex.bt}</span><div class="dif">${pips}</div></div>
+        <div class="en">${ex.name}</div>
+        <div class="ed">${ex.desc}</div>
+        <div class="em">
+          <div class="em-i">⏱ ${ex.dur}s</div>
+          <div class="em-i">🔁 ${ex.reps}</div>
+          <div class="em-i">💊 ${ex.pain.split('·')[0].trim()}</div>
+        </div>
+        <div class="eac">
+          <button class="es" data-id="${ex.id}">▶ Start</button>
+          <button class="ef2 ${fav?'fv':''}" data-id="${ex.id}">${fav?'♥':'♡'}</button>
+        </div>
+      </div>`;
+    g.appendChild(c);
+  });
+  g.querySelectorAll('.es').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openT(Number(b.dataset.id));}));
+  g.querySelectorAll('.ef2').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggleFav(Number(b.dataset.id),b);}));
+  g.querySelectorAll('.ec').forEach(c=>c.addEventListener('click',()=>openT(Number(c.dataset.id))));
+  rehover();
+}
+
+function toggleFav(id,b){
+  if(favs.has(id)){favs.delete(id);b.textContent='♡';b.classList.remove('fv');}
+  else{favs.add(id);b.textContent='♥';b.classList.add('fv');}
+}
+
+function rehover(){
+  document.querySelectorAll('.ec,.es,.ef2,.cb,.dab,.db,.fc,.mc').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.getElementById('rng').classList.add('h'));
+    el.addEventListener('mouseleave',()=>document.getElementById('rng').classList.remove('h'));
+  });
+}
+
+// Filters
+document.querySelectorAll('.fc').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('.fc').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); cat=c.dataset.cat; render();
+  });
+});
+document.querySelectorAll('.db').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.db').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); diff=b.dataset.diff; render();
+  });
+});
+document.getElementById('si').addEventListener('input',e=>{q=e.target.value.toLowerCase().trim();render();});
+document.getElementById('randBtn').addEventListener('click',()=>{
+  const pool=EX.filter(e=>cat==='all'||e.cat===cat);
+  openT(pool[Math.floor(Math.random()*pool.length)].id);
+});
+
+// Timer
+const mo=document.getElementById('mo');
+const rf=document.getElementById('rf');
+
+function openT(id){
+  curEx=EX.find(e=>e.id===id);
+  if(!curEx)return;
+  resetT();
+  document.getElementById('mBdg').textContent=curEx.bt;
+  document.getElementById('mBdg').className=`mbd ${curEx.b}`;
+  document.getElementById('mEmj').textContent=curEx.e;
+  document.getElementById('mNm').textContent=curEx.name;
+  document.getElementById('mCat').textContent=`${curEx.bt} · ${curEx.dur} seconds · ${curEx.reps}`;
+  tSecs=curEx.dur; tTotal=curEx.dur; updDisp();
+  document.getElementById('rL').textContent='Ready';
+  document.getElementById('mSt').innerHTML=curEx.steps.map((s,i)=>`
+    <div class="msp ${i===0?'cur':''}" id="sp${i}">
+      <div class="sn" id="sn${i}">${i+1}</div>${s}
+    </div>`).join('');
+  document.getElementById('cS').style.display='flex';
+  document.getElementById('cP').style.display='none';
+  document.getElementById('cS').textContent='▶ Start';
+  document.getElementById('exV').style.display='block';
+  document.getElementById('dV').classList.remove('sh');
+  mo.classList.add('open');
+  rehover();
+}
+
+function updDisp(){
+  const pct=tSecs/tTotal;
+  rf.style.strokeDashoffset=CIRC*(1-pct);
+  const m=Math.floor(tSecs/60),s=tSecs%60;
+  document.getElementById('rT').textContent=m+':'+String(s).padStart(2,'0');
+  rf.style.stroke=pct<.25?'var(--a3)':pct<.5?'var(--a4)':'var(--accent)';
+}
+
+function startT(){
+  if(tRun)return;
+  tRun=true;
+  document.getElementById('cS').style.display='none';
+  document.getElementById('cP').style.display='flex';
+  document.getElementById('rL').textContent='In progress';
+  const steps=document.querySelectorAll('.msp');
+  const si=Math.floor(tTotal/steps.length);
+  let sIdx=0;
+  tInterval=setInterval(()=>{
+    tSecs--; updDisp();
+    const el=tTotal-tSecs;
+    const ns=Math.min(Math.floor(el/si),steps.length-1);
+    if(ns!==sIdx){
+      steps[sIdx].classList.remove('cur');steps[sIdx].classList.add('dn');
+      const snEl=steps[sIdx].querySelector('.sn');if(snEl)snEl.textContent='✓';
+      sIdx=ns;steps[sIdx].classList.add('cur');
+    }
+    if(tSecs<=0){clearInterval(tInterval);tRun=false;showDone();}
+  },1000);
+}
+
+function pauseT(){
+  clearInterval(tInterval);tRun=false;
+  document.getElementById('cS').style.display='flex';document.getElementById('cS').textContent='▶ Resume';
+  document.getElementById('cP').style.display='none';document.getElementById('rL').textContent='Paused';
+}
+
+function resetT(){
+  clearInterval(tInterval);tRun=false;
+  if(tTotal){tSecs=tTotal;}
+  rf.style.strokeDashoffset=0;rf.style.stroke='var(--accent)';
+  document.getElementById('cS').textContent='▶ Start';
+  document.getElementById('cS').style.display='flex';document.getElementById('cP').style.display='none';
+}
+
+function showDone(){
+  document.getElementById('exV').style.display='none';
+  document.getElementById('dV').classList.add('sh');
+  document.getElementById('dMsg').textContent=`${curEx.name} complete! +1 break · Streak safe 🔥`;
+}
+
+document.getElementById('cS').addEventListener('click',startT);
+document.getElementById('cP').addEventListener('click',pauseT);
+document.getElementById('cK').addEventListener('click',()=>{clearInterval(tInterval);tRun=false;showDone();});
+document.getElementById('mClose').addEventListener('click',()=>{resetT();mo.classList.remove('open');});
+document.getElementById('dClose').addEventListener('click',()=>{resetT();mo.classList.remove('open');});
+document.getElementById('dNext').addEventListener('click',()=>{
+  const others=EX.filter(e=>e.id!==curEx.id);
+  openT(others[Math.floor(Math.random()*others.length)].id);
+});
+mo.addEventListener('click',e=>{if(e.target===mo){resetT();mo.classList.remove('open');}});
+
+// Cursor
+const cur=document.getElementById('cur'),rng=document.getElementById('rng');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;rng.style.left=rx+'px';rng.style.top=ry+'px';requestAnimationFrame(a);})();
+document.querySelectorAll('button,a,.sb-user').forEach(el=>{
+  el.addEventListener('mouseenter',()=>rng.classList.add('h'));
+  el.addEventListener('mouseleave',()=>rng.classList.remove('h'));
+});
+
+render();
+</script>
+</body>
+</html>

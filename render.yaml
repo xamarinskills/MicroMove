@@ -1,0 +1,24 @@
+services:
+  # ─── MicroMove Backend API ────────────────────────────────────────────────────
+  - type: web
+    name: micromove-api
+    runtime: node
+    rootDir: micromove-api
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: FRONTEND_URL
+        value: https://micro-move.netlify.app
+      - key: SUPABASE_URL
+        sync: false          # Set in Render dashboard
+      - key: SUPABASE_ANON_KEY
+        sync: false          # Set in Render dashboard
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false          # Set in Render dashboard (mark as secret)
+      - key: PASSWORD_RESET_REDIRECT_URL
+        value: https://micro-move.netlify.app/reset-password

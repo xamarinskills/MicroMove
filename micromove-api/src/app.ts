@@ -1,0 +1,187 @@
+import express, { Request, Response, NextFunction, Application } from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import hpp from 'hpp';
+import morgan from 'morgan';
+import mongoSanitize from 'express-mongo-sanitize';
+import swaggerUi from 'swagger-ui-express';
+import { env, envValidationError } from '@/config/env';
+import { swaggerSpec } from '@/config/swagger';
+import { errorHandler } from '@/middleware/errorHandler';
+import { generalLimiter } from '@/middleware/rateLimiter';
+import { success, error, ErrorCodes } from '@/utils/response';
+import { logger } from '@/utils/logger';
+
+// ─── Route Imports ────────────────────────────────────────────────────────────
+// Auth router is imported here; additional route groups (e.g. /api/breaks, /api/settings)
+// will be mounted the same way as the project grows.
+import authRouter from '@/routes/auth';
+import exercisesRouter from '@/routes/exercises';
+import conditionsRouter from '@/routes/conditions';
+import progressRouter from '@/routes/progress';
+import badgesRouter from '@/routes/badges';
+import challengesRouter from '@/routes/challenges';
+import dashboardRouter from '@/routes/dashboard';
+import teamsRouter from '@/routes/teams';
+import settingsRouter from '@/routes/settings';
+import billingRouter from '@/routes/billing';
+import webhooksRouter from '@/routes/webhooks';
+
+/**
+ * Creates and configures the Express application.
+ *
+ * Exported as a factory (not calling app.listen) so that tests can import
+ * the app and run supertest against it without binding a port.
+ */
+export function createApp(): Application {
+  const app = express();
+  const isDev = env.NODE_ENV === 'development';
+
+  // ── 1. Security Headers ─────────────────────────────────────────────────
+  app.use(
+    helmet({
+      // CSP is disabled here because the API returns JSON, not HTML.
+      // If you add a server-rendered view later, re-enable and configure CSP.
+      contentSecurityPolicy: false,
+    }),
+  );
+
+  // ── 2. CORS ─────────────────────────────────────────────────────────────────────
+  // Supports comma-separated FRONTEND_URL for multiple allowed origins,
+  // e.g. "https://micro-move.netlify.app,http://localhost:5174"
+  const allowedOrigins = env.FRONTEND_URL.split(',').map((u) => u.trim());
+  app.use(
+    cors({
+      origin: isDev
+        ? true
+        : (origin, callback) => {
+            if (!origin) {
+              callback(null, true);
+              return;
+            }
+            if (
+              allowedOrigins.includes(origin) ||
+              origin === 'https://qa-micro-move.netlify.app' ||
+              origin === 'https://qa-micromove.netlify.app' ||
+              origin === 'https://micromove-xamarinskills.netlify.app' ||
+              origin === 'https://dev-micromove.vercel.app' ||
+              /^https:\/\/dev-micromove[a-z0-9-]*\.vercel\.app$/.test(origin) ||
+              /^https:\/\/micromove[a-z0-9-]*\.vercel\.app$/.test(origin) ||
+              /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(origin) ||
+              /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin)
+            ) {
+              callback(null, true);
+            } else {
+              callback(new Error(`CORS: origin '${origin}' not allowed`));
+            }
+          },
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+    }),
+  );
+
+  // ── 3. Webhooks (Must come BEFORE global Content-Type / JSON parsing) ─────
+  app.use('/webhooks', express.raw({ type: 'application/json' }), webhooksRouter);
+
+  // ── 4. Content-Type Validation & Body Parsing ─────────────────────────────
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    // Webhooks are already parsed properly cleanly
+    if (req.originalUrl.startsWith('/webhooks')) return next();
+
+    if (['POST', 'PUT', 'PATCH'].includes(req.method)) {
+      const contentType = req.headers['content-type'];
+      if (!contentType || !contentType.includes('application/json')) {
+        error(res, 'Content-Type must be application/json', 415, ErrorCodes.VALIDATION_ERROR);
+        return;
+      }
+    }
+    next();
+  });
+  app.use(express.json({ limit: '10kb' }));
+  app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+
+  // ── 4. HTTP Parameter Pollution Protection ──────────────────────────────
+  app.use(hpp());
+
+  // ── 5. NoSQL Injection Sanitization ────────────────────────────────────
+  // Strips $ and . from user-supplied keys. Harmless for PostgreSQL but
+  // a good defence-in-depth habit.
+  app.use(mongoSanitize());
+
+  // ── 6. Request Logging ──────────────────────────────────────────────────
+  if (isDev) {
+    app.use(morgan('dev'));
+  } else {
+    // In production: structured logging via Winston stream
+    app.use(
+      morgan('combined', {
+        stream: {
+          write: (message: string) => logger.http(message.trim()),
+        },
+        // Skip logging for health checks to reduce noise
+        skip: (req) => req.url === '/health',
+      }),
+    );
+  }
+
+  // ── 7. General Rate Limiter ─────────────────────────────────────────────
+  // Applied to all routes. Auth routes have their own stricter limiters.
+  app.use(generalLimiter);
+
+  // ── 8. Health Check ─────────────────────────────────────────────────────
+  /**
+   * @openapi
+   * /health:
+   *   get:
+   *     summary: API health check
+   *     tags: [Health]
+   *     responses:
+   *       200:
+   *         description: API is running
+   */
+  app.get('/health', (_req: Request, res: Response) => {
+    if (envValidationError) {
+      error(res, `Environment Validation Failed:\n${envValidationError}`, 500, ErrorCodes.INTERNAL_ERROR);
+      return;
+    }
+    success(res, { status: 'ok', version: '1.0.0', timestamp: new Date().toISOString() }, 'Healthy');
+  });
+
+  // ── 9. API Routes ───────────────────────────────────────────────────────
+  app.use('/api/auth', authRouter);
+  app.use('/api/exercises', exercisesRouter);
+  app.use('/api/conditions', conditionsRouter);
+  app.use('/api/progress', progressRouter);
+  app.use('/api/badges', badgesRouter);
+  app.use('/api/challenges', challengesRouter);
+  app.use('/api/dashboard', dashboardRouter);
+  app.use('/api/teams', teamsRouter);
+  app.use('/api/settings', settingsRouter);
+  app.use('/api/billing', billingRouter);
+
+  // ── 10. Swagger Docs ────────────────────────────────────────────────────
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+    customSiteTitle: 'MicroMove API Docs',
+    swaggerOptions: { persistAuthorization: true, docExpansion: 'list' }
+  }));
+  app.get('/api-docs.json', (_req: Request, res: Response) => res.json(swaggerSpec));
+
+  // ── 11. 404 Handler ─────────────────────────────────────────────────────
+  app.use((req: Request, res: Response) => {
+    error(
+      res,
+      `Route ${req.method} ${req.originalUrl} not found`,
+      404,
+      ErrorCodes.NOT_FOUND,
+    );
+  });
+
+  // ── 12. Global Error Handler ────────────────────────────────────────────
+  // Must be registered LAST — Express identifies error handlers by arity (4 args)
+  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    errorHandler(err, req, res, next);
+  });
+
+  return app;
+}
