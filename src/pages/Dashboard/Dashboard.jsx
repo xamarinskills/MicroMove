@@ -1,9 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import './Dashboard.css';
-import Cursor from '../../components/Cursor';
-import AppSidebar from '../../components/shared/AppSidebar';
-import Topbar from './components/Topbar';
 import LiveBreakBanner from './components/LiveBreakBanner';
 import KPICards from './components/KPICards';
 import WeeklyChart from './components/WeeklyChart';
@@ -53,46 +50,37 @@ function OnboardingChecklist() {
 
 export default function Dashboard() {
   return (
-    <div className="dashboard-layout">
-      <Cursor />
-      <AppSidebar />
+    <>
+      {/* Live Break Countdown Banner */}
+      <LiveBreakBanner />
 
-      <main className="dash-main">
-        <Topbar />
+      {/* Onboarding Checklist */}
+      <OnboardingChecklist />
 
-        <div className="dash-content">
-          {/* Live Break Countdown Banner */}
-          <LiveBreakBanner />
+      {/* KPI Stats Row */}
+      <KPICards />
 
-          {/* Onboarding Checklist */}
-          <OnboardingChecklist />
-
-          {/* KPI Stats Row */}
-          <KPICards />
-
-          {/* Main 2-Column Grid */}
-          <div className="main-grid">
-            {/* Left Column: Charts */}
-            <div className="main-grid-left">
-              <WeeklyChart />
-              <PainChart />
-            </div>
-
-            {/* Right Column: Score + Calendar + Schedule */}
-            <div className="main-grid-right">
-              <HealthScoreRing />
-              <StreakCalendar />
-              <TodaySchedule />
-            </div>
-          </div>
-
-          {/* Bottom Row: Activity + Pain Tracker */}
-          <div className="activity-row">
-            <ActivityLog />
-            <PainTracker />
-          </div>
+      {/* Main 2-Column Grid */}
+      <div className="main-grid">
+        {/* Left Column: Charts */}
+        <div className="main-grid-left">
+          <WeeklyChart />
+          <PainChart />
         </div>
-      </main>
-    </div>
+
+        {/* Right Column: Score + Calendar + Schedule */}
+        <div className="main-grid-right">
+          <HealthScoreRing />
+          <StreakCalendar />
+          <TodaySchedule />
+        </div>
+      </div>
+
+      {/* Bottom Row: Activity + Pain Tracker */}
+      <div className="activity-row">
+        <ActivityLog />
+        <PainTracker />
+      </div>
+    </>
   );
 }
