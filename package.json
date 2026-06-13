@@ -1,0 +1,70 @@
+{
+  "name": "micromove-react",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+
+    "test:unit": "vitest run src/test/dashboard/Dashboard.component.test.tsx",
+    "test:api": "vitest run src/test/dashboard/dashboard.api.test.ts",
+    "test:dashboard": "vitest run src/test/dashboard/",
+
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test e2e/dashboard/dashboard.page.spec.ts",
+    "test:e2e:headed": "playwright test e2e/dashboard/dashboard.page.spec.ts --headed",
+    "test:e2e:debug": "playwright test e2e/dashboard/dashboard.page.spec.ts --debug",
+    "test:e2e:update-snapshots": "playwright test e2e/dashboard/dashboard.page.spec.ts --update-snapshots",
+
+    "test:all": "vitest run && playwright test",
+    "test:report": "playwright show-report e2e/playwright-report"
+  },
+  "dependencies": {
+    "@mediapipe/camera_utils": "^0.3.1675466862",
+    "@mediapipe/drawing_utils": "^0.3.1675466124",
+    "@mediapipe/pose": "^0.5.1675469404",
+    "@supabase/supabase-js": "^2.101.1",
+    "@tanstack/react-query": "^5.100.5",
+    "framer-motion": "^12.38.0",
+    "lucide-react": "^1.7.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-router-dom": "^7.13.2",
+    "react-webcam": "^7.2.0",
+    "swagger-ui-react": "^5.32.1",
+    "tslib": "^2.8.1",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.60.0",
+    "@tailwindcss/postcss": "^4.2.2",
+    "@tailwindcss/vite": "^4.2.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "@vitest/coverage-v8": "^4.1.5",
+    "autoprefixer": "^10.4.27",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.4.0",
+    "jsdom": "^29.0.2",
+    "msw": "^2.13.6",
+    "postcss": "^8.5.8",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.1",
+    "vitest": "^4.1.5"
+  }
+}

@@ -1,0 +1,116 @@
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '../lib/api';
+import { useAuthStore } from '../store/auth.store';
+
+export function useSettings() {
+  const queryClient = useQueryClient();
+  const [toast, setToast] = useState<string | null>(null);
+  
+  // local is the working copy
+  const [local, setLocal] = useState<any>(null);
+  const [dirtyMap, setDirtyMap] = useState<Record<string, boolean>>({});
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const { data: serverState, isLoading } = useQuery({
+    queryKey: ['settings'],
+    queryFn: () => api.get('/settings'),
+  });
+
+  // Deep clone to local when server state changes
+  useEffect(() => {
+    if (serverState) {
+      setLocal(JSON.parse(JSON.stringify(serverState)));
+      setDirtyMap({});
+    }
+  }, [serverState]);
+
+  const updateField = (section: string, path: string, value: any) => {
+    setLocal((prev: any) => {
+      if (!prev) return prev;
+      
+      const updated = { ...prev };
+      const parts = path.split('.');
+      let current = updated;
+      
+      for (let i = 0; i < parts.length - 1; i++) {
+        const part = parts[i];
+        if (!current[part]) current[part] = {};
+        current[part] = { ...current[part] };
+        current = current[part];
+      }
+      
+      current[parts[parts.length - 1]] = value;
+      return updated;
+    });
+
+    setDirtyMap((prev) => ({ ...prev, [section]: true }));
+  };
+
+  const saveMutation = useMutation({
+    mutationFn: ({ section, payload }: { section: string; payload: any }) => {
+      // Map section to correct endpoint
+      let endpoint = `/settings/${section}`;
+      if (section === 'exercises') endpoint = '/settings/exercise-preferences';
+      return api.patch(endpoint, payload);
+    },
+    onSuccess: (data, variables) => {
+      const { section } = variables;
+      setDirtyMap((prev) => ({ ...prev, [section]: false }));
+      showToast('Saved!');
+      // Update the main server state
+      queryClient.setQueryData(['settings'], (old: any) => {
+        return { ...old, [section]: data };
+      });
+    },
+    onError: () => {
+      showToast('Error saving settings');
+    }
+  });
+
+  const saveSection = (section: string) => {
+    if (!local) return;
+    
+    // Extract payload based on section
+    // If the data is nested under local[section], we send that
+    const payload = local[section] || {};
+    
+    saveMutation.mutate({ section, payload });
+  };
+
+  const resetSection = (section: string) => {
+    if (!serverState) return;
+    
+    setLocal((prev: any) => ({
+      ...prev,
+      [section]: JSON.parse(JSON.stringify(serverState[section] || {})),
+    }));
+    setDirtyMap((prev) => ({ ...prev, [section]: false }));
+  };
+
+  // Special account deletion mutation
+  const deleteAccountMutation = useMutation({
+    mutationFn: (password: string) => api.delete('/settings/account', { confirmation: 'DELETE MY ACCOUNT', password }),
+    onSuccess: () => {
+      showToast('Account deleted. Redirecting...');
+      // Allow components to handle redirect or signout
+    }
+  });
+
+  return {
+    serverState,
+    local,
+    isLoading,
+    dirtyMap,
+    updateField,
+    saveSection,
+    resetSection,
+    toast,
+    showToast,
+    deleteAccountMutation,
+  };
+}
