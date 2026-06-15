@@ -1,5 +1,5 @@
 // src/pages/Auth/Signup.tsx
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import AuthSplitLayout from '../../components/auth/AuthSplitLayout';
@@ -21,7 +21,7 @@ export default function Signup() {
     accept_terms: false
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [globalError, setGlobalError] = useState('');
+  const [globalError, setGlobalError] = useState<React.ReactNode>('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -59,7 +59,11 @@ export default function Signup() {
       last_name: formData.last_name,
       email: formData.email,
       password: formData.password,
-      accept_terms: formData.accept_terms
+      accept_terms: formData.accept_terms,
+      // Tell the backend which origin to use in the Supabase confirmation email.
+      // The backend strips localhost and falls back to the first non-localhost
+      // FRONTEND_URL entry, so production emails always point to the right domain.
+      redirectUrl: window.location.origin,
     }),
     onSuccess: () => {
       // DO NOT store any tokens, redirect to verify email
@@ -71,7 +75,19 @@ export default function Signup() {
     onError: (err: any) => {
       if (err instanceof ApiError) {
         if (err.status === 409) {
-          setGlobalError('An account with this email already exists');
+          setGlobalError(
+            <span>
+              This email is already registered.{' '}
+              <Link to="/login" style={{ color: 'inherit', fontWeight: 700, textDecoration: 'underline' }}>
+                Sign in
+              </Link>
+              {' '}or{' '}
+              <Link to="/forgot-password" style={{ color: 'inherit', fontWeight: 700, textDecoration: 'underline' }}>
+                reset your password
+              </Link>
+              .
+            </span>
+          );
         } else if (err.status === 422 && err.details) {
           const fieldErrors: Record<string, string> = {};
           err.details.forEach((d: any) => {
@@ -79,7 +95,10 @@ export default function Signup() {
           });
           setErrors(fieldErrors);
         } else if (err.status === 429) {
-          setGlobalError('Too many attempts. Please wait.');
+          // The backend returns a specific message that distinguishes:
+          //  - Supabase email rate limit (2/hour on free plan) → actionable advice
+          //  - Backend IP rate limit (authLimiter) → wait message
+          setGlobalError(err.message || 'Too many attempts. Please wait a while and try again.');
         } else {
           setGlobalError(err.message || 'Signup failed. Please try again.');
         }

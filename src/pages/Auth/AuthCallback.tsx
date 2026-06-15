@@ -28,22 +28,33 @@ export default function AuthCallback() {
 
   useEffect(() => {
     // 1. Check for errors in the hash fragment (e.g. #error=access_denied&error_code=otp_expired)
+    //    SECURITY: if the hash has an error, we MUST hard-stop here.
+    //    Never fall through to getSession() — an active session must NOT
+    //    silently bypass a failed email verification (OTP expired / invalid link).
     const hash = window.location.hash;
     if (hash && hash.startsWith('#')) {
       const hashParams = new URLSearchParams(hash.substring(1));
-      const error = hashParams.get('error');
-      const errorCode = hashParams.get('error_code');
-      const errorDescription = hashParams.get('error_description');
+      const hashError = hashParams.get('error');
+      const hashErrorCode = hashParams.get('error_code');
+      const hashErrorDesc = hashParams.get('error_description');
 
-      if (error || errorCode || errorDescription) {
-        console.error('[AuthCallback] Hash contains error:', errorDescription || error);
+      if (hashError || hashErrorCode || hashErrorDesc) {
+        console.error('[AuthCallback] Hash error — stopping auth flow:', hashErrorDesc || hashError);
+
+        // Clear the hash from the browser URL so the user can't accidentally
+        // refresh and re-trigger with stale/expired fragment.
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+
+        const isExpired = hashErrorCode === 'otp_expired' || (hashErrorDesc ?? '').toLowerCase().includes('expired');
         setErrorMsg(
-          errorDescription
-            ? decodeURIComponent(errorDescription.replace(/\+/g, ' '))
-            : 'The confirmation link is invalid or has expired. Please try signing in again.'
+          isExpired
+            ? 'Your confirmation link has expired. Please request a new one.'
+            : hashErrorDesc
+              ? decodeURIComponent(hashErrorDesc.replace(/\+/g, ' '))
+              : 'The confirmation link is invalid. Please request a new one.'
         );
         setStatus('error');
-        return;
+        return; // ← hard stop: no session fallback
       }
     }
 
