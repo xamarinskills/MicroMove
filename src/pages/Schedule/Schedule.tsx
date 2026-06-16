@@ -154,24 +154,24 @@ export default function Schedule() {
   const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   return (
-    <div className="main" style={{ marginLeft: 0 }}>
+    <div className="sch-main">
       {/* Topbar */}
-      <div className="topbar">
+      <div className="sch-topbar">
         <div className="tb-left">
           <h1>Schedule & Notifications</h1>
           <p>Control exactly when, how, and how often MicroMove reminds you</p>
         </div>
-        <div className="tb-right">
-          <button className="tb-btn danger" onClick={resetToDefaults}>↺ Reset Defaults</button>
-          <button className="tb-btn primary" onClick={save} disabled={!isDirty || isSaving}>
+        <div className="sch-topbar-right">
+          <button className="sch-btn danger" onClick={resetToDefaults}>↺ Reset Defaults</button>
+          <button className="sch-btn primary" onClick={save} disabled={!isDirty || isSaving}>
             {isSaving ? 'Saving...' : '✓ Save Schedule'}
           </button>
         </div>
       </div>
 
-      <div className="content">
+      <div className="sch-content">
         {/* LEFT COLUMN */}
-        <div className="left-col">
+        <div className="sch-left-col">
           {/* 1. WORK HOURS */}
           <div className="scard" style={{ animationDelay: '.05s' }}>
             <div className="scard-head">
@@ -621,8 +621,8 @@ export default function Schedule() {
           Unsaved changes
         </div>
         <div className="save-bar-actions">
-          <button className="tb-btn" onClick={reset}>Discard</button>
-          <button className="tb-btn primary" onClick={save} disabled={isSaving}>✓ Save Changes</button>
+          <button className="sch-btn" onClick={reset}>Discard</button>
+          <button className="sch-btn primary" onClick={save} disabled={isSaving}>✓ Save Changes</button>
         </div>
       </div>
     </div>

@@ -9,7 +9,6 @@
 }
 
 .sch-main {
-  margin-left: var(--sidebar-w);
   flex: 1;
   min-height: 100vh;
   display: flex;

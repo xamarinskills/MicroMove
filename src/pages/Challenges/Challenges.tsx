@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import AppSidebar from '../../components/shared/AppSidebar';
-import Cursor from '../../components/Cursor';
 import { useChallenges, ChallengeTemplate, ChallengeAssignment } from '../../hooks/useChallenges';
 import { useAuth } from '../../hooks/useAuth';
 import UpgradeBanner from '../../components/UpgradeBanner';
@@ -87,12 +85,7 @@ export default function Challenges() {
   };
 
   return (
-    <div className="layout-wrap">
-      <AppSidebar />
-      <Cursor />
-
-      <main className="main-content">
-        <div className="challenges-page">
+    <div className="challenges-page">
           {toast && (
             <div style={{ position: 'fixed', top: '20px', right: '20px', background: 'var(--ac, #c8f135)', color: '#000', padding: '12px 24px', borderRadius: '8px', zIndex: 9999, fontWeight: 600, boxShadow: '0 4px 12px rgba(0,0,0,0.3)' }}>
               {toast}
@@ -273,8 +266,7 @@ export default function Challenges() {
             )}
           </div>
 
-        </div>
-      </main>
+
 
       {/* Progress Slider Modal */}
       {sliderOpen && sliderData && (

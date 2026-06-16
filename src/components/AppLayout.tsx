@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
@@ -12,7 +12,7 @@ const NAV_MAIN = [
   { icon: '📈', label: 'Progress',    href: '/progress' },
 ];
 const NAV_WELLNESS = [
-  { icon: '😣', label: 'Pain Tracker', href: '/pain-tracker' },
+  { icon: '😣', label: 'Pain Tracker', href: '/pain-conditions' },
   { icon: '🏅', label: 'Badges',       href: '/badges' },
   { icon: '👥', label: 'Team',         href: '/team' },
 ];
@@ -79,11 +79,16 @@ function Sidebar({ streakDays, displayName, plan }: {
 }
 
 function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleCount: number }) {
+  const navigate = useNavigate();
   const h = new Date().getHours();
   const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   const dateStr = new Date().toLocaleDateString('en-US', {
     weekday: 'long', month: 'long', day: 'numeric',
   });
+
+  const handleExport = () => window.print();
+  const handleStartBreak = () => navigate('/schedule');
+  const handleNotifications = () => navigate('/notifications');
 
   return (
     <div className="topbar">
@@ -92,9 +97,9 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
         <p>{dateStr} · {scheduleCount} break{scheduleCount !== 1 ? 's' : ''} scheduled today</p>
       </div>
       <div className="topbar-right">
-        <button className="tb-btn">📤 Export Report</button>
-        <button className="tb-btn primary">▶ Start Break Now</button>
-        <div className="tb-notif">
+        <button className="tb-btn" onClick={handleExport}>📤 Export Report</button>
+        <button className="tb-btn primary" onClick={handleStartBreak}>▶ Start Break Now</button>
+        <div className="tb-notif" onClick={handleNotifications} style={{ cursor: 'pointer' }}>
           🔔
           <span className="tb-notif-badge">3</span>
         </div>

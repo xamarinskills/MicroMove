@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppSidebar from '../../components/shared/AppSidebar';
-import Cursor from '../../components/Cursor';
 import { useAuth } from '../../hooks/useAuth';
 import UpgradeBanner from '../../components/UpgradeBanner';
 import './Progress.css';
@@ -117,9 +115,6 @@ export default function ProgressPage() {
 
   return (
     <div className="dashboard-layout">
-      <Cursor />
-      <AppSidebar />
-
       <main className="dash-main progress-page">
 
         {/* ── Topbar ── */}

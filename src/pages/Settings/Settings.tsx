@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import AppSidebar from '../../components/shared/AppSidebar';
-import Cursor from '../../components/Cursor';
 import { useSettings } from '../../hooks/useSettings';
 import { useAuthStore } from '../../store/auth.store';
 import './Settings.css';
@@ -856,10 +854,6 @@ export default function SettingsPage() {
 
   return (
     <div className="settings-page-shell">
-      <Cursor />
-      {/* Fixed main AppSidebar on the far left */}
-      <AppSidebar />
-
       {/* The entire right column — from AppSidebar's right edge to viewport right */}
       <div className="settings-wrapper">
 

@@ -30,6 +30,7 @@ import Schedule from './pages/Schedule/Schedule';
 import PainConditions from './pages/PainConditions/PainConditions';
 import ExerciseLibrary from './pages/ExerciseLibrary/ExerciseLibrary';
 import ProgressPage from './pages/Progress/ProgressPage';
+import Pricing from './pages/Pricing/Pricing';
 
 // ── Placeholder for unimplemented pages ────────────────────────────────────
 const Placeholder = ({ name }: { name: string }) => (
@@ -38,7 +39,6 @@ const Placeholder = ({ name }: { name: string }) => (
   </div>
 );
 
-const Pricing = () => <Placeholder name="Pricing" />;
 
 // ── Error Boundary wrappers ─────────────────────────────────────────────────
 const EBDashboard       = withErrorBoundary(Dashboard);

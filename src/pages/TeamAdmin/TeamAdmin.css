@@ -8,7 +8,6 @@
 }
 
 .team-main {
-  margin-left: 240px; /* Sidebar width */
   flex: 1;
   min-height: 100vh;
   display: flex;

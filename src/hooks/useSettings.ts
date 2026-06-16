@@ -18,7 +18,7 @@ export function useSettings() {
 
   const { data: serverState, isLoading } = useQuery({
     queryKey: ['settings'],
-    queryFn: () => api.get('/settings'),
+    queryFn: () => api.get('/api/settings'),
   });
 
   // Deep clone to local when server state changes
@@ -54,8 +54,8 @@ export function useSettings() {
   const saveMutation = useMutation({
     mutationFn: ({ section, payload }: { section: string; payload: any }) => {
       // Map section to correct endpoint
-      let endpoint = `/settings/${section}`;
-      if (section === 'exercises') endpoint = '/settings/exercise-preferences';
+      let endpoint = `/api/settings/${section}`;
+      if (section === 'exercises') endpoint = '/api/settings/exercise-preferences';
       return api.patch(endpoint, payload);
     },
     onSuccess: (data, variables) => {
@@ -94,7 +94,7 @@ export function useSettings() {
 
   // Special account deletion mutation
   const deleteAccountMutation = useMutation({
-    mutationFn: (password: string) => api.delete('/settings/account', { confirmation: 'DELETE MY ACCOUNT', password }),
+    mutationFn: (password: string) => api.delete('/api/settings/account', { confirmation: 'DELETE MY ACCOUNT', password }),
     onSuccess: () => {
       showToast('Account deleted. Redirecting...');
       // Allow components to handle redirect or signout

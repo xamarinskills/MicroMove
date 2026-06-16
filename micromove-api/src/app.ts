@@ -24,6 +24,8 @@ import challengesRouter from '@/routes/challenges';
 import dashboardRouter from '@/routes/dashboard';
 import teamsRouter from '@/routes/teams';
 import settingsRouter from '@/routes/settings';
+import scheduleRouter from '@/routes/schedule';
+import notificationsRouter from '@/routes/notifications';
 import billingRouter from '@/routes/billing';
 import webhooksRouter from '@/routes/webhooks';
 
@@ -140,7 +142,7 @@ export function createApp(): Application {
    *       200:
    *         description: API is running
    */
-  app.get('/health', (_req: Request, res: Response) => {
+  app.get(['/health', '/api/health'], (_req: Request, res: Response) => {
     if (envValidationError) {
       error(res, `Environment Validation Failed:\n${envValidationError}`, 500, ErrorCodes.INTERNAL_ERROR);
       return;
@@ -157,7 +159,10 @@ export function createApp(): Application {
   app.use('/api/challenges', challengesRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/teams', teamsRouter);
+  app.use('/api/team', teamsRouter);
   app.use('/api/settings', settingsRouter);
+  app.use('/api/schedule', scheduleRouter);
+  app.use('/api/notifications', notificationsRouter);
   app.use('/api/billing', billingRouter);
 
   // ── 10. Swagger Docs ────────────────────────────────────────────────────

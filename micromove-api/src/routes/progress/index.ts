@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { success } from '@/utils/response';
+import { requireAuth } from '@/middleware/auth';
 import overviewRouter from './overview';
 import sessionsRouter from './sessions';
 import getMetricsRouter from './getMetrics';
@@ -37,5 +39,9 @@ progressRouter.use('/goals', getGoalsRouter);
 
 progressRouter.use('/onboarding', updateOnboardingRouter);
 progressRouter.use('/onboarding', getOnboardingRouter);
+
+progressRouter.get('/', requireAuth, (_req, res) => {
+  return success(res, { status: 'ok' }, 'Progress API root');
+});
 
 export default progressRouter;

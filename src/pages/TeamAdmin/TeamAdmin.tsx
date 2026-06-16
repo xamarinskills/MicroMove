@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import AppSidebar from '../../components/shared/AppSidebar';
-import Cursor from '../../components/Cursor';
 import { useTeam } from '../../hooks/useTeam';
 import { useAuth } from '../../hooks/useAuth';
 import UpgradeBanner from '../../components/UpgradeBanner';
@@ -46,8 +44,6 @@ export default function TeamAdmin() {
   if (!hasPro) {
     return (
       <div className="team-page">
-        <Cursor />
-        <AppSidebar />
         <main className="team-main" style={{ position: 'relative', overflow: 'hidden', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ filter: 'blur(8px)', pointerEvents: 'none', opacity: 0.3, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '20px', padding: '40px' }}>
             {/* Mock blurred UI */}
@@ -66,8 +62,6 @@ export default function TeamAdmin() {
   if (isLoading) {
     return (
       <div className="team-page">
-        <Cursor />
-        <AppSidebar />
         <main className="team-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
           <p style={{ color: 'var(--muted2)' }}>Loading team data...</p>
         </main>
@@ -79,8 +73,6 @@ export default function TeamAdmin() {
   if (!teamData) {
     return (
       <div className="team-page">
-        <Cursor />
-        <AppSidebar />
         <main className="team-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
           <p style={{ color: 'var(--muted2)' }}>You are not part of any team.</p>
         </main>
@@ -93,8 +85,6 @@ export default function TeamAdmin() {
 
   return (
     <div className="team-page">
-      <Cursor />
-      <AppSidebar />
       <main className="team-main">
         {toast && (
           <div style={{ position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)', background: 'var(--accent)', color: '#000', padding: '10px 20px', borderRadius: '100px', zIndex: 100, fontWeight: 600 }}>

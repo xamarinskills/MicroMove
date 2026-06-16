@@ -6,8 +6,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
-import Cursor    from '../../components/Cursor'
-import AppSidebar from '../../components/shared/AppSidebar'
 import { useExercises, type Exercise, type DifficultyFilter } from '../../hooks/useExercises'
 import { api, ROUTES } from '../../lib/api'
 import { inv }          from '../../lib/queryClient'
@@ -402,13 +400,9 @@ export default function ExerciseLibrary() {
   const catList    = categories.data            ?? []
 
   return (
-    <div className="exercise-layout">
-      <Cursor />
-      <AppSidebar />
-
-      <main className="ex-main">
-        {/* ── Topbar ──────────────────────────────────────────────────────── */}
-        <header className="ex-topbar">
+    <div className="ex-main-content">
+      {/* ── Topbar ──────────────────────────────────────────────────────── */}
+      <header className="ex-topbar">
           <div>
             <h1>Exercise Library</h1>
             <p>
@@ -455,7 +449,7 @@ export default function ExerciseLibrary() {
           <div className="fb">
             {/* "All" tab always first */}
             <button
-              className={`fc${category === 'all' ? ' on' : ''} fc.a-all`}
+              className={`fc${category === 'all' ? ' on' : ''} fc a-all`}
               onClick={() => setCategory('all')}
             >
               All
@@ -463,7 +457,7 @@ export default function ExerciseLibrary() {
             {catList.map(cat => (
               <button
                 key={cat.slug}
-                className={`fc${category === cat.slug ? ' on' : ''} fc.a-${cat.slug}`}
+                className={`fc${category === cat.slug ? ' on' : ''} fc a-${cat.slug}`}
                 onClick={() => setCategory(cat.slug)}
               >
                 {cat.icon} {cat.name}
@@ -550,7 +544,6 @@ export default function ExerciseLibrary() {
             </div>
           )}
         </section>
-      </main>
 
       {/* ── Exercise Modal ─────────────────────────────────────────────────── */}
       <ExerciseModal
