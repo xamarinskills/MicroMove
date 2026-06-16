@@ -5,6 +5,7 @@
 import { supabase } from './supabase';
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5001';
+console.log('--- API CLIENT BASE URL:', BASE);
 
 // ---------------------------------------------------------------------------
 // Error class
@@ -77,14 +78,14 @@ export const api = {
   /** @template T @param {string} p @returns {Promise<T>} */
   get: (p) => request('GET', p),
 
-  /** @template T @param {string} p @param {unknown} b @returns {Promise<T>} */
+  /** @template T @param {string} p @param {unknown} [b] @returns {Promise<T>} */
   post: (p, b) => request('POST', p, b),
 
-  /** @template T @param {string} p @param {unknown} b @returns {Promise<T>} */
+  /** @template T @param {string} p @param {unknown} [b] @returns {Promise<T>} */
   patch: (p, b) => request('PATCH', p, b),
 
-  /** @template T @param {string} p @returns {Promise<T>} */
-  delete: (p) => request('DELETE', p),
+  /** @template T @param {string} p @param {unknown} [b] @returns {Promise<T>} */
+  delete: (p, b) => request('DELETE', p, b),
 };
 
 // ---------------------------------------------------------------------------

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 interface UpgradeBannerProps {
   featureName: string;
-  requiredPlan: 'plus' | 'pro' | 'team';
+  requiredPlan: 'basic' | 'basic_plus' | 'pro' | 'team' | 'plus';
 }
 
 export default function UpgradeBanner({ featureName, requiredPlan }: UpgradeBannerProps) {

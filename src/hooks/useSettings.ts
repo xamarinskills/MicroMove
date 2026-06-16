@@ -87,7 +87,7 @@ export function useSettings() {
     
     setLocal((prev: any) => ({
       ...prev,
-      [section]: JSON.parse(JSON.stringify(serverState[section] || {})),
+      [section]: JSON.parse(JSON.stringify((serverState as any)[section] || {})),
     }));
     setDirtyMap((prev) => ({ ...prev, [section]: false }));
   };
@@ -101,11 +101,14 @@ export function useSettings() {
     }
   });
 
+  const hasChanges = Object.values(dirtyMap).some(Boolean);
+
   return {
     serverState,
     local,
     isLoading,
     dirtyMap,
+    hasChanges,
     updateField,
     saveSection,
     resetSection,

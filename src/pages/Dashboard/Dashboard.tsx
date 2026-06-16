@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useDashboard } from '../../hooks/useDashboard'
 import NextBreakCard   from '../../components/dashboard/NextBreakCard'
 import KpiCards        from '../../components/dashboard/KpiCards'
@@ -45,6 +47,43 @@ function ErrorCard({ onRetry }: { onRetry: () => void }) {
   )
 }
 
+function OnboardingChecklist() {
+  const [complete] = useState(
+    () => localStorage.getItem('onboarding_complete') === 'true'
+  );
+  const [data] = useState(
+    () => {
+      const saved = localStorage.getItem('onboarding_data');
+      return saved ? JSON.parse(saved) : null;
+    }
+  );
+
+  if (complete) return null;
+
+  const step = data ? 2 : 1;
+
+  return (
+    <div className="onboard-card" style={{ marginBottom: 24 }}>
+      <div className="onboard-card-glow"></div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+        <div className="onboard-icon">🚀</div>
+        <div style={{ flex: 1 }}>
+          <div className="onboard-title">Complete Your Setup</div>
+          <div className="onboard-sub">
+            {data ? `Welcome back, ${data.name}! Finish Step 2 to personalize your pain relief.` : 'Tell us where it hurts to unlock targeted exercise breaks.'}
+          </div>
+        </div>
+        <Link to="/onboarding" className="onboard-btn">
+          {data ? 'Resume Step 2 →' : 'Start Setup →'}
+        </Link>
+      </div>
+      <div className="onboard-prog-bg">
+        <div className="onboard-prog-fill" style={{ width: `${(step / 4) * 100}%` }}></div>
+      </div>
+    </div>
+  );
+}
+
 import UpgradeBanner from '../../components/UpgradeBanner'
 
 // ─── Main page ────────────────────────────────────────────────────────────────
@@ -64,6 +103,9 @@ export default function Dashboard() {
 
       {/* Live Break Countdown */}
       <NextBreakCard session={data?.next_session ?? null} />
+
+      {/* Onboarding Checklist */}
+      <OnboardingChecklist />
 
       {/* KPI Stats Row */}
       <KpiCards stats={data?.stats} isLoading={isLoading} />

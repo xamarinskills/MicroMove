@@ -55,6 +55,8 @@ vi.mock('../../store/auth.store', () => ({
 }))
 
 // ── Import components AFTER mocks ─────────────────────────────────────────────
+import { Routes, Route } from 'react-router-dom'
+import AppLayout from '../../components/AppLayout'
 import Dashboard from '../../pages/Dashboard/Dashboard'
 import KPICards from '../../pages/Dashboard/components/KPICards'
 import LiveBreakBanner from '../../pages/Dashboard/components/LiveBreakBanner'
@@ -530,62 +532,89 @@ describe('PainTracker component', () => {
 // 11. Full Dashboard component integration
 // ─────────────────────────────────────────────────────────────────────────────
 describe('Dashboard full page integration', () => {
-  it('renders the outer dashboard-layout wrapper', () => {
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(document.querySelector('.dashboard-layout')).toBeInTheDocument()
+  const renderDashboard = () => {
+    return renderWithProviders(
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Route>
+      </Routes>,
+      { initialPath: '/dashboard' }
+    )
+  }
+
+  it('renders the outer dashboard-layout wrapper', async () => {
+    renderDashboard()
+    await waitFor(() => {
+      expect(document.querySelector('.dashboard-layout')).toBeInTheDocument()
+    })
   })
 
-  it('renders sidebar', () => {
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(document.querySelector('aside.sidebar')).toBeInTheDocument()
+  it('renders sidebar', async () => {
+    renderDashboard()
+    await waitFor(() => {
+      expect(document.querySelector('aside.sidebar')).toBeInTheDocument()
+    })
   })
 
-  it('renders main content area', () => {
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(document.querySelector('.dash-main')).toBeInTheDocument()
+  it('renders main content area', async () => {
+    renderDashboard()
+    await waitFor(() => {
+      expect(document.querySelector('.dash-main')).toBeInTheDocument()
+    })
   })
 
-  it('renders all 4 KPI cards', () => {
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(document.querySelectorAll('.kpi-card').length).toBe(4)
+  it('renders all 4 KPI cards', async () => {
+    renderDashboard()
+    await waitFor(() => {
+      expect(document.querySelectorAll('.kpi-card').length).toBe(4)
+    })
   })
 
-  it('renders onboarding card when localStorage has no completion flag', () => {
+  it('renders onboarding card when localStorage has no completion flag', async () => {
     localStorage.removeItem('onboarding_complete')
     localStorage.removeItem('onboarding_data')
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(document.querySelector('.onboard-card')).toBeInTheDocument()
+    renderDashboard()
+    await waitFor(() => {
+      expect(document.querySelector('.onboard-card')).toBeInTheDocument()
+    })
   })
 
-  it('hides onboarding card when onboarding_complete=true', () => {
+  it('hides onboarding card when onboarding_complete=true', async () => {
     localStorage.setItem('onboarding_complete', 'true')
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(document.querySelector('.onboard-card')).not.toBeInTheDocument()
+    renderDashboard()
+    await waitFor(() => {
+      expect(document.querySelector('.onboard-card')).not.toBeInTheDocument()
+    })
   })
 
-  it('shows "Start Setup →" link when no onboarding data', () => {
+  it('shows "Start Setup →" link when no onboarding data', async () => {
     localStorage.removeItem('onboarding_complete')
     localStorage.removeItem('onboarding_data')
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(screen.getByRole('link', { name: /Start Setup/i })).toBeInTheDocument()
+    renderDashboard()
+    expect(await screen.findByRole('link', { name: /Start Setup/i })).toBeInTheDocument()
   })
 
-  it('shows "Resume Step 2 →" link when partial onboarding data exists', () => {
+  it('shows "Resume Step 2 →" link when partial onboarding data exists', async () => {
     localStorage.removeItem('onboarding_complete')
     localStorage.setItem('onboarding_data', JSON.stringify({ name: 'Alex' }))
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(screen.getByRole('link', { name: /Resume Step 2/i })).toBeInTheDocument()
+    renderDashboard()
+    expect(await screen.findByRole('link', { name: /Resume Step 2/i })).toBeInTheDocument()
   })
 
-  it('main grid renders left and right columns', () => {
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(document.querySelector('.main-grid-left')).toBeInTheDocument()
-    expect(document.querySelector('.main-grid-right')).toBeInTheDocument()
+  it('main grid renders left and right columns', async () => {
+    renderDashboard()
+    await waitFor(() => {
+      expect(document.querySelector('.main-grid-left')).toBeInTheDocument()
+      expect(document.querySelector('.main-grid-right')).toBeInTheDocument()
+    })
   })
 
-  it('activity row renders at the bottom', () => {
-    renderWithProviders(<Dashboard />, { initialPath: '/dashboard' })
-    expect(document.querySelector('.activity-row')).toBeInTheDocument()
+  it('activity row renders at the bottom', async () => {
+    renderDashboard()
+    await waitFor(() => {
+      expect(document.querySelector('.activity-row')).toBeInTheDocument()
+    })
   })
 })
 

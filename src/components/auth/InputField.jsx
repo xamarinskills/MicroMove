@@ -13,6 +13,7 @@ import React, { useState } from 'react';
  * @param {boolean} [props.required]
  * @param {boolean} [props.autoFocus]
  * @param {string} [props.placeholder]
+ * @param {React.ReactNode} [props.extraLabelText]
  */
 export default function InputField({ 
   label, 

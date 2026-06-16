@@ -87,6 +87,7 @@ function UpgradeBanner({ required }: UpgradeBannerProps) {
   const planLabel: Record<UserPlan, string> = {
     free:  'Free',
     basic: 'Basic',
+    basic_plus: 'Basic+',
     pro:   'Pro',
     team:  'Team',
   }

@@ -23,7 +23,7 @@
 // ---------------------------------------------------------------------------
 
 /**
- * @typedef {'free'|'basic'|'pro'|'team'} UserPlan
+ * @typedef {'free'|'basic'|'basic_plus'|'pro'|'team'} UserPlan
  * @typedef {'user'|'admin'|'team_admin'} UserRole
  */
 

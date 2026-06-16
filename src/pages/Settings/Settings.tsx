@@ -5,7 +5,7 @@ import './Settings.css';
 
 /* ── Shared UI Components ── */
 
-const SettingCard = ({ icon, title, subtitle, iconBg, children, className = '' }) => (
+const SettingCard = ({ icon, title, subtitle, iconBg, children, className = '' }: any) => (
   <div className={`scard ${className}`} style={{ marginBottom: '16px' }}>
     <div className="scard-head">
       <div className="scard-ico" style={{ background: iconBg }}>{icon}</div>
@@ -20,7 +20,7 @@ const SettingCard = ({ icon, title, subtitle, iconBg, children, className = '' }
   </div>
 );
 
-const SettingRow = ({ title, subtitle, children }) => (
+const SettingRow = ({ title, subtitle, children }: any) => (
   <div className="srow">
     <div className="srow-l">
       <div className="srow-title">{title}</div>
@@ -32,14 +32,19 @@ const SettingRow = ({ title, subtitle, children }) => (
   </div>
 );
 
-const ToggleSwitch = ({ checked, onChange, colorClass = '', disabled = false }) => (
+const ToggleSwitch = ({ checked, onChange, colorClass = '', disabled = false }: {
+  checked: boolean;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  colorClass?: string;
+  disabled?: boolean;
+}) => (
   <label className={`tog ${colorClass}`}>
     <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />
     <span className="tog-sl"></span>
   </label>
 );
 
-const SectionHeader = ({ id, label, title, subtitle }) => (
+const SectionHeader = ({ id, label, title, subtitle }: any) => (
   <>
     <div className="sec-eye">
       <div className="sec-pill">{id}</div>
@@ -52,11 +57,32 @@ const SectionHeader = ({ id, label, title, subtitle }) => (
 
 /* ── Section Components ── */
 
-const ProfileSection = ({ local, updateField, showToast }) => {
+const ProfileSection = ({ local, updateField, showToast }: any) => {
+  const { user } = useAuthStore();
   const firstName = local?.profile?.first_name || '';
   const lastName = local?.profile?.last_name || '';
   const displayName = local?.profile?.display_name || '';
   const initials = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').substring(0, 2).toUpperCase() : 'AK';
+
+  const plan = user?.plan || 'free';
+  const planLabel = plan ? plan.charAt(0).toUpperCase() + plan.slice(1) + ' Plan' : 'Free Plan';
+
+  let planBadge = 'FREE';
+  let planName = 'MicroMove Free';
+  let planSub = 'Forever Free';
+  if (plan === 'pro') {
+    planBadge = 'PRO ✦';
+    planName = 'MicroMove Pro';
+    planSub = 'Renews next month · $9.99/month';
+  } else if (plan === 'basic_plus') {
+    planBadge = 'BASIC+ ✦';
+    planName = 'MicroMove Basic Plus';
+    planSub = 'Renews next month · $6.99/month';
+  } else if (plan === 'basic') {
+    planBadge = 'BASIC ✦';
+    planName = 'MicroMove Basic';
+    planSub = 'Renews next month · $4.99/month';
+  }
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>, type: string) => {
     const val = e.target.value;
@@ -76,7 +102,7 @@ const ProfileSection = ({ local, updateField, showToast }) => {
           </div>
           <div className="avatar-info">
             <div className="avatar-name">{displayName}</div>
-            <div className="avatar-sub">Software Engineer · Pro Plan</div>
+            <div className="avatar-sub">{local?.profile?.role || "Software Engineer"} · {planLabel}</div>
             <div className="avatar-btns">
               <button className="btn-sm-settings" onClick={() => showToast('Opening file picker…')}>📷 Upload Photo</button>
               <button className="btn-sm-settings" onClick={() => showToast('Avatar removed')}>Remove</button>
@@ -145,10 +171,10 @@ const ProfileSection = ({ local, updateField, showToast }) => {
       <div className="plan-card">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '5px' }}>
-            <span className="plan-badge">PRO ✦</span>
-            <span className="plan-name">MicroMove Pro</span>
+            <span className="plan-badge">{planBadge}</span>
+            <span className="plan-name">{planName}</span>
           </div>
-          <div className="plan-sub">Renews Mar 31, 2026 · $9.99/month</div>
+          <div className="plan-sub">{planSub}</div>
           <div className="plan-features">
             <div className="plan-feat">Unlimited breaks</div>
             <div className="plan-feat">50+ exercises</div>
@@ -211,7 +237,7 @@ const ProfileSection = ({ local, updateField, showToast }) => {
   );
 };
 
-const NotificationsSection = ({ local, updateField }) => {
+const NotificationsSection = ({ local, updateField }: any) => {
   return (
     <section className="settings-section active">
       <SectionHeader id="Notifications" label="Reminders & alerts" title="Notifications" subtitle="Control exactly when and how MicroMove reminds you to move. Every notification type can be fine-tuned independently." />
@@ -297,7 +323,7 @@ const NotificationsSection = ({ local, updateField }) => {
   );
 };
 
-const ScheduleSection = ({ local, updateField }) => {
+const ScheduleSection = ({ local, updateField }: any) => {
   const activeDays = local?.schedule?.active_days || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
   const toggleDay = (d: string) => {
@@ -362,7 +388,7 @@ const ScheduleSection = ({ local, updateField }) => {
   );
 };
 
-const ExercisesSection = ({ local, updateField }) => {
+const ExercisesSection = ({ local, updateField }: any) => {
   const cats = local?.exercises?.categories || ['Neck & Shoulders', 'Wrists & Hands', 'Full Body Reset'];
   const diff = local?.exercises?.difficulty || ['Beginner', 'Intermediate'];
   const pos = local?.exercises?.position || ['Seated', 'Both'];
@@ -449,7 +475,7 @@ const ExercisesSection = ({ local, updateField }) => {
   );
 };
 
-const AppearanceSection = ({ local, updateField, showToast }) => {
+const AppearanceSection = ({ local, updateField, showToast }: any) => {
   const fontSize = local?.preferences?.font_size || 14;
   const globalTheme = local?.appearance?.theme || 'dark';
   const globalAccent = local?.appearance?.accent || '#C8F135';
@@ -540,7 +566,7 @@ const AppearanceSection = ({ local, updateField, showToast }) => {
   );
 };
 
-const AccessibilitySection = ({ local, updateField }) => (
+const AccessibilitySection = ({ local, updateField }: any) => (
   <section className="settings-section active">
     <SectionHeader id="Accessibility" label="Inclusive design options" title="Accessibility" subtitle="MicroMove is designed to work for everyone. Adjust these settings to suit your needs." />
 
@@ -572,7 +598,7 @@ const AccessibilitySection = ({ local, updateField }) => (
   </section>
 );
 
-const IntegrationsSection = ({ local, updateField, showToast }) => {
+const IntegrationsSection = ({ local, updateField, showToast }: any) => {
   const conns = local?.integrations?.connections || ['calendar'];
 
   const toggleConn = (id: string, name: string) => {
@@ -642,7 +668,7 @@ const IntegrationsSection = ({ local, updateField, showToast }) => {
   );
 };
 
-const SecuritySection = ({ local, updateField, showToast }) => {
+const SecuritySection = ({ local, updateField, showToast }: any) => {
   const [passStr, setPassStr] = useState({ w: '0', c: 'var(--muted)', t: 'Enter a new password to see its strength' });
 
   const checkPass = (val: string) => {
@@ -720,7 +746,7 @@ const SecuritySection = ({ local, updateField, showToast }) => {
   );
 };
 
-const PrivacySection = ({ local, updateField, showToast, openConfirm }) => (
+const PrivacySection = ({ local, updateField, showToast, openConfirm }: any) => (
   <section className="settings-section active">
     <SectionHeader id="Privacy" label="Data & permissions" title="Privacy & Data" subtitle="Control what data MicroMove collects, how it's used, and what you share with your team." />
 
@@ -796,7 +822,7 @@ export default function SettingsPage() {
   };
   
   const handleDiscard = () => { 
-    resetSection();
+    resetSection(activeSection);
     showToast('Changes discarded'); 
   };
 
@@ -809,7 +835,7 @@ export default function SettingsPage() {
     closeConfirm();
     if (action === 'reset') showToast('All progress has been reset');
     if (action === 'delete') {
-      deleteAccountMutation.mutate();
+      deleteAccountMutation.mutate('');
       showToast('Account deletion scheduled — check your email');
     }
   };
@@ -944,7 +970,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Confirm Modal */}
-      <div className={`confirm-ov ${confirm.show ? 'open' : ''}`} onClick={(e) => { if (e.target.className.includes('confirm-ov')) closeConfirm(); }}>
+      <div className={`confirm-ov ${confirm.show ? 'open' : ''}`} onClick={(e: any) => { if (e.target.className?.includes?.('confirm-ov')) closeConfirm(); }}>
         <div className="confirm-box">
           <div className="cb-ico">{confirm.action === 'delete' ? '💀' : '⚠️'}</div>
           <div className="cb-title">{confirm.title || 'Are you sure?'}</div>
