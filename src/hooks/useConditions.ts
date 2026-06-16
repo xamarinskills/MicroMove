@@ -76,7 +76,10 @@ export function useConditions() {
   // 3. Safe exercises
   const safeExercises = useQuery<any[]>({
     queryKey: ['safe-exercises'],
-    queryFn: () => api.get(ROUTES.COND.safeExercises),
+    queryFn: async () => {
+      const res = await api.get<{ exercises: any[] }>(ROUTES.COND.safeExercises);
+      return res.exercises || [];
+    },
     enabled: isAuthenticated,
   });
 

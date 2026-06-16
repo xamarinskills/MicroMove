@@ -57,7 +57,10 @@ export function useBadges() {
   // 1. Public catalogue — never changes
   const catalogue = useQuery<BadgeCatalogueItem[]>({
     queryKey: ['badges', 'catalogue'],
-    queryFn: () => api.get(ROUTES.BADGE.catalogue),
+    queryFn: async () => {
+      const res = await api.get<{ badges: BadgeCatalogueItem[] }>(ROUTES.BADGE.catalogue);
+      return res.badges || [];
+    },
     staleTime: Infinity,
   });
 
@@ -70,7 +73,10 @@ export function useBadges() {
   // 3. Unnotified — triggers celebration modal
   const unnotified = useQuery<BadgeCatalogueItem[]>({
     queryKey: ['badges', 'unnotified'],
-    queryFn: () => api.get(ROUTES.BADGE.unnotified),
+    queryFn: async () => {
+      const res = await api.get<{ badges: BadgeCatalogueItem[] }>(ROUTES.BADGE.unnotified);
+      return res.badges || [];
+    },
   });
 
   // 4. Leaderboard — lazy loaded when tab is switched

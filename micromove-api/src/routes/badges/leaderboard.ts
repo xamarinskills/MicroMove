@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { supabaseAnon } from '@/config/supabase';
+import { supabaseAdmin } from '@/config/supabase';
 import { success, error, ErrorCodes } from '@/utils/response';
 import { optionalAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
@@ -57,7 +57,7 @@ router.get(
       const limit = Math.min(Math.max(limitRaw, 10), 50);
 
       // Pass 1: Fetch top users by total_points from user_streaks (over-fetch for public filter)
-      let streaksQuery = supabaseAnon
+      let streaksQuery = supabaseAdmin
         .from('user_streaks')
         .select('user_id, total_points, current_streak')
         .order('total_points', { ascending: false })
@@ -80,7 +80,7 @@ router.get(
           .maybeSingle();
 
         if (membership?.team_id) {
-          const { data: members } = await supabaseAnon
+          const { data: members } = await supabaseAdmin
             .from('team_members')
             .select('user_id')
             .eq('team_id', membership.team_id);
@@ -111,7 +111,7 @@ router.get(
         // Team scope: show all team members regardless of public flag
         visibleUserIds = allUserIds.slice(0, limit);
       } else {
-        const { data: publicSettings } = await supabaseAnon
+        const { data: publicSettings } = await supabaseAdmin
           .from('user_settings')
           .select('id, profile_public')
           .in('id', allUserIds);
@@ -130,7 +130,7 @@ router.get(
       }
 
       // Pass 3: Fetch display names from profiles
-      const { data: profiles } = await supabaseAnon
+      const { data: profiles } = await supabaseAdmin
         .from('profiles')
         .select('id, display_name, avatar_url')
         .in('id', visibleUserIds);
@@ -141,7 +141,7 @@ router.get(
       });
 
       // Pass 4: Bulk badge counts
-      const { data: badgeCounts } = await supabaseAnon
+      const { data: badgeCounts } = await supabaseAdmin
         .from('user_badges')
         .select('user_id')
         .in('user_id', visibleUserIds);

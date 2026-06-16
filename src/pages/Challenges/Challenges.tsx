@@ -158,40 +158,45 @@ export default function Challenges() {
               <button className="btn-primary" onClick={() => setShowCreate(true)}>+ Create Challenge</button>
             </div>
             
-            {isLoading ? <p>Loading challenges...</p> : (
+            {isLoading ? (
+              <p>Loading challenges...</p>
+            ) : filteredBrowse.length === 0 ? (
+              <div className="empty-state">No challenges available yet. Check back soon!</div>
+            ) : (
               <div className="challenges-grid">
                 {filteredBrowse.map(c => {
                   const isLockedTeam = c.category === 'team' && !hasPro;
                   return (
-                  <div key={c.id} className="challenge-card" onClick={() => !isLockedTeam && setDetailId(c.id)} style={{ position: 'relative', overflow: 'hidden' }}>
-                    <div style={{ filter: isLockedTeam ? 'blur(4px)' : 'none', pointerEvents: isLockedTeam ? 'none' : 'auto', transition: 'filter 0.3s' }}>
-                      <div className="challenge-head">
-                        <div className="ch-title-wrap">
-                          <div className="ch-emoji">{c.emoji || '🌍'}</div>
-                          <div>
-                            <h3 className="ch-name">{c.name}</h3>
-                            <div className="ch-meta">
-                              <span className="challenge-status cs-upcoming">{c.difficulty}</span>
-                              <span>{c.duration_weeks} weeks</span>
+                    <div key={c.id} className="challenge-card" onClick={() => !isLockedTeam && setDetailId(c.id)} style={{ position: 'relative', overflow: 'hidden' }}>
+                      <div style={{ filter: isLockedTeam ? 'blur(4px)' : 'none', pointerEvents: isLockedTeam ? 'none' : 'auto', transition: 'filter 0.3s' }}>
+                        <div className="challenge-head">
+                          <div className="ch-title-wrap">
+                            <div className="ch-emoji">{c.emoji || '🌍'}</div>
+                            <div>
+                              <h3 className="ch-name">{c.name}</h3>
+                              <div className="ch-meta">
+                                <span className="challenge-status cs-upcoming">{c.difficulty}</span>
+                                <span>{c.duration_weeks} weeks</span>
+                              </div>
                             </div>
                           </div>
                         </div>
+                        <p className="challenge-desc">{c.description}</p>
+                        <div className="challenge-footer">
+                          <span style={{color: 'rgba(255,255,255,0.5)', fontSize: '0.9rem'}}>👥 {c.participant_count || 0} joined</span>
+                          <button 
+                            className="btn-primary" 
+                            onClick={(e) => { e.stopPropagation(); join.mutate(c.id); }}
+                            disabled={join.isPending}
+                          >
+                            {join.isPending ? 'Joining...' : 'Join →'}
+                          </button>
+                        </div>
                       </div>
-                      <p className="challenge-desc">{c.description}</p>
-                      <div className="challenge-footer">
-                        <span style={{color: 'rgba(255,255,255,0.5)', fontSize: '0.9rem'}}>👥 {c.participant_count || 0} joined</span>
-                        <button 
-                          className="btn-primary" 
-                          onClick={(e) => { e.stopPropagation(); join.mutate(c.id); }}
-                          disabled={join.isPending}
-                        >
-                          {join.isPending ? 'Joining...' : 'Join →'}
-                        </button>
-                      </div>
+                      {isLockedTeam && <UpgradeBanner featureName="Team Challenges" requiredPlan="pro" />}
                     </div>
-                    {isLockedTeam && <UpgradeBanner featureName="Team Challenges" requiredPlan="pro" />}
-                  </div>
-                )})}
+                  )
+                })}
               </div>
             )}
           </div>

@@ -288,16 +288,16 @@ export default function Badges() {
           {leaderboard.isLoading && (
             <div style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>Loading leaderboard…</div>
           )}
-          {leaderboard.data?.leaderboard.map((entry) => {
+          {(leaderboard.data?.leaderboard ?? []).map((entry) => {
             const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : null;
-            const initials = entry.display_name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
+            const initials = (entry.display_name || '').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
             return (
               <div key={entry.user_id} className={`lb-row ${entry.rank <= 3 ? 'top-3' : ''}`}>
                 <div className="lb-rank" style={{ color: entry.rank <= 3 ? 'var(--accent)' : 'var(--muted)' }}>
                   {medal || `#${entry.rank}`}
                 </div>
                 <div className="lb-avatar">{initials}</div>
-                <div className="lb-name">{entry.display_name}</div>
+                <div className="lb-name">{entry.display_name || 'Anonymous'}</div>
                 <div style={{ fontSize: '.72rem', color: 'var(--muted)' }}>{entry.badge_count} badges</div>
                 <div className="lb-pts">{entry.total_points} XP</div>
               </div>
