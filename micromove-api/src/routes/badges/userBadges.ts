@@ -43,7 +43,7 @@ router.get(
         { global: { headers: { Authorization: `Bearer ${req.token}` } } }
       );
 
-      const [badgesResult, streakResult] = await Promise.all([
+      const [badgesResult, streakResult, allBadgesResult] = await Promise.all([
         userClient
           .from('user_badges')
           .select(`
@@ -58,7 +58,20 @@ router.get(
               category,
               condition_type,
               condition_value,
-              points
+              points,
+              emoji,
+              difficulty,
+              tooltip,
+              visual_theme,
+              accent_color,
+              progress_color,
+              card_border_color,
+              status_type,
+              display_order,
+              is_featured,
+              gradient_start,
+              gradient_end,
+              category_label
             )
           `)
           .eq('user_id', userId)
@@ -66,14 +79,29 @@ router.get(
 
         userClient
           .from('user_streaks')
-          .select('total_points')
+          .select('total_points, total_sessions, longest_streak, current_streak')
           .eq('user_id', userId)
-          .single()
+          .maybeSingle(),
+
+        userClient
+          .from('badges')
+          .select(`
+            id, name, slug, description, icon_url, category, condition_type, condition_value, points,
+            emoji, difficulty, tooltip, visual_theme, accent_color, progress_color, card_border_color,
+            status_type, display_order, is_featured, gradient_start, gradient_end, category_label
+          `)
+          .eq('is_secret', false)
+          .order('display_order', { ascending: true })
       ]);
 
       if (badgesResult.error) {
         logger.error('Failed to fetch user badges', { error: badgesResult.error, userId });
         return error(res, 'Failed to load user badges', 500, ErrorCodes.INTERNAL_ERROR);
+      }
+
+      if (allBadgesResult.error) {
+        logger.error('Failed to fetch public badges catalog', { error: allBadgesResult.error, userId });
+        return error(res, 'Failed to load badges catalog', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
       const earned = (badgesResult.data || []).map((ub: any) => ({
@@ -84,8 +112,37 @@ router.get(
 
       const unnotified_count = earned.filter((b: any) => !b.notified).length;
 
+      const total_sessions = streakResult.data?.total_sessions ?? 0;
+      const longest_streak = streakResult.data?.longest_streak ?? 0;
+      const earnedIds = new Set(earned.map((b: any) => b.id));
+      const in_progress: any[] = [];
+
+      if (allBadgesResult.data) {
+        for (const badge of allBadgesResult.data) {
+          if (earnedIds.has(badge.id)) {
+            continue;
+          }
+
+          let progress_pct = 0;
+          if (badge.condition_type === 'session_count' && badge.condition_value) {
+            progress_pct = Math.min(100, Math.round((total_sessions / badge.condition_value) * 100));
+          } else if (badge.condition_type === 'streak_days' && badge.condition_value) {
+            progress_pct = Math.min(100, Math.round((longest_streak / badge.condition_value) * 100));
+          }
+
+          if (progress_pct > 0) {
+            in_progress.push({
+              id: badge.id,
+              badge_id: badge.id,
+              progress_pct
+            });
+          }
+        }
+      }
+
       return success(res, {
         earned,
+        in_progress,
         total_earned: earned.length,
         total_points: streakResult.data?.total_points ?? 0,
         unnotified_count

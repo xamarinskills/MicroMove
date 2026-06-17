@@ -44,7 +44,7 @@ router.get(
         .from('user_settings')
         .select(`
           *,
-          profiles:id (
+          profiles (
              display_name,
              username,
              avatar_url,
