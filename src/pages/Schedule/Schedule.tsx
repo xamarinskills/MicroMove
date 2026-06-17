@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { useScheduleSettings } from '../../hooks/useScheduleSettings';
+import './Schedule.css';
 
 export default function Schedule() {
   const { 

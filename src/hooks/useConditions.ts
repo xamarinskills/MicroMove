@@ -62,14 +62,27 @@ export function useConditions() {
   // 1. All conditions (Public)
   const allConditions = useQuery<Condition[]>({
     queryKey: ['conditions', 'all'],
-    queryFn: () => api.get(ROUTES.COND.list),
+    queryFn: async () => {
+      const res = await api.get<{ conditions: Condition[] }>(ROUTES.COND.list);
+      return res.conditions || [];
+    },
     staleTime: Infinity,
   });
 
   // 2. User tracked conditions
   const userConditions = useQuery<UserCondition[]>({
     queryKey: ['user-conditions'],
-    queryFn: () => api.get(ROUTES.COND.user),
+    queryFn: async () => {
+      const res = await api.get<{ tracked_conditions: any[] }>(ROUTES.COND.user);
+      return (res.tracked_conditions || []).map((uc: any) => ({
+        id: uc.id,
+        user_id: uc.user_id,
+        condition_id: uc.condition?.id ?? uc.condition_id,
+        severity: uc.severity,
+        notes: uc.notes,
+        created_at: uc.tracked_at,
+      }));
+    },
     enabled: isAuthenticated,
   });
 

@@ -104,13 +104,13 @@ export function useBadges() {
   });
 
   const isEarned = (badgeId: string): boolean =>
-    userBadges.data?.earned.some((b) => b.badge_id === badgeId || b.id === badgeId) ?? false;
+    userBadges.data?.earned?.some((b) => b.badge_id === badgeId || b.id === badgeId) ?? false;
 
   const getProgress = (badgeId: string): number =>
-    userBadges.data?.in_progress.find((b) => b.badge_id === badgeId || b.id === badgeId)?.progress_pct ?? 0;
+    userBadges.data?.in_progress?.find((b) => b.badge_id === badgeId || b.id === badgeId)?.progress_pct ?? 0;
 
   const getEarnedDate = (badgeId: string): string | null =>
-    userBadges.data?.earned.find((b) => b.badge_id === badgeId || b.id === badgeId)?.earned_at ?? null;
+    userBadges.data?.earned?.find((b) => b.badge_id === badgeId || b.id === badgeId)?.earned_at ?? null;
 
   const totalPoints = userBadges.data?.total_points ?? 0;
   const totalEarned = userBadges.data?.total_earned ?? 0;

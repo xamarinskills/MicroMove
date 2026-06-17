@@ -50,8 +50,7 @@ router.get(
              avatar_url,
              bio,
              timezone,
-             locale,
-             profile_public
+             locale
           )
         `)
         .eq('id', userId)
@@ -64,9 +63,19 @@ router.get(
 
       // If no settings exist yet logically gracefully map cleanly defaulting appropriately smoothly natively 
       const payload = data || { id: userId, preferences: {} };
-      if (payload.profiles && Array.isArray(payload.profiles)) {
-         payload.profiles = payload.profiles[0];
+      const profileData = payload.profiles ? (Array.isArray(payload.profiles) ? payload.profiles[0] : payload.profiles) : null;
+
+      if (!profileData) {
+        const { data: prof } = await userClient
+          .from('profiles')
+          .select('display_name, username, avatar_url, bio, timezone, locale')
+          .eq('id', userId)
+          .single();
+        payload.profile = prof || {};
+      } else {
+        payload.profile = profileData;
       }
+      payload.profiles = payload.profile;
 
       return success(res, payload, 'Successfully successfully natively cleanly beautifully reliably');
 

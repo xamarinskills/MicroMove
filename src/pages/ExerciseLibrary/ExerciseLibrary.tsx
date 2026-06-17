@@ -79,35 +79,35 @@ function QuickStats({ total, categories, favCount, stats }: {
   stats?: { breaks_today: number; streak_days: number; time_moved_minutes: number }
 }) {
   return (
-    <div className="qs">
-      <div className="qi">
-        <div className="qi-ic">🏋️</div>
-        <div className="qi-v">{total}</div>
-        <div className="qi-l">Total Exercises</div>
+    <div className="quick-stats">
+      <div className="qs-item">
+        <div className="qs-icon">🏋️</div>
+        <div className="qs-val">{total}</div>
+        <div className="qs-label">Total Exercises</div>
       </div>
-      <div className="qdiv" />
-      <div className="qi">
-        <div className="qi-ic">📂</div>
-        <div className="qi-v">{categories}</div>
-        <div className="qi-l">Categories</div>
+      <div className="qs-divider" />
+      <div className="qs-item">
+        <div className="qs-icon">📂</div>
+        <div className="qs-val">{categories}</div>
+        <div className="qs-label">Categories</div>
       </div>
-      <div className="qdiv" />
-      <div className="qi">
-        <div className="qi-ic">⭐</div>
-        <div className="qi-v">{favCount}</div>
-        <div className="qi-l">Favourites</div>
+      <div className="qs-divider" />
+      <div className="qs-item">
+        <div className="qs-icon">⭐</div>
+        <div className="qs-val">{favCount}</div>
+        <div className="qs-label">Favourites</div>
       </div>
-      <div className="qdiv" />
-      <div className="qi">
-        <div className="qi-ic">🔥</div>
-        <div className="qi-v">{stats?.streak_days ?? '—'}</div>
-        <div className="qi-l">Day Streak</div>
+      <div className="qs-divider" />
+      <div className="qs-item">
+        <div className="qs-icon">🔥</div>
+        <div className="qs-val">{stats?.streak_days ?? '—'}</div>
+        <div className="qs-label">Day Streak</div>
       </div>
-      <div className="qdiv" />
-      <div className="qi">
-        <div className="qi-ic">⏱</div>
-        <div className="qi-v">{stats?.time_moved_minutes ?? '—'}m</div>
-        <div className="qi-l">Today Moved</div>
+      <div className="qs-divider" />
+      <div className="qs-item">
+        <div className="qs-icon">⏱</div>
+        <div className="qs-val">{stats?.time_moved_minutes ?? '—'}m</div>
+        <div className="qs-label">Today Moved</div>
       </div>
     </div>
   )
@@ -117,9 +117,9 @@ function QuickStats({ total, categories, favCount, stats }: {
 function DiffPips({ difficulty }: { difficulty: Exercise['difficulty'] }) {
   const count = DIFF_PIPS[difficulty] ?? 1
   return (
-    <div className="dif">
+    <div className="diff-pips">
       {[0,1,2].map(i => (
-        <div key={i} className={`dp${i < count ? ' on' : ''}`} />
+        <div key={i} className={`diff-pip${i < count ? ' on' : ''}`} />
       ))}
     </div>
   )
@@ -143,7 +143,7 @@ function ExerciseCard({
 
   return (
     <div
-      className={`ec${exercise.is_featured ? ' feat' : ''}`}
+      className={`ex-card${exercise.is_featured ? ' featured' : ''}`}
       style={{ cursor: isPremiumLocked ? 'not-allowed' : 'pointer' }}
       onClick={() => isPremiumLocked ? onLocked() : onStart(exercise)}
     >
@@ -156,35 +156,35 @@ function ExerciseCard({
         </div>
       )}
 
-      <div className="ev" style={{ background: bgColor }}>
-        <div className="ev-bg" />
-        <div className="ev-e">{exercise.category.icon}</div>
+      <div className="ex-card-visual" style={{ background: bgColor }}>
+        <div className="ex-card-visual-bg" />
+        <div className="ex-card-emoji">{exercise.category.icon}</div>
       </div>
 
-      <div className="ecr">
-        <div className="eb">
-          <span className={`bdg ${badgeClass}`}>{exercise.category.name}</span>
+      <div className="ex-card-body">
+        <div className="ex-card-row">
+          <span className={`ex-badge ${badgeClass}`}>{exercise.category.name}</span>
           <DiffPips difficulty={exercise.difficulty} />
         </div>
 
-        <div className="en">{exercise.name}</div>
-        <div className="ed">{exercise.description}</div>
+        <div className="ex-card-name">{exercise.name}</div>
+        <div className="ex-card-desc">{exercise.description}</div>
 
-        <div className="em">
-          <div className="em-i">⏱ {exercise.duration_sec}s</div>
-          <div className="em-i">🔄 {repsLabel(exercise)}</div>
-          <div className="em-i">💊 {exercise.muscle_groups[0]}</div>
+        <div className="ex-card-meta">
+          <div className="ex-meta-item">⏱ {exercise.duration_sec}s</div>
+          <div className="ex-meta-item">🔄 {repsLabel(exercise)}</div>
+          <div className="ex-meta-item">💊 {exercise.muscle_groups[0]}</div>
         </div>
 
-        <div className="eac">
+        <div className="ex-card-actions">
           <button
-            className="es"
+            className="ex-start-btn"
             onClick={e => { e.stopPropagation(); onStart(exercise) }}
           >
             ▶ Start
           </button>
           <button
-            className={`ef2${isFav ? ' fv' : ''}`}
+            className={`ex-fav-btn${isFav ? ' fav' : ''}`}
             onClick={e => { e.stopPropagation(); onFav(exercise.id) }}
             aria-label={isFav ? 'Remove from favourites' : 'Add to favourites'}
             title={isFav ? 'Remove favourite' : 'Add favourite'}
@@ -271,73 +271,70 @@ function ExerciseModal({
   const stroke    = ringColor(pct)
 
   return (
-    <div className={`mo${isOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Exercise modal">
-
-      {/* Header */}
-      <div className="tm">
-        <div className="mc">
-          <div className="mbr">{ex?.category.name ?? '…'}</div>
-          <div className="mbd">{steps.length} steps · {Math.ceil(totalSecs / 60)} min</div>
+    <div className={`ex-modal-overlay${isOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Exercise modal">
+      <div className="ex-modal">
+        {/* Header */}
+        <div className="modal-badge-row">
+          <div className="modal-live-dot" />
+          <span className="modal-badge">{ex?.category.name ?? '…'}</span>
         </div>
-        <button className="mld" onClick={onClose}>✕</button>
-      </div>
+        <button className="modal-close" onClick={onClose}>✕</button>
 
-      <div className="me">
-        <div className="mn2">{ex?.name ?? (detailQuery.isLoading ? 'Loading…' : '—')}</div>
-        <div className="mcat">{ex?.description}</div>
-      </div>
+        <span className="modal-emoji">{ex?.category.icon}</span>
+        <h2 className="modal-name">{ex?.name ?? (detailQuery.isLoading ? 'Loading…' : '—')}</h2>
+        <p className="modal-cat">{ex?.description}</p>
 
-      {/* SVG ring */}
-      <div className="rw">
-        <div className="rs">
-          <svg className="rt" viewBox="0 0 120 120" width="220" height="220">
-            <circle className="rf" cx="60" cy="60" r={RADIUS}
-              fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="8" />
-            <circle className="rc2" cx="60" cy="60" r={RADIUS}
-              fill="none" stroke={stroke} strokeWidth="8"
-              strokeLinecap="round"
+        {/* SVG ring */}
+        <div className="ring-wrap">
+          <svg className="ring-svg" viewBox="0 0 120 120">
+            <circle className="ring-track" cx="60" cy="60" r={RADIUS} />
+            <circle className="ring-fill" cx="60" cy="60" r={RADIUS}
+              stroke={stroke}
               strokeDasharray={CIRC}
               strokeDashoffset={svgOffset}
-              transform="rotate(-90 60 60)"
-              style={{ transition: 'stroke-dashoffset .9s linear, stroke .5s ease' }}
             />
           </svg>
-          <div className="rt2">
-            <div className="rl" style={{ color: stroke }}>{fmt(timeLeft)}</div>
+          <div className="ring-center">
+            <div className="ring-time">{fmt(timeLeft)}</div>
+            <div className="ring-label">{isRunning ? 'Active' : timeLeft === totalSecs ? 'Ready' : 'Paused'}</div>
           </div>
         </div>
-      </div>
 
-      {/* Step pills */}
-      <div className="mst">
-        {steps.map((step, i) => (
-          <div key={i} className={`msp${i === currentStep ? ' cur' : ''}${i < currentStep ? ' dn' : ''}`}>
-            <span className="msp-num">{i + 1}</span>
-            <span className="msp-name">{step}</span>
-            {i < currentStep && <span className="msp-check">✓</span>}
-          </div>
-        ))}
-      </div>
-
-      {/* Controls */}
-      <div className="ctrls">
-        {!isDone && (
-          <>
-            <button className="cb" onClick={() => setIsRunning(r => !r)}>
-              {isRunning ? '⏸ Pause' : timeLeft === totalSecs ? '▶ Start' : '▶ Resume'}
-            </button>
-            <button className="cs" onClick={onNext}>Next ›</button>
-          </>
-        )}
-        {isDone && (
-          <div className="dv sh">
-            <div className="dc">Great work! 🎉</div>
-            <div className="ds">
-              <button className="cp" onClick={() => complete()}>Complete ✓</button>
-              <button className="cs" onClick={onNext}>Next Exercise ›</button>
+        {/* Steps */}
+        <div className="modal-steps">
+          {steps.map((step, i) => (
+            <div key={i} className={`modal-step${i === currentStep ? ' current' : ''}${i < currentStep ? ' done' : ''}`}>
+              <span className="step-num">{i + 1}</span>
+              <span className="step-name">{step}</span>
             </div>
-          </div>
-        )}
+          ))}
+        </div>
+
+        {/* Controls */}
+        <div className="modal-controls">
+          {!isDone && (
+            <>
+              <button
+                className={`ctrl-btn ${isRunning ? 'ctrl-pause' : 'ctrl-start'}`}
+                onClick={() => setIsRunning(r => !r)}
+              >
+                {isRunning ? '⏸ Pause' : timeLeft === totalSecs ? '▶ Start' : '▶ Resume'}
+              </button>
+              <button className="ctrl-btn ctrl-skip" onClick={onNext} aria-label="Skip exercise">›</button>
+            </>
+          )}
+          {isDone && (
+            <div className="done-view">
+              <div className="done-confetti">🎉</div>
+              <div className="done-title">Great work!</div>
+              <div className="done-msg">You've completed this exercise successfully.</div>
+              <div className="done-actions">
+                <button className="done-btn done-btn-primary" onClick={() => complete()}>Complete ✓</button>
+                <button className="done-btn done-btn-secondary" onClick={onNext}>Next Exercise ›</button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -446,10 +443,10 @@ export default function ExerciseLibrary() {
           />
 
           {/* ── Category filter tabs ─────────────────────────────────────── */}
-          <div className="fb">
+          <div className="filter-bar">
             {/* "All" tab always first */}
             <button
-              className={`fc${category === 'all' ? ' on' : ''} fc a-all`}
+              className={`filter-chip${category === 'all' ? ' on' : ''} a-all`}
               onClick={() => setCategory('all')}
             >
               All
@@ -457,7 +454,7 @@ export default function ExerciseLibrary() {
             {catList.map(cat => (
               <button
                 key={cat.slug}
-                className={`fc${category === cat.slug ? ' on' : ''} fc a-${cat.slug}`}
+                className={`filter-chip${category === cat.slug ? ' on' : ''} a-${cat.slug}`}
                 onClick={() => setCategory(cat.slug)}
               >
                 {cat.icon} {cat.name}
@@ -466,19 +463,19 @@ export default function ExerciseLibrary() {
           </div>
 
           {/* ── Difficulty + result count row ─────────────────────────────── */}
-          <div className="db-row">
-            <div style={{ display: 'flex', gap: 6 }}>
+          <div className="filter-bar">
+            <div className="diff-group">
               {DIFF_OPTIONS.map(d => (
                 <button
                   key={d.key}
-                  className={`db${difficulty === d.key ? ' on' : ''}`}
+                  className={`diff-btn${difficulty === d.key ? ' on' : ''}`}
                   onClick={() => setDifficulty(d.key)}
                 >
                   {d.label}
                 </button>
               ))}
             </div>
-            <div className="rc" id="rn">
+            <div className="result-count" id="rn">
               {exercises.isLoading
                 ? 'Loading…'
                 : `${totalCount} result${totalCount !== 1 ? 's' : ''}`
@@ -491,7 +488,7 @@ export default function ExerciseLibrary() {
             {exercises.isLoading && (
               // Skeleton cards
               Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="ec" style={{ opacity: .35, minHeight: 200, background: 'var(--card)' }} />
+                <div key={i} className="ex-card" style={{ opacity: .35, minHeight: 200, background: 'var(--card)' }} />
               ))
             )}
 
@@ -525,7 +522,7 @@ export default function ExerciseLibrary() {
           {(exercises.data?.pages ?? 1) > 1 && (
             <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 32 }}>
               <button
-                className="db"
+                className="diff-btn"
                 disabled={page === 1}
                 onClick={() => setPage(p => Math.max(1, p - 1))}
               >
@@ -535,7 +532,7 @@ export default function ExerciseLibrary() {
                 Page {page} of {exercises.data?.pages}
               </span>
               <button
-                className="db"
+                className="diff-btn"
                 disabled={page === (exercises.data?.pages ?? 1)}
                 onClick={() => setPage(p => p + 1)}
               >

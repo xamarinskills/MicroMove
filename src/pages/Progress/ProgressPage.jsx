@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import UpgradeBanner from '../../components/UpgradeBanner';
 import './Progress.css';
@@ -94,7 +93,6 @@ function useCounter(target, duration = 1800) {
 
 /* ─── Component ─── */
 export default function ProgressPage() {
-  const navigate = useNavigate();
   const { meetsplan, hasFeature } = useAuth();
   const isBasicPlus = meetsplan('basic_plus');
   const hasAi = hasFeature('ai_insights');
@@ -114,40 +112,32 @@ export default function ProgressPage() {
   };
 
   return (
-    <div className="dashboard-layout">
-      <main className="dash-main progress-page">
-
-        {/* ── Topbar ── */}
-        <header className="topbar">
-          <div className="tb-l">
-            <div className="tb-crumb">
-              <span className="tb-app">MicroMove</span>
-              <span className="tb-sep">/</span>
-              <span>📈</span>
-              <span className="tb-pg">Progress</span>
-            </div>
+    <div className="progress-container">
+      {/* ── Subheader ── */}
+      <div className="progress-subheader" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div className="tb-l">
+          <div className="tb-crumb" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 500 }}>
+            <span className="tb-app" style={{ color: 'var(--muted)' }}>MicroMove</span>
+            <span className="tb-sep" style={{ color: 'var(--border)' }}>/</span>
+            <span>📈</span>
+            <span className="tb-pg" style={{ color: 'var(--text)' }}>Progress</span>
           </div>
-          <div className="tb-r">
-            <select
-              className="period-sel"
-              onChange={(e) => showToast('Updating to ' + e.target.options[e.target.selectedIndex].text + '…')}
-              defaultValue="month"
-            >
-              <option value="week">This Week</option>
-              <option value="month">This Month</option>
-              <option value="3m">Last 3 Months</option>
-              <option value="year">This Year</option>
-            </select>
-            <button className="tb-btn" onClick={() => showToast('Generating report…')}>
-              📤 Export Report
-            </button>
-            <button className="tb-cta" onClick={() => navigate('/exercises')}>
-              ▶ Start Break
-            </button>
-          </div>
-        </header>
+        </div>
+        <div className="tb-r" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <select
+            className="period-sel"
+            onChange={(e) => showToast('Updating to ' + e.target.options[e.target.selectedIndex].text + '…')}
+            defaultValue="month"
+          >
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+            <option value="3m">Last 3 Months</option>
+            <option value="year">This Year</option>
+          </select>
+        </div>
+      </div>
 
-        <div className="dash-content">
+      <div className="progress-page-content">
 
           {/* ── Export nudge banner ── */}
           <div className="export-card">
@@ -552,8 +542,7 @@ export default function ProgressPage() {
             </div>
           </div>
 
-        </div>
-      </main>
+      </div>
 
       {/* ── Toast ── */}
       <div className={`pg-toast ${toast.show ? 'show' : ''}`}>
