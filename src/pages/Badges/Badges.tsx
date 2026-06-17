@@ -47,15 +47,6 @@ const progressFillVariants: Variants = {
   })
 };
 
-const CAT_COLORS: Record<string, string> = {
-  consistency: 'var(--accent)',
-  hydration: 'var(--accent6)',
-  eyecare: 'var(--accent2)',
-  exercises: 'var(--accent3)',
-  streaks: 'var(--accent4)',
-  milestones: 'var(--accent5)',
-};
-
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 const CONFETTI_COLORS = ['#C8F135', '#35F1C8', '#F1358C', '#F1A935', '#358CF1'];
@@ -69,11 +60,6 @@ function relativeDate(iso: string): string {
   if (days < 30) return `${Math.floor(days / 7)}w ago`;
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
-
-const CAT_EMOJIS: Record<string, string> = {
-  consistency: '📈', hydration: '💧', eyecare: '👁️',
-  exercises: '🏋️', streaks: '🔥', milestones: '🏆', all: '🔥',
-};
 
 function ConfettiPieces() {
   const pieces = Array.from({ length: 20 }, (_, i) => ({
@@ -113,10 +99,28 @@ export default function Badges() {
   const catalogueData = catalogue.data ?? [];
   const userBadgesData = userBadges.data;
 
-  // Derive categories from catalogue
+  // Derive categories from catalogue dynamically with labels and emojis
   const categories = useMemo(() => {
-    const cats = [...new Set(catalogueData.map((b) => b.category))];
-    return cats;
+    const map = new Map<string, { category: string; label: string; emoji: string }>();
+    for (const b of catalogueData) {
+      if (b.category && !map.has(b.category)) {
+        let catEmoji = '🎯';
+        if (b.category === 'consistency') catEmoji = '📈';
+        else if (b.category === 'hydration') catEmoji = '💧';
+        else if (b.category === 'eyecare' || b.category === 'eye care') catEmoji = '👁️';
+        else if (b.category === 'exercises') catEmoji = '🏋️';
+        else if (b.category === 'streaks') catEmoji = '🔥';
+        else if (b.category === 'milestones' || b.category === 'milestone') catEmoji = '🏆';
+        else if (b.emoji) catEmoji = b.emoji;
+
+        map.set(b.category, {
+          category: b.category,
+          label: b.category_label || b.category.charAt(0).toUpperCase() + b.category.slice(1),
+          emoji: catEmoji
+        });
+      }
+    }
+    return Array.from(map.values());
   }, [catalogueData]);
 
   const totalCatalogue = catalogueData.length;
@@ -162,6 +166,10 @@ export default function Badges() {
   const overallPct = totalCatalogue > 0 ? Math.round((totalEarned / totalCatalogue) * 100) : 0;
   const inProgressCount = userBadgesData?.in_progress?.length ?? 0;
 
+  const firstBadge = catalogueData[0];
+  const ringGradStart = firstBadge?.gradient_start || '#C8F135';
+  const ringGradEnd = firstBadge?.gradient_end || '#35F1C8';
+
   return (
     <div className="content">
       {/* ── SUMMARY HERO ── */}
@@ -180,7 +188,13 @@ export default function Badges() {
                 <span className="opl-val">{totalEarned} / {totalCatalogue} unlocked</span>
               </div>
               <div className="overall-bar">
-                <div className="overall-bar-fill" style={{ width: `${overallPct}%` }}></div>
+                <div 
+                  className="overall-bar-fill" 
+                  style={{ 
+                    width: `${overallPct}%`,
+                    background: `linear-gradient(90deg, ${ringGradStart}, ${ringGradEnd})`
+                  }}
+                />
               </div>
               <div className="overall-bar-subtext">
                 {overallPct}% complete · {totalCatalogue - totalEarned} badges remaining
@@ -216,8 +230,8 @@ export default function Badges() {
               <svg className="sring-svg" viewBox="0 0 160 160" width="160" height="160">
                 <defs>
                   <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#C8F135" />
-                    <stop offset="100%" stopColor="#35F1C8" />
+                    <stop offset="0%" stopColor={ringGradStart} />
+                    <stop offset="100%" stopColor={ringGradEnd} />
                   </linearGradient>
                 </defs>
                 <circle className="sring-bg" cx="80" cy="80" r="70" />
@@ -272,14 +286,14 @@ export default function Badges() {
                 🔥 All <span className="tab-cnt">{totalCatalogue}</span>
               </button>
               {categories.map((cat) => {
-                const count = catalogueData.filter((b) => b.category === cat).length;
+                const count = catalogueData.filter((b) => b.category === cat.category).length;
                 return (
                   <button
-                    key={cat}
-                    className={`cat-tab ct-${cat} ${activeCat === cat ? 'active' : ''}`}
-                    onClick={() => setActiveCat(cat)}
+                    key={cat.category}
+                    className={`cat-tab ct-${cat.category} ${activeCat === cat.category ? 'active' : ''}`}
+                    onClick={() => setActiveCat(cat.category)}
                   >
-                    {CAT_EMOJIS[cat] || '🎯'} {cat.charAt(0).toUpperCase() + cat.slice(1)} <span className="tab-cnt">{count}</span>
+                    {cat.emoji} {cat.label} <span className="tab-cnt">{count}</span>
                   </button>
                 );
               })}
@@ -322,18 +336,19 @@ export default function Badges() {
                     variants={cardVariants}
                     whileHover={shouldReduceMotion ? {} : 'hover'}
                     whileTap={{ scale: 0.99 }}
+                    style={{ borderColor: badge.card_border_color || 'var(--border)' }}
                   >
                     {earned && (
                       <div 
                         className="bc-top-bar" 
                         style={{ 
-                          background: `linear-gradient(90deg, ${CAT_COLORS[badge.category] || 'var(--accent)'}, rgba(255,255,255,0.1))` 
+                          background: `linear-gradient(90deg, ${badge.accent_color || 'var(--accent)'}, rgba(255,255,255,0.1))` 
                         }} 
                       />
                     )}
                     {!isSecret && (
                       <motion.div className="tooltip" variants={tooltipVariants}>
-                        {badge.points > 0 ? `Earns +${badge.points} XP` : 'Achievement'}
+                        {badge.tooltip || (badge.points > 0 ? `Earns +${badge.points} XP` : 'Achievement')}
                       </motion.div>
                     )}
                     <div className="bc-header">
@@ -349,7 +364,19 @@ export default function Badges() {
                     </div>
                     <div className="badge-name">{isSecret ? '???' : badge.name}</div>
                     <div className="badge-desc">{isSecret ? 'Keep earning to reveal this secret badge.' : badge.description}</div>
-                    {badge.points > 0 && !isSecret && <div className="badge-pts">+{badge.points} XP</div>}
+                    {badge.difficulty && !isSecret && (
+                      <span className={`badge-difficulty bd-${badge.difficulty.toLowerCase()}`}>
+                        ⬡ {badge.difficulty}
+                      </span>
+                    )}
+                    {badge.points > 0 && !isSecret && (
+                      <div 
+                        className="badge-pts"
+                        style={{ color: badge.accent_color || 'var(--accent)' }}
+                      >
+                        +{badge.points} XP
+                      </div>
+                    )}
                     {earned && earnedDate && (
                       <div className="badge-date">Earned {new Date(earnedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
                     )}
@@ -363,7 +390,7 @@ export default function Badges() {
                             initial={shouldReduceMotion ? 'visible' : 'hidden'}
                             whileInView="visible"
                             viewport={{ once: true }}
-                            style={{ background: CAT_COLORS[badge.category] || 'var(--accent)' }}
+                            style={{ background: badge.progress_color || 'var(--accent)' }}
                           />
                         </div>
                         <div className="badge-locked-lbl">{progress}% complete</div>

@@ -12,6 +12,18 @@ export interface BadgeCatalogueItem {
   category: string;
   points: number;
   is_secret?: boolean;
+  difficulty?: string;
+  tooltip?: string;
+  visual_theme?: string;
+  accent_color?: string;
+  progress_color?: string;
+  card_border_color?: string;
+  status_type?: string;
+  display_order?: number;
+  is_featured?: boolean;
+  gradient_start?: string;
+  gradient_end?: string;
+  category_label?: string;
 }
 
 export interface UserBadgeEarned {
