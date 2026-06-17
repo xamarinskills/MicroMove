@@ -1,6 +1,60 @@
 import React, { useState, useMemo } from 'react';
 import { useBadges, BadgeCatalogueItem } from '../../hooks/useBadges';
+import { motion, useReducedMotion, Variants } from 'framer-motion';
 import './Badges.css';
+
+// ── Framer Motion Animation Variants ────────────────────────────────────────
+
+const containerVariants: Variants = {
+  hidden: { opacity: 1 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.045
+    }
+  }
+};
+
+const cardVariants: Variants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { 
+    opacity: 1, 
+    y: 0, 
+    transition: { type: 'spring', stiffness: 300, damping: 24 } 
+  },
+  hover: {
+    y: -4,
+    scale: 1.015,
+    transition: { type: 'spring', stiffness: 400, damping: 25 }
+  }
+};
+
+const emojiVariants: Variants = {
+  initial: { scale: 1, rotate: 0 },
+  hover: { scale: 1.12, rotate: -5, transition: { type: 'spring', stiffness: 400, damping: 20 } }
+};
+
+const tooltipVariants: Variants = {
+  hidden: { opacity: 0, y: 4, scale: 0.95, x: '-50%' },
+  hover: { opacity: 1, y: 0, scale: 1, x: '-50%', transition: { duration: 0.2, ease: 'easeOut' } }
+};
+
+const progressFillVariants: Variants = {
+  hidden: { width: 0 },
+  visible: (targetWidth: number) => ({
+    width: `${targetWidth}%`,
+    transition: { duration: 1.4, ease: [0.4, 0, 0.2, 1] }
+  })
+};
+
+const CAT_COLORS: Record<string, string> = {
+  consistency: 'var(--accent)',
+  hydration: 'var(--accent6)',
+  eyecare: 'var(--accent2)',
+  exercises: 'var(--accent3)',
+  streaks: 'var(--accent4)',
+  milestones: 'var(--accent5)',
+};
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -45,6 +99,7 @@ function ConfettiPieces() {
 // ── Main Component ──────────────────────────────────────────────────────────
 
 export default function Badges() {
+  const shouldReduceMotion = useReducedMotion();
   const {
     catalogue, userBadges, leaderboard,
     showCelebration, setShowCelebration, setLeaderboardEnabled,
@@ -240,7 +295,13 @@ export default function Badges() {
           </div>
 
           {/* ── BADGE GRID ── */}
-          <div className="badge-grid">
+          <motion.div 
+            className="badge-grid"
+            key={`${activeCat}-${sortBy}`}
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
             {filteredBadges.length === 0 ? (
               <div className="badge-grid-empty">
                 <div className="empty-ico">🔍</div>
@@ -255,12 +316,37 @@ export default function Badges() {
                 const status = earned ? 'earned' : progress > 0 ? 'in-progress' : 'locked';
 
                 return (
-                  <div
+                  <motion.div
                     key={badge.id}
                     className={`badge-card ${status}`}
-                    style={{ animationDelay: `${i * 0.03}s` }}
+                    variants={cardVariants}
+                    whileHover={shouldReduceMotion ? {} : 'hover'}
+                    whileTap={{ scale: 0.99 }}
                   >
-                    <span className="badge-emo">{isSecret ? '🔒' : (badge.emoji || badge.icon_url || '🏅')}</span>
+                    {earned && (
+                      <div 
+                        className="bc-top-bar" 
+                        style={{ 
+                          background: `linear-gradient(90deg, ${CAT_COLORS[badge.category] || 'var(--accent)'}, rgba(255,255,255,0.1))` 
+                        }} 
+                      />
+                    )}
+                    {!isSecret && (
+                      <motion.div className="tooltip" variants={tooltipVariants}>
+                        {badge.points > 0 ? `Earns +${badge.points} XP` : 'Achievement'}
+                      </motion.div>
+                    )}
+                    <div className="bc-header">
+                      <span className="badge-emo-wrap">
+                        <motion.span 
+                          className="badge-emo"
+                          variants={emojiVariants}
+                        >
+                          {isSecret ? '🔒' : (badge.emoji || badge.icon_url || '🏅')}
+                        </motion.span>
+                        {earned && <div className="unlock-sparkle">✓</div>}
+                      </span>
+                    </div>
                     <div className="badge-name">{isSecret ? '???' : badge.name}</div>
                     <div className="badge-desc">{isSecret ? 'Keep earning to reveal this secret badge.' : badge.description}</div>
                     {badge.points > 0 && !isSecret && <div className="badge-pts">+{badge.points} XP</div>}
@@ -270,16 +356,24 @@ export default function Badges() {
                     {!earned && (
                       <>
                         <div className="badge-prog-bg">
-                          <div className="badge-prog-fill" style={{ width: `${progress}%` }}></div>
+                          <motion.div 
+                            className="badge-prog-fill" 
+                            custom={progress}
+                            variants={progressFillVariants}
+                            initial={shouldReduceMotion ? 'visible' : 'hidden'}
+                            whileInView="visible"
+                            viewport={{ once: true }}
+                            style={{ background: CAT_COLORS[badge.category] || 'var(--accent)' }}
+                          />
                         </div>
                         <div className="badge-locked-lbl">{progress}% complete</div>
                       </>
                     )}
-                  </div>
+                  </motion.div>
                 );
               })
             )}
-          </div>
+          </motion.div>
         </>
       )}
 
