@@ -58,7 +58,7 @@ router.get(
         return error(res, 'Failed to load badges', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
-      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('Cache-Control', 'public, max-age=10');
       return success(res, { badges: data || [] }, 'Badges retrieved successfully');
     } catch (err) {
       return next(err);
