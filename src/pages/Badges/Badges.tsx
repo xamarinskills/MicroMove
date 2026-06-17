@@ -105,7 +105,7 @@ export default function Badges() {
   };
 
   const overallPct = totalCatalogue > 0 ? Math.round((totalEarned / totalCatalogue) * 100) : 0;
-  const inProgressCount = userBadgesData?.in_progress.length ?? 0;
+  const inProgressCount = userBadgesData?.in_progress?.length ?? 0;
 
   return (
     <div className="content">

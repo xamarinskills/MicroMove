@@ -1,0 +1,9 @@
+micromove-api
+micromove-react
+micromoveDB
+Dummy-Desk-fit
+node_modules
+dist
+coverage
+.git
+.vercel
