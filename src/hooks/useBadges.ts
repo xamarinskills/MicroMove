@@ -70,7 +70,7 @@ export function useBadges() {
   const catalogue = useQuery<BadgeCatalogueItem[]>({
     queryKey: ['badges', 'catalogue'],
     queryFn: async () => {
-      const res = await api.get<{ badges: BadgeCatalogueItem[] }>(ROUTES.BADGE.catalogue);
+      const res = await api.get<{ badges: BadgeCatalogueItem[] }>(`${ROUTES.BADGE.catalogue}?v=2`);
       return res.badges || [];
     },
     staleTime: Infinity,
