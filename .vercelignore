@@ -7,3 +7,11 @@ dist
 coverage
 .git
 .vercel
+e2e
+*.zip
+.agent
+.agents
+.claude
+.code-review-graph
+.kiro
+.codex
