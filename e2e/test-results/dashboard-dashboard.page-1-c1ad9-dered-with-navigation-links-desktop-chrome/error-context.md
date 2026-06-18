@@ -17,6 +17,10 @@ Call log:
   - waiting for locator('.dashboard-layout') to be visible
     - waiting for" http://localhost:5173/login" navigation to finish...
     - navigated to "http://localhost:5173/login"
+    - waiting for navigation to finish...
+    4 × navigated to "http://localhost:5173/login"
+      - waiting for" http://localhost:5173/login" navigation to finish...
+    - navigated to "http://localhost:5173/login"
 
 ```
 

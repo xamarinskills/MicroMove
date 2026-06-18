@@ -22,8 +22,8 @@ Error: element(s) not found
 Call log:
   - Expect "toBeVisible" with timeout 8000ms
   - waiting for locator('.onboard-card')
-    - waiting for" http://localhost:5173/login" navigation to finish...
-    - navigated to "http://localhost:5173/login"
+    6 × waiting for" http://localhost:5173/login" navigation to finish...
+      - navigated to "http://localhost:5173/login"
 
 ```
 

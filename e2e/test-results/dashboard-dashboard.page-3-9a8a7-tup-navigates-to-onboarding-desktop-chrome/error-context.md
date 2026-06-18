@@ -19,7 +19,9 @@ Test timeout of 30000ms exceeded.
 Error: locator.click: Test timeout of 30000ms exceeded.
 Call log:
   - waiting for getByRole('link', { name: 'Start Setup →' })
-    - waiting for" http://localhost:5173/login" navigation to finish...
+    - waiting for navigation to finish...
+    19 × navigated to "http://localhost:5173/login"
+       - waiting for" http://localhost:5173/login" navigation to finish...
     - navigated to "http://localhost:5173/login"
 
 ```

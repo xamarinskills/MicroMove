@@ -22,7 +22,9 @@ Error: element(s) not found
 Call log:
   - Expect "toBeVisible" with timeout 8000ms
   - waiting for getByText('Resume Step 2 →')
-    - waiting for" http://localhost:5173/login" navigation to finish...
+    2 × waiting for" http://localhost:5173/login" navigation to finish...
+      - navigated to "http://localhost:5173/login"
+    - waiting for navigation to finish...
     - navigated to "http://localhost:5173/login"
 
 ```

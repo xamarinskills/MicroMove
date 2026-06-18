@@ -15,7 +15,7 @@
 TimeoutError: page.waitForSelector: Timeout 15000ms exceeded.
 Call log:
   - waiting for locator('.dashboard-layout') to be visible
-    2 × waiting for" http://localhost:5173/login" navigation to finish...
+    6 × waiting for" http://localhost:5173/login" navigation to finish...
       - navigated to "http://localhost:5173/login"
 
 ```
