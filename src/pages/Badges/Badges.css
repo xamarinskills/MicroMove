@@ -1,3 +1,8 @@
+:root {
+  --fd: 'Syne', sans-serif;
+  --fb: 'DM Sans', sans-serif;
+}
+
 /* Badges page — preserves all legacy class names from page9_badges.html */
 
 /* ── Summary Hero ── */
@@ -97,6 +102,9 @@
   position: relative !important;
   overflow: visible !important; /* Prevent tooltip clipping by other sheets */
   text-align: left !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
 }
 
 .badge-grid .badge-card:hover {
@@ -247,7 +255,7 @@
 }
 
 .badge-grid .badge-name {
-  font-family: var(--fb) !important;
+  font-family: var(--fd) !important;
   font-weight: 700 !important;
   font-size: 0.95rem !important;
   margin-bottom: 5px !important;
@@ -266,7 +274,7 @@
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  height: 3.5em !important; /* Ensures a consistent height for visual alignment */
+  flex-grow: 1 !important;
   text-align: left !important;
 }
 
