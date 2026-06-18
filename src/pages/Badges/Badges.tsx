@@ -366,7 +366,7 @@ export default function Badges() {
               
               return (
                 <div 
-                  key={earned.id} 
+                  key={earned.id || earned.badge_id || `recent-${i}`} 
                   className="recent-badge" 
                   style={{ animationDelay: `${i * 0.045}s` }}
                   onClick={() => {
