@@ -24,6 +24,8 @@ export interface BadgeCatalogueItem {
   gradient_start?: string;
   gradient_end?: string;
   category_label?: string;
+  condition_type?: string;
+  condition_value?: number;
 }
 
 export interface UserBadgeEarned {

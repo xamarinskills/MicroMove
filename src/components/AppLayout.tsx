@@ -12,7 +12,7 @@ const NAV_MAIN = [
   { icon: '📈', label: 'Progress',    href: '/progress' },
 ];
 const NAV_WELLNESS = [
-  { icon: '😣', label: 'Pain Tracker', href: '/pain-conditions' },
+  { icon: '😣', label: 'Pain Conditions', href: '/pain-conditions' },
   { icon: '🏅', label: 'Badges',       href: '/badges' },
   { icon: '👥', label: 'Team',         href: '/team' },
 ];
@@ -79,6 +79,7 @@ function Sidebar({ streakDays, displayName, plan }: {
 }
 
 function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleCount: number }) {
+  const location = useLocation();
   const navigate = useNavigate();
   const h = new Date().getHours();
   const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
@@ -89,6 +90,25 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
   const handleExport = () => window.print();
   const handleStartBreak = () => navigate('/schedule');
   const handleNotifications = () => navigate('/notifications');
+
+  if (location.pathname === '/pain-conditions') {
+    return (
+      <div className="topbar">
+        <div className="topbar-left">
+          <h1>Pain Conditions</h1>
+          <p>30 desk-related conditions · causes, risk levels & targeted exercise fixes</p>
+        </div>
+        <div className="topbar-right">
+          <button className="tb-btn" onClick={handleExport}>
+            <span style={{ fontSize: '.9rem', marginRight: '6px' }}>📋</span> Export My Pain Report
+          </button>
+          <button className="tb-btn primary" onClick={() => navigate('/schedule')}>
+            <span style={{ marginRight: '6px' }}>✨</span> Build My Relief Plan
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="topbar">
