@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useBadges, BadgeCatalogueItem } from '../../hooks/useBadges';
-import { motion, useReducedMotion, Variants } from 'framer-motion';
+import { motion, useReducedMotion, Variants, AnimatePresence } from 'framer-motion';
 import './Badges.css';
 
 // ── Framer Motion Animation Variants ────────────────────────────────────────
@@ -10,22 +10,22 @@ const containerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.045
+      staggerChildren: 0.03
     }
   }
 };
 
 const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 20 },
   visible: { 
     opacity: 1, 
     y: 0, 
     transition: { type: 'spring', stiffness: 300, damping: 24 } 
   },
   hover: {
-    y: -4,
+    y: -6,
     scale: 1.015,
-    transition: { type: 'spring', stiffness: 400, damping: 25 }
+    transition: { duration: 0.25, ease: 'easeOut' }
   }
 };
 
@@ -43,13 +43,47 @@ const progressFillVariants: Variants = {
   hidden: { width: 0 },
   visible: (targetWidth: number) => ({
     width: `${targetWidth}%`,
-    transition: { duration: 1.4, ease: [0.4, 0, 0.2, 1] }
+    transition: { duration: 1.0, ease: 'easeOut' }
   })
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 const CONFETTI_COLORS = ['#C8F135', '#35F1C8', '#F1358C', '#F1A935', '#358CF1'];
+
+const hexToRgb = (hex: string) => {
+  const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
+  const fullHex = hex.replace(shorthandRegex, (_, r, g, b) => r + r + g + g + b + b);
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(fullHex);
+  return result
+    ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}`
+    : '200, 241, 53';
+};
+
+function formatRequirementText(badge: BadgeCatalogueItem): string {
+  const value = badge.condition_value || 0;
+  if (badge.condition_type === 'session_count') {
+    return `${value} break${value > 1 ? 's' : ''} completed`;
+  }
+  if (badge.condition_type === 'streak_days') {
+    return `${value}-day streak`;
+  }
+  const categoryLower = (badge.category || '').toLowerCase();
+  if (categoryLower === 'hydration') {
+    return `${value} hydration${value > 1 ? 's' : ''} logged`;
+  }
+  if (categoryLower === 'eyecare' || categoryLower === 'eye care') {
+    return `${value} eye break${value > 1 ? 's' : ''}`;
+  }
+  if (categoryLower === 'exercises') {
+    return `${value} exercise${value > 1 ? 's' : ''} completed`;
+  }
+  if (categoryLower === 'setup') {
+    return 'Profile setup';
+  }
+  // Fallback: first sentence of description
+  return badge.description.split('.')[0] || 'Achievement';
+}
 
 function relativeDate(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -95,28 +129,45 @@ export default function Badges() {
   const [activeTab, setActiveTab] = useState<'badges' | 'leaderboard'>('badges');
   const [activeCat, setActiveCat] = useState('all');
   const [sortBy, setSortBy] = useState('default');
+  const [activeTooltipId, setActiveTooltipId] = useState<string | null>(null);
+  const [hoveredBadgeId, setHoveredBadgeId] = useState<string | null>(null);
 
   const catalogueData = catalogue.data ?? [];
   const userBadgesData = userBadges.data;
 
-  // Derive categories from catalogue dynamically with labels and emojis
+  // Dismiss tooltips on outside clicks (mobile tap support)
+  useEffect(() => {
+    const handleOutsideClick = () => {
+      setActiveTooltipId(null);
+    };
+    window.addEventListener('click', handleOutsideClick);
+    return () => window.removeEventListener('click', handleOutsideClick);
+  }, []);
+
+  const handleCardClick = (badgeId: string) => {
+    setActiveTooltipId(activeTooltipId === badgeId ? null : badgeId);
+  };
+
+  // Derive categories from catalogue dynamically with labels, emojis, and accent colors
   const categories = useMemo(() => {
-    const map = new Map<string, { category: string; label: string; emoji: string }>();
+    const map = new Map<string, { label: string; emoji: string; accent_color?: string }>();
     for (const b of catalogueData) {
-      if (b.category && !map.has(b.category)) {
+      const label = b.category_label || b.category.charAt(0).toUpperCase() + b.category.slice(1);
+      if (!map.has(label)) {
         let catEmoji = '🎯';
-        if (b.category === 'consistency') catEmoji = '📈';
-        else if (b.category === 'hydration') catEmoji = '💧';
-        else if (b.category === 'eyecare' || b.category === 'eye care') catEmoji = '👁️';
-        else if (b.category === 'exercises') catEmoji = '🏋️';
-        else if (b.category === 'streaks') catEmoji = '🔥';
-        else if (b.category === 'milestones' || b.category === 'milestone') catEmoji = '🏆';
+        const labelLower = label.toLowerCase();
+        if (labelLower === 'consistency') catEmoji = '📈';
+        else if (labelLower === 'hydration') catEmoji = '💧';
+        else if (labelLower === 'eye care' || labelLower === 'eyecare') catEmoji = '👁️';
+        else if (labelLower === 'exercises') catEmoji = '🏋️';
+        else if (labelLower === 'streaks') catEmoji = '🔥';
+        else if (labelLower === 'milestones' || labelLower === 'milestone') catEmoji = '🏆';
         else if (b.emoji) catEmoji = b.emoji;
 
-        map.set(b.category, {
-          category: b.category,
-          label: b.category_label || b.category.charAt(0).toUpperCase() + b.category.slice(1),
-          emoji: catEmoji
+        map.set(label, {
+          label,
+          emoji: catEmoji,
+          accent_color: b.accent_color
         });
       }
     }
@@ -127,9 +178,13 @@ export default function Badges() {
 
   // Filter + sort
   const filteredBadges = useMemo(() => {
-    let list = activeCat === 'all' ? catalogueData : catalogueData.filter((b) => b.category === activeCat);
+    let list = activeCat === 'all' 
+      ? catalogueData 
+      : catalogueData.filter((b) => {
+          const label = b.category_label || b.category.charAt(0).toUpperCase() + b.category.slice(1);
+          return label === activeCat;
+        });
     if (sortBy === 'unlocked') {
-      const order: Record<string, number> = { unlocked: 0, 'in-progress': 1, locked: 2 };
       list = [...list].sort((a, b) => {
         const aStatus = isEarned(a.id) ? 0 : getProgress(a.id) > 0 ? 1 : 2;
         const bStatus = isEarned(b.id) ? 0 : getProgress(b.id) > 0 ? 1 : 2;
@@ -204,23 +259,25 @@ export default function Badges() {
 
           {/* Centre stats */}
           <div className="sh-stats">
-            <div className="sh-stat">
-              <div className="sh-stat-v" style={{ color: 'var(--accent)' }}>
-                {totalPoints} <span style={{ fontSize: '1rem', opacity: .5 }}>XP</span>
+            <div className="sh-stats-row" style={{ display: 'flex', gap: '16px' }}>
+              <div className="sh-stat">
+                <div className="sh-stat-v" style={{ color: 'var(--accent)' }}>
+                  {totalPoints} <span style={{ fontSize: '1rem', opacity: .5 }}>XP</span>
+                </div>
+                <div className="sh-stat-l">Total points earned</div>
               </div>
-              <div className="sh-stat-l">Total points earned</div>
-            </div>
-            <div className="sh-stat">
-              <div className="sh-stat-v" style={{ color: 'var(--accent4)' }}>
-                {inProgressCount} <span style={{ fontSize: '1rem', opacity: .5 }}>in-prog</span>
+              <div className="sh-stat">
+                <div className="sh-stat-v" style={{ color: 'var(--accent4)' }}>
+                  {inProgressCount} <span style={{ fontSize: '1rem', opacity: .5 }}>in-prog</span>
+                </div>
+                <div className="sh-stat-l">Badges actively in progress</div>
               </div>
-              <div className="sh-stat-l">Badges actively in progress</div>
-            </div>
-            <div className="sh-stat">
-              <div className="sh-stat-v" style={{ color: 'var(--accent2)' }}>
-                {totalEarned} <span style={{ fontSize: '1rem', opacity: .5 }}>earned</span>
+              <div className="sh-stat">
+                <div className="sh-stat-v" style={{ color: 'var(--accent2)' }}>
+                  {totalEarned} <span style={{ fontSize: '1rem', opacity: .5 }}>earned</span>
+                </div>
+                <div className="sh-stat-l">Badges unlocked so far</div>
               </div>
-              <div className="sh-stat-l">Badges unlocked so far</div>
             </div>
           </div>
 
@@ -282,16 +339,37 @@ export default function Badges() {
           {/* ── FILTER BAR ── */}
           <div className="filter-bar">
             <div className="cat-tabs">
-              <button className={`cat-tab ct-all ${activeCat === 'all' ? 'active' : ''}`} onClick={() => setActiveCat('all')}>
+              <button 
+                className={`cat-tab ct-all ${activeCat === 'all' ? 'active' : ''}`} 
+                onClick={() => setActiveCat('all')}
+                style={activeCat === 'all' ? {
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  borderColor: 'rgba(255, 255, 255, 0.25)',
+                  color: '#EFF1F8',
+                  fontWeight: 600,
+                } : undefined}
+              >
                 🔥 All <span className="tab-cnt">{totalCatalogue}</span>
               </button>
               {categories.map((cat) => {
-                const count = catalogueData.filter((b) => b.category === cat.category).length;
+                const count = catalogueData.filter((b) => {
+                  const label = b.category_label || b.category.charAt(0).toUpperCase() + b.category.slice(1);
+                  return label === cat.label;
+                }).length;
+                const accentColor = cat.accent_color || '#C8F135';
+                const rgb = hexToRgb(accentColor);
+                const activeStyle = activeCat === cat.label ? {
+                  background: `rgba(${rgb}, 0.08)`,
+                  borderColor: `rgba(${rgb}, 0.25)`,
+                  color: accentColor,
+                  fontWeight: 600,
+                } : undefined;
                 return (
                   <button
-                    key={cat.category}
-                    className={`cat-tab ct-${cat.category} ${activeCat === cat.category ? 'active' : ''}`}
-                    onClick={() => setActiveCat(cat.category)}
+                    key={cat.label}
+                    className={`cat-tab ct-${cat.label.toLowerCase().replace(/\s+/g, '')} ${activeCat === cat.label ? 'active' : ''}`}
+                    style={activeStyle}
+                    onClick={() => setActiveCat(cat.label)}
                   >
                     {cat.emoji} {cat.label} <span className="tab-cnt">{count}</span>
                   </button>
@@ -329,6 +407,21 @@ export default function Badges() {
                 const isSecret = badge.is_secret && !earned;
                 const status = earned ? 'earned' : progress > 0 ? 'in-progress' : 'locked';
 
+                const requiredVal = badge.condition_value || 0;
+                const currentVal = Math.round((progress / 100) * requiredVal);
+
+                const accentColor = badge.accent_color || '#C8F135';
+                const rgb = hexToRgb(accentColor);
+                
+                const cardStyle = {
+                  '--accent-color': accentColor,
+                  '--accent-rgb': rgb,
+                  '--progress-color': badge.progress_color || accentColor,
+                  '--hover-border-color': badge.card_border_color || 'rgba(255, 255, 255, 0.07)',
+                } as React.CSSProperties;
+
+                const reqText = formatRequirementText(badge);
+
                 return (
                   <motion.div
                     key={badge.id}
@@ -336,20 +429,36 @@ export default function Badges() {
                     variants={cardVariants}
                     whileHover={shouldReduceMotion ? {} : 'hover'}
                     whileTap={{ scale: 0.99 }}
-                    style={{ borderColor: badge.card_border_color || 'var(--border)' }}
+                    style={cardStyle}
+                    onMouseEnter={() => setHoveredBadgeId(badge.id)}
+                    onMouseLeave={() => setHoveredBadgeId(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleCardClick(badge.id);
+                    }}
                   >
-                    {earned && (
-                      <div 
-                        className="bc-top-bar" 
-                        style={{ 
-                          background: `linear-gradient(90deg, ${badge.accent_color || 'var(--accent)'}, rgba(255,255,255,0.1))` 
-                        }} 
-                      />
-                    )}
+                    <div 
+                      className="bc-top-bar" 
+                      style={{ 
+                        background: `linear-gradient(90deg, ${badge.gradient_start || accentColor}, ${badge.gradient_end || '#35F1C8'})` 
+                      }} 
+                    />
                     {!isSecret && (
-                      <motion.div className="tooltip" variants={tooltipVariants}>
-                        {badge.tooltip || (badge.points > 0 ? `Earns +${badge.points} XP` : 'Achievement')}
-                      </motion.div>
+                      <AnimatePresence>
+                        {(hoveredBadgeId === badge.id || activeTooltipId === badge.id) && (
+                          <motion.div 
+                            key={`tooltip-${badge.id}`}
+                            className="tooltip" 
+                            inherit={false}
+                            initial={{ opacity: 0, y: 4, scale: 0.95, x: '-50%' }}
+                            animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
+                            exit={{ opacity: 0, y: 4, scale: 0.95, x: '-50%' }}
+                            transition={{ duration: 0.18, ease: 'easeOut' }}
+                          >
+                            {badge.tooltip || (badge.points > 0 ? `Earns +${badge.points} XP` : 'Achievement')}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     )}
                     <div className="bc-header">
                       <span className="badge-emo-wrap">
@@ -361,27 +470,67 @@ export default function Badges() {
                         </motion.span>
                         {earned && <div className="unlock-sparkle">✓</div>}
                       </span>
+                      <div className="bc-status">
+                        <div className={`status-pill sp-${status === 'earned' ? 'unlocked' : status === 'in-progress' ? 'progress' : 'locked'}`}>
+                          <div 
+                            className="sp-dot" 
+                            style={{ 
+                              background: status === 'earned' 
+                                ? accentColor 
+                                : status === 'in-progress' 
+                                  ? '#F1A935' 
+                                  : '#8B96A8' 
+                            }} 
+                          />
+                          {status === 'earned' ? 'EARNED' : status === 'in-progress' ? 'IN PROGRESS' : 'LOCKED'}
+                        </div>
+                      </div>
                     </div>
+                    
+                    <div 
+                      className="badge-cat-lbl" 
+                      style={{ color: accentColor }}
+                    >
+                      {isSecret ? 'SECRET' : (badge.category_label || badge.category || '').toUpperCase()}
+                    </div>
+
                     <div className="badge-name">{isSecret ? '???' : badge.name}</div>
-                    <div className="badge-desc">{isSecret ? 'Keep earning to reveal this secret badge.' : badge.description}</div>
-                    {badge.difficulty && !isSecret && (
+                    
+                    <div className="badge-desc">
+                      {isSecret ? 'Keep earning to reveal this secret badge.' : badge.description}
+                    </div>
+
+                    {!isSecret && badge.difficulty && (
                       <span className={`badge-difficulty bd-${badge.difficulty.toLowerCase()}`}>
-                        ⬡ {badge.difficulty}
+                        ○ {badge.difficulty}
                       </span>
                     )}
-                    {badge.points > 0 && !isSecret && (
-                      <div 
-                        className="badge-pts"
-                        style={{ color: badge.accent_color || 'var(--accent)' }}
-                      >
-                        +{badge.points} XP
+
+                    {/* Progress Section */}
+                    {earned ? (
+                      <div className="badge-prog-section">
+                        <div className="bp-row">
+                          <span className="bp-lbl">Completed</span>
+                          <span className="bp-val" style={{ color: accentColor }}>100%</span>
+                        </div>
+                        <div className="badge-prog-bg">
+                          <motion.div 
+                            className="badge-prog-fill" 
+                            custom={100}
+                            variants={progressFillVariants}
+                            initial={shouldReduceMotion ? 'visible' : 'hidden'}
+                            whileInView="visible"
+                            viewport={{ once: true }}
+                            style={{ background: badge.progress_color || accentColor }}
+                          />
+                        </div>
                       </div>
-                    )}
-                    {earned && earnedDate && (
-                      <div className="badge-date">Earned {new Date(earnedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
-                    )}
-                    {!earned && (
-                      <>
+                    ) : (
+                      <div className="badge-prog-section">
+                        <div className="bp-row">
+                          <span className="bp-lbl">{currentVal} / {requiredVal}</span>
+                          <span className="bp-val" style={{ color: accentColor }}>{progress}%</span>
+                        </div>
                         <div className="badge-prog-bg">
                           <motion.div 
                             className="badge-prog-fill" 
@@ -390,11 +539,24 @@ export default function Badges() {
                             initial={shouldReduceMotion ? 'visible' : 'hidden'}
                             whileInView="visible"
                             viewport={{ once: true }}
-                            style={{ background: badge.progress_color || 'var(--accent)' }}
+                            style={{ background: badge.progress_color || 'rgba(255, 255, 255, 0.06)' }}
                           />
                         </div>
-                        <div className="badge-locked-lbl">{progress}% complete</div>
-                      </>
+                      </div>
+                    )}
+
+                    {/* Footer */}
+                    {earned ? (
+                      <div className="badge-footer">
+                        <div className="bf-earned" style={{ color: accentColor }}>
+                          ✓ Earned {earnedDate ? new Date(earnedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'recently'}
+                        </div>
+                        <div className="bf-req">{reqText}</div>
+                      </div>
+                    ) : (
+                      <div className="badge-footer">
+                        <div className="bf-req">{reqText}</div>
+                      </div>
                     )}
                   </motion.div>
                 );
