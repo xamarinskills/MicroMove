@@ -154,37 +154,58 @@ CREATE TABLE exercise_categories (
     slug        TEXT NOT NULL UNIQUE,
     icon        TEXT,                         -- emoji or icon key
     description TEXT,
+    theme_color TEXT,                         -- Hex accent colour for UI theming (e.g. '#C8F135')
     sort_order  INTEGER NOT NULL DEFAULT 0,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ── exercises ──────────────────────────────────────────────────────────────
 CREATE TABLE exercises (
-    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    category_id     UUID NOT NULL REFERENCES exercise_categories(id),
-    name            TEXT NOT NULL,
-    slug            TEXT NOT NULL UNIQUE,
-    description     TEXT,
-    instructions    TEXT,                          -- Step-by-step (markdown ok)
-    difficulty      difficulty_level NOT NULL DEFAULT 'all_levels',
-    duration_sec    INTEGER,                       -- Default duration
-    reps_default    INTEGER,
-    sets_default    INTEGER,
-    muscle_groups   TEXT[] NOT NULL DEFAULT '{}',  -- ['neck','traps','upper_back']
-    equipment       TEXT[] NOT NULL DEFAULT '{}',  -- ['none','desk','resistance_band']
-    is_published    BOOLEAN NOT NULL DEFAULT FALSE,
-    is_featured     BOOLEAN NOT NULL DEFAULT FALSE,
-    metadata        JSONB NOT NULL DEFAULT '{}',   -- cals, met, etc.
-    created_by      UUID REFERENCES profiles(id),  -- null = system exercise
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    id                UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    category_id       UUID NOT NULL REFERENCES exercise_categories(id),
+    name              TEXT NOT NULL,
+    slug              TEXT NOT NULL UNIQUE,
+    description       TEXT,
+    instructions      TEXT,                              -- Step-by-step newline-delimited text
+    steps_json        JSONB NOT NULL DEFAULT '[]',       -- Structured steps [{order, text}] derived from instructions
+    difficulty        difficulty_level NOT NULL DEFAULT 'all_levels',
+    duration_sec      INTEGER,                           -- Default timer duration in seconds
+    reps_default      INTEGER,
+    sets_default      INTEGER,
+    muscle_groups     TEXT[] NOT NULL DEFAULT '{}',      -- ['cervical_extensors', 'deep_neck_flexors']
+    pain_areas        TEXT[] NOT NULL DEFAULT '{}',      -- Human-readable pain labels ['Tech Neck', 'Headaches']
+    equipment         TEXT[] NOT NULL DEFAULT '{}',      -- ['none', 'desk', 'resistance_band']
+    is_published      BOOLEAN NOT NULL DEFAULT FALSE,
+    is_featured       BOOLEAN NOT NULL DEFAULT FALSE,
+    min_plan_required TEXT NOT NULL DEFAULT 'free'       -- Plan gate: 'free' | 'basic' | 'pro' | 'team'
+                      CHECK (min_plan_required IN ('free', 'basic', 'pro', 'team')),
+    display_order     INTEGER NOT NULL DEFAULT 0,        -- Card sort order within category
+    play_count        INTEGER NOT NULL DEFAULT 0,        -- Total times exercise was opened
+    metadata          JSONB NOT NULL DEFAULT '{}',       -- cals, met, etc.
+    created_by        UUID REFERENCES profiles(id),      -- null = system exercise
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX idx_exercises_category   ON exercises(category_id);
-CREATE INDEX idx_exercises_difficulty ON exercises(difficulty);
-CREATE INDEX idx_exercises_published  ON exercises(is_published);
-CREATE INDEX idx_exercises_name_trgm  ON exercises USING GIN (name gin_trgm_ops);
+CREATE INDEX idx_exercises_category      ON exercises(category_id);
+CREATE INDEX idx_exercises_difficulty    ON exercises(difficulty);
+CREATE INDEX idx_exercises_published     ON exercises(is_published);
+CREATE INDEX idx_exercises_featured      ON exercises(is_featured);
+CREATE INDEX idx_exercises_display_order ON exercises(display_order);
+CREATE INDEX idx_exercises_plan          ON exercises(min_plan_required);
+CREATE INDEX idx_exercises_name_trgm     ON exercises USING GIN (name gin_trgm_ops);
+CREATE INDEX idx_exercises_pain_areas    ON exercises USING GIN (pain_areas);
 CREATE TRIGGER trg_exercises_updated_at BEFORE UPDATE ON exercises
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- ── increment_play_count RPC ────────────────────────────────────────────────
+-- Atomically increments the play_count on an exercise row.
+-- Called fire-and-forget by GET /api/exercises/:id
+CREATE OR REPLACE FUNCTION increment_play_count(row_id UUID)
+RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER AS $$
+BEGIN
+  UPDATE exercises SET play_count = play_count + 1 WHERE id = row_id;
+END;
+$$;
 
 -- ── exercise_tags ──────────────────────────────────────────────────────────
 CREATE TABLE tags (
@@ -215,6 +236,22 @@ CREATE TABLE exercise_media (
 );
 CREATE INDEX idx_media_exercise ON exercise_media(exercise_id);
 CREATE INDEX idx_media_primary  ON exercise_media(exercise_id, is_primary);
+
+-- ── user_favourite_exercises ───────────────────────────────────────────────
+-- Join table: user ↔ exercise many-to-many favouriting.
+-- Created idempotently via UPSERT in POST /api/exercises/:id/favourite
+CREATE TABLE user_favourite_exercises (
+    user_id      UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    exercise_id  UUID NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, exercise_id)
+);
+CREATE INDEX idx_fav_ex_user     ON user_favourite_exercises(user_id);
+CREATE INDEX idx_fav_ex_exercise ON user_favourite_exercises(exercise_id);
+
+ALTER TABLE user_favourite_exercises ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "fav_own"
+    ON user_favourite_exercises FOR ALL USING (user_id = auth.uid());
 ```
 
 ---
