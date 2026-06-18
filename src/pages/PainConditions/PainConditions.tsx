@@ -146,7 +146,7 @@ export default function PainConditions() {
   const activeRegionColor = activeCondition ? activeCondition.accent_color : 'var(--accent)';
 
   return (
-    <div className="content">
+    <div className="content pain-conditions-page">
       {/* BODY MAP PANEL */}
       <div className="body-map-panel">
         <div className="map-card">

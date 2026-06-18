@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useBadges, BadgeCatalogueItem } from '../../hooks/useBadges';
+import { useProgress } from '../../hooks/useProgress';
 import { motion, useReducedMotion, Variants, AnimatePresence } from 'framer-motion';
 import './Badges.css';
 
@@ -126,6 +127,8 @@ export default function Badges() {
     notifyBadge, isEarned, getProgress, getEarnedDate, totalPoints, totalEarned,
   } = useBadges();
 
+  const { overview } = useProgress();
+
   const [activeTab, setActiveTab] = useState<'badges' | 'leaderboard'>('badges');
   const [activeCat, setActiveCat] = useState('all');
   const [sortBy, setSortBy] = useState('default');
@@ -225,6 +228,37 @@ export default function Badges() {
   const ringGradStart = firstBadge?.gradient_start || '#C8F135';
   const ringGradEnd = firstBadge?.gradient_end || '#35F1C8';
 
+  const currentStreak = overview.data?.current_streak ?? 0;
+  const longestStreak = overview.data?.longest_streak ?? 0;
+  const totalBreaks = overview.data?.total_breaks ?? 0;
+
+  // Categories with progress
+  const categoriesWithProgress = useMemo(() => {
+    const activeCats = new Set<string>();
+    catalogueData.forEach((badge) => {
+      const earned = isEarned(badge.id);
+      const progress = getProgress(badge.id);
+      if (earned || progress > 0) {
+        const label = badge.category_label || badge.category.charAt(0).toUpperCase() + badge.category.slice(1);
+        activeCats.add(label);
+      }
+    });
+    return activeCats.size;
+  }, [catalogueData, isEarned, getProgress]);
+
+  // Find next streak target
+  const streakMilestones = [7, 14, 17, 30];
+  const nextMilestone = streakMilestones.find(m => m > currentStreak) || 30;
+  const daysToNext = Math.max(0, nextMilestone - currentStreak);
+
+  // Next milestone badge name
+  const nextBadgeName = useMemo(() => {
+    if (nextMilestone === 7) return 'Week Warrior';
+    if (nextMilestone === 14) return 'Fortnight Force';
+    if (nextMilestone === 17) return 'Iron Consistency';
+    return 'Unstoppable';
+  }, [nextMilestone]);
+
   return (
     <div className="content">
       {/* ── SUMMARY HERO ── */}
@@ -235,7 +269,7 @@ export default function Badges() {
             <div className="sh-greeting"><div className="gdot"></div>Your Achievement Hub</div>
             <h1 className="sh-title">{totalEarned} Badges<br /><span>Earned.</span></h1>
             <p className="sh-sub">
-              You've unlocked {totalEarned} of {totalCatalogue} badges. Keep hitting your breaks to earn more.
+              You've unlocked {totalEarned} of {totalCatalogue} badges. Keep hitting your breaks to earn more — you're {daysToNext} days from your next unlock.
             </p>
             <div className="overall-prog-wrap">
               <div className="opl-row">
@@ -252,32 +286,30 @@ export default function Badges() {
                 />
               </div>
               <div className="overall-bar-subtext">
-                {overallPct}% complete · {totalCatalogue - totalEarned} badges remaining
+                {overallPct}% complete · {totalCatalogue - totalEarned} badges remaining · Next: {nextBadgeName} ({daysToNext} days away)
               </div>
             </div>
           </div>
 
           {/* Centre stats */}
           <div className="sh-stats">
-            <div className="sh-stats-row" style={{ display: 'flex', gap: '16px' }}>
-              <div className="sh-stat">
-                <div className="sh-stat-v" style={{ color: 'var(--accent)' }}>
-                  {totalPoints} <span style={{ fontSize: '1rem', opacity: .5 }}>XP</span>
-                </div>
-                <div className="sh-stat-l">Total points earned</div>
+            <div className="sh-stat">
+              <div className="sh-stat-v" style={{ color: 'var(--accent)' }}>
+                {categoriesWithProgress}/{categories.length} <span style={{ fontSize: '1rem', opacity: .5 }}>cat</span>
               </div>
-              <div className="sh-stat">
-                <div className="sh-stat-v" style={{ color: 'var(--accent4)' }}>
-                  {inProgressCount} <span style={{ fontSize: '1rem', opacity: .5 }}>in-prog</span>
-                </div>
-                <div className="sh-stat-l">Badges actively in progress</div>
+              <div className="sh-stat-l">Categories with progress</div>
+            </div>
+            <div className="sh-stat">
+              <div className="sh-stat-v" style={{ color: 'var(--accent4)' }}>
+                {inProgressCount} <span style={{ fontSize: '1rem', opacity: .5 }}>in-prog</span>
               </div>
-              <div className="sh-stat">
-                <div className="sh-stat-v" style={{ color: 'var(--accent2)' }}>
-                  {totalEarned} <span style={{ fontSize: '1rem', opacity: .5 }}>earned</span>
-                </div>
-                <div className="sh-stat-l">Badges unlocked so far</div>
+              <div className="sh-stat-l">Badges actively in progress</div>
+            </div>
+            <div className="sh-stat">
+              <div className="sh-stat-v" style={{ color: 'var(--accent2)' }}>
+                {totalBreaks} <span style={{ fontSize: '1rem', opacity: .5 }}>actions</span>
               </div>
+              <div className="sh-stat-l">Total qualifying actions logged</div>
             </div>
           </div>
 
@@ -292,14 +324,26 @@ export default function Badges() {
                   </linearGradient>
                 </defs>
                 <circle className="sring-bg" cx="80" cy="80" r="70" />
-                <circle className="sring-fill" cx="80" cy="80" r="70" />
+                <circle 
+                  className="sring-fill" 
+                  cx="80" 
+                  cy="80" 
+                  r="70" 
+                  style={{
+                    strokeDasharray: '440',
+                    strokeDashoffset: 440 - (440 * Math.min(currentStreak / nextMilestone, 1))
+                  }}
+                />
               </svg>
               <div className="sring-center">
-                <div className="sring-n">{totalEarned}</div>
-                <div className="sring-l">badges</div>
+                <div className="sring-n">{currentStreak}</div>
+                <div className="sring-l">day streak</div>
               </div>
             </div>
-            <div className="sring-sub">Keep earning 🔥</div>
+            <div className="sring-sub">
+              Personal best {longestStreak}d 🔥<br />
+              <strong>{daysToNext} days</strong> to {nextBadgeName}
+            </div>
           </div>
         </div>
       </div>
@@ -314,12 +358,41 @@ export default function Badges() {
           <div className="recent-row">
             {recentEarned.map((earned, i) => {
               const badge = catalogueData.find((b) => b.id === earned.badge_id || b.id === earned.id);
+              if (!badge) return null;
+              
+              const accentColor = badge.accent_color || '#C8F135';
+              const rgb = hexToRgb(accentColor);
+              const categoryLabel = badge.category_label || badge.category.charAt(0).toUpperCase() + badge.category.slice(1);
+              
               return (
-                <div key={earned.id} className="recent-card" style={{ animationDelay: `${i * 0.06}s` }}>
-                  <div className="rc-emo">{badge?.emoji || badge?.icon_url || '🏅'}</div>
-                  <div>
-                    <div className="rc-name">{badge?.name || 'Badge'}</div>
-                    <div className="rc-date">{relativeDate(earned.earned_at)}</div>
+                <div 
+                  key={earned.id} 
+                  className="recent-badge" 
+                  style={{ animationDelay: `${i * 0.045}s` }}
+                  onClick={() => {
+                    if (isEarned(badge.id)) {
+                      setShowCelebration(badge);
+                    }
+                  }}
+                >
+                  <div className="rb-emo-wrap">
+                    <span className="rb-emo">{badge.emoji || '🏅'}</span>
+                    <div className="rb-shine">✓</div>
+                  </div>
+                  <div className="rb-body">
+                    <div 
+                      className="rb-cat-tag" 
+                      style={{ 
+                        background: `rgba(${rgb}, 0.1)`, 
+                        border: `1px solid rgba(${rgb}, 0.2)`, 
+                        color: accentColor 
+                      }}
+                    >
+                      {categoryLabel}
+                    </div>
+                    <div className="rb-name">{badge.name}</div>
+                    <div className="rb-desc">{badge.description.substring(0, 60)}…</div>
+                    <div className="rb-when">🕐 {relativeDate(earned.earned_at)}</div>
                   </div>
                 </div>
               );
@@ -502,7 +575,7 @@ export default function Badges() {
 
                     {!isSecret && badge.difficulty && (
                       <span className={`badge-difficulty bd-${badge.difficulty.toLowerCase()}`}>
-                        ○ {badge.difficulty}
+                        ⬡ {badge.difficulty.charAt(0).toUpperCase() + badge.difficulty.slice(1).toLowerCase()}
                       </span>
                     )}
 
@@ -555,7 +628,7 @@ export default function Badges() {
                       </div>
                     ) : (
                       <div className="badge-footer">
-                        <div className="bf-req">{reqText}</div>
+                        <div className="bf-req">📋 {reqText}</div>
                       </div>
                     )}
                   </motion.div>

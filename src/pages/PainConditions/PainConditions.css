@@ -6,7 +6,7 @@
 }
 
 /* ── Content Grid Layout ── */
-.content {
+.content.pain-conditions-page {
   padding: 28px 32px;
   display: grid;
   grid-template-columns: 320px 1fr;
@@ -1037,7 +1037,7 @@
 
 /* ── RESPONSIVE MEDIA QUERIES ── */
 @media(max-width: 1100px) {
-  .content {
+  .content.pain-conditions-page {
     grid-template-columns: 1fr;
   }
   .body-map-panel {
@@ -1046,7 +1046,7 @@
 }
 
 @media(max-width: 768px) {
-  .content {
+  .content.pain-conditions-page {
     padding: 16px;
   }
   .drawer {
