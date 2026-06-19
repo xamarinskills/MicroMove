@@ -1,20 +1,57 @@
 /* ═══════════════════════════════════════════
    Exercise Library — Page 3 Styles
+   Renders inside AppLayout → dash-main → dash-content
+   Do NOT add margin-left or padding overrides here —
+   dash-content already handles the layout offset.
    ═══════════════════════════════════════════ */
 
-/* Layout — reuses sidebar/topbar classes from Dashboard */
-.exercise-layout {
-  display: flex;
-  min-height: 100vh;
-  --sidebar-w: 240px;
-}
-.ex-main {
-  flex: 1;
-  min-height: 100vh;
+/* ─── Page root ─── */
+.el-page {
   display: flex;
   flex-direction: column;
+  gap: 20px;
 }
-.ex-content { padding: 28px 32px; flex: 1; }
+
+/* ─── Page header row (title + search + random button) ─── */
+.el-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.el-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0;
+}
+.el-subtitle {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+.el-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* ─── Filter bar (category chips + difficulty + count) ─── */
+.el-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
 
 /* ─── Topbar ─── */
 .ex-topbar {
@@ -92,7 +129,7 @@
 .quick-stats {
   display: flex;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 8px;
   padding: 16px 20px;
   background: var(--card);
   border: 1px solid var(--border);
@@ -140,6 +177,15 @@
   margin-bottom: 28px;
   flex-wrap: wrap;
 }
+
+/* Single-row combined filter bar (category + difficulty + result count) */
+.filter-bar-single {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
 .filter-label {
   font-size: 0.72rem;
   color: var(--muted);
@@ -168,11 +214,10 @@
   gap: 6px;
   white-space: nowrap;
 }
-.filter-chip:hover {
-  border-color: rgba(255,255,255,0.15);
-  color: var(--text);
-}
 .filter-chip.on { font-weight: 500; }
+/* "All" active state */
+.filter-chip.a-all-on { background: rgba(240,242,248,0.08); border-color: rgba(240,242,248,0.2); color: var(--text); }
+/* Legacy per-category active states (kept for backward compat) */
 .filter-chip.a-all.on { background: rgba(240,242,248,0.08); border-color: rgba(240,242,248,0.2); color: var(--text); }
 .filter-chip.a-neck.on { background: rgba(200,241,53,0.1); border-color: rgba(200,241,53,0.3); color: var(--accent); }
 .filter-chip.a-back.on { background: rgba(53,241,200,0.1); border-color: rgba(53,241,200,0.3); color: var(--a2); }
@@ -180,6 +225,16 @@
 .filter-chip.a-hip.on { background: rgba(241,169,53,0.1); border-color: rgba(241,169,53,0.3); color: var(--a4); }
 .filter-chip.a-legs.on { background: rgba(140,53,241,0.1); border-color: rgba(140,53,241,0.3); color: var(--a5); }
 .filter-chip.a-full.on { background: rgba(53,140,241,0.1); border-color: rgba(53,140,241,0.3); color: var(--a6); }
+
+/* Hover glow on filter chips */
+.filter-chip:hover {
+  border-color: rgba(255,255,255,0.2);
+  color: var(--text);
+  box-shadow: 0 0 10px rgba(200,241,53,0.08);
+}
+.filter-chip.on:hover {
+  box-shadow: 0 0 14px rgba(200,241,53,0.18);
+}
 
 .cat-dot {
   width: 6px;
@@ -204,6 +259,10 @@
   border-color: rgba(200,241,53,0.3);
   color: var(--accent);
   background: rgba(200,241,53,0.06);
+  box-shadow: 0 0 10px rgba(200,241,53,0.12);
+}
+.diff-btn.on:hover {
+  box-shadow: 0 0 16px rgba(200,241,53,0.2);
 }
 .result-count {
   margin-left: auto;
@@ -218,16 +277,19 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
+  transition: opacity 0.2s ease;
 }
+.ex-grid.filtering { opacity: 0.5; }
 
 /* ─── Exercise Card ─── */
-.ex-card {
+.ex-grid .ex-card {
+  width: auto;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 18px;
   overflow: hidden;
-  cursor: none;
-  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
   animation: exCardIn 0.5s ease both;
   position: relative;
 }
@@ -698,12 +760,27 @@
 }
 
 /* ─── Responsive ─── */
+@media (max-width: 1100px) {
+  /* Wrap the combined filter bar gracefully */
+  .filter-bar-single {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .filter-bar-single .filter-divider {
+    display: none;
+  }
+  .filter-bar-single .result-count {
+    margin-left: 0;
+    width: 100%;
+  }
+}
 @media (max-width: 900px) {
   .exercise-layout { --sidebar-w: 0; }
   .ex-content { padding: 20px 16px; }
   .ex-card.featured { grid-column: span 1; }
   .quick-stats { flex-wrap: wrap; }
   .filter-bar { flex-wrap: wrap; }
+  .filter-bar-single { flex-wrap: wrap; }
   .ex-topbar { flex-direction: column; gap: 12px; align-items: flex-start; }
   .ex-topbar-right { width: 100%; justify-content: flex-end; }
 }

@@ -9,15 +9,17 @@ import { api, ROUTES } from '../lib/api'
 // ── API shapes ────────────────────────────────────────────────────────────────
 
 export interface ExerciseCategory {
-  id:   string
-  slug: string         // 'neck' | 'back' | 'wrist' | 'hip' | 'legs' | 'full'
-  name: string         // 'Neck', 'Back', …
-  icon: string         // emoji
-  color?: string
+  id:          string
+  slug:        string         // 'neck-upper-back' | 'lower-back-core' | ...
+  name:        string         // 'Neck & Upper Back', ...
+  icon:        string         // emoji
+  color?:      string
+  theme_color?: string        // hex color from API e.g. '#C8F135'
 }
 
 export interface Exercise {
   id:            string
+  slug:          string
   name:          string
   description:   string
   instructions:  string   // newline-separated steps
@@ -32,11 +34,11 @@ export interface Exercise {
 }
 
 export interface ExerciseListResponse {
-  exercises: Exercise[]
-  total:     number
-  page:      number
-  limit:     number
-  pages:     number
+  exercises:   Exercise[]
+  total:       number
+  page:        number
+  limit:       number
+  total_pages: number   // API returns total_pages, NOT pages
 }
 
 export type DifficultyFilter = 'all' | 'beginner' | 'intermediate' | 'advanced'
@@ -59,7 +61,7 @@ export function useExercises() {
 
   // ── Filter state ────────────────────────────────────────────────────────────
   const [search,     setSearch]     = useState('')
-  const [category,   setCategory]   = useState<string>('all')
+  const [category,   setCategory]   = useState<string>('all')  // stores slug or 'all'
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('all')
   const [page,       setPage]       = useState(1)
 
@@ -75,17 +77,25 @@ export function useExercises() {
     staleTime: Infinity,
   })
 
+  // ── Resolve selected slug → category UUID for the API (needs ?category=UUID) ─
+  const categoryId = (() => {
+    if (category === 'all') return null
+    return categoriesQuery.data?.find(c => c.slug === category)?.id ?? null
+  })()
+
   // ── Exercise list ───────────────────────────────────────────────────────────
   const exercisesQuery = useQuery<ExerciseListResponse>({
     queryKey: ['exercises', debouncedSearch, category, difficulty, page],
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page), limit: '20' })
       if (debouncedSearch)          params.set('search',     debouncedSearch)
-      if (category !== 'all')       params.set('category',   category)
+      if (categoryId)               params.set('category',   categoryId)      // UUID required
       if (difficulty !== 'all')     params.set('difficulty', difficulty)
       return api.get<ExerciseListResponse>(`${ROUTES.EX.list}?${params}`)
     },
-    placeholderData: (prev) => prev,  // keep previous data while refetching (avoids flash)
+    // Don't fire category queries until categories have loaded (so we have the UUID)
+    enabled: category === 'all' || !!categoryId,
+    placeholderData: (prev) => prev,
   })
 
   // ── Favourites ──────────────────────────────────────────────────────────────

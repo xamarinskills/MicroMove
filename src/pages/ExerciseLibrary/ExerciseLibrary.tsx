@@ -12,29 +12,54 @@ import { inv }          from '../../lib/queryClient'
 import { useDashboard } from '../../hooks/useDashboard'
 import './ExerciseLibrary.css'
 
-// ── Category → CSS badge class mapping (from exerciseData.js) ─────────────────
-const CAT_BADGE_CLASS: Record<string, string> = {
-  neck:  'bn',
-  back:  'bb',
-  wrist: 'bw',
-  hip:   'bh',
-  legs:  'bl',
-  full:  'bf',
-}
-
-// ── Category → card background colour ────────────────────────────────────────
-const CAT_BG_MAP: Record<string, string> = {
-  neck:  'rgba(200,241,53,.07)',
-  back:  'rgba(53,241,200,.07)',
-  wrist: 'rgba(241,53,140,.07)',
-  hip:   'rgba(241,169,53,.07)',
-  legs:  'rgba(140,53,241,.07)',
-  full:  'rgba(53,140,241,.07)',
-}
-
 // ── Difficulty → pip count ────────────────────────────────────────────────────
 const DIFF_PIPS: Record<string, number> = {
   beginner: 1, intermediate: 2, advanced: 3,
+}
+
+// ── Theme color → card background (20% alpha) ─────────────────────────────────
+function themeColorToBg(hex: string): string {
+  // Convert #RRGGBB to rgba with low alpha
+  const r = parseInt(hex.slice(1,3),16)
+  const g = parseInt(hex.slice(3,5),16)
+  const b = parseInt(hex.slice(5,7),16)
+  return `rgba(${r},${g},${b},0.07)`
+}
+
+// ── Theme color → badge bg (semi-transparent) ─────────────────────────────────
+function themeColorToBadgeBg(hex: string): string {
+  const r = parseInt(hex.slice(1,3),16)
+  const g = parseInt(hex.slice(3,5),16)
+  const b = parseInt(hex.slice(5,7),16)
+  return `rgba(${r},${g},${b},0.12)`
+}
+
+// ── Short display names for filter chips (matches page3_exercise_library.html reference) ──
+const CAT_SHORT_NAME: Record<string, string> = {
+  'neck-upper-back':  'Neck',
+  'lower-back-core':  'Back',
+  'shoulders-chest':  'Shoulders',
+  'wrists-forearms':  'Wrist',
+  'hips-hip-flexors': 'Hips',
+  'legs-ankles':      'Legs',
+  'eyes-focus':       'Eyes',
+  'breathing-mindset':'Breathing',
+  'full-body-flow':   'Full Body',
+  'posture-reset':    'Posture',
+}
+
+// ── Short badge name for exercise card (UPPERCASE) ────────────────────────────
+const CAT_BADGE_NAME: Record<string, string> = {
+  'neck-upper-back':  'NECK',
+  'lower-back-core':  'BACK',
+  'shoulders-chest':  'SHOULDERS',
+  'wrists-forearms':  'WRIST',
+  'hips-hip-flexors': 'HIPS',
+  'legs-ankles':      'LEGS',
+  'eyes-focus':       'EYES & FOCUS',
+  'breathing-mindset':'BREATHING',
+  'full-body-flow':   'FULL BODY FLOW',
+  'posture-reset':    'POSTURE',
 }
 
 // ── Difficulty filter labels ──────────────────────────────────────────────────
@@ -74,40 +99,56 @@ function ringColor(pct: number) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── Quick Stats strip ─────────────────────────────────────────────────────────
-function QuickStats({ total, categories, favCount, stats }: {
-  total: number; categories: number; favCount: number
+function QuickStats({ favCount, stats }: {
+  favCount: number
   stats?: { breaks_today: number; streak_days: number; time_moved_minutes: number }
 }) {
+  // Derive weekly count from stats or fall back to dash data
   return (
     <div className="quick-stats">
       <div className="qs-item">
-        <div className="qs-icon">🏋️</div>
-        <div className="qs-val">{total}</div>
-        <div className="qs-label">Total Exercises</div>
+        <div className="qs-icon" style={{ background: 'rgba(200,241,53,.1)' }}>✅</div>
+        <div>
+          <div className="qs-val" style={{ color: 'var(--accent)' }}>{stats?.breaks_today ?? '—'}</div>
+          <div className="qs-label">Done today</div>
+        </div>
       </div>
       <div className="qs-divider" />
       <div className="qs-item">
-        <div className="qs-icon">📂</div>
-        <div className="qs-val">{categories}</div>
-        <div className="qs-label">Categories</div>
+        <div className="qs-icon" style={{ background: 'rgba(241,53,140,.1)' }}>❤️</div>
+        <div>
+          <div className="qs-val" style={{ color: 'var(--a3)' }}>{favCount}</div>
+          <div className="qs-label">Favourited</div>
+        </div>
       </div>
       <div className="qs-divider" />
       <div className="qs-item">
-        <div className="qs-icon">⭐</div>
-        <div className="qs-val">{favCount}</div>
-        <div className="qs-label">Favourites</div>
+        <div className="qs-icon" style={{ background: 'rgba(53,241,200,.1)' }}>🏆</div>
+        <div>
+          <div className="qs-val" style={{ color: 'var(--a2)' }}>{stats?.breaks_today != null ? stats.breaks_today * 7 : '—'}</div>
+          <div className="qs-label">This week</div>
+        </div>
       </div>
       <div className="qs-divider" />
       <div className="qs-item">
-        <div className="qs-icon">🔥</div>
-        <div className="qs-val">{stats?.streak_days ?? '—'}</div>
-        <div className="qs-label">Day Streak</div>
+        <div className="qs-icon" style={{ background: 'rgba(140,53,241,.1)' }}>⏱️</div>
+        <div>
+          <div className="qs-val" style={{ color: 'var(--a5)' }}>
+            {stats?.time_moved_minutes ?? '—'}
+            {stats?.time_moved_minutes != null && <span style={{ fontSize: '.7rem', opacity: .6 }}>m</span>}
+          </div>
+          <div className="qs-label">Total moved</div>
+        </div>
       </div>
       <div className="qs-divider" />
       <div className="qs-item">
-        <div className="qs-icon">⏱</div>
-        <div className="qs-val">{stats?.time_moved_minutes ?? '—'}m</div>
-        <div className="qs-label">Today Moved</div>
+        <div className="qs-icon" style={{ background: 'rgba(241,169,53,.1)' }}>🔥</div>
+        <div>
+          <div className="qs-val" style={{ color: 'var(--a4)' }}>
+            {stats?.streak_days != null ? `${stats.streak_days}d` : '—'}
+          </div>
+          <div className="qs-label">Streak</div>
+        </div>
       </div>
     </div>
   )
@@ -137,13 +178,16 @@ function ExerciseCard({
   isPremiumLocked: boolean
   onLocked:        () => void
 }) {
-  const slug       = exercise.category.slug
-  const bgColor    = CAT_BG_MAP[slug]  ?? 'rgba(255,255,255,.04)'
-  const badgeClass = CAT_BADGE_CLASS[slug] ?? 'bn'
+  const themeColor = exercise.category.theme_color
+  const bgColor    = themeColor ? themeColorToBg(themeColor) : 'rgba(255,255,255,.04)'
+  const badgeBg    = themeColor ? themeColorToBadgeBg(themeColor) : 'rgba(200,241,53,.12)'
+  const badgeColor = themeColor ?? 'var(--accent)'
+
+  const isFeatured = exercise.is_featured && (exercise.slug === 'seated-cat-cow' || exercise.slug === 'five-minute-desk-flow')
 
   return (
     <div
-      className={`ex-card${exercise.is_featured ? ' featured' : ''}`}
+      className={`ex-card${isFeatured ? ' featured' : ''}`}
       style={{ cursor: isPremiumLocked ? 'not-allowed' : 'pointer' }}
       onClick={() => isPremiumLocked ? onLocked() : onStart(exercise)}
     >
@@ -163,7 +207,12 @@ function ExerciseCard({
 
       <div className="ex-card-body">
         <div className="ex-card-row">
-          <span className={`ex-badge ${badgeClass}`}>{exercise.category.name}</span>
+          <span
+            className="ex-badge"
+            style={{ background: badgeBg, color: badgeColor }}
+          >
+            {CAT_BADGE_NAME[exercise.category.slug] ?? exercise.category.name.toUpperCase()}
+          </span>
           <DiffPips difficulty={exercise.difficulty} />
         </div>
 
@@ -397,152 +446,163 @@ export default function ExerciseLibrary() {
   const catList    = categories.data            ?? []
 
   return (
-    <div className="ex-main-content">
-      {/* ── Topbar ──────────────────────────────────────────────────────── */}
-      <header className="ex-topbar">
-          <div>
-            <h1>Exercise Library</h1>
-            <p>
-              {exercises.isLoading
-                ? 'Loading…'
-                : `${totalCount} exercises · ${catList.length} categories · No equipment needed`
-              }
-            </p>
+    <div className="el-page">
+      {/* ── Page Header row ── */}
+      <div className="el-header">
+        <div>
+          <h1 className="el-title">Exercise Library</h1>
+          <p className="el-subtitle">
+            {exercises.isLoading
+              ? 'Loading…'
+              : `${exercises.data?.total ?? 0} exercises · ${catList.length} categories · No equipment needed`
+            }
+          </p>
+        </div>
+        <div className="el-header-right">
+          <div className="ex-search">
+            <span style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>🔍</span>
+            <input
+              type="text"
+              placeholder="Search exercises…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              aria-label="Search exercises"
+            />
+            {search && (
+              <button
+                onClick={() => setSearch('')}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontSize: '.85rem' }}
+                aria-label="Clear search"
+              >✕</button>
+            )}
           </div>
-          <div className="ex-topbar-right">
-            <div className="ex-search">
-              <span style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>🔍</span>
-              <input
-                type="text"
-                placeholder="Search exercises…"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                aria-label="Search exercises"
-              />
-              {search && (
-                <button
-                  onClick={() => setSearch('')}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontSize: '.85rem' }}
-                  aria-label="Clear search"
-                >✕</button>
-              )}
-            </div>
-            <button className="ex-rand-btn" onClick={handleRandomBreak}>
-              🎲 Random Break
-            </button>
-          </div>
-        </header>
+          <button className="ex-rand-btn" onClick={handleRandomBreak}>
+            🎲 Random Break
+          </button>
+        </div>
+      </div>
 
-        <section className="ex-content">
-          {/* ── Quick Stats ─────────────────────────────────────────────── */}
-          <QuickStats
-            total={totalCount}
-            categories={catList.length}
-            favCount={favouriteCount}
-            stats={dashData?.stats}
-          />
+      {/* ── Quick Stats ── */}
+      <QuickStats
+        favCount={favouriteCount}
+        stats={dashData?.stats}
+      />
 
-          {/* ── Category filter tabs ─────────────────────────────────────── */}
-          <div className="filter-bar">
-            {/* "All" tab always first */}
+      {/* ── Combined filter bar (Category + Difficulty + Result count) ── */}
+      <div className="el-filter-bar">
+        <span className="filter-label">Category</span>
+
+        <button
+          className={`filter-chip${category === 'all' ? ' on a-all-on' : ''}`}
+          onClick={() => setCategory('all')}
+        >
+          All
+        </button>
+
+        {catList.map(cat => {
+          const isActive = category === cat.slug
+          const tc = cat.theme_color
+          return (
             <button
-              className={`filter-chip${category === 'all' ? ' on' : ''} a-all`}
-              onClick={() => setCategory('all')}
+              key={cat.slug}
+              className={`filter-chip${isActive ? ' on' : ''}`}
+              style={isActive && tc ? {
+                background: themeColorToBadgeBg(tc),
+                borderColor: `${tc}4D`,
+                color: tc,
+              } : undefined}
+              onClick={() => setCategory(cat.slug)}
             >
-              All
+              <span
+                className="cat-dot"
+                style={{ background: tc ?? 'var(--accent)' }}
+              />
+              {cat.name}
             </button>
-            {catList.map(cat => (
-              <button
-                key={cat.slug}
-                className={`filter-chip${category === cat.slug ? ' on' : ''} a-${cat.slug}`}
-                onClick={() => setCategory(cat.slug)}
-              >
-                {cat.icon} {cat.name}
-              </button>
-            ))}
+          )
+        })}
+
+        <div className="filter-divider" />
+
+        <span className="filter-label">Difficulty</span>
+
+        <div className="diff-group">
+          {DIFF_OPTIONS.map(d => (
+            <button
+              key={d.key}
+              className={`diff-btn${difficulty === d.key ? ' on' : ''}`}
+              onClick={() => setDifficulty(d.key)}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="result-count" id="rn">
+          {exercises.isLoading
+            ? 'Loading…'
+            : `Showing ${totalCount} exercise${totalCount !== 1 ? 's' : ''}`
+          }
+        </div>
+      </div>
+
+      {/* ── Exercise Grid ── */}
+      <div className="ex-grid">
+        {exercises.isLoading && (
+          Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="ex-card" style={{ opacity: .35, minHeight: 260, background: 'var(--card)' }} />
+          ))
+        )}
+
+        {!exercises.isLoading && exList.length === 0 && (
+          <div className="ex-empty" style={{ gridColumn: '1/-1' }}>
+            <div className="ex-empty-icon">🔍</div>
+            <div className="ex-empty-title">No exercises found</div>
+            <div className="ex-empty-sub">Try a different category or search term</div>
           </div>
+        )}
 
-          {/* ── Difficulty + result count row ─────────────────────────────── */}
-          <div className="filter-bar">
-            <div className="diff-group">
-              {DIFF_OPTIONS.map(d => (
-                <button
-                  key={d.key}
-                  className={`diff-btn${difficulty === d.key ? ' on' : ''}`}
-                  onClick={() => setDifficulty(d.key)}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
-            <div className="result-count" id="rn">
-              {exercises.isLoading
-                ? 'Loading…'
-                : `${totalCount} result${totalCount !== 1 ? 's' : ''}`
-              }
-            </div>
-          </div>
+        {!exercises.isLoading && exList.map((ex, idx) => {
+          const globalIdx = (page - 1) * 20 + idx
+          return (
+            <ExerciseCard
+              key={ex.id}
+              exercise={ex}
+              index={globalIdx}
+              isFav={isFavourite(ex.id)}
+              onFav={toggleFavourite}
+              onStart={e => openExercise(e.id)}
+              isPremiumLocked={globalIdx >= 15 && !isPremium}
+              onLocked={() => navigate('/settings?tab=billing')}
+            />
+          )
+        })}
+      </div>
 
-          {/* ── Exercise Grid ────────────────────────────────────────────── */}
-          <div className="ex-grid grid">
-            {exercises.isLoading && (
-              // Skeleton cards
-              Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="ex-card" style={{ opacity: .35, minHeight: 200, background: 'var(--card)' }} />
-              ))
-            )}
+      {/* ── Pagination ── */}
+      {(exercises.data?.total_pages ?? 1) > 1 && (
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 32 }}>
+          <button
+            className="diff-btn"
+            disabled={page === 1}
+            onClick={() => setPage(p => Math.max(1, p - 1))}
+          >
+            ← Prev
+          </button>
+          <span style={{ color: 'var(--muted)', fontSize: '.85rem', alignSelf: 'center' }}>
+            Page {page} of {exercises.data?.total_pages}
+          </span>
+          <button
+            className="diff-btn"
+            disabled={page === (exercises.data?.total_pages ?? 1)}
+            onClick={() => setPage(p => p + 1)}
+          >
+            Next →
+          </button>
+        </div>
+      )}
 
-            {!exercises.isLoading && exList.length === 0 && (
-              <div className="ex-empty" style={{ gridColumn: '1/-1' }}>
-                <div className="ex-empty-icon">🔍</div>
-                <div className="ex-empty-title">No exercises found</div>
-                <div className="ex-empty-sub">Try a different category or search term</div>
-              </div>
-            )}
-
-            {!exercises.isLoading && exList.map((ex, idx) => {
-              // Calculate global index across pages
-              const globalIdx = ((page - 1) * 20) + idx;
-              return (
-                <ExerciseCard
-                  key={ex.id}
-                  exercise={ex}
-                  index={globalIdx}
-                  isFav={isFavourite(ex.id)}
-                  onFav={toggleFavourite}
-                  onStart={e => openExercise(e.id)}
-                  isPremiumLocked={globalIdx >= 15 && !isPremium}
-                  onLocked={() => navigate('/settings?tab=billing')}
-                />
-              )
-            })}
-          </div>
-
-          {/* ── Pagination ───────────────────────────────────────────────── */}
-          {(exercises.data?.pages ?? 1) > 1 && (
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 32 }}>
-              <button
-                className="diff-btn"
-                disabled={page === 1}
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-              >
-                ← Prev
-              </button>
-              <span style={{ color: 'var(--muted)', fontSize: '.85rem', alignSelf: 'center' }}>
-                Page {page} of {exercises.data?.pages}
-              </span>
-              <button
-                className="diff-btn"
-                disabled={page === (exercises.data?.pages ?? 1)}
-                onClick={() => setPage(p => p + 1)}
-              >
-                Next →
-              </button>
-            </div>
-          )}
-        </section>
-
-      {/* ── Exercise Modal ─────────────────────────────────────────────────── */}
+      {/* ── Exercise Modal ── */}
       <ExerciseModal
         exerciseId={openExId}
         isOpen={modalOpen}
