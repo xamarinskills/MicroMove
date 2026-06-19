@@ -42,8 +42,13 @@ router.get(
 
       let query = supabaseAnon
         .from('conditions')
-        .select('id, name, slug, description, body_region, icon')
-        .order('name', { ascending: true });
+        .select(`
+          id, name, slug, description, body_region, icon,
+          category, category_label, severity, medical_alias, exercise_count,
+          accent_color, severity_color, gradient_start, gradient_end, is_featured, display_order,
+          short_cause, tags
+        `)
+        .order('display_order', { ascending: true });
 
       if (body_region && typeof body_region === 'string') {
         query = query.eq('body_region', body_region);

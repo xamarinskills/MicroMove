@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { supabaseAnon } from '@/config/supabase';
+import { supabaseAdmin } from '@/config/supabase';
 import { success, error, ErrorCodes } from '@/utils/response';
 import { optionalAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
@@ -56,33 +56,16 @@ router.get(
       const limitRaw = parseInt(req.query.limit as string || '25', 10);
       const limit = Math.min(Math.max(limitRaw, 10), 50);
 
-      // We need badge_count per user — aggregate via a subquery approach.
-      // Supabase doesn't support GROUP BY directly in .from(), so we use
-      // a database view or an RPC. Here we Do it in two passes:
-      // Pass 1: Fetch top N users by points from user_streaks + profiles join
-      // Pass 2: Enrich with badge counts
-      let profilesQuery = supabaseAnon
+      // Pass 1: Fetch top users by total_points from user_streaks (over-fetch for public filter)
+      let streaksQuery = supabaseAdmin
         .from('user_streaks')
-        .select(`
-          user_id,
-          total_points,
-          current_streak,
-          profiles!inner (
-            display_name,
-            avatar_url,
-            avatar_initials,
-            profile_public
-          )
-        `)
-        .eq('profiles.profile_public', true)
+        .select('user_id, total_points, current_streak')
         .order('total_points', { ascending: false })
-        .limit(limit);
+        .limit(limit * 3);
 
-      // Team scope: requires auth, filter to team members
+      // Team scope: filter to team members
       if (scope === 'team' && req.user) {
         const userId = req.user.id;
-
-        // Fetch team_id the user belongs to
         const { createClient } = await import('@supabase/supabase-js');
         const userClient = createClient(
           process.env.SUPABASE_URL!,
@@ -97,21 +80,19 @@ router.get(
           .maybeSingle();
 
         if (membership?.team_id) {
-          // Get all member user_ids in the same team
-          const { data: members } = await supabaseAnon
+          const { data: members } = await supabaseAdmin
             .from('team_members')
             .select('user_id')
             .eq('team_id', membership.team_id);
 
           const memberIds = (members || []).map((m: any) => m.user_id);
           if (memberIds.length > 0) {
-            profilesQuery = profilesQuery.in('user_id', memberIds);
+            streaksQuery = streaksQuery.in('user_id', memberIds);
           }
         }
-        // If no team found, fall back to global behaviour silently
       }
 
-      const { data: streakRows, error: streakErr } = await profilesQuery;
+      const { data: streakRows, error: streakErr } = await streaksQuery;
 
       if (streakErr) {
         logger.error('Failed to fetch leaderboard streaks', { error: streakErr });
@@ -119,42 +100,71 @@ router.get(
       }
 
       if (!streakRows || streakRows.length === 0) {
-        return success(res, { leaderboard: [] }, 'Leaderboard retrieved successfully');
+        return success(res, { leaderboard: [], scope }, 'Leaderboard retrieved successfully');
       }
 
-      // Pass 2: bulk-fetch badge counts for all returned user_ids
-      const userIds = streakRows.map((r: any) => r.user_id);
+      const allUserIds = streakRows.map((r: any) => r.user_id);
 
-      const { data: badgeCounts, error: badgeErr } = await supabaseAnon
+      // Pass 2: Determine which users have public profiles (profile_public lives in user_settings)
+      let visibleUserIds: string[];
+      if (scope === 'team') {
+        // Team scope: show all team members regardless of public flag
+        visibleUserIds = allUserIds.slice(0, limit);
+      } else {
+        const { data: publicSettings } = await supabaseAdmin
+          .from('user_settings')
+          .select('id, profile_public')
+          .in('id', allUserIds);
+
+        const publicIds = new Set(
+          (publicSettings || [])
+            .filter((s: any) => s.profile_public === true)
+            .map((s: any) => s.id)
+        );
+
+        visibleUserIds = allUserIds.filter((uid: string) => publicIds.has(uid)).slice(0, limit);
+      }
+
+      if (visibleUserIds.length === 0) {
+        return success(res, { leaderboard: [], scope }, 'Leaderboard retrieved successfully');
+      }
+
+      // Pass 3: Fetch display names from profiles
+      const { data: profiles } = await supabaseAdmin
+        .from('profiles')
+        .select('id, display_name, avatar_url')
+        .in('id', visibleUserIds);
+
+      const profileMap: Record<string, { display_name: string; avatar_url: string | null }> = {};
+      (profiles || []).forEach((p: any) => {
+        profileMap[p.id] = { display_name: p.display_name ?? 'Anonymous', avatar_url: p.avatar_url ?? null };
+      });
+
+      // Pass 4: Bulk badge counts
+      const { data: badgeCounts } = await supabaseAdmin
         .from('user_badges')
         .select('user_id')
-        .in('user_id', userIds);
+        .in('user_id', visibleUserIds);
 
-      if (badgeErr) {
-        logger.warn('Failed to fetch badge counts for leaderboard — counts will be 0', { error: badgeErr });
-      }
-
-      // Build a count map
       const countMap: Record<string, number> = {};
       (badgeCounts || []).forEach((row: any) => {
         countMap[row.user_id] = (countMap[row.user_id] || 0) + 1;
       });
 
-      // Assemble final ranked leaderboard
-      const leaderboard = streakRows.map((row: any, idx: number) => {
-        const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
-        return {
+      const visibleSet = new Set(visibleUserIds);
+      const leaderboard = streakRows
+        .filter((r: any) => visibleSet.has(r.user_id))
+        .slice(0, limit)
+        .map((row: any, idx: number) => ({
           rank: idx + 1,
           user: {
-            display_name: profile?.display_name ?? 'Anonymous',
-            avatar_url: profile?.avatar_url ?? null,
-            avatar_initials: profile?.avatar_initials ?? null
+            display_name: profileMap[row.user_id]?.display_name ?? 'Anonymous',
+            avatar_url: profileMap[row.user_id]?.avatar_url ?? null,
           },
           points: row.total_points ?? 0,
           streak: row.current_streak ?? 0,
-          badge_count: countMap[row.user_id] ?? 0
-        };
-      });
+          badge_count: countMap[row.user_id] ?? 0,
+        }));
 
       return success(res, { leaderboard, scope }, 'Leaderboard retrieved successfully');
     } catch (err) {

@@ -1,6 +1,7 @@
 import swaggerJsdoc from 'swagger-jsdoc';
+import pregeneratedSpec from './swagger-spec.json';
 
-const options: swaggerJsdoc.Options = {
+export const swaggerOptions: swaggerJsdoc.Options = {
   definition: {
     openapi: '3.0.3',
     info: {
@@ -85,11 +86,14 @@ const options: swaggerJsdoc.Options = {
     : ['./src/routes/**/*.ts'],
 };
 
-let spec = {};
-try {
-  spec = swaggerJsdoc(options);
-} catch (err) {
-  console.error('Failed to generate Swagger spec:', err);
+let spec: any = pregeneratedSpec;
+if (!spec.paths || Object.keys(spec.paths).length === 0) {
+  try {
+    spec = swaggerJsdoc(swaggerOptions);
+  } catch (err) {
+    console.error('Failed to generate Swagger spec:', err);
+  }
 }
 
 export const swaggerSpec = spec;
+

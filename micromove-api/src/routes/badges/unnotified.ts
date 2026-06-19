@@ -54,7 +54,20 @@ router.get(
             description,
             icon_url,
             category,
-            points
+            points,
+            emoji,
+            difficulty,
+            tooltip,
+            visual_theme,
+            accent_color,
+            progress_color,
+            card_border_color,
+            status_type,
+            display_order,
+            is_featured,
+            gradient_start,
+            gradient_end,
+            category_label
           )
         `)
         .eq('user_id', userId)

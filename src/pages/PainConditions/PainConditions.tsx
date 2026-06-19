@@ -1,0 +1,637 @@
+import React, { useState, useMemo } from 'react';
+import { useConditions, Condition } from '../../hooks/useConditions';
+import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import './PainConditions.css';
+
+const SEV_LABEL: Record<string, string> = {
+  high: '🔴 High Risk',
+  medium: '🟡 Moderate',
+  low: '🟢 Preventable'
+};
+
+const SEV_CLASS: Record<string, string> = {
+  high: 'sev-high',
+  medium: 'sev-med',
+  low: 'sev-low'
+};
+
+export default function PainConditions() {
+  const {
+    allConditions,
+    userConditions,
+    safeExercises,
+    drawerCondition,
+    activeZone,
+    setActiveZone,
+    drawerConditionSlug,
+    setDrawerConditionSlug,
+    trackCondition,
+    untrackCondition,
+    isTracking,
+    getSeverity,
+    getUserConditionId
+  } = useConditions();
+
+  const [searchQ, setSearchQ] = useState('');
+  const [activeSev, setActiveSev] = useState('all');
+
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalCondition, setModalCondition] = useState<Condition | null>(null);
+  const [trackSeverity, setTrackSeverity] = useState('medium');
+  const [trackNotes, setTrackNotes] = useState('');
+
+  const navigate = useNavigate();
+  const conditions = allConditions.data || [];
+
+  // Calculate counts dynamically from loaded API conditions
+  const counts = useMemo(() => {
+    return {
+      all: conditions.length,
+      eye: conditions.filter(c => c.category === 'eye').length,
+      upper: conditions.filter(c => c.category === 'upper').length,
+      arm: conditions.filter(c => c.category === 'arm').length,
+      back: conditions.filter(c => c.category === 'back').length,
+      hip: conditions.filter(c => c.category === 'hip').length,
+      internal: conditions.filter(c => c.category === 'internal').length,
+    };
+  }, [conditions]);
+
+  const stats = useMemo(() => {
+    return {
+      high: conditions.filter(c => c.severity === 'high').length,
+      medium: conditions.filter(c => c.severity === 'medium').length,
+      low: conditions.filter(c => c.severity === 'low').length,
+    };
+  }, [conditions]);
+
+  const handleZoneClick = (zone: string) => {
+    setActiveZone(activeZone === zone ? 'all' : zone);
+  };
+
+  const filteredConditions = useMemo(() => {
+    return conditions.filter(c => {
+      const catOk = activeZone === 'all' || c.category === activeZone;
+      const sevOk = activeSev === 'all' || c.severity === activeSev;
+      const searchLower = searchQ.toLowerCase();
+      const qOk = !searchQ || 
+        c.name.toLowerCase().includes(searchLower) || 
+        (c.medical_alias && c.medical_alias.toLowerCase().includes(searchLower)) || 
+        (c.tags && c.tags.some(t => t.toLowerCase().includes(searchLower))) || 
+        (c.short_cause && c.short_cause.toLowerCase().includes(searchLower)) ||
+        (c.description && c.description.toLowerCase().includes(searchLower));
+      return catOk && sevOk && qOk;
+    });
+  }, [conditions, activeZone, activeSev, searchQ]);
+
+  const openDrawer = (slug?: string, id?: number) => {
+    if (slug) {
+      setDrawerConditionSlug(slug);
+    } else if (id) {
+      const c = conditions.find(x => x.id === id);
+      if (c && c.slug) setDrawerConditionSlug(c.slug);
+    }
+  };
+
+  const closeDrawer = () => setDrawerConditionSlug(null);
+
+  const openTrackModal = (e: React.MouseEvent, condition: Condition) => {
+    e.stopPropagation();
+    setModalCondition(condition);
+    setTrackSeverity('medium');
+    setTrackNotes('');
+    setIsModalOpen(true);
+  };
+
+  const handleTrackSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (modalCondition) {
+      trackCondition.mutate({
+        condition_id: modalCondition.id,
+        severity: trackSeverity,
+        notes: trackNotes
+      });
+      setIsModalOpen(false);
+      setModalCondition(null);
+    }
+  };
+
+  const handleUntrack = (e: React.MouseEvent, conditionId: number) => {
+    e.stopPropagation();
+    const ucId = getUserConditionId(conditionId);
+    if (ucId) {
+      untrackCondition.mutate(ucId);
+    }
+  };
+
+  // Stagger variants for condition cards
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.04
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100, damping: 15 } }
+  };
+
+  // Find active region details
+  const activeCondition = conditions.find(c => c.category === activeZone);
+  const activeRegionColor = activeCondition ? activeCondition.accent_color : 'var(--accent)';
+
+  return (
+    <div className="content pain-conditions-page">
+      {/* BODY MAP PANEL */}
+      <div className="body-map-panel">
+        <div className="map-card">
+          <div className="map-header">
+            <div>
+              <div className="map-title">Body Map</div>
+              <div className="map-sub">Click a zone to filter conditions</div>
+            </div>
+            <div className="map-hint">
+              <div className="map-hint-dot" style={{ backgroundColor: activeRegionColor }}></div> Interactive
+            </div>
+          </div>
+          <div className="body-map-wrap">
+            <svg className="body-svg" viewBox="0 0 200 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="100" cy="30" rx="20" ry="24" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <rect x="70" y="52" width="60" height="90" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <rect x="75" y="140" width="50" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <rect x="35" y="55" width="35" height="80" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <rect x="130" y="55" width="35" height="80" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <ellipse cx="52" cy="146" rx="14" ry="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <ellipse cx="148" cy="146" rx="14" ry="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <rect x="77" y="218" width="20" height="100" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <rect x="103" y="218" width="20" height="100" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <rect x="77" y="316" width="20" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <rect x="103" y="316" width="20" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <ellipse cx="87" cy="401" rx="15" ry="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <ellipse cx="113" cy="401" rx="15" ry="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+
+              <g className={`body-zone ${activeZone === 'eye' ? 'selected' : ''}`} onClick={() => handleZoneClick('eye')}>
+                <ellipse cx="100" cy="30" rx="22" ry="26" className="zone-fill" fill="#8C35F1"/>
+                <circle cx="100" cy="30" r="28" stroke="#8C35F1" className="hotspot-ring"/>
+                <text x="100" y="27" className="zone-label">Eyes</text>
+                <text x="100" y="37" className="zone-count">{counts.eye} conditions</text>
+              </g>
+              <g className={`body-zone ${activeZone === 'upper' ? 'selected' : ''}`} onClick={() => handleZoneClick('upper')}>
+                <rect x="60" y="50" width="80" height="55" rx="10" className="zone-fill" fill="#F1358C"/>
+                <rect x="60" y="50" width="80" height="55" rx="10" stroke="#F1358C" className="hotspot-ring"/>
+                <text x="100" y="78" className="zone-label">Neck & Shoulders</text>
+                <text x="100" y="90" className="zone-count">{counts.upper} conditions</text>
+              </g>
+              <g className={`body-zone ${activeZone === 'arm' ? 'selected' : ''}`} onClick={() => handleZoneClick('arm')}>
+                <rect x="33" y="53" width="39" height="107" rx="10" className="zone-fill" fill="#F1A935"/>
+                <rect x="128" y="53" width="39" height="107" rx="10" className="zone-fill" fill="#F1A935"/>
+                <text x="52" y="100" className="zone-label" style={{fontSize:'7px'}}>Arm</text>
+                <text x="147" y="100" className="zone-label" style={{fontSize:'7px'}}>Arm</text>
+                <text x="52" y="110" className="zone-count" style={{fontSize:'7px'}}>{counts.arm} cond.</text>
+                <text x="147" y="110" className="zone-count" style={{fontSize:'7px'}}>{counts.arm} cond.</text>
+              </g>
+              <g className={`body-zone ${activeZone === 'back' ? 'selected' : ''}`} onClick={() => handleZoneClick('back')}>
+                <rect x="68" y="104" width="64" height="118" rx="8" className="zone-fill" fill="#358CF1"/>
+                <rect x="68" y="104" width="64" height="118" rx="8" stroke="#358CF1" className="hotspot-ring"/>
+                <text x="100" y="158" className="zone-label">Back & Core</text>
+                <text x="100" y="170" className="zone-count">{counts.back} conditions</text>
+              </g>
+              <g className={`body-zone ${activeZone === 'hip' ? 'selected' : ''}`} onClick={() => handleZoneClick('hip')}>
+                <rect x="70" y="215" width="60" height="185" rx="8" className="zone-fill" fill="#C8F135"/>
+                <rect x="70" y="215" width="60" height="185" rx="8" stroke="#C8F135" className="hotspot-ring"/>
+                <text x="100" y="308" className="zone-label">Hips & Legs</text>
+                <text x="100" y="320" className="zone-count">{counts.hip} conditions</text>
+              </g>
+            </svg>
+          </div>
+
+          <div className="region-pills">
+            <button className={`reg-pill ${activeZone === 'all' ? 'active' : ''}`} onClick={() => handleZoneClick('all')} style={activeZone === 'all' ? {borderColor: 'rgba(255,255,255,.15)', color: 'var(--text)'} : {}}>
+              <div className="rp-dot" style={{background: 'var(--text)'}}></div> All zones
+            </button>
+            <button className={`reg-pill ${activeZone === 'eye' ? 'active' : ''}`} onClick={() => handleZoneClick('eye')} style={activeZone === 'eye' ? {borderColor: 'rgba(255,255,255,.15)', color: 'var(--text)'} : {}}>
+              <div className="rp-dot" style={{background: '#8C35F1'}}></div> Eyes
+            </button>
+            <button className={`reg-pill ${activeZone === 'upper' ? 'active' : ''}`} onClick={() => handleZoneClick('upper')} style={activeZone === 'upper' ? {borderColor: 'rgba(255,255,255,.15)', color: 'var(--text)'} : {}}>
+              <div className="rp-dot" style={{background: '#F1358C'}}></div> Neck
+            </button>
+            <button className={`reg-pill ${activeZone === 'arm' ? 'active' : ''}`} onClick={() => handleZoneClick('arm')} style={activeZone === 'arm' ? {borderColor: 'rgba(255,255,255,.15)', color: 'var(--text)'} : {}}>
+              <div className="rp-dot" style={{background: '#F1A935'}}></div> Arms
+            </button>
+            <button className={`reg-pill ${activeZone === 'back' ? 'active' : ''}`} onClick={() => handleZoneClick('back')} style={activeZone === 'back' ? {borderColor: 'rgba(255,255,255,.15)', color: 'var(--text)'} : {}}>
+              <div className="rp-dot" style={{background: '#358CF1'}}></div> Back
+            </button>
+            <button className={`reg-pill ${activeZone === 'hip' ? 'active' : ''}`} onClick={() => handleZoneClick('hip')} style={activeZone === 'hip' ? {borderColor: 'rgba(255,255,255,.15)', color: 'var(--text)'} : {}}>
+              <div className="rp-dot" style={{background: '#C8F135'}}></div> Legs
+            </button>
+            <button className={`reg-pill ${activeZone === 'internal' ? 'active' : ''}`} onClick={() => handleZoneClick('internal')} style={activeZone === 'internal' ? {borderColor: 'rgba(255,255,255,.15)', color: 'var(--text)'} : {}}>
+              <div className="rp-dot" style={{background: '#35F1C8'}}></div> Internal
+            </button>
+          </div>
+
+          {/* Mini stats */}
+          <div className="stats-row">
+            <div className="mini-stat">
+              <div className="mini-val" style={{color: 'var(--accent3)'}}>{stats.high}</div>
+              <div className="mini-label">High Risk</div>
+            </div>
+            <div className="mini-stat">
+              <div className="mini-val" style={{color: 'var(--accent4)'}}>{stats.medium}</div>
+              <div className="mini-label">Moderate</div>
+            </div>
+            <div className="mini-stat">
+              <div className="mini-val" style={{color: 'var(--accent)'}}>{stats.low}</div>
+              <div className="mini-label">Preventable</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Your pain profile card */}
+        <div className="map-card" style={{padding: '18px 20px'}}>
+          <div style={{fontFamily: 'var(--fd)', fontWeight: 700, fontSize: '.9rem', marginBottom: '4px'}}>🩺 Your Pain Profile</div>
+          <div style={{fontSize: '.73rem', color: 'var(--muted)', marginBottom: '14px'}}>Based on your onboarding answers</div>
+          <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
+            {userConditions.data && userConditions.data.length > 0 ? (
+              userConditions.data.map(uc => {
+                const matchedCondition = conditions.find(c => c.id === uc.condition_id);
+                if (!matchedCondition) return null;
+                return (
+                  <div key={uc.id} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '.78rem'}}>
+                    <span>{matchedCondition.icon || '😣'} {matchedCondition.name}</span>
+                    <span style={{color: matchedCondition.accent_color, fontWeight: 600}}>
+                      {uc.severity === 'high' ? 'Active' : uc.severity === 'medium' ? 'Moderate' : 'Improving ↓'}
+                    </span>
+                  </div>
+                );
+              })
+            ) : (
+              <div style={{fontSize: '.75rem', color: 'var(--muted)', textAlign: 'center', padding: '8px 0'}}>
+                No tracked conditions yet. Track conditions below to build your profile.
+              </div>
+            )}
+          </div>
+          <button 
+            className="tb-btn" 
+            style={{width: '100%', justifyContent: 'center', marginTop: '12px', fontSize: '.75rem'}}
+            onClick={() => {
+              const element = document.querySelector('.right-panel');
+              if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+              }
+            }}
+          >
+            Edit Pain Profile →
+          </button>
+        </div>
+      </div>
+
+      {/* RIGHT PANEL */}
+      <div className="right-panel">
+        {/* Filters */}
+        <div className="filter-bar">
+          <div className="search-wrap">
+            <span className="search-icon">🔍</span>
+            <input 
+              className="search-input" 
+              type="text" 
+              value={searchQ}
+              onChange={(e) => setSearchQ(e.target.value)}
+              placeholder="Search conditions, symptoms, body parts…" 
+            />
+          </div>
+          <div className="sev-filter">
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className={`sev-btn ${activeSev === 'all' ? 'active-all' : ''}`} onClick={() => setActiveSev('all')}>All</motion.button>
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className={`sev-btn ${activeSev === 'high' ? 'active-high' : ''}`} onClick={() => setActiveSev('high')}>🔴 High</motion.button>
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className={`sev-btn ${activeSev === 'medium' ? 'active-med' : ''}`} onClick={() => setActiveSev('medium')}>🟡 Medium</motion.button>
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className={`sev-btn ${activeSev === 'low' ? 'active-low' : ''}`} onClick={() => setActiveSev('low')}>🟢 Low</motion.button>
+          </div>
+        </div>
+
+        {/* Category Pills */}
+        <div className="cat-tabs">
+          <motion.button 
+            whileHover={{ scale: 1.03 }} 
+            whileTap={{ scale: 0.97 }} 
+            transition={{ duration: 0.2 }}
+            className={`cat-tab ct-all ${activeZone === 'all' ? 'active' : ''}`} 
+            onClick={() => handleZoneClick('all')}
+          >
+            🔥 All <span className="ct-count">{counts.all}</span>
+          </motion.button>
+          <motion.button 
+            whileHover={{ scale: 1.03 }} 
+            whileTap={{ scale: 0.97 }} 
+            transition={{ duration: 0.2 }}
+            className={`cat-tab ct-upper ${activeZone === 'upper' ? 'active' : ''}`} 
+            onClick={() => handleZoneClick('upper')}
+          >
+            🦒 Neck & Shoulders <span className="ct-count">{counts.upper}</span>
+          </motion.button>
+          <motion.button 
+            whileHover={{ scale: 1.03 }} 
+            whileTap={{ scale: 0.97 }} 
+            transition={{ duration: 0.2 }}
+            className={`cat-tab ct-arm ${activeZone === 'arm' ? 'active' : ''}`} 
+            onClick={() => handleZoneClick('arm')}
+          >
+            ✋ Arms & Hands <span className="ct-count">{counts.arm}</span>
+          </motion.button>
+          <motion.button 
+            whileHover={{ scale: 1.03 }} 
+            whileTap={{ scale: 0.97 }} 
+            transition={{ duration: 0.2 }}
+            className={`cat-tab ct-back ${activeZone === 'back' ? 'active' : ''}`} 
+            onClick={() => handleZoneClick('back')}
+          >
+            🔵 Back <span className="ct-count">{counts.back}</span>
+          </motion.button>
+          <motion.button 
+            whileHover={{ scale: 1.03 }} 
+            whileTap={{ scale: 0.97 }} 
+            transition={{ duration: 0.2 }}
+            className={`cat-tab ct-hip ${activeZone === 'hip' ? 'active' : ''}`} 
+            onClick={() => handleZoneClick('hip')}
+          >
+            🦵 Hips & Legs <span className="ct-count">{counts.hip}</span>
+          </motion.button>
+          <motion.button 
+            whileHover={{ scale: 1.03 }} 
+            whileTap={{ scale: 0.97 }} 
+            transition={{ duration: 0.2 }}
+            className={`cat-tab ct-eye ${activeZone === 'eye' ? 'active' : ''}`} 
+            onClick={() => handleZoneClick('eye')}
+          >
+            👁️ Eyes & Head <span className="ct-count">{counts.eye}</span>
+          </motion.button>
+          <motion.button 
+            whileHover={{ scale: 1.03 }} 
+            whileTap={{ scale: 0.97 }} 
+            transition={{ duration: 0.2 }}
+            className={`cat-tab ct-internal ${activeZone === 'internal' ? 'active' : ''}`} 
+            onClick={() => handleZoneClick('internal')}
+          >
+            🫁 Internal <span className="ct-count">{counts.internal}</span>
+          </motion.button>
+        </div>
+
+        <div className="grid-header">
+          <div className="grid-title">
+            {activeZone === 'all' ? 'All Conditions' : (filteredConditions[0]?.category_label || activeZone)}
+          </div>
+          <div className="grid-count">{filteredConditions.length} conditions</div>
+        </div>
+
+        <motion.div 
+          className="cond-grid"
+          variants={containerVariants}
+          initial="hidden"
+          animate="show"
+          key={activeZone + activeSev + searchQ}
+        >
+          {filteredConditions.length === 0 ? (
+            <div className="empty-state">
+              <span className="empty-emoji">🔍</span>
+              <div className="empty-title">No conditions found</div>
+              <div style={{fontSize: '.8rem', color: 'var(--muted)'}}>Try a different search or filter combination.</div>
+            </div>
+          ) : (
+            filteredConditions.map((c) => {
+              const color = c.accent_color || 'var(--accent)';
+              const tracked = isTracking(c.id);
+
+              return (
+                <motion.div 
+                  key={c.id} 
+                  variants={itemVariants}
+                  whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                  className="cond-card" 
+                  onClick={() => openDrawer(c.slug, c.id)}
+                  style={{ '--c': color } as React.CSSProperties}
+                >
+                  <div style={{position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: color, opacity: .5}}></div>
+                  <div className="cond-top">
+                    <span className="cond-emoji">{c.icon || '😣'}</span>
+                    <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                      {tracked && (
+                        <span className="cond-sev" style={{ background: 'rgba(255, 255, 255, 0.06)', border: '1px solid var(--border)', color: 'var(--text)' }}>
+                          ✓ Tracked
+                        </span>
+                      )}
+                      <span className={`cond-sev ${SEV_CLASS[c.severity] || 'sev-med'}`}>
+                        {SEV_LABEL[c.severity] || '🟡 Moderate'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="cond-body" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 60px)' }}>
+                    <span className="cond-cat-badge" style={{color: color}}>{c.category_label}</span>
+                    <div className="cond-name">{c.name}</div>
+                    {c.medical_alias && <div style={{fontSize: '.7rem', color: 'var(--muted)', marginBottom: '8px', fontStyle: 'italic'}}>{c.medical_alias}</div>}
+                    <div className="cond-cause">{(c.short_cause || c.description || '').slice(0, 100)}…</div>
+                    {c.tags && (
+                      <div className="cond-tags" style={{ marginTop: 'auto', marginBottom: '12px' }}>
+                        {c.tags.slice(0, 3).map(t => <span key={t} className="cond-tag">{t}</span>)}
+                      </div>
+                    )}
+                    <div className="cond-footer" onClick={(e) => e.stopPropagation()}>
+                      <div className="cond-ex-count">
+                        <div className="cond-ex-dot" style={{ backgroundColor: color }}></div>
+                        {c.exercise_count || 0} targeted exercises
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        {tracked ? (
+                          <button className="btn-remove" onClick={(e) => handleUntrack(e, c.id)}>Remove</button>
+                        ) : (
+                          <button className="btn-track" onClick={(e) => openTrackModal(e, c)}>Track This</button>
+                        )}
+                        <button className="cond-detail-btn" onClick={() => openDrawer(c.slug, c.id)}>Full details →</button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })
+          )}
+        </motion.div>
+      </div>
+
+      {/* DRAWER */}
+      <AnimatePresence>
+        {drawerConditionSlug && (
+          <motion.div 
+            className="drawer-overlay open"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={(e) => { if (e.target === e.currentTarget) closeDrawer(); }}
+          >
+            <motion.div 
+              className="drawer"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+            >
+              {drawerCondition.data ? (
+                <>
+                  <div className="drawer-hero">
+                    <div className="drawer-close" onClick={closeDrawer}>✕</div>
+                    <motion.span 
+                      className="drawer-emoji"
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: 0.15, type: 'spring' }}
+                    >
+                      {drawerCondition.data.icon || '😣'}
+                    </motion.span>
+                    <div className="drawer-cat" style={{ color: drawerCondition.data.accent_color }}>
+                      {drawerCondition.data.category_label}
+                    </div>
+                    <div className="drawer-title">{drawerCondition.data.name}</div>
+                    <div className="drawer-badges">
+                      <span className={`dbadge dbadge-sev-${drawerCondition.data.severity}`}>{SEV_LABEL[drawerCondition.data.severity] || drawerCondition.data.severity}</span>
+                      <span className="dbadge dbadge-pos">{drawerCondition.data.category_label}</span>
+                      {drawerCondition.data.medical_alias && <span className="dbadge dbadge-pos" style={{fontStyle: 'italic'}}>{drawerCondition.data.medical_alias}</span>}
+                    </div>
+                  </div>
+                  <div className="drawer-body">
+                    {drawerCondition.data.stats && (
+                      <div className="stat-strip">
+                        {drawerCondition.data.stats.map((s, i) => (
+                          <div key={i} className="strip-item">
+                            <div className="strip-val" style={{color: drawerCondition.data.accent_color}}>{s.val}</div>
+                            <div className="strip-label">{s.label}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    
+                    <div className="drawer-section">
+                      <div className="ds-title">Description</div>
+                      <div className="cause-box" dangerouslySetInnerHTML={{__html: drawerCondition.data.full_cause || drawerCondition.data.description || drawerCondition.data.short_cause || ''}} />
+                    </div>
+                    
+                    {drawerCondition.data.solutions && drawerCondition.data.solutions.length > 0 && (
+                      <div className="drawer-section">
+                        <div className="ds-title">Solutions & Fixes</div>
+                        <div className="solution-list">
+                          {drawerCondition.data.solutions.map((s: any, i: number) => (
+                            <div key={i} className="sol-item">
+                              <div className="sol-icon">{s.icon}</div>
+                              <div className="sol-body">
+                                <div className="sol-name">{s.name}</div>
+                                <div className="sol-desc">{s.desc}</div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {drawerCondition.data.safe_exercises && drawerCondition.data.safe_exercises.length > 0 && (
+                      <div className="drawer-section">
+                        <div className="ds-title">Safe Exercises</div>
+                        <div className="exercises-grid-mini">
+                          {drawerCondition.data.safe_exercises.map((e: any, i: number) => (
+                            <div key={i} className="ex-mini-card">
+                              <div className="ex-mini-emoji">{e.emoji || '🧘'}</div>
+                              <div>
+                                <div className="ex-mini-name">{e.name}</div>
+                                <div className="ex-mini-dur">⏱ {e.dur || '1m'}</div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <button className="start-btn" onClick={() => { closeDrawer(); navigate('/exercises'); }}>
+                          ▶ Start Relief Plan (90 sec)
+                        </button>
+                      </div>
+                    )}
+
+                    {drawerCondition.data.blocked_exercises && drawerCondition.data.blocked_exercises.length > 0 && (
+                      <div className="drawer-section">
+                        <div className="ds-title">Blocked Exercises (Avoid)</div>
+                        <div className="warning-box">
+                          <div className="warn-icon">🚫</div>
+                          <div>
+                            Avoid: {drawerCondition.data.blocked_exercises.map((e: any) => e.name).join(', ')}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {drawerCondition.data.warning_text && (
+                      <div className="drawer-section">
+                        <div className="ds-title">When to See a Doctor</div>
+                        <div className="warning-box">
+                          <div className="warn-icon">⚕️</div>
+                          <div>{drawerCondition.data.warning_text}</div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div style={{padding: '40px', textAlign: 'center', color: 'var(--muted)'}}>Loading details...</div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* TRACK MODAL */}
+      <AnimatePresence>
+        {isModalOpen && (
+          <motion.div 
+            className="modal-overlay open"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={(e) => { if (e.target === e.currentTarget) setIsModalOpen(false); }}
+          >
+            <motion.div 
+              className="modal-content"
+              initial={{ scale: 0.95, y: 10 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.95, y: 10 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 250 }}
+            >
+              <div className="modal-header">Track Condition</div>
+              {modalCondition && <div style={{marginBottom: '16px', color: 'var(--text)', fontWeight: 600}}>{modalCondition.name}</div>}
+              
+              <form onSubmit={handleTrackSubmit}>
+                <label className="modal-label">Severity Level</label>
+                <select 
+                  className="modal-select" 
+                  value={trackSeverity} 
+                  onChange={(e) => setTrackSeverity(e.target.value)}
+                >
+                  <option value="mild">Mild (Occasional discomfort)</option>
+                  <option value="moderate">Moderate (Frequent, distracting)</option>
+                  <option value="severe">Severe (Affects daily tasks)</option>
+                </select>
+
+                <label className="modal-label">Personal Notes (Optional)</label>
+                <textarea 
+                  className="modal-textarea" 
+                  placeholder="e.g., Starts hurting after 2 hours of typing..."
+                  value={trackNotes}
+                  onChange={(e) => setTrackNotes(e.target.value)}
+                ></textarea>
+
+                <div className="modal-actions">
+                  <button type="button" className="btn-cancel" onClick={() => setIsModalOpen(false)}>Cancel</button>
+                  <button type="submit" className="btn-submit">Track Condition</button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

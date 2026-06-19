@@ -39,9 +39,13 @@ router.get(
 
       let query = supabaseAnon
         .from('badges')
-        .select('id, name, slug, description, icon_url, category, condition_type, condition_value, points')
+        .select(`
+          id, name, slug, description, icon_url, category, condition_type, condition_value, points,
+          emoji, difficulty, tooltip, visual_theme, accent_color, progress_color, card_border_color,
+          status_type, display_order, is_featured, gradient_start, gradient_end, category_label
+        `)
         .eq('is_secret', false)
-        .order('points', { ascending: true });
+        .order('display_order', { ascending: true });
 
       if (category && typeof category === 'string') {
         query = query.eq('category', category);
@@ -54,7 +58,7 @@ router.get(
         return error(res, 'Failed to load badges', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
-      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('Cache-Control', 'public, max-age=10');
       return success(res, { badges: data || [] }, 'Badges retrieved successfully');
     } catch (err) {
       return next(err);

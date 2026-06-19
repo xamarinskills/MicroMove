@@ -6,6 +6,57 @@ import { supabaseAnon } from '@/config/supabase';
 import { success, error, ErrorCodes } from '@/utils/response';
 import { logger } from '@/utils/logger';
 import { getSafeRedirectUrl } from '@/utils/redirect';
+import { env } from '@/config/env';
+
+/**
+ * Returns the best email redirect URL for Supabase verification emails.
+ * Key rule: NEVER use a localhost URL — Supabase sends an email that the
+ * user clicks from any device/mail client, so localhost is unreachable.
+ * Priority:
+ *  1. Client-supplied redirectUrl (if valid & non-localhost)
+ *  2. First non-localhost URL in FRONTEND_URL env var
+ *  3. First entry in FRONTEND_URL (last resort)
+ */
+function getSafeEmailRedirectUrl(req: Request, clientRedirectUrl?: string): string {
+  // Helper: check if a URL string is a localhost URL
+  const isLocalhost = (url: string): boolean => {
+    try {
+      const parsed = new URL(url);
+      return parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+    } catch {
+      return true;
+    }
+  };
+
+  // 1. Try client-supplied redirectUrl first — must be non-localhost and valid
+  if (clientRedirectUrl) {
+    try {
+      const parsed = new URL(clientRedirectUrl);
+      const clientOrigin = `${parsed.protocol}//${parsed.host}`;
+      if (!isLocalhost(clientOrigin)) {
+        return `${clientOrigin}/auth/verify-email`;
+      }
+    } catch {
+      // invalid URL — fall through
+    }
+  }
+
+  // 2. Use request-derived URL if non-localhost
+  const requestDerived = getSafeRedirectUrl(req, '/auth/verify-email');
+  if (!isLocalhost(requestDerived)) {
+    return requestDerived;
+  }
+
+  // 3. Fall back to first non-localhost entry in FRONTEND_URL
+  const urls = env.FRONTEND_URL.split(',').map((u) => u.trim());
+  const nonLocalhost = urls.find((u) => !isLocalhost(u));
+  if (nonLocalhost) {
+    return `${nonLocalhost}/auth/verify-email`;
+  }
+
+  // 4. Last resort: first entry (even if localhost — better than crashing)
+  return `${urls[0]}/auth/verify-email`;
+}
 
 const router = Router();
 
@@ -56,6 +107,12 @@ const signupValidators = [
     .trim()
     .isString().withMessage('Timezone must be a string.')
     .isLength({ max: 100 }).withMessage('Timezone value is too long.'),
+
+  body('redirectUrl')
+    .optional()
+    .trim()
+    .isURL({ require_tld: false }).withMessage('redirectUrl must be a valid URL.')
+    .isLength({ max: 300 }).withMessage('redirectUrl is too long.'),
 ];
 
 // ─── Route Handler ────────────────────────────────────────────────────────────
@@ -211,13 +268,22 @@ async function signupHandler(req: Request, res: Response): Promise<void> {
     email,
     password,
     timezone = 'UTC',
+    redirectUrl,
   }: {
-    first_name: string;
-    last_name:  string;
-    email:      string;
-    password:   string;
-    timezone?:  string;
+    first_name:   string;
+    last_name:    string;
+    email:        string;
+    password:     string;
+    timezone?:    string;
+    redirectUrl?: string;
   } = req.body;
+
+  // Resolve the Supabase email redirect URL.
+  // This URL is embedded in the confirmation email — it must be publicly
+  // reachable (never localhost). The helper enforces that rule.
+  const emailRedirectTo = getSafeEmailRedirectUrl(req, redirectUrl);
+
+  logger.info('Signup emailRedirectTo resolved', { emailRedirectTo, email });
 
   // ── Step 1: Call Supabase Auth ──────────────────────────────────────────────
   const { data, error: supabaseError } = await supabaseAnon.auth.signUp({
@@ -230,7 +296,7 @@ async function signupHandler(req: Request, res: Response): Promise<void> {
         display_name: `${first_name} ${last_name}`,
         timezone:     timezone ?? 'UTC',
       },
-      emailRedirectTo: getSafeRedirectUrl(req, '/auth/verify-email'),
+      emailRedirectTo,
     },
   });
 
@@ -252,14 +318,22 @@ async function signupHandler(req: Request, res: Response): Promise<void> {
       return;
     }
 
-    if (supabaseError.status === 429 || msg.includes('rate limit') || msg.includes('over_email_send_rate_limit')) {
-      logger.warn('Supabase signUp rate limited', { email });
+    if (
+      supabaseError.status === 429 ||
+      msg.includes('rate limit') ||
+      msg.includes('over_email_send_rate_limit') ||
+      msg.includes('email rate limit')
+    ) {
+      logger.warn('Supabase signUp rate limited — email send limit reached', { email });
       const isDev = process.env.NODE_ENV !== 'production';
       error(
         res,
         isDev
-          ? 'Email rate limit reached (Supabase). Use a different email address, or wait 1 hour. In Supabase dashboard → Auth → Settings, you can disable "Enable email confirmations" for dev.'
-          : 'Too many attempts. Please wait a while and try again.',
+          ? 'Email rate limit reached (Supabase free plan: 2 emails/hour). ' +
+            'Try a different email address, wait ~1 hour, or go to Supabase Dashboard → ' +
+            'Authentication → Settings and disable "Confirm email" for development.'
+          : 'Our email service is temporarily rate-limited. Please try again in an hour, ' +
+            'or contact support if this persists.',
         429,
         ErrorCodes.RATE_LIMITED,
       );
@@ -267,6 +341,12 @@ async function signupHandler(req: Request, res: Response): Promise<void> {
     }
 
     // Any other Supabase error is an unexpected server-side problem
+    console.error('Supabase signUp error details:', {
+      message: supabaseError.message,
+      status:  supabaseError.status,
+      email,
+      rawError: supabaseError,
+    });
     logger.error('Supabase signUp error', {
       message: supabaseError.message,
       status:  supabaseError.status,

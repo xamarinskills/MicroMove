@@ -68,7 +68,9 @@ router.get(
             id,
             name,
             slug,
-            difficulty
+            difficulty,
+            duration_sec,
+            metadata
           )
         `)
         .eq('condition_id', condition.id);
@@ -81,14 +83,23 @@ router.get(
       const blockedExercises: any[] = [];
 
       (restrictions || []).forEach((r: any) => {
-        const payload = r.exercises;
+        const payload: any = r.exercises;
         if (!payload) return; // DB null constraint sanity check
         
+        const emoji = payload.metadata?.emoji || payload.metadata?.icon || '🧘';
+        const dur = payload.duration_sec ? `${Math.round(payload.duration_sec / 60)}m` : '1m';
+        
+        const mappedPayload = {
+          ...payload,
+          emoji,
+          dur
+        };
+
         // Push single flat object
         if (r.is_safe) {
-            safeExercises.push(payload);
+            safeExercises.push(mappedPayload);
         } else {
-            blockedExercises.push(payload);
+            blockedExercises.push(mappedPayload);
         }
       });
 

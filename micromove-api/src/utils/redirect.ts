@@ -32,12 +32,16 @@ export function getSafeRedirectUrl(req: Request, path: string): string {
     // Named environment sites (Netlify)
     originUrl === 'https://dev-micromove.netlify.app' ||
     originUrl === 'https://qa-micromove.netlify.app' ||
+    originUrl === 'https://qa-micro-move.netlify.app' ||
     originUrl === 'https://micro-move.netlify.app' ||
     originUrl === 'https://micromove-xamarinskills.netlify.app' ||
     // Named environment sites (Vercel)
     originUrl === 'https://dev-micromove.vercel.app' ||
     originUrl === 'https://qa-micromove.vercel.app' ||
     originUrl === 'https://micro-move-rho.vercel.app' ||
+    // Broad Vercel preview patterns
+    /^https:\/\/dev-micromove[a-z0-9-]*\.vercel\.app$/.test(originUrl) ||
+    /^https:\/\/micromove[a-z0-9-]*\.vercel\.app$/.test(originUrl) ||
     // Netlify branch-deploy preview patterns
     /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(originUrl) ||
     /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(originUrl) ||

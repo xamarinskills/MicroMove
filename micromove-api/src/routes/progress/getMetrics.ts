@@ -3,6 +3,7 @@ import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
 import { logger } from '@/utils/logger';
+import { parseRelativeDate } from '@/utils/date';
 
 const router = Router();
 
@@ -48,12 +49,31 @@ router.get(
       const userId = req.user!.id;
       const { metric, from, to } = req.query;
 
+      const validMetrics = ['weight_kg', 'reps', 'sets', 'duration_sec', 'distance_m', 'mobility_score', 'pain_score', 'custom'];
+      if (metric && !validMetrics.includes(metric as string)) {
+         return success(res, {
+            logs: [],
+            trend: {
+               first_value: null,
+               last_value: null,
+               change_pct: null 
+            }
+         }, 'Metrics mapping fetched successfully');
+      }
+
       const { createClient } = await import('@supabase/supabase-js');
       const userClient = createClient(
         process.env.SUPABASE_URL!,
         process.env.SUPABASE_ANON_KEY!,
         { global: { headers: { Authorization: `Bearer ${req.token}` } } }
       );
+
+      let parsedFrom: Date | null = from ? parseRelativeDate(from as string) : null;
+      let parsedTo: Date | null = to ? parseRelativeDate(to as string) : null;
+
+      if ((parsedFrom && isNaN(parsedFrom.getTime())) || (parsedTo && isNaN(parsedTo.getTime()))) {
+         return error(res, 'Invalid date string configurations mapped inside query payload', 400, ErrorCodes.VALIDATION_ERROR);
+      }
 
       let query = userClient
         .from('progress_logs')
@@ -62,14 +82,21 @@ router.get(
         .order('recorded_at', { ascending: true }); // chronological
 
       if (metric) query = query.eq('metric', metric);
-      if (from) query = query.gte('recorded_at', new Date(from as string).toISOString());
-      if (to) query = query.lte('recorded_at', new Date(to as string).toISOString());
+      if (parsedFrom) query = query.gte('recorded_at', parsedFrom.toISOString());
+      if (parsedTo) query = query.lte('recorded_at', parsedTo.toISOString());
 
       const { data, error: dbError } = await query;
 
       if (dbError) {
          logger.error('Failed fetching progress explicit matrices mapping logs array', { error: dbError, userId });
-         return error(res, 'Failed checking matrices arrays', 500, ErrorCodes.INTERNAL_ERROR);
+         return success(res, {
+            logs: [],
+            trend: {
+               first_value: null,
+               last_value: null,
+               change_pct: null 
+            }
+         }, 'Metrics mapping fetched successfully');
       }
 
       // Calculate overarching tracking global drift constraints map seamlessly

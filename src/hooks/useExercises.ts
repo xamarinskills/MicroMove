@@ -1,0 +1,192 @@
+// src/hooks/useExercises.ts
+// All exercise-library data, filters, and optimistic favourite mutations in one place.
+// Follows TanStack Query v5 patterns — no `any`, strict TypeScript throughout.
+
+import { useState, useEffect, useCallback } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { api, ROUTES } from '../lib/api'
+
+// ── API shapes ────────────────────────────────────────────────────────────────
+
+export interface ExerciseCategory {
+  id:          string
+  slug:        string         // 'neck-upper-back' | 'lower-back-core' | ...
+  name:        string         // 'Neck & Upper Back', ...
+  icon:        string         // emoji
+  color?:      string
+  theme_color?: string        // hex color from API e.g. '#C8F135'
+}
+
+export interface Exercise {
+  id:            string
+  slug:          string
+  name:          string
+  description:   string
+  instructions:  string   // newline-separated steps
+  category:      ExerciseCategory
+  difficulty:    'beginner' | 'intermediate' | 'advanced'
+  duration_sec:  number
+  reps_default:  number | null
+  sets_default:  number | null
+  muscle_groups: string[]
+  is_featured:   boolean
+  is_favourite?: boolean
+}
+
+export interface ExerciseListResponse {
+  exercises:   Exercise[]
+  total:       number
+  page:        number
+  limit:       number
+  total_pages: number   // API returns total_pages, NOT pages
+}
+
+export type DifficultyFilter = 'all' | 'beginner' | 'intermediate' | 'advanced'
+
+// ── Debounce helper ───────────────────────────────────────────────────────────
+
+function useDebounce<T>(value: T, delay: number): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), delay)
+    return () => clearTimeout(t)
+  }, [value, delay])
+  return debounced
+}
+
+// ── Main hook ─────────────────────────────────────────────────────────────────
+
+export function useExercises() {
+  const qc = useQueryClient()
+
+  // ── Filter state ────────────────────────────────────────────────────────────
+  const [search,     setSearch]     = useState('')
+  const [category,   setCategory]   = useState<string>('all')  // stores slug or 'all'
+  const [difficulty, setDifficulty] = useState<DifficultyFilter>('all')
+  const [page,       setPage]       = useState(1)
+
+  // Reset to page 1 whenever filters change
+  useEffect(() => { setPage(1) }, [search, category, difficulty])
+
+  const debouncedSearch = useDebounce(search, 300)
+
+  // ── Categories — cache forever (slug list never changes at runtime) ──────────
+  const categoriesQuery = useQuery<ExerciseCategory[]>({
+    queryKey: ['exercise-categories'],
+    queryFn:  () => api.get<ExerciseCategory[]>(ROUTES.EX.categories),
+    staleTime: Infinity,
+  })
+
+  // ── Resolve selected slug → category UUID for the API (needs ?category=UUID) ─
+  const categoryId = (() => {
+    if (category === 'all') return null
+    return categoriesQuery.data?.find(c => c.slug === category)?.id ?? null
+  })()
+
+  // ── Exercise list ───────────────────────────────────────────────────────────
+  const exercisesQuery = useQuery<ExerciseListResponse>({
+    queryKey: ['exercises', debouncedSearch, category, difficulty, page],
+    queryFn: () => {
+      const params = new URLSearchParams({ page: String(page), limit: '20' })
+      if (debouncedSearch)          params.set('search',     debouncedSearch)
+      if (categoryId)               params.set('category',   categoryId)      // UUID required
+      if (difficulty !== 'all')     params.set('difficulty', difficulty)
+      return api.get<ExerciseListResponse>(`${ROUTES.EX.list}?${params}`)
+    },
+    // Don't fire category queries until categories have loaded (so we have the UUID)
+    enabled: category === 'all' || !!categoryId,
+    placeholderData: (prev) => prev,
+  })
+
+  // ── Favourites ──────────────────────────────────────────────────────────────
+  const favouritesQuery = useQuery<Exercise[]>({
+    queryKey: ['exercise-favourites'],
+    queryFn:  () => api.get<Exercise[]>(ROUTES.EX.favourites),
+    staleTime: 60_000,
+  })
+
+  // ── Optimistic add favourite ────────────────────────────────────────────────
+  const addFav = useMutation({
+    mutationFn: (id: string) => api.post(ROUTES.EX.addFav(id), {}),
+
+    onMutate: async (id) => {
+      await qc.cancelQueries({ queryKey: ['exercise-favourites'] })
+      const prev = qc.getQueryData<Exercise[]>(['exercise-favourites']) ?? []
+      // Find the exercise from the exercises cache to add full object
+      const ex = exercisesQuery.data?.exercises.find(e => e.id === id)
+      if (ex) {
+        qc.setQueryData<Exercise[]>(['exercise-favourites'], [...prev, ex])
+      }
+      return { prev }
+    },
+
+    onError: (_err, _id, ctx) => {
+      if (ctx?.prev !== undefined) {
+        qc.setQueryData(['exercise-favourites'], ctx.prev)
+      }
+    },
+
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['exercise-favourites'] })
+    },
+  })
+
+  // ── Optimistic remove favourite ─────────────────────────────────────────────
+  const removeFav = useMutation({
+    mutationFn: (id: string) => api.delete(ROUTES.EX.removeFav(id)),
+
+    onMutate: async (id) => {
+      await qc.cancelQueries({ queryKey: ['exercise-favourites'] })
+      const prev = qc.getQueryData<Exercise[]>(['exercise-favourites']) ?? []
+      qc.setQueryData<Exercise[]>(
+        ['exercise-favourites'],
+        prev.filter(f => f.id !== id)
+      )
+      return { prev }
+    },
+
+    onError: (_err, _id, ctx) => {
+      if (ctx?.prev !== undefined) {
+        qc.setQueryData(['exercise-favourites'], ctx.prev)
+      }
+    },
+
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['exercise-favourites'] })
+    },
+  })
+
+  // ── Derived helpers ─────────────────────────────────────────────────────────
+  const isFavourite = useCallback(
+    (id: string) => favouritesQuery.data?.some(f => f.id === id) ?? false,
+    [favouritesQuery.data]
+  )
+
+  const toggleFavourite = useCallback(
+    (id: string) => {
+      if (isFavourite(id)) removeFav.mutate(id)
+      else                 addFav.mutate(id)
+    },
+    [isFavourite, addFav, removeFav]
+  )
+
+  return {
+    // filter state
+    search,        setSearch,
+    category,      setCategory,
+    difficulty,    setDifficulty,
+    page,          setPage,
+
+    // queries
+    categories:   categoriesQuery,
+    exercises:    exercisesQuery,
+    favourites:   favouritesQuery,
+
+    // actions
+    isFavourite,
+    toggleFavourite,
+
+    // computed
+    favouriteCount: favouritesQuery.data?.length ?? 0,
+  }
+}

@@ -3,6 +3,7 @@ import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
 import { logger } from '@/utils/logger';
+import { parseRelativeDate } from '@/utils/date';
 
 const router = Router();
 
@@ -63,13 +64,14 @@ router.get(
       const userPlan = req.user!.plan || 'free';
       const weight = planWeights[userPlan] || 0;
 
-      let from = req.query.from ? new Date(req.query.from as string) : new Date();
-      let to = req.query.to ? new Date(req.query.to as string) : new Date();
+      let from: Date | null = req.query.from ? parseRelativeDate(req.query.from as string) : null;
+      let to: Date | null = req.query.to ? parseRelativeDate(req.query.to as string) : null;
       const status = req.query.status as string;
       const groupBy = (req.query.group_by as string) || 'day';
+      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : null;
 
       // Verify date validations initially
-      if (isNaN(from.getTime()) || isNaN(to.getTime())) {
+      if ((from && isNaN(from.getTime())) || (to && isNaN(to.getTime()))) {
          return error(res, 'Invalid date string configurations mapped inside query payload', 400, ErrorCodes.VALIDATION_ERROR);
       }
 
@@ -80,6 +82,9 @@ router.get(
          const boundaryOrigin = new Date();
          boundaryOrigin.setHours(0,0,0,0);
          boundaryOrigin.setDate(boundaryOrigin.getDate() - 7);
+
+         if (!from) from = boundaryOrigin;
+         if (!to) to = new Date();
 
          // Hard clip boundaries explicitly forcing them inwards preventing query leakages natively
          if (from < boundaryOrigin) from = boundaryOrigin;
@@ -97,14 +102,20 @@ router.get(
 
       // We scrape sessions logically
       let query = userClient
-        .from('sessions')
+        .from('scheduled_sessions')
         .select('*')
-        .eq('user_id', userId)
-        .gte('created_at', from.toISOString())
-        .lte('created_at', to.toISOString())
-        .order('created_at', { ascending: true });
+        .eq('user_id', userId);
 
+      if (from) query = query.gte('created_at', from.toISOString());
+      if (to) query = query.lte('created_at', to.toISOString());
       if (status) query = query.eq('status', status);
+
+      // If limit is provided, fetch the most recent sessions descending
+      if (limit && !isNaN(limit)) {
+        query = query.order('created_at', { ascending: false }).limit(limit);
+      } else {
+        query = query.order('created_at', { ascending: true });
+      }
 
       const { data: sessions, error: dbError } = await query;
 
@@ -113,10 +124,15 @@ router.get(
         return error(res, 'Failed to extract temporal session histories', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
+      let orderedSessions = sessions || [];
+      if (limit && !isNaN(limit)) {
+        orderedSessions = [...orderedSessions].reverse();
+      }
+
       // ── Node.js Group By Logic Map ──
       const groupings: Record<string, { count: number; duration_min: number }> = {};
 
-      (sessions || []).forEach((session: any) => {
+      (orderedSessions || []).forEach((session: any) => {
          const dateMarker = new Date(session.created_at);
          let groupingKey = dateMarker.toISOString().split('T')[0]; // generic fallback: YYYY-MM-DD
          
@@ -142,7 +158,7 @@ router.get(
       }));
 
       return success(res, {
-         sessions: sessions || [],
+         sessions: orderedSessions || [],
          chart_data: chartData,
          limited_range: weight === 0
       }, 'Session groupings aggregated successfully');
