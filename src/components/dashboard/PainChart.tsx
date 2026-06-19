@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PainTrend } from '../../types/dashboard.types'
 
 interface Props { trend: PainTrend[]; isBasicPlus: boolean }
@@ -11,6 +11,8 @@ function buildPath(points: { x: number; y: number }[], W: number, H: number) {
 }
 
 export default function PainChart({ trend, isBasicPlus }: Props) {
+  const [activeTab, setActiveTab] = useState('30d')
+  const tabs = ['30d', '90d']
   const pathRef = useRef<SVGPathElement>(null)
   const W = 400; const H = 120
 
@@ -58,8 +60,19 @@ export default function PainChart({ trend, isBasicPlus }: Props) {
 
       <div className="card-header">
         <div>
-          <div className="card-title">Pain Trend</div>
-          <div className="card-sub">Lower is better · 30-day view</div>
+          <div className="card-title">Pain Reduction Over Time</div>
+          <div className="card-sub">Self-reported pain score (0 = no pain, 10 = severe)</div>
+        </div>
+        <div className="card-actions">
+          {tabs.map(t => (
+            <button
+              key={t}
+              className={`tab-btn ${activeTab === t ? 'active' : ''}`}
+              onClick={() => setActiveTab(t)}
+            >
+              {t}
+            </button>
+          ))}
         </div>
       </div>
 
