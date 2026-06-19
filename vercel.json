@@ -3,7 +3,7 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/:path*",
+      "source": "/((?!api|assets|favicon.ico).*)" ,
       "destination": "/index.html"
     }
   ]
