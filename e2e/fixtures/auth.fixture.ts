@@ -113,7 +113,7 @@ export async function setupApiMocks(page: Page) {
   })
 
   await page.route(`${API_BASE}/api/auth/me`, route =>
-    route.fulfill({ json: ok(MOCK_USER) })
+    route.fulfill({ json: ok({ profile: MOCK_USER, settings: null }) })
   )
 
   await page.route(`${API_BASE}/api/dashboard`, route =>
@@ -179,6 +179,7 @@ export async function injectAuth(page: Page) {
       },
     }
     localStorage.setItem('micromove-auth', JSON.stringify({
+      ...fakeSession,
       currentSession: fakeSession,
       expiresAt: fakeSession.expires_at,
     }))

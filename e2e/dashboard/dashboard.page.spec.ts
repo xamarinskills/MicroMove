@@ -547,7 +547,10 @@ test.describe('7. Edge Cases', () => {
       route.fulfill({
         json: {
           success: true,
-          data: { ...MOCK_USER, display_name: longName },
+          data: {
+            profile: { ...MOCK_USER, display_name: longName },
+            settings: null,
+          },
           message: 'ok',
           timestamp: new Date().toISOString(),
         },
