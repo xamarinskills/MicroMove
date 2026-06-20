@@ -23,8 +23,8 @@ const exercisesRouter = Router();
 exercisesRouter.use('/categories', categoriesRouter);
 exercisesRouter.use('/favourites', listFavouritesRouter);
 
-exercisesRouter.use('/:id', addFavouriteRouter);
-exercisesRouter.use('/:id', removeFavouriteRouter);
+exercisesRouter.use('/:id/favourite', addFavouriteRouter);
+exercisesRouter.use('/:id/favourite', removeFavouriteRouter);
 exercisesRouter.use('/:id', getByIdRouter);
 
 exercisesRouter.use('/', listRouter);

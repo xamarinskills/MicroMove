@@ -111,7 +111,7 @@ import PainChart from '../../components/dashboard/PainChart'
 describe('PainChart', () => {
   it('renders Pain Trend title', () => {
     renderWithProviders(<PainChart trend={mockDashboard.pain_trend} isBasicPlus={true} />)
-    expect(screen.getByText('Pain Trend')).toBeInTheDocument()
+    expect(screen.getByText('Pain Reduction Over Time')).toBeInTheDocument()
   })
 
   it('shows upgrade overlay for free users', () => {

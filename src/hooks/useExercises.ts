@@ -102,7 +102,7 @@ export function useExercises() {
   const favouritesQuery = useQuery<Exercise[]>({
     queryKey: ['exercise-favourites'],
     queryFn:  () => api.get<Exercise[]>(ROUTES.EX.favourites),
-    staleTime: 60_000,
+    staleTime: 0,  // always fetch fresh after invalidation
   })
 
   // ── Optimistic add favourite ────────────────────────────────────────────────
@@ -112,10 +112,12 @@ export function useExercises() {
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: ['exercise-favourites'] })
       const prev = qc.getQueryData<Exercise[]>(['exercise-favourites']) ?? []
-      // Find the exercise from the exercises cache to add full object
+
+      // Optimistically add: find full exercise obj from page cache or use stub
       const ex = exercisesQuery.data?.exercises.find(e => e.id === id)
-      if (ex) {
-        qc.setQueryData<Exercise[]>(['exercise-favourites'], [...prev, ex])
+      const stub = ex ?? ({ id } as Exercise)
+      if (!prev.some(f => f.id === id)) {
+        qc.setQueryData<Exercise[]>(['exercise-favourites'], [...prev, stub])
       }
       return { prev }
     },

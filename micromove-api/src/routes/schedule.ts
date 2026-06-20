@@ -43,6 +43,116 @@ const DEFAULT_SCHEDULE_SETTINGS = {
 };
 
 /**
+ * @swagger
+ * /api/schedule/sessions:
+ *   post:
+ *     summary: Create an ad-hoc break session
+ *     description: Creates a new session entry for an exercise in scheduled_sessions. Returns the session object.
+ *     tags:
+ *       - Schedule
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - exercise_id
+ *             properties:
+ *               exercise_id:
+ *                 type: string
+ *                 format: uuid
+ *               status:
+ *                 type: string
+ *                 enum: [scheduled, in_progress, completed]
+ *                 default: scheduled
+ *               scheduled_at:
+ *                 type: string
+ *                 format: date-time
+ *     responses:
+ *       201:
+ *         description: Session created successfully.
+ *       400:
+ *         description: Validation error.
+ *       404:
+ *         description: Exercise not found.
+ *       500:
+ *         description: Internal server error.
+ */
+router.post(
+  '/sessions',
+  writeLimiter,
+  requireAuth,
+  [
+    body('exercise_id')
+      .isUUID()
+      .withMessage('exercise_id must be a valid UUID'),
+    body('status')
+      .optional()
+      .isIn(['scheduled', 'in_progress', 'completed'])
+      .withMessage('status must be scheduled, in_progress, or completed'),
+    body('scheduled_at')
+      .optional()
+      .isISO8601()
+      .withMessage('scheduled_at must be a valid ISO 8601 timestamp'),
+  ],
+  handleValidationErrors,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+      const { exercise_id, status = 'scheduled', scheduled_at = new Date().toISOString() } = req.body;
+
+      const userClient = createClient(
+        process.env.SUPABASE_URL!,
+        process.env.SUPABASE_ANON_KEY!,
+        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
+      );
+
+      // 1. Look up the exercise to get its name and default duration
+      const { data: exercise, error: exErr } = await userClient
+        .from('exercises')
+        .select('name, duration_sec')
+        .eq('id', exercise_id)
+        .single();
+
+      if (exErr || !exercise) {
+        logger.error('Failed to resolve exercise for ad-hoc session', { error: exErr, exercise_id });
+        return error(res, 'Exercise not found', 404, ErrorCodes.NOT_FOUND);
+      }
+
+      const durationMin = Math.max(1, Math.round((exercise.duration_sec || 120) / 60));
+
+      // 2. Insert into scheduled_sessions
+      const sessionData = {
+        user_id: userId,
+        title: exercise.name,
+        scheduled_at,
+        duration_min: durationMin,
+        status,
+        metadata: { exercise_id }
+      };
+
+      const { data: session, error: dbErr } = await userClient
+        .from('scheduled_sessions')
+        .insert(sessionData)
+        .select()
+        .single();
+
+      if (dbErr) {
+        logger.error('Failed to create scheduled session', { error: dbErr, userId });
+        return error(res, 'Failed to create scheduled session', 500, ErrorCodes.INTERNAL_ERROR);
+      }
+
+      return success(res, session, 'Scheduled session created successfully', 201);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
  * GET /api/schedule/settings
  */
 router.get(
