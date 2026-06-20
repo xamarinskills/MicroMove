@@ -43,7 +43,7 @@ router.get(
         { global: { headers: { Authorization: `Bearer ${req.token}` } } }
       );
 
-      const [badgesResult, streakResult, allBadgesResult] = await Promise.all([
+      const [badgesResult, streakResult, allBadgesResult, profileResult] = await Promise.all([
         userClient
           .from('user_badges')
           .select(`
@@ -91,7 +91,13 @@ router.get(
             status_type, display_order, is_featured, gradient_start, gradient_end, category_label
           `)
           .eq('is_secret', false)
-          .order('display_order', { ascending: true })
+          .order('display_order', { ascending: true }),
+
+        userClient
+          .from('profiles')
+          .select('timezone')
+          .eq('id', userId)
+          .maybeSingle()
       ]);
 
       if (badgesResult.error) {
@@ -117,6 +123,83 @@ router.get(
       const earnedIds = new Set(earned.map((b: any) => b.id));
       const in_progress: any[] = [];
 
+      const rawTimezone = profileResult.data?.timezone || 'America/New_York';
+      // Map non-standard dropdown names to standard IANA timezone identifiers
+      let tz = 'UTC';
+      if (rawTimezone.includes('Eastern Time') || rawTimezone === 'America/New_York') tz = 'America/New_York';
+      else if (rawTimezone.includes('Central Time') || rawTimezone === 'America/Chicago') tz = 'America/Chicago';
+      else if (rawTimezone.includes('Mountain Time') || rawTimezone === 'America/Denver') tz = 'America/Denver';
+      else if (rawTimezone.includes('Pacific Time') || rawTimezone === 'America/Los_Angeles') tz = 'America/Los_Angeles';
+      else if (rawTimezone.includes('GMT') || rawTimezone === 'Europe/London') tz = 'Europe/London';
+      else if (rawTimezone.includes('Central European') || rawTimezone === 'Europe/Paris') tz = 'Europe/Paris';
+      else if (rawTimezone.includes('India') || rawTimezone === 'Asia/Kolkata') tz = 'Asia/Kolkata';
+      else if (rawTimezone.includes('China') || rawTimezone === 'Asia/Shanghai') tz = 'Asia/Shanghai';
+      else if (rawTimezone.includes('Japan') || rawTimezone === 'Asia/Tokyo') tz = 'Asia/Tokyo';
+      else tz = rawTimezone;
+
+      // Query completed sessions to evaluate Early Bird and Lunchtime Lifter counts
+      const completedSessionsResult = await userClient
+        .from('scheduled_sessions')
+        .select('completed_at')
+        .eq('user_id', userId)
+        .eq('status', 'completed');
+
+      let earlyBirdDaysCount = 0;
+      let lunchtimeLifterDaysCount = 0;
+
+      if (completedSessionsResult.data) {
+        const earlyBirdDays = new Set<string>();
+        const lunchtimeLifterDays = new Set<string>();
+
+        for (const session of completedSessionsResult.data) {
+          if (!session.completed_at) continue;
+
+          const utcDate = new Date(session.completed_at);
+          
+          try {
+            // Get date string (YYYY-MM-DD) in user's timezone
+            const dateStr = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz,
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit'
+            }).format(utcDate);
+            
+            // Get hour and minute in user's timezone
+            const formatter = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz,
+              hour: 'numeric',
+              minute: 'numeric',
+              hour12: false
+            });
+            const parts = formatter.formatToParts(utcDate);
+            const hourPart = parts.find(p => p.type === 'hour')?.value;
+            const minutePart = parts.find(p => p.type === 'minute')?.value;
+            
+            if (hourPart && minutePart) {
+              const hour = parseInt(hourPart, 10);
+              const minute = parseInt(minutePart, 10);
+              const totalMinutes = hour * 60 + minute;
+
+              // Early Bird: before 9:00 AM (540 minutes)
+              if (totalMinutes < 540) {
+                earlyBirdDays.add(dateStr);
+              }
+
+              // Lunchtime Lifter: between 11:30 AM (690 minutes) and 1:30 PM (810 minutes)
+              if (totalMinutes >= 690 && totalMinutes <= 810) {
+                lunchtimeLifterDays.add(dateStr);
+              }
+            }
+          } catch (e) {
+            logger.error('Failed to parse completed_at timezone in API', { error: e, completed_at: session.completed_at, tz });
+          }
+        }
+
+        earlyBirdDaysCount = earlyBirdDays.size;
+        lunchtimeLifterDaysCount = lunchtimeLifterDays.size;
+      }
+
       if (allBadgesResult.data) {
         for (const badge of allBadgesResult.data) {
           if (earnedIds.has(badge.id)) {
@@ -128,6 +211,12 @@ router.get(
             progress_pct = Math.min(100, Math.round((total_sessions / badge.condition_value) * 100));
           } else if (badge.condition_type === 'streak_days' && badge.condition_value) {
             progress_pct = Math.min(100, Math.round((longest_streak / badge.condition_value) * 100));
+          } else if (badge.condition_type === 'custom' && badge.condition_value) {
+            if (badge.slug === 'early-bird') {
+              progress_pct = Math.min(100, Math.round((earlyBirdDaysCount / badge.condition_value) * 100));
+            } else if (badge.slug === 'lunchtime-lifter') {
+              progress_pct = Math.min(100, Math.round((lunchtimeLifterDaysCount / badge.condition_value) * 100));
+            }
           }
 
           if (progress_pct > 0) {

@@ -154,16 +154,34 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
         </div>
         <div className="form-grp">
           <label className="form-lbl">Timezone</label>
-          <select className="form-sel" onChange={(e) => updateField('profile', 'profile.timezone', e.target.value)} value={local?.profile?.timezone || "UTC-05:00 Eastern Time (ET)"}>
-            <option>UTC-05:00 Eastern Time (ET)</option>
-            <option>UTC-06:00 Central Time (CT)</option>
-            <option>UTC-07:00 Mountain Time (MT)</option>
-            <option>UTC-08:00 Pacific Time (PT)</option>
-            <option>UTC+00:00 GMT / London</option>
-            <option>UTC+01:00 Central European Time</option>
-            <option>UTC+05:30 India Standard Time</option>
-            <option>UTC+08:00 China Standard Time</option>
-            <option>UTC+09:00 Japan Standard Time</option>
+          <select 
+            className="form-sel" 
+            onChange={(e) => updateField('profile', 'profile.timezone', e.target.value)} 
+            value={
+              (() => {
+                const tz = local?.profile?.timezone || "";
+                if (tz.includes("Eastern Time") || tz === "America/New_York") return "America/New_York";
+                if (tz.includes("Central Time") || tz === "America/Chicago") return "America/Chicago";
+                if (tz.includes("Mountain Time") || tz === "America/Denver") return "America/Denver";
+                if (tz.includes("Pacific Time") || tz === "America/Los_Angeles") return "America/Los_Angeles";
+                if (tz.includes("London") || tz === "Europe/London") return "Europe/London";
+                if (tz.includes("Central European") || tz === "Europe/Paris") return "Europe/Paris";
+                if (tz.includes("India") || tz === "Asia/Kolkata") return "Asia/Kolkata";
+                if (tz.includes("China") || tz === "Asia/Shanghai") return "Asia/Shanghai";
+                if (tz.includes("Japan") || tz === "Asia/Tokyo") return "Asia/Tokyo";
+                return "America/New_York"; // Default
+              })()
+            }
+          >
+            <option value="America/New_York">UTC-05:00 Eastern Time (ET)</option>
+            <option value="America/Chicago">UTC-06:00 Central Time (CT)</option>
+            <option value="America/Denver">UTC-07:00 Mountain Time (MT)</option>
+            <option value="America/Los_Angeles">UTC-08:00 Pacific Time (PT)</option>
+            <option value="Europe/London">UTC+00:00 GMT / London</option>
+            <option value="Europe/Paris">UTC+01:00 Central European Time</option>
+            <option value="Asia/Kolkata">UTC+05:30 India Standard Time</option>
+            <option value="Asia/Shanghai">UTC+08:00 China Standard Time</option>
+            <option value="Asia/Tokyo">UTC+09:00 Japan Standard Time</option>
           </select>
         </div>
       </SettingCard>
