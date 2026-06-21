@@ -99,6 +99,39 @@ router.get(
         ...(payload.preferences?.notifications || {})
       };
 
+      // Construct standard mapped appearance and accessibility objects for frontend binding
+      payload.appearance = {
+        theme: payload.theme || payload.preferences?.theme || 'dark',
+        accent: payload.accent_color || payload.preferences?.accent_color || '#C8F135',
+        compact_layout: payload.preferences?.compact_layout ?? false,
+        animations: payload.preferences?.animations ?? true,
+        font_size: payload.preferences?.font_size || 14
+      };
+
+      payload.accessibility = {
+        reduce_motion: payload.reduce_motion ?? payload.preferences?.reduce_motion ?? false,
+        high_contrast: payload.high_contrast ?? payload.preferences?.high_contrast ?? false,
+      };
+
+      // Construct exercise preferences from stored JSONB fields → frontend shape
+      const prefs = payload.preferences || {};
+      const savedDifficulty = prefs.preferred_difficulty;
+      payload.exercises = {
+        categories: prefs.preferred_categories ?? ['Neck & Shoulders', 'Wrists & Hands', 'Full Body Reset'],
+        difficulty: savedDifficulty
+          ? [savedDifficulty.charAt(0).toUpperCase() + savedDifficulty.slice(1)]
+          : ['Beginner'],
+        audio_cues: prefs.audio_coaching_enabled ?? false,
+        position: prefs.exercise_position ?? ['Seated'],
+        randomise: prefs.exercise_randomise ?? true,
+        pain_areas: prefs.pain_areas ?? [],
+      };
+
+      payload.preferences = {
+        ...(payload.preferences || {}),
+        font_size: payload.preferences?.font_size || 14
+      };
+
       return success(res, payload, 'Successfully successfully natively cleanly beautifully reliably');
 
     } catch (err) {

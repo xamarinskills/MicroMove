@@ -3398,6 +3398,149 @@
         }
       }
     },
+    "/api/notifications": {
+      "get": {
+        "summary": "Retrieve recent in-app notifications",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notifications retrieved successfully."
+          }
+        }
+      }
+    },
+    "/api/notifications/{id}/read": {
+      "patch": {
+        "summary": "Mark a specific notification as read",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notification marked as read."
+          }
+        }
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "summary": "Mark all unread notifications as read",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All notifications marked as read."
+          }
+        }
+      }
+    },
+    "/api/notifications/preferences": {
+      "get": {
+        "summary": "Retrieve notification preferences",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preferences retrieved."
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update notification preferences",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email_breaks": {
+                    "type": "boolean"
+                  },
+                  "email_streaks": {
+                    "type": "boolean"
+                  },
+                  "email_reports": {
+                    "type": "boolean"
+                  },
+                  "push_breaks": {
+                    "type": "boolean"
+                  },
+                  "push_streaks": {
+                    "type": "boolean"
+                  },
+                  "push_badges": {
+                    "type": "boolean"
+                  },
+                  "push_hydration": {
+                    "type": "boolean"
+                  },
+                  "quiet_hours_enabled": {
+                    "type": "boolean"
+                  },
+                  "quiet_hours_start": {
+                    "type": "string"
+                  },
+                  "quiet_hours_end": {
+                    "type": "string"
+                  },
+                  "mute_weekends": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preferences updated successfully."
+          }
+        }
+      }
+    },
     "/api/progress/goals": {
       "post": {
         "summary": "Store explicitly mapped tracking goal boundaries safely globally.",
@@ -3853,6 +3996,66 @@
         }
       }
     },
+    "/api/schedule/sessions": {
+      "post": {
+        "summary": "Create an ad-hoc break session",
+        "description": "Creates a new session entry for an exercise in scheduled_sessions. Returns the session object.",
+        "tags": [
+          "Schedule"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "exercise_id"
+                ],
+                "properties": {
+                  "exercise_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "scheduled",
+                      "in_progress",
+                      "completed"
+                    ],
+                    "default": "scheduled"
+                  },
+                  "scheduled_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Session created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "404": {
+            "description": "Exercise not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
     "/api/settings/account": {
       "delete": {
         "summary": "Irreversibly delete user account",
@@ -3901,6 +4104,105 @@
           },
           "500": {
             "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings/notifications/register": {
+      "post": {
+        "summary": "Register a device token for push notifications",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "platform"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "enum": [
+                      "web",
+                      "ios",
+                      "android"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Device registered successfully."
+          }
+        }
+      }
+    },
+    "/api/settings/notifications/deregister": {
+      "post": {
+        "summary": "Deregister a device token",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Device deregistered successfully."
+          }
+        }
+      }
+    },
+    "/api/settings/notifications/test": {
+      "post": {
+        "summary": "Dispatch a test push notification",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Test notification dispatched."
           }
         }
       }

@@ -1531,3 +1531,452 @@ footer {
     align-items: flex-start;
   }
 }
+
+/* ─── QA Testing Tools & Global Notifications ─── */
+.btn-qa-inline {
+  background: rgba(200, 241, 53, 0.05);
+  border: 1px solid rgba(200, 241, 53, 0.25);
+  color: var(--accent);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: none;
+  transition: all 0.2s ease;
+  margin-right: 8px;
+}
+.btn-qa-inline:hover {
+  background: var(--accent);
+  color: #07080D;
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(200, 241, 53, 0.2);
+}
+
+.qa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.btn-qa-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px;
+  border-radius: 12px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 550;
+  cursor: none;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.btn-qa-card:hover {
+  border-color: rgba(200, 241, 53, 0.25);
+  background: rgba(200, 241, 53, 0.04);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* Pulsing Floating Widget Ball */
+.qa-floating-widget-ball {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: rgba(19, 22, 31, 0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid var(--accent);
+  color: var(--text);
+  border-radius: 30px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(200, 241, 53, 0.3);
+  z-index: 9999;
+  cursor: none;
+  animation: widgetEntrance 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) both, widgetPulse 2s infinite ease-in-out;
+  pointer-events: auto;
+}
+
+@keyframes widgetEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes widgetPulse {
+  0%, 100% {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(200, 241, 53, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(200, 241, 53, 0.55);
+    transform: scale(1.03);
+  }
+}
+
+.qw-icon {
+  font-size: 1.3rem;
+  background: rgba(200, 241, 53, 0.1);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qw-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.qw-text strong {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.qw-text span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Custom WhatsApp-style Slide-In Toast Notification */
+.qa-toast-notification {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: 340px;
+  background: rgba(19, 22, 31, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  z-index: 10000;
+  cursor: none;
+  animation: toastSlideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  text-align: left;
+}
+
+@keyframes toastSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.qa-toast-notification.closing {
+  animation: toastSlideOutRight 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toastSlideOutRight {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%) scale(0.9);
+  }
+}
+
+.qa-toast-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.qa-toast-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.qa-toast-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.qa-toast-msg {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.qa-toast-close {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: none;
+  font-size: 0.8rem;
+  padding: 4px;
+  align-self: flex-start;
+  transition: color 0.2s;
+}
+.qa-toast-close:hover {
+  color: var(--text);
+}
+
+/* ═══════════════════════════════════════════
+   LIGHT THEME OVERRIDES
+   ═══════════════════════════════════════════ */
+html.light-theme {
+  --bg: #F4F6FA;
+  --surface: #FFFFFF;
+  --card: #FFFFFF;
+  --border: rgba(0, 0, 0, 0.08);
+  --text: #0F172A;
+  --muted: #64748B;
+  --card2: #F1F5F9;
+}
+
+html.light-theme body::before {
+  opacity: 0.015; /* Subtler noise in light mode */
+}
+
+/* Light Theme Component Overrides */
+html.light-theme .settings-topbar {
+  background: rgba(255, 255, 255, 0.88) !important;
+}
+
+html.light-theme .settings-nav {
+  background: #FFFFFF !important;
+}
+
+html.light-theme .topbar {
+  background: rgba(244, 246, 250, 0.75) !important;
+}
+
+html.light-theme .form-inp,
+html.light-theme .form-sel,
+html.light-theme .font-size-preview,
+html.light-theme .avatar-section,
+html.light-theme .data-item,
+html.light-theme .integ-card,
+html.light-theme .confirm-box {
+  background: #F1F5F9 !important;
+}
+
+html.light-theme .sn-item:hover,
+html.light-theme .sn-item.active {
+  background: rgba(0, 0, 0, 0.04) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .sb-nav a:hover,
+html.light-theme .sb-nav a.active {
+  background: rgba(0, 0, 0, 0.04) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .scard:hover,
+html.light-theme .step-card:hover,
+html.light-theme .ex-card:hover,
+html.light-theme .audience-card:hover,
+html.light-theme .integ-card:hover {
+  border-color: rgba(0, 0, 0, 0.16) !important;
+}
+
+html.light-theme .step-num,
+html.light-theme .audience-number {
+  color: rgba(0, 0, 0, 0.03) !important;
+}
+
+html.light-theme .step-card:hover .step-num {
+  color: rgba(200, 241, 53, 0.15) !important;
+}
+
+html.light-theme .psel {
+  background: rgba(0, 0, 0, 0.03) !important;
+}
+
+html.light-theme .tog-sl {
+  background: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Premium shadows under light mode for elevation */
+html.light-theme .scard,
+html.light-theme .step-card,
+html.light-theme .ex-card,
+html.light-theme .audience-card,
+html.light-theme .posture-tip-widget,
+html.light-theme .sidebar,
+html.light-theme .topbar,
+html.light-theme .checker-glass-card {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.01) !important;
+}
+
+/* ═══════════════════════════════════════════
+   COMPACT LAYOUT OVERRIDES
+   ═══════════════════════════════════════════ */
+html.compact-mode .settings-content {
+  padding: 16px 20px 40px !important;
+}
+
+html.compact-mode .sec-sub {
+  margin-bottom: 12px !important;
+}
+
+html.compact-mode .scard {
+  margin-bottom: 8px !important;
+}
+
+html.compact-mode .settings-page-shell .scard-head {
+  padding: 10px 14px !important;
+}
+
+html.compact-mode .scard-body {
+  padding: 10px 14px !important;
+}
+
+html.compact-mode .srow {
+  padding: 6px 0 !important;
+}
+
+html.compact-mode .form-grp {
+  margin-bottom: 8px !important;
+}
+
+html.compact-mode .sn-head {
+  margin-top: 8px !important;
+  margin-bottom: 4px !important;
+}
+
+html.compact-mode .sn-item {
+  min-height: 32px !important;
+  padding: 6px 10px !important;
+}
+
+html.compact-mode .sn-group {
+  margin-bottom: 12px !important;
+}
+
+html.compact-mode .topbar {
+  padding: 10px 20px !important;
+}
+
+html.compact-mode .dash-content {
+  padding: 12px 20px !important;
+}
+
+html.compact-mode .section {
+  padding: 40px 20px !important;
+}
+
+html.compact-mode .step-card {
+  padding: 16px 16px !important;
+}
+
+html.compact-mode .ex-card {
+  padding: 10px 12px !important;
+}
+
+html.compact-mode .feature-card {
+  padding: 16px 20px !important;
+}
+
+html.compact-mode .audience-card {
+  padding: 14px !important;
+}
+
+html.compact-mode .posture-tip-widget {
+  padding: 12px 16px !important;
+}
+
+html.compact-mode .qa-grid,
+html.compact-mode .theme-grid {
+  gap: 6px !important;
+}
+
+html.compact-mode .theme-card {
+  padding: 8px !important;
+}
+
+html.compact-mode .font-size-preview {
+  padding: 8px !important;
+}
+
+html.compact-mode .avatar-section {
+  padding: 10px !important;
+}
+
+html.compact-mode .data-item {
+  padding: 8px 10px !important;
+}
+
+html.compact-mode .integ-card {
+  padding: 10px 12px !important;
+}
+
+/* ═══════════════════════════════════════════
+   REDUCE MOTION / ANIMATIONS DISABLED
+   ═══════════════════════════════════════════ */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+  animation-name: none !important;
+}
+
+/* ═══════════════════════════════════════════
+   HIGH CONTRAST OVERRIDES
+   ═══════════════════════════════════════════ */
+html.high-contrast-mode {
+  --border: rgba(255, 255, 255, 0.25) !important;
+  --muted: #A3A3A3 !important;
+}
+
+html.light-theme.high-contrast-mode {
+  --border: rgba(0, 0, 0, 0.25) !important;
+  --muted: #475569 !important;
+}
+
+html.high-contrast-mode .scard,
+html.high-contrast-mode .step-card,
+html.high-contrast-mode .ex-card,
+html.high-contrast-mode .audience-card,
+html.high-contrast-mode .integ-card,
+html.high-contrast-mode .data-item,
+html.high-contrast-mode .avatar-section,
+html.high-contrast-mode .form-inp,
+html.high-contrast-mode .form-sel {
+  border: 1.5px solid var(--border) !important;
+}

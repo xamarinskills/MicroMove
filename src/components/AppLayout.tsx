@@ -241,6 +241,12 @@ export default function AppLayout() {
   const { user } = useAuthStore();
   const displayName = user?.display_name || '';
   const plan = user?.plan || 'free';
+  const queryClient = useQueryClient();
+
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showBadgeModal, setShowBadgeModal] = useState(false);
+  const [showFloatingWidget, setShowFloatingWidget] = useState(false);
+  const [activeQaNotification, setActiveQaNotification] = useState<any>(null);
 
   // We fetch dashboard data to get the streak_days and schedule count for the topbar
   const { data: dashboardData } = useQuery({
@@ -252,6 +258,214 @@ export default function AppLayout() {
   const streakDays = dashboardData?.stats?.streak_days || 0;
   const scheduleCount = dashboardData?.today_schedule?.length || 0;
 
+  // Load the settings query to access and apply appearance/accessibility preferences
+  const { data: settings } = useQuery({
+    queryKey: ['settings'],
+    queryFn: () => api.get<any>('/api/settings'),
+    staleTime: 60_000,
+  });
+
+  useEffect(() => {
+    if (!settings) return;
+
+    const appearance = settings.appearance || {};
+    const accessibility = settings.accessibility || {};
+    const theme = appearance.theme || 'dark';
+    const accent = appearance.accent || '#C8F135';
+    const fontSize = appearance.font_size || settings.preferences?.font_size || 14;
+    const compactLayout = appearance.compact_layout ?? false;
+    const animations = appearance.animations ?? true;
+    const reduceMotion = accessibility.reduce_motion ?? false;
+    const highContrast = accessibility.high_contrast ?? false;
+
+    const root = document.documentElement;
+
+    // 1. Accent Color
+    root.style.setProperty('--accent', accent);
+
+    // 2. Font Size
+    root.style.fontSize = `${fontSize}px`;
+
+    // 3. Compact Layout
+    if (compactLayout) {
+      root.classList.add('compact-mode');
+    } else {
+      root.classList.remove('compact-mode');
+    }
+
+    // 4. Reduce Motion / Animations Disabled
+    if (!animations || reduceMotion) {
+      root.classList.add('reduce-motion');
+    } else {
+      root.classList.remove('reduce-motion');
+    }
+
+    // 5. High Contrast Mode
+    if (highContrast) {
+      root.classList.add('high-contrast-mode');
+    } else {
+      root.classList.remove('high-contrast-mode');
+    }
+
+    // 6. Theme Switching
+    const applyTheme = (currentTheme: 'dark' | 'light') => {
+      if (currentTheme === 'light') {
+        root.classList.add('light-theme');
+        root.classList.remove('dark-theme');
+      } else {
+        root.classList.add('dark-theme');
+        root.classList.remove('light-theme');
+      }
+    };
+
+    if (theme === 'auto') {
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const handleSystemThemeChange = (e: MediaQueryListEvent | MediaQueryList) => {
+        applyTheme(e.matches ? 'dark' : 'light');
+      };
+      handleSystemThemeChange(mediaQuery);
+      mediaQuery.addEventListener('change', handleSystemThemeChange);
+      return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
+    } else {
+      applyTheme(theme as 'dark' | 'light');
+    }
+  }, [settings]);
+
+  // Web Audio API soft alert chime synthesizer
+  const playChime = () => {
+    try {
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const playTone = (freq: number, start: number, duration: number) => {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gainNode.gain.setValueAtTime(0.15, start);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+      };
+      playTone(587.33, audioCtx.currentTime, 0.4); // D5
+      playTone(880, audioCtx.currentTime + 0.15, 0.6); // A5
+    } catch (e) {
+      console.error('Web Audio context not supported or blocked:', e);
+    }
+  };
+
+  // Listen to PUSH_NOTIFICATION_RECEIVED broadcasted by Service Worker
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+
+    const handleServiceWorkerMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === 'PUSH_NOTIFICATION_RECEIVED') {
+        const { title, body } = event.data;
+        
+        // Fetch setting cache for sound alerts
+        const settings: any = queryClient.getQueryData(['settings']);
+        const soundEnabled = settings?.notifications?.sound_alerts !== false;
+
+        if (soundEnabled) {
+          playChime();
+        }
+
+        // Show global toast pop-up
+        setActiveQaNotification({
+          title,
+          message: body,
+          icon: '🏃'
+        });
+
+        // Dismiss after 6 seconds
+        setTimeout(() => {
+          setActiveQaNotification(null);
+        }, 6000);
+      }
+    };
+
+    navigator.serviceWorker.addEventListener('message', handleServiceWorkerMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', handleServiceWorkerMessage);
+  }, [queryClient]);
+
+  // Listen to local testing custom events dispatched by Settings section
+  useEffect(() => {
+    const handleQaNotification = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      const { action, type, title, message, icon, soundEnabled: payloadSoundEnabled } = customEvent.detail || {};
+
+      // Determine sound enabled state: prioritize payload value (real-time toggle), then cache, defaulting to true
+      const settings: any = queryClient.getQueryData(['settings']);
+      const cachedSoundEnabled = settings?.notifications?.sound_alerts !== false;
+      const soundEnabled = payloadSoundEnabled !== undefined ? payloadSoundEnabled : cachedSoundEnabled;
+
+      const playChimeIfEnabled = (force = false) => {
+        if (force || soundEnabled) {
+          playChime();
+        }
+      };
+
+      if (action === 'playChime') {
+        playChimeIfEnabled(true); // Force play when explicitly clicking "Test Sound Alert"
+      } else if (action === 'triggerBrowserNotification') {
+        const showNotification = () => {
+          const options = {
+            body: message || 'Your next break starts in 10 minutes.',
+            icon: '/favicon.svg',
+            badge: '/favicon.svg'
+          };
+
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready
+              .then((registration) => {
+                registration.showNotification(title || 'MicroMove Test Notification', options);
+                playChimeIfEnabled();
+              })
+              .catch(() => {
+                new Notification(title || 'MicroMove Test Notification', options);
+                playChimeIfEnabled();
+              });
+          } else {
+            new Notification(title || 'MicroMove Test Notification', options);
+            playChimeIfEnabled();
+          }
+        };
+
+        if (Notification.permission === 'granted') {
+          showNotification();
+        } else if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then((permission) => {
+            if (permission === 'granted') {
+              showNotification();
+            }
+          });
+        }
+      } else if (type === 'success') {
+        setShowSuccessModal(true);
+        playChimeIfEnabled();
+      } else if (type === 'badge') {
+        setShowBadgeModal(true);
+        playChimeIfEnabled();
+      } else if (type === 'widget') {
+        setShowFloatingWidget(true);
+        playChimeIfEnabled();
+        setTimeout(() => {
+          setShowFloatingWidget(false);
+        }, 10000);
+      } else {
+        // Show slide-in toast notification
+        setActiveQaNotification({ title, message, icon });
+        playChimeIfEnabled();
+        setTimeout(() => {
+          setActiveQaNotification(null);
+        }, 5000);
+      }
+    };
+
+    window.addEventListener('trigger-qa-notification', handleQaNotification);
+    return () => window.removeEventListener('trigger-qa-notification', handleQaNotification);
+  }, []);
+
   return (
     <div className="dashboard-layout">
       <Cursor />
@@ -262,6 +476,53 @@ export default function AppLayout() {
           <Outlet />
         </div>
       </main>
+
+      {/* ─── Simulated Floating Toast Notification ─── */}
+      {activeQaNotification && (
+        <div className="qa-toast-notification">
+          <div className="qa-toast-icon">{activeQaNotification.icon}</div>
+          <div className="qa-toast-content">
+            <div className="qa-toast-title">{activeQaNotification.title}</div>
+            <div className="qa-toast-msg">{activeQaNotification.message}</div>
+          </div>
+          <button className="qa-toast-close" onClick={() => setActiveQaNotification(null)}>✕</button>
+        </div>
+      )}
+
+      {/* ─── Simulated Pulsing Floating Ball Widget ─── */}
+      {showFloatingWidget && (
+        <div className="qa-floating-widget-ball" onClick={() => setShowFloatingWidget(false)}>
+          <div className="qw-icon">🏃</div>
+          <div className="qw-text">
+            <strong>Stretch Time</strong>
+            <span>Click to start break (Auto-dismisses)</span>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Simulated Badge Unlock Modal ─── */}
+      {showBadgeModal && (
+        <div className="confirm-ov open" style={{ zIndex: 10000 }} onClick={() => setShowBadgeModal(false)}>
+          <div className="confirm-box" style={{ padding: '32px', textAlign: 'center', maxWidth: '380px' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ fontSize: '3rem', animation: 'float 3s ease-in-out infinite' }}>🏆</div>
+            <div className="cb-title" style={{ marginTop: '16px' }}>Badge Unlocked!</div>
+            <div className="cb-sub" style={{ margin: '8px 0 24px', fontSize: '1.2rem', fontWeight: 700, color: 'var(--accent)' }}>First Step</div>
+            <button className="tb-btn primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => setShowBadgeModal(false)}>Awesome!</button>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Simulated Success Modal ─── */}
+      {showSuccessModal && (
+        <div className="confirm-ov open" style={{ zIndex: 10000 }} onClick={() => setShowSuccessModal(false)}>
+          <div className="confirm-box" style={{ padding: '32px', textAlign: 'center', maxWidth: '380px' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ fontSize: '3rem' }}>🎉</div>
+            <div className="cb-title" style={{ marginTop: '16px' }}>Great Job!</div>
+            <div className="cb-sub" style={{ margin: '8px 0 24px' }}>Exercise completed successfully.</div>
+            <button className="tb-btn primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => setShowSuccessModal(false)}>Continue</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

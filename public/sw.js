@@ -8,13 +8,29 @@ self.addEventListener('push', (event) => {
     }
   }
   
+  // Broadcast to all open tabs/clients
+  const broadcastPromise = self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then((windowClients) => {
+      windowClients.forEach((client) => {
+        client.postMessage({
+          type: 'PUSH_NOTIFICATION_RECEIVED',
+          title: data.title,
+          body: data.body,
+          url: data.url || '/'
+        });
+      });
+    });
+
   event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: '/logo192.png',
-      badge: '/badge.png',
-      data: { url: data.url || '/' }
-    })
+    Promise.all([
+      self.registration.showNotification(data.title, {
+        body: data.body,
+        icon: '/logo192.png',
+        badge: '/badge.png',
+        data: { url: data.url || '/' }
+      }),
+      broadcastPromise
+    ])
   );
 });
 

@@ -78,11 +78,24 @@ export function useSettings() {
 
   const saveSection = (section: string) => {
     if (!local) return;
-    
-    // Extract payload based on section
-    // If the data is nested under local[section], we send that
-    const payload = local[section] || {};
-    
+
+    let payload: Record<string, unknown>;
+
+    if (section === 'exercises') {
+      // Remap frontend keys → API contract keys
+      const ex = local.exercises || {};
+      payload = {
+        preferred_categories: ex.categories ?? [],
+        preferred_difficulty: Array.isArray(ex.difficulty) ? ex.difficulty[0]?.toLowerCase() : ex.difficulty ?? 'beginner',
+        audio_coaching_enabled: ex.audio_cues ?? false,
+        exercise_position: ex.position ?? [],
+        exercise_randomise: ex.randomise ?? true,
+        pain_areas: ex.pain_areas ?? [],
+      };
+    } else {
+      payload = local[section] || {};
+    }
+
     saveMutation.mutate({ section, payload });
   };
 

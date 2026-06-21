@@ -321,6 +321,19 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
 };
 
 const NotificationsSection = ({ local, updateField, showToast, registerPush, deregisterPush }: any) => {
+  const isDevMode =
+    import.meta.env.DEV ||
+    import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).QA_MODE === 'true';
+
+  const dispatchTestEvent = (detail: any) => {
+    const soundEnabled = local?.notifications?.sound_alerts !== false;
+    window.dispatchEvent(new CustomEvent('trigger-qa-notification', { 
+      detail: { ...detail, soundEnabled } 
+    }));
+  };
+
   return (
     <section className="settings-section active">
       <SectionHeader id="Notifications" label="Reminders & alerts" title="Notifications" subtitle="Control exactly when and how MicroMove reminds you to move. Every notification type can be fine-tuned independently." />
@@ -330,36 +343,51 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
           <ToggleSwitch checked={true} disabled={true} onChange={() => { }} />
         </SettingRow>
         <SettingRow title="Sound alerts" subtitle="Play a short chime when a break is due">
-          <ToggleSwitch checked={local?.notifications?.sound_alerts ?? true} onChange={(e) => updateField('notifications', 'notifications.sound_alerts', e.target.checked)} />
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {isDevMode && (local?.notifications?.sound_alerts ?? true) && (
+              <button className="btn-qa-inline" onClick={() => dispatchTestEvent({ action: 'playChime' })}>Test</button>
+            )}
+            <ToggleSwitch checked={local?.notifications?.sound_alerts ?? true} onChange={(e) => updateField('notifications', 'notifications.sound_alerts', e.target.checked)} />
+          </div>
         </SettingRow>
         <SettingRow title="Desktop banner notification" subtitle="Show a system notification pop-up on your screen">
-          <ToggleSwitch 
-            checked={local?.notifications?.desktop_banner ?? false} 
-            onChange={async (e) => {
-              const checked = e.target.checked;
-              // Optimistically update the UI field
-              updateField('notifications', 'notifications.desktop_banner', checked);
-              if (checked) {
-                try {
-                  await registerPush();
-                  showToast('✓ Browser notifications enabled');
-                } catch (err: any) {
-                  showToast('❌ Failed to enable: ' + err.message);
-                  updateField('notifications', 'notifications.desktop_banner', false);
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {isDevMode && (local?.notifications?.desktop_banner ?? false) && (
+              <button className="btn-qa-inline" onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}>Test</button>
+            )}
+            <ToggleSwitch 
+              checked={local?.notifications?.desktop_banner ?? false} 
+              onChange={async (e) => {
+                const checked = e.target.checked;
+                // Optimistically update the UI field
+                updateField('notifications', 'notifications.desktop_banner', checked);
+                if (checked) {
+                  try {
+                    await registerPush();
+                    showToast('✓ Browser notifications enabled');
+                  } catch (err: any) {
+                    showToast('❌ Failed to enable: ' + err.message);
+                    updateField('notifications', 'notifications.desktop_banner', false);
+                  }
+                } else {
+                  try {
+                    await deregisterPush();
+                    showToast('Browser notifications disabled');
+                  } catch (err: any) {
+                    showToast('❌ Error disabling: ' + err.message);
+                  }
                 }
-              } else {
-                try {
-                  await deregisterPush();
-                  showToast('Browser notifications disabled');
-                } catch (err: any) {
-                  showToast('❌ Error disabling: ' + err.message);
-                }
-              }
-            }} 
-          />
+              }} 
+            />
+          </div>
         </SettingRow>
         <SettingRow title="Floating widget reminder" subtitle="Persistent floating ball that pulses when a break is due">
-          <ToggleSwitch checked={local?.notifications?.floating_widget ?? false} onChange={(e) => updateField('notifications', 'notifications.floating_widget', e.target.checked)} />
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {isDevMode && (local?.notifications?.floating_widget ?? false) && (
+              <button className="btn-qa-inline" onClick={() => dispatchTestEvent({ type: 'widget' })}>Test</button>
+            )}
+            <ToggleSwitch checked={local?.notifications?.floating_widget ?? false} onChange={(e) => updateField('notifications', 'notifications.floating_widget', e.target.checked)} />
+          </div>
         </SettingRow>
         <SettingRow title="Snooze limit" subtitle="Maximum number of times you can snooze per break">
           <div className="slider-wrap" style={{ width: '120px' }}>
@@ -425,6 +453,42 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
           </SettingRow>
         </div>
       </SettingCard>
+
+      {/* ─── DEV/QA TESTING CARD ─── */}
+      {isDevMode && (
+        <SettingCard icon="🛠️" title="Notification Testing (Dev Only)" subtitle="QA Tools to immediately preview notification types, layouts, synthesized sounds, and widgets." iconBg="rgba(200,241,53,.1)">
+          <div className="qa-grid">
+            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}>
+              <span>🔔</span>
+              <span>Test Desktop Notification</span>
+            </button>
+            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ action: 'playChime' })}>
+              <span>🔊</span>
+              <span>Test Sound Alert</span>
+            </button>
+            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'widget' })}>
+              <span>🪟</span>
+              <span>Test Floating Widget</span>
+            </button>
+            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'badge' })}>
+              <span>🏆</span>
+              <span>Test Badge Unlocked</span>
+            </button>
+            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'streak', title: '🔥 Streak Safe', message: 'Complete one more break today to keep your streak.', icon: '🔥' })}>
+              <span>🔥</span>
+              <span>Test Streak Reminder</span>
+            </button>
+            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'hydration', title: '💧 Drink Water', message: 'Stay hydrated.', icon: '💧' })}>
+              <span>💧</span>
+              <span>Test Hydration Reminder</span>
+            </button>
+            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'success' })}>
+              <span>🎉</span>
+              <span>Test Success Modal</span>
+            </button>
+          </div>
+        </SettingCard>
+      )}
     </section>
   );
 };
@@ -582,7 +646,7 @@ const ExercisesSection = ({ local, updateField }: any) => {
 };
 
 const AppearanceSection = ({ local, updateField, showToast }: any) => {
-  const fontSize = local?.preferences?.font_size || 14;
+  const fontSize = local?.appearance?.font_size || 14;
   const globalTheme = local?.appearance?.theme || 'dark';
   const globalAccent = local?.appearance?.accent || '#C8F135';
 
@@ -651,7 +715,7 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
       <SettingCard icon="🔤" title="Text Size & Density" subtitle="Adjust for comfort and reading preference" iconBg="rgba(53,140,241,.1)">
         <SettingRow title="Font size" subtitle="Base size for all text in the app">
           <div className="slider-wrap" style={{ width: '180px' }}>
-            <input type="range" min="12" max="20" value={fontSize} onChange={(e) => updateField('appearance', 'preferences.font_size', parseInt(e.target.value, 10))} />
+            <input type="range" min="12" max="20" value={fontSize} onChange={(e) => updateField('appearance', 'appearance.font_size', parseInt(e.target.value, 10))} />
             <span className="slider-val">{fontSize}px</span>
           </div>
         </SettingRow>
