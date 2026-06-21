@@ -50,7 +50,12 @@ router.get(
              avatar_url,
              bio,
              timezone,
-             locale
+             locale,
+             first_name,
+             last_name,
+             department,
+             phone,
+             job_title
           )
         `)
         .eq('id', userId)
@@ -68,7 +73,7 @@ router.get(
       if (!profileData) {
         const { data: prof } = await userClient
           .from('profiles')
-          .select('display_name, username, avatar_url, bio, timezone, locale')
+          .select('display_name, username, avatar_url, bio, timezone, locale, first_name, last_name, department, phone, job_title')
           .eq('id', userId)
           .single();
         payload.profile = prof || {};
@@ -76,6 +81,23 @@ router.get(
         payload.profile = profileData;
       }
       payload.profiles = payload.profile;
+
+      const formatTime = (t: string | null) => {
+        if (!t) return null;
+        const match = t.match(/^(\d{2}:\d{2})/);
+        return match ? match[1] : t;
+      };
+
+      // Construct standard mapped notifications object for frontend binding
+      payload.notifications = {
+        notif_breaks: payload.notif_breaks ?? true,
+        notif_reminders: payload.notif_reminders ?? true,
+        notif_achievements: payload.notif_achievements ?? true,
+        notif_coach_msgs: payload.notif_coach_msgs ?? true,
+        notif_quiet_start: formatTime(payload.notif_quiet_start) || "18:00",
+        notif_quiet_end: formatTime(payload.notif_quiet_end) || "09:00",
+        ...(payload.preferences?.notifications || {})
+      };
 
       return success(res, payload, 'Successfully successfully natively cleanly beautifully reliably');
 

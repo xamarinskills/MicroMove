@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
 import Cursor from './Cursor';
@@ -78,18 +78,82 @@ function Sidebar({ streakDays, displayName, plan }: {
   );
 }
 
+function getRelativeTime(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays === 1) return 'Yesterday';
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
 function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleCount: number }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const h = new Date().getHours();
   const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   const dateStr = new Date().toLocaleDateString('en-US', {
     weekday: 'long', month: 'long', day: 'numeric',
   });
 
+  // Fetch notifications
+  const { data: notificationsData } = useQuery({
+    queryKey: ['notifications-topbar'],
+    queryFn: () => api.get<any>('/api/notifications'),
+    refetchInterval: 15000, // Poll every 15s for updates
+  });
+
+  const notifications = notificationsData?.notifications || [];
+  const unreadCount = notificationsData?.unreadCount || 0;
+
+  // Mark all as read mutation
+  const markAllReadMutation = useMutation({
+    mutationFn: () => api.post('/api/notifications/read-all', {}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications-topbar'] });
+    }
+  });
+
+  // Mark single as read mutation
+  const markReadMutation = useMutation({
+    mutationFn: (id: string) => api.patch(`/api/notifications/${id}/read`, {}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications-topbar'] });
+    }
+  });
+
+  const handleMarkAllRead = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    markAllReadMutation.mutate();
+  };
+
+  const handleNotificationClick = (id: string, url: string) => {
+    markReadMutation.mutate(id);
+    setShowDropdown(false);
+    navigate(url);
+  };
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
   const handleExport = () => window.print();
   const handleStartBreak = () => navigate('/schedule');
-  const handleNotifications = () => navigate('/notifications');
 
   if (location.pathname === '/pain-conditions') {
     return (
@@ -119,9 +183,54 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
       <div className="topbar-right">
         <button className="tb-btn" onClick={handleExport}>📤 Export Report</button>
         <button className="tb-btn primary" onClick={handleStartBreak}>▶ Start Break Now</button>
-        <div className="tb-notif" onClick={handleNotifications} style={{ cursor: 'pointer' }}>
-          🔔
-          <span className="tb-notif-badge">3</span>
+        
+        <div className="tb-notif-container" ref={dropdownRef}>
+          <div className="tb-notif" onClick={() => setShowDropdown(!showDropdown)} style={{ cursor: 'pointer' }}>
+            🔔
+            {unreadCount > 0 && <span className="tb-notif-badge">{unreadCount}</span>}
+          </div>
+
+          {showDropdown && (
+            <div className="tb-notif-dropdown animate-fade-in">
+              <div className="tb-notif-header">
+                <h3>Notifications</h3>
+                {unreadCount > 0 && (
+                  <button className="tb-notif-mark-read" onClick={handleMarkAllRead}>
+                    Mark all as read
+                  </button>
+                )}
+              </div>
+              <div className="tb-notif-list">
+                {notifications.length === 0 ? (
+                  <div className="tb-notif-empty">No notifications yet</div>
+                ) : (
+                  notifications.slice(0, 5).map((notif: any) => (
+                    <div 
+                      key={notif.id} 
+                      className={`tb-notif-item ${notif.status === 'unread' ? 'unread' : ''}`}
+                      onClick={() => handleNotificationClick(notif.id, notif.url)}
+                    >
+                      <div className="tb-notif-item-icon">
+                        {notif.type === 'break' ? '🏃' :
+                         notif.type === 'hydration' ? '💧' :
+                         notif.type === 'posture' ? '🪑' :
+                         notif.type === 'badge' ? '🏅' :
+                         notif.type === 'streak' ? '🔥' : '🔔'}
+                      </div>
+                      <div className="tb-notif-item-content">
+                        <div className="tb-notif-item-title">{notif.title}</div>
+                        <div className="tb-notif-item-msg">{notif.message}</div>
+                        <div className="tb-notif-item-time">{getRelativeTime(new Date(notif.created_at))}</div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="tb-notif-footer" onClick={() => { setShowDropdown(false); navigate('/notifications'); }}>
+                View all notifications
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

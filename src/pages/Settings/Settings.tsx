@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSettings } from '../../hooks/useSettings';
 import { useAuthStore } from '../../store/auth.store';
+import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import './Settings.css';
 
 /* ── Shared UI Components ── */
@@ -57,12 +59,14 @@ const SectionHeader = ({ id, label, title, subtitle }: any) => (
 
 /* ── Section Components ── */
 
-const ProfileSection = ({ local, updateField, showToast }: any) => {
+const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any) => {
   const { user } = useAuthStore();
   const firstName = local?.profile?.first_name || '';
   const lastName = local?.profile?.last_name || '';
   const displayName = local?.profile?.display_name || '';
   const initials = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').substring(0, 2).toUpperCase() : 'AK';
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const plan = user?.plan || 'free';
   const planLabel = plan ? plan.charAt(0).toUpperCase() + plan.slice(1) + ' Plan' : 'Free Plan';
@@ -90,22 +94,82 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
     if (type === 'last') updateField('profile', 'profile.last_name', val);
   };
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('❌ Image size must be less than 5MB');
+      return;
+    }
+
+    try {
+      showToast('Uploading photo...');
+      
+      const { user: authUser } = useAuthStore.getState();
+      if (!authUser) throw new Error('Not authenticated');
+
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${authUser.id}/${Date.now()}.${fileExt}`;
+
+      const { error } = await supabase.storage
+        .from('avatars')
+        .upload(fileName, file, {
+          cacheControl: '3600',
+          upsert: true
+        });
+
+      if (error) throw error;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(fileName);
+
+      updateField('profile', 'profile.avatar_url', publicUrl);
+      showToast('✓ Photo uploaded! Click Save to apply.');
+    } catch (err: any) {
+      console.error(err);
+      showToast(`❌ Upload failed: ${err.message || 'Unknown error'}`);
+    }
+  };
+
+  const triggerFileSelect = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleRemovePhoto = () => {
+    updateField('profile', 'profile.avatar_url', '');
+    showToast('✓ Photo removed! Click Save to apply.');
+  };
+
   return (
     <section className="settings-section active">
       <SectionHeader id="Profile" label="Account & personal info" title="Profile & Account" subtitle="Manage your personal information, plan, and account preferences." />
 
+      <input
+        type="file"
+        ref={fileInputRef}
+        style={{ display: 'none' }}
+        accept="image/*"
+        onChange={handleFileChange}
+      />
+
       <SettingCard icon="👤" title="Your Profile" subtitle="Displayed in leaderboards and team views" iconBg="rgba(200,241,53,.1)">
         <div className="avatar-section">
-          <div className="avatar-big" onClick={() => showToast('Photo upload coming soon')}>
-            {initials}
+          <div className="avatar-big" onClick={triggerFileSelect}>
+            {local?.profile?.avatar_url ? (
+              <img src={local.profile.avatar_url} alt="Avatar" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+            ) : (
+              initials
+            )}
             <div className="avatar-overlay">📷 Change</div>
           </div>
           <div className="avatar-info">
             <div className="avatar-name">{displayName}</div>
-            <div className="avatar-sub">{local?.profile?.role || "Software Engineer"} · {planLabel}</div>
+            <div className="avatar-sub">{local?.profile?.job_title || "Software Engineer"} · {planLabel}</div>
             <div className="avatar-btns">
-              <button className="btn-sm-settings" onClick={() => showToast('Opening file picker…')}>📷 Upload Photo</button>
-              <button className="btn-sm-settings" onClick={() => showToast('Avatar removed')}>Remove</button>
+              <button className="btn-sm-settings" onClick={triggerFileSelect}>📷 Upload Photo</button>
+              <button className="btn-sm-settings" onClick={handleRemovePhoto}>Remove</button>
             </div>
           </div>
         </div>
@@ -126,7 +190,7 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
         <div className="form-row">
           <div className="form-grp">
             <label className="form-lbl">Role / Job Title</label>
-            <select className="form-sel" onChange={(e) => updateField('profile', 'profile.role', e.target.value)} value={local?.profile?.role || "Software Engineer"}>
+            <select className="form-sel" onChange={(e) => updateField('profile', 'profile.job_title', e.target.value)} value={local?.profile?.job_title || "Software Engineer"}>
               <option>Software Engineer</option>
               <option>Designer</option>
               <option>Manager / Lead</option>
@@ -137,7 +201,7 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
           </div>
           <div className="form-grp">
             <label className="form-lbl">Department</label>
-            <input className="form-inp" type="text" value={local?.profile?.department || "Engineering"} onChange={(e) => updateField('profile', 'profile.department', e.target.value)} />
+            <input className="form-inp" type="text" value={local?.profile?.department || ""} placeholder="Engineering" onChange={(e) => updateField('profile', 'profile.department', e.target.value)} />
           </div>
         </div>
       </SettingCard>
@@ -236,6 +300,7 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
               const u = useAuthStore.getState().user;
               if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro' });
             }}>Set Pro Plan</button>
+            <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
             <button className="btn-sm-settings pri" style={{ marginLeft: 'auto', background: '#ff4444', color: '#fff', borderColor: '#ff4444' }} onClick={() => {
               // Simulate 401 error by dispatching a custom event
               fetch('/api/trigger-401').catch(() => {
@@ -255,7 +320,7 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
   );
 };
 
-const NotificationsSection = ({ local, updateField }: any) => {
+const NotificationsSection = ({ local, updateField, showToast, registerPush, deregisterPush }: any) => {
   return (
     <section className="settings-section active">
       <SectionHeader id="Notifications" label="Reminders & alerts" title="Notifications" subtitle="Control exactly when and how MicroMove reminds you to move. Every notification type can be fine-tuned independently." />
@@ -268,7 +333,30 @@ const NotificationsSection = ({ local, updateField }: any) => {
           <ToggleSwitch checked={local?.notifications?.sound_alerts ?? true} onChange={(e) => updateField('notifications', 'notifications.sound_alerts', e.target.checked)} />
         </SettingRow>
         <SettingRow title="Desktop banner notification" subtitle="Show a system notification pop-up on your screen">
-          <ToggleSwitch checked={local?.notifications?.desktop_banner ?? true} onChange={(e) => updateField('notifications', 'notifications.desktop_banner', e.target.checked)} />
+          <ToggleSwitch 
+            checked={local?.notifications?.desktop_banner ?? false} 
+            onChange={async (e) => {
+              const checked = e.target.checked;
+              // Optimistically update the UI field
+              updateField('notifications', 'notifications.desktop_banner', checked);
+              if (checked) {
+                try {
+                  await registerPush();
+                  showToast('✓ Browser notifications enabled');
+                } catch (err: any) {
+                  showToast('❌ Failed to enable: ' + err.message);
+                  updateField('notifications', 'notifications.desktop_banner', false);
+                }
+              } else {
+                try {
+                  await deregisterPush();
+                  showToast('Browser notifications disabled');
+                } catch (err: any) {
+                  showToast('❌ Error disabling: ' + err.message);
+                }
+              }
+            }} 
+          />
         </SettingRow>
         <SettingRow title="Floating widget reminder" subtitle="Persistent floating ball that pulses when a break is due">
           <ToggleSwitch checked={local?.notifications?.floating_widget ?? false} onChange={(e) => updateField('notifications', 'notifications.floating_widget', e.target.checked)} />
@@ -318,11 +406,11 @@ const NotificationsSection = ({ local, updateField }: any) => {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
             <div className="form-grp" style={{ marginBottom: 0 }}>
               <label className="form-lbl">Quiet from</label>
-              <input type="time" value={local?.notif_quiet_start || "18:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notif_quiet_start', e.target.value)} />
+              <input type="time" value={local?.notifications?.notif_quiet_start || "18:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notifications.notif_quiet_start', e.target.value)} />
             </div>
             <div className="form-grp" style={{ marginBottom: 0 }}>
               <label className="form-lbl">Quiet until</label>
-              <input type="time" value={local?.notif_quiet_end || "09:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notif_quiet_end', e.target.value)} />
+              <input type="time" value={local?.notifications?.notif_quiet_end || "09:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notifications.notif_quiet_end', e.target.value)} />
             </div>
           </div>
           <div className="srow" style={{ borderTop: '1px solid var(--border)', paddingTop: '12px' }}>
@@ -832,6 +920,72 @@ export default function SettingsPage() {
     setTimeout(() => setToast({ show: false, msg: '' }), 2800);
   };
 
+  const urlBase64ToUint8Array = (base64String: string) => {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+      .replace(/\-/g, '+')
+      .replace(/_/g, '/');
+
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+
+    for (let i = 0; i < rawData.length; ++i) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  };
+
+  const registerPush = async () => {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      throw new Error('Push notifications are not supported in this browser');
+    }
+
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      throw new Error('Notification permission denied');
+    }
+
+    const registration = await navigator.serviceWorker.register('/sw.js');
+    
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      const subscribeOptions = {
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array('BBef8ZBayyxbNYrZz6-VRWe49PazN-H8AltpmBVdmYJlQCcNktD7Jcx78OHdpIcV0yeVks2xqBI_eoF0xdylMM8')
+      };
+      subscription = await registration.pushManager.subscribe(subscribeOptions);
+    }
+
+    await api.post('/api/settings/notifications/register', {
+      token: JSON.stringify(subscription),
+      platform: 'web'
+    });
+  };
+
+  const deregisterPush = async () => {
+    if (!('serviceWorker' in navigator)) return;
+    
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration) {
+      const subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        await subscription.unsubscribe();
+        await api.post('/api/settings/notifications/deregister', {
+          token: JSON.stringify(subscription)
+        });
+      }
+    }
+  };
+
+  const triggerTestPush = async () => {
+    try {
+      await api.post('/api/settings/notifications/test', {});
+      showToast('✓ Test push notification sent');
+    } catch (err: any) {
+      showToast('❌ Test push failed: ' + err.message);
+    }
+  };
+
   const handleSave = () => { 
     if (activeSection) {
       saveSection(activeSection);
@@ -951,8 +1105,8 @@ export default function SettingsPage() {
           <div className="settings-main-area">
             <div className="settings-body">
               <div className="settings-content">
-                {activeSection === 'profile' && <ProfileSection local={local} updateField={updateField} showToast={showToast} />}
-                {activeSection === 'notifications' && <NotificationsSection local={local} updateField={updateField} />}
+                 {activeSection === 'profile' && <ProfileSection local={local} updateField={updateField} showToast={showToast} triggerTestPush={triggerTestPush} />}
+                {activeSection === 'notifications' && <NotificationsSection local={local} updateField={updateField} showToast={showToast} registerPush={registerPush} deregisterPush={deregisterPush} />}
                 {activeSection === 'schedule' && <ScheduleSection local={local} updateField={updateField} />}
                 {activeSection === 'exercises' && <ExercisesSection local={local} updateField={updateField} />}
                 {activeSection === 'appearance' && <AppearanceSection local={local} updateField={updateField} showToast={showToast} />}

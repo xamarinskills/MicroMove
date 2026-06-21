@@ -57,6 +57,11 @@ const envSchema = z.object({
   // ── Optional Stripe (billing — not required for auth/core flows) ──────────
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+
+  // ── Push Notifications (optional) ─────────────────────────────────────────
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  FIREBASE_SERVICE_ACCOUNT: z.string().optional(),
 });
 
 /** Inferred TypeScript type of the validated environment. */

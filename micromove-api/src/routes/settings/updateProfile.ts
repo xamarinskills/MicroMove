@@ -60,12 +60,17 @@ router.patch(
   writeLimiter,
   requireAuth,
   [
-    body('display_name').optional().trim().isLength({ min: 2, max: 60 }),
-    body('username').optional().trim().isLength({ min: 3, max: 30 }).matches(/^[a-zA-Z0-9_]+$/).withMessage('Username must be alphanumeric with underscores only'),
-    body('avatar_url').optional({ nullable: true }).isURL().withMessage('avatar_url must be a valid URL'),
-    body('bio').optional({ nullable: true }).trim().isLength({ max: 300 }),
-    body('timezone').optional().isString(),
-    body('locale').optional().isString(),
+    body('display_name').optional({ nullable: true, checkFalsy: true }).trim().isLength({ min: 2, max: 60 }),
+    body('username').optional({ nullable: true, checkFalsy: true }).trim().isLength({ min: 3, max: 30 }).matches(/^[a-zA-Z0-9_]+$/).withMessage('Username must be alphanumeric with underscores only'),
+    body('avatar_url').optional({ nullable: true, checkFalsy: true }).isURL().withMessage('avatar_url must be a valid URL'),
+    body('bio').optional({ nullable: true, checkFalsy: true }).trim().isLength({ max: 300 }),
+    body('timezone').optional({ nullable: true, checkFalsy: true }).isString(),
+    body('locale').optional({ nullable: true, checkFalsy: true }).isString(),
+    body('first_name').optional({ nullable: true, checkFalsy: true }).trim().isLength({ min: 2, max: 50 }),
+    body('last_name').optional({ nullable: true, checkFalsy: true }).trim().isLength({ min: 2, max: 50 }),
+    body('department').optional({ nullable: true, checkFalsy: true }).trim().isLength({ max: 100 }),
+    body('phone').optional({ nullable: true, checkFalsy: true }).trim().isLength({ max: 30 }),
+    body('job_title').optional({ nullable: true, checkFalsy: true }).trim().isLength({ max: 100 }),
   ],
   handleValidationErrors,
   async (req: Request, res: Response, next: NextFunction) => {
@@ -74,15 +79,32 @@ router.patch(
 
       // ── SECURITY: Explicitly whitelist allowed profile fields (no mass-assignment) ──
       // This prevents a user from injecting fields like role, plan, is_active, stripe_customer_id
-      const { display_name, username, avatar_url, bio, timezone, locale } = req.body;
+      const {
+        display_name,
+        username,
+        avatar_url,
+        bio,
+        timezone,
+        locale,
+        first_name,
+        last_name,
+        department,
+        phone,
+        job_title
+      } = req.body;
 
       const updates: Record<string, unknown> = {};
       if (display_name !== undefined) updates.display_name = display_name;
       if (username !== undefined)     updates.username = username;
-      if (avatar_url !== undefined)   updates.avatar_url = avatar_url;
+      if (avatar_url !== undefined)   updates.avatar_url = avatar_url === '' ? null : avatar_url;
       if (bio !== undefined)          updates.bio = bio;
       if (timezone !== undefined)     updates.timezone = timezone;
       if (locale !== undefined)       updates.locale = locale;
+      if (first_name !== undefined)   updates.first_name = first_name;
+      if (last_name !== undefined)    updates.last_name = last_name;
+      if (department !== undefined)   updates.department = department;
+      if (phone !== undefined)        updates.phone = phone;
+      if (job_title !== undefined)    updates.job_title = job_title;
 
       if (Object.keys(updates).length === 0) {
         return error(res, 'No fields provided', 400, ErrorCodes.NO_FIELDS);
@@ -98,7 +120,7 @@ router.patch(
         .from('profiles')
         .update(updates)
         .eq('id', userId)
-        .select('id, display_name, username, avatar_url, bio, timezone, locale, updated_at')
+        .select('id, display_name, username, avatar_url, bio, timezone, locale, updated_at, first_name, last_name, department, phone, job_title')
         .single();
 
       if (dbErr) {

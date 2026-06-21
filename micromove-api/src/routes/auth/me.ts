@@ -107,7 +107,7 @@ async function getMeHandler(req: Request, res: Response): Promise<void> {
   const [profileResult, settingsResult] = await Promise.all([
     userClient
       .from('profiles')
-      .select('id, username, display_name, avatar_url, bio, role, plan, is_active, last_seen_at, created_at, updated_at')
+      .select('id, username, display_name, avatar_url, bio, role, plan, is_active, last_seen_at, created_at, updated_at, first_name, last_name, department, phone, job_title')
       .eq('id', user.id)
       .single(),
     userClient

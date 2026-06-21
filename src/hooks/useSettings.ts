@@ -66,6 +66,10 @@ export function useSettings() {
       queryClient.setQueryData(['settings'], (old: any) => {
         return { ...old, [section]: data };
       });
+      // Synchronize frontend auth store state
+      if (section === 'profile') {
+        useAuthStore.getState().refreshSession();
+      }
     },
     onError: () => {
       showToast('Error saving settings');

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import getSettingsRouter              from './getSettings';
 import updateProfileRouter            from './updateProfile';
 import updateNotificationsRouter      from './updateNotifications';
+import deviceTokensRouter            from './deviceTokens';
 import updateScheduleRouter           from './updateSchedule';
 import updateExercisePreferencesRouter from './updateExercisePreferences';
 import updateAppearanceRouter         from './updateAppearance';
@@ -27,6 +28,7 @@ const settingsRouter = Router();
 
 settingsRouter.use('/profile',              updateProfileRouter);
 settingsRouter.use('/notifications',        updateNotificationsRouter);
+settingsRouter.use('/notifications',        deviceTokensRouter);
 settingsRouter.use('/schedule',             updateScheduleRouter);
 settingsRouter.use('/exercise-preferences', updateExercisePreferencesRouter);
 settingsRouter.use('/appearance',           updateAppearanceRouter);
