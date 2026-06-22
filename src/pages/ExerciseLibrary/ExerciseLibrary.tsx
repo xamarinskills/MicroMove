@@ -546,7 +546,7 @@ export default function ExerciseLibrary() {
       />
 
       {/* ── Combined filter bar (Category + Difficulty + Result count) ── */}
-      <div className="el-filter-bar">
+      <div className="el-filter-bar filter-bar-single">
         <span className="filter-label">Category</span>
 
         <button

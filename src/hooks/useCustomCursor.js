@@ -15,8 +15,14 @@ export function useCustomCursor(enabled = true) {
     }
 
     document.documentElement.classList.remove('system-cursor');
-    if (dotRef.current) dotRef.current.style.display = '';
-    if (ringRef.current) ringRef.current.style.display = '';
+    if (dotRef.current) {
+      dotRef.current.style.display = '';
+      dotRef.current.style.opacity = '0';
+    }
+    if (ringRef.current) {
+      ringRef.current.style.display = '';
+      ringRef.current.style.opacity = '0';
+    }
 
     // Hide custom cursor on touch devices to avoid interference
     if (window.matchMedia("(pointer: coarse)").matches) {
@@ -30,10 +36,16 @@ export function useCustomCursor(enabled = true) {
     let rx = mx;
     let ry = my;
     let animId;
+    let hasMoved = false;
 
     const onMove = (e) => {
       mx = e.clientX;
       my = e.clientY;
+      if (!hasMoved) {
+        hasMoved = true;
+        if (dotRef.current) dotRef.current.style.opacity = '1';
+        if (ringRef.current) ringRef.current.style.opacity = '1';
+      }
       if (dotRef.current) {
         // GPU accelerated transform mapping
         dotRef.current.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;

@@ -764,14 +764,17 @@
 /* ─── Responsive ─── */
 @media (max-width: 1100px) {
   /* Wrap the combined filter bar gracefully */
-  .filter-bar-single {
+  .filter-bar-single,
+  .el-filter-bar {
     flex-wrap: wrap;
     row-gap: 8px;
   }
-  .filter-bar-single .filter-divider {
+  .filter-bar-single .filter-divider,
+  .el-filter-bar .filter-divider {
     display: none;
   }
-  .filter-bar-single .result-count {
+  .filter-bar-single .result-count,
+  .el-filter-bar .result-count {
     margin-left: 0;
     width: 100%;
   }
@@ -782,7 +785,8 @@
   .ex-card.featured { grid-column: span 1; }
   .quick-stats { flex-wrap: wrap; }
   .filter-bar { flex-wrap: wrap; }
-  .filter-bar-single { flex-wrap: wrap; }
+  .filter-bar-single,
+  .el-filter-bar { flex-wrap: wrap; }
   .ex-topbar { flex-direction: column; gap: 12px; align-items: flex-start; }
   .ex-topbar-right { width: 100%; justify-content: flex-end; }
 }

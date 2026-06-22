@@ -78,7 +78,7 @@ router.get(
         { global: { headers: { Authorization: `Bearer ${req.token}` } } }
       );
 
-      const [streakResult, sessionsResult] = await Promise.all([
+      const [streakResult, sessionsResult, profileResult] = await Promise.all([
         userClient
           .from('user_streaks')
           .select('current_streak, highest_streak, last_active_date, total_sessions, total_points')
@@ -91,7 +91,13 @@ router.get(
           .eq('user_id', userId)
           .eq('status', 'completed')
           .gte('completed_at', startDate)
-          .lte('completed_at', endDate)
+          .lte('completed_at', endDate),
+
+        userClient
+          .from('profiles')
+          .select('timezone')
+          .eq('id', userId)
+          .maybeSingle()
       ]);
 
       if (streakResult.error) {
@@ -104,11 +110,45 @@ router.get(
         return error(res, 'Failed to load session data', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
-      // Deduplicate completed dates to plain YYYY-MM-DD strings
+      // Helper function to format local date string (YYYY-MM-DD)
+      const getLocalDateString = (date: Date, timeZone: string): string => {
+        try {
+          const formatter = new Intl.DateTimeFormat('en-CA', {
+            timeZone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          });
+          return formatter.format(date);
+        } catch (e) {
+          const formatter = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/New_York',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          });
+          return formatter.format(date);
+        }
+      };
+
+      const rawTimezone = profileResult.data?.timezone || 'America/New_York';
+      let normalizedTz = 'America/New_York';
+      if (rawTimezone.includes('Eastern Time') || rawTimezone === 'America/New_York') normalizedTz = 'America/New_York';
+      else if (rawTimezone.includes('Central Time') || rawTimezone === 'America/Chicago') normalizedTz = 'America/Chicago';
+      else if (rawTimezone.includes('Mountain Time') || rawTimezone === 'America/Denver') normalizedTz = 'America/Denver';
+      else if (rawTimezone.includes('Pacific Time') || rawTimezone === 'America/Los_Angeles') normalizedTz = 'America/Los_Angeles';
+      else if (rawTimezone.includes('GMT') || rawTimezone === 'Europe/London') normalizedTz = 'Europe/London';
+      else if (rawTimezone.includes('Central European') || rawTimezone === 'Europe/Paris') normalizedTz = 'Europe/Paris';
+      else if (rawTimezone.includes('India') || rawTimezone === 'Asia/Kolkata') normalizedTz = 'Asia/Kolkata';
+      else if (rawTimezone.includes('China') || rawTimezone === 'Asia/Shanghai') normalizedTz = 'Asia/Shanghai';
+      else if (rawTimezone.includes('Japan') || rawTimezone === 'Asia/Tokyo') normalizedTz = 'Asia/Tokyo';
+      else normalizedTz = rawTimezone;
+
+      // Deduplicate completed dates to plain YYYY-MM-DD strings adjusted for user timezone
       const completedDatesSet = new Set<string>();
       (sessionsResult.data || []).forEach((row: any) => {
         if (row.completed_at) {
-          completedDatesSet.add(row.completed_at.split('T')[0]);
+          completedDatesSet.add(getLocalDateString(new Date(row.completed_at), normalizedTz));
         }
       });
 
@@ -121,13 +161,17 @@ router.get(
       };
 
       return success(res, {
-        current_streak:    streak.current_streak,
-        longest_streak:    streak.highest_streak,
+        current_streak:    streak.current_streak || 0,
+        longest_streak:    streak.highest_streak || 0,
         last_active_date:  streak.last_active_date,
-        total_sessions:    streak.total_sessions,
-        total_points:      streak.total_points,
-        current_month:      currentMonth,
-        completed_dates:   Array.from(completedDatesSet).sort()
+        total_sessions:    streak.total_sessions || 0,
+        total_points:      streak.total_points || 0,
+        current_month:     currentMonth,
+        year_month:        monthParam,
+        completed_dates:   Array.from(completedDatesSet).sort(),
+        total_days:        new Date(year, month, 0).getDate(),
+        completed_count:   completedDatesSet.size,
+        best_streak:       streak.highest_streak || 0
       }, 'Streak calendar data retrieved successfully');
     } catch (err) {
       return next(err);

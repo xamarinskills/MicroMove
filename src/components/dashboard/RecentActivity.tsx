@@ -49,7 +49,7 @@ export default function RecentActivity({ activities }: Props) {
               <div className="log-title">{a.title}</div>
               <div className="log-meta">{a.meta}</div>
             </div>
-            <div className="log-time">{relativeTime(a.time)}</div>
+            <div className="log-time">{relativeTime(a.time_iso || a.time)}</div>
             {a.completed && <div className="log-check">✓</div>}
           </div>
         ))}

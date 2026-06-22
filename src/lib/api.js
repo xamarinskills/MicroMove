@@ -5,7 +5,6 @@
 import { supabase } from './supabase';
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5001';
-console.log('--- API CLIENT BASE URL:', BASE);
 
 // ---------------------------------------------------------------------------
 // Error class

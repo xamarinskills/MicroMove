@@ -1,12 +1,33 @@
 import { useState } from 'react'
 import type { WeeklyProgress } from '../../types/dashboard.types'
 
-interface Props { data: WeeklyProgress[]; isPremium: boolean }
+interface Props {
+  weeklyData: WeeklyProgress[]
+  monthlyData?: WeeklyProgress[]
+  threeMonthData?: WeeklyProgress[]
+  isPremium: boolean
+}
 
 const PLACEHOLDER = [55, 78, 89, 100, 67, 20, 20]
 
-export default function WeeklyChart({ data, isPremium }: Props) {
+export default function WeeklyChart({ weeklyData, monthlyData = [], threeMonthData = [], isPremium }: Props) {
   const [activeTab, setActiveTab] = useState('W')
+
+  const chartData = activeTab === '3M'
+    ? threeMonthData
+    : activeTab === 'M'
+    ? monthlyData
+    : weeklyData
+
+  const cardTitle = activeTab === '3M'
+    ? '3-Month Breaks Completed'
+    : activeTab === 'M'
+    ? 'Monthly Breaks Completed'
+    : 'Weekly Breaks Completed'
+
+  const targetText = chartData.length > 0
+    ? `Target: ${chartData[0]?.target ?? 9} breaks/period`
+    : 'Target: 9 breaks/day'
 
   const renderBars = (entries: WeeklyProgress[]) =>
     entries.map((d, i) => {
@@ -52,12 +73,8 @@ export default function WeeklyChart({ data, isPremium }: Props) {
 
       <div className="card-header">
         <div>
-          <div className="card-title">Weekly Breaks Completed</div>
-          <div className="card-sub">
-            {data.length > 0
-              ? `Target: ${data[0]?.target ?? 9} breaks/day`
-              : 'Target: 9 breaks/day'}
-          </div>
+          <div className="card-title">{cardTitle}</div>
+          <div className="card-sub">{targetText}</div>
         </div>
         <div className="card-actions">
           {['W','M','3M'].map(t => (
@@ -67,8 +84,8 @@ export default function WeeklyChart({ data, isPremium }: Props) {
       </div>
 
       <div className="bar-chart">
-        {isPremium && data.length > 0
-          ? renderBars(data)
+        {isPremium && chartData.length > 0
+          ? renderBars(chartData)
           : PLACEHOLDER.map((h, i) => (
               <div className="bar-col" key={i}>
                 <div className="bar-wrap">

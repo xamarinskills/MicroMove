@@ -6,6 +6,7 @@ import { api, ROUTES } from '../lib/api';
 import Cursor from './Cursor';
 import BreakModal from './dashboard/BreakModal';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
 
 const NAV_MAIN = [
   { icon: '📊', label: 'Dashboard',   href: '/dashboard' },
@@ -240,6 +241,7 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
 }
 
 export default function AppLayout() {
+  useDashboardRealtime();
   const { user } = useAuthStore();
   const displayName = user?.display_name || '';
   const plan = user?.plan || 'free';
@@ -260,16 +262,16 @@ export default function AppLayout() {
 
   // We fetch dashboard data to get the streak_days and schedule count for the topbar
   const { data: dashboardData } = useQuery({
-    queryKey: ['dashboard-layout-stats'],
+    queryKey: ['dashboard'],
     queryFn: () => api.get<any>('/api/dashboard'),
-    staleTime: 60_000,
+    staleTime: 30_000,
   });
 
   // Load startSession mutation to trigger break early via keyboard shortcut
   const { mutate: startSession } = useMutation({
     mutationFn: (id: string) => api.patch(ROUTES.DASH.startSession(id), {}),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['dashboard-layout-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 
@@ -562,13 +564,13 @@ export default function AppLayout() {
           onClose={() => {
             api.patch(ROUTES.DASH.completeSession(activeSession.id), { mood_after: null })
               .then(() => {
-                queryClient.invalidateQueries({ queryKey: ['dashboard-layout-stats'] });
+                queryClient.invalidateQueries({ queryKey: ['dashboard'] });
               });
           }}
           onNext={() => {
             api.patch(ROUTES.DASH.completeSession(activeSession.id), { mood_after: null })
               .then(() => {
-                queryClient.invalidateQueries({ queryKey: ['dashboard-layout-stats'] });
+                queryClient.invalidateQueries({ queryKey: ['dashboard'] });
               });
           }}
         />

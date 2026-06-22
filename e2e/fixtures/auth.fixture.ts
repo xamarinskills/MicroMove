@@ -41,8 +41,12 @@ export const MOCK_DASHBOARD = {
   weekly_progress: [
     { day: 'Mon', breaks: 5, target: 9, value: 55, is_today: false, is_future: false },
     { day: 'Tue', breaks: 7, target: 9, value: 78, is_today: false, is_future: false },
+    { day: 'Wed', breaks: 4, target: 9, value: 44, is_today: false, is_future: false },
+    { day: 'Thu', breaks: 8, target: 9, value: 89, is_today: false, is_future: false },
+    { day: 'Fri', breaks: 6, target: 9, value: 67, is_today: false, is_future: false },
     { day: 'Today', breaks: 6, target: 9, value: 67, is_today: true, is_future: false },
     { day: 'Sat', breaks: 0, target: 9, value: 0, is_today: false, is_future: true },
+    { day: 'Sun', breaks: 0, target: 9, value: 0, is_today: false, is_future: true },
   ],
   health_score: {
     score: 87,
@@ -59,7 +63,7 @@ export const MOCK_DASHBOARD = {
   ],
   today_schedule: [
     { id: 'ts-1', time: '9:00 AM', exercise: 'Neck Stretches', status: 'completed', duration_secs: 60 },
-    { id: 'ts-2', time: '12:00 PM', exercise: 'Cat-Cow Stretch', status: 'in_progress', duration_secs: 90 },
+    { id: 'ts-2', time: '12:00 PM', exercise: 'Cat-Cow Stretch', status: 'scheduled', duration_secs: 90 },
     { id: 'ts-3', time: '3:00 PM', exercise: 'Wall Angels', status: 'scheduled', duration_secs: 60 },
   ],
   recent_activity: [
@@ -128,6 +132,38 @@ export async function setupApiMocks(page: Page) {
     route.fulfill({ json: ok(MOCK_RT_CONFIG) })
   )
 
+  await page.route(`${API_BASE}/api/settings`, route =>
+    route.fulfill({ json: ok({
+      profile: {
+        email: MOCK_USER.email,
+        display_name: MOCK_USER.display_name,
+        avatar_url: MOCK_USER.avatar_url,
+      },
+      notifications: {
+        break_reminders: true,
+        daily_summary: false,
+        streak_alerts: true,
+        sound_volume: 80,
+        sound_theme: 'Calm Chime',
+      },
+      integrations: {
+        google_calendar: false,
+      },
+      accessibility: {
+        reduce_motion: 'System',
+        high_contrast: 'System',
+        color_blind: 'Off',
+        custom_cursor: 'Off',
+        audio_voice: 'Off',
+        keyboard_shortcuts: 'On',
+        screen_reader: 'Off',
+      },
+      preferences: {
+        volume: 60,
+      },
+    }) })
+  )
+
   await page.route(`${API_BASE}/api/dashboard/sessions/*/start`, route =>
     route.fulfill({ json: ok({ started: true }) })
   )
@@ -142,6 +178,25 @@ export async function setupApiMocks(page: Page) {
 
   // Block any Supabase WebSocket connections
   await page.route('**/realtime/v1/**', route => route.abort())
+
+  // Notifications — prevent 401 crash in AppLayout shell
+  await page.route(`${API_BASE}/api/notifications`, route =>
+    route.fulfill({ json: ok({
+      notifications: [
+        { id: 'n-1', type: 'break', title: 'Break Reminder', body: 'Time for a quick stretch!', status: 'unread', url: '/dashboard' },
+        { id: 'n-2', type: 'badge', title: 'Badge Unlocked', body: 'Unlocked "First Step"!', status: 'unread', url: '/badges' },
+      ],
+      unreadCount: 2
+    }) })
+  )
+
+  await page.route(`${API_BASE}/api/notifications/read-all`, route =>
+    route.fulfill({ json: ok([]) })
+  )
+
+  await page.route(`${API_BASE}/api/notifications/*/read`, route =>
+    route.fulfill({ json: ok({ status: 'read' }) })
+  )
 }
 
 // ---------------------------------------------------------------------------

@@ -102,7 +102,11 @@ export default function Dashboard() {
       {isError && <ErrorCard onRetry={refetch} />}
 
       {/* Live Break Countdown */}
-      <NextBreakCard session={data?.next_session ?? null} />
+      <NextBreakCard
+        session={data?.next_session ?? null}
+        breaksToday={data?.stats?.breaks_today}
+        breaksTarget={data?.stats?.breaks_target}
+      />
 
       {/* Onboarding Checklist */}
       <OnboardingChecklist />
@@ -115,7 +119,12 @@ export default function Dashboard() {
         <div className="main-grid-left">
           <div style={{ position: 'relative', borderRadius: '24px', overflow: 'hidden' }}>
             <div style={{ filter: !isPremium ? 'blur(6px)' : 'none', pointerEvents: !isPremium ? 'none' : 'auto', transition: 'filter 0.3s' }}>
-              <WeeklyChart data={data?.weekly_progress ?? []} isPremium={isPremium} />
+              <WeeklyChart
+                weeklyData={data?.weekly_progress ?? []}
+                monthlyData={(data as any)?.monthly_progress ?? []}
+                threeMonthData={(data as any)?.three_month_progress ?? []}
+                isPremium={isPremium}
+              />
             </div>
             {!isPremium && <UpgradeBanner featureName="Weekly Chart" requiredPlan="basic" />}
           </div>

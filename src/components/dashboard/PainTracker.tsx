@@ -28,7 +28,7 @@ export default function PainTracker({ entries, isBasicPlus }: Props) {
   }, [entries])
 
   const { mutate: logPain, isPending } = useMutation({
-    mutationFn: () => api.post(ROUTES.DASH.painScore, { score: sliderVal, notes }),
+    mutationFn: () => api.post(ROUTES.DASH.painScore, { value: sliderVal, notes }),
     onSuccess: () => { inv.dashboard(); setShowModal(false); setNotes('') },
   })
 
