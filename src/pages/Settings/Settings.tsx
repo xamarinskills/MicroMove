@@ -825,7 +825,7 @@ const IntegrationsSection = ({ local, updateField, showToast }: any) => {
           <div style={{ flex: 1 }}>
             <div className="integ-name">Google Calendar</div>
             <div className={`integ-st ${conns.includes('calendar') ? 'ist-on' : 'ist-off'}`}>
-              {conns.includes('calendar') ? `✓ Connected · ${googleEmail} · Auto-pauses during events` : 'Not connected · Auto-pauses during events'}
+              {conns.includes('calendar') ? `✓ Connected with ${googleEmail} · Auto-pauses during events` : 'Not connected · Auto-pauses during events'}
             </div>
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
