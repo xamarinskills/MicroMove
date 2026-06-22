@@ -28,6 +28,7 @@ import scheduleRouter from '@/routes/schedule';
 import notificationsRouter from '@/routes/notifications';
 import billingRouter from '@/routes/billing';
 import webhooksRouter from '@/routes/webhooks';
+import integrationsRouter from '@/routes/integrations';
 
 /**
  * Creates and configures the Express application.
@@ -164,6 +165,7 @@ export function createApp(): Application {
   app.use('/api/schedule', scheduleRouter);
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/billing', billingRouter);
+  app.use('/api/integrations', integrationsRouter);
 
   // ── 10. Swagger Docs ────────────────────────────────────────────────────
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {

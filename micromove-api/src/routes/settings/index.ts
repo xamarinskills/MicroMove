@@ -9,6 +9,7 @@ import updateAppearanceRouter         from './updateAppearance';
 import updateAccessibilityRouter      from './updateAccessibility';
 import updatePrivacyRouter            from './updatePrivacy';
 import deleteAccountRouter            from './deleteAccount';
+import updateIntegrationsRouter       from './updateIntegrations';
 
 /**
  * Settings router barrel
@@ -35,6 +36,7 @@ settingsRouter.use('/appearance',           updateAppearanceRouter);
 settingsRouter.use('/accessibility',        updateAccessibilityRouter);
 settingsRouter.use('/privacy',              updatePrivacyRouter);
 settingsRouter.use('/account',              deleteAccountRouter);
+settingsRouter.use('/integrations',         updateIntegrationsRouter);
 
 // Base route last
 settingsRouter.use('/',                     getSettingsRouter);

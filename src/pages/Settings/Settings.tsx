@@ -769,18 +769,50 @@ const AccessibilitySection = ({ local, updateField }: any) => (
 );
 
 const IntegrationsSection = ({ local, updateField, showToast }: any) => {
-  const conns = local?.integrations?.connections || ['calendar'];
+  const conns = local?.integrations?.connections || [];
+  const googleEmail = local?.integrations?.googleEmail || '';
 
-  const toggleConn = (id: string, name: string) => {
-    let newConns = [];
-    if (conns.includes(id)) {
-      newConns = conns.filter((c: string) => c !== id);
-      showToast('Disconnected');
-    } else {
-      newConns = [...conns, id];
-      showToast(`Connecting ${name}…`);
+  const isDevMode =
+    import.meta.env.DEV ||
+    import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).QA_MODE === 'true';
+
+  const handleGoogleConnect = async () => {
+    try {
+      showToast('Initiating Google connection…');
+      const response: any = await api.get('/api/integrations/google/connect');
+      if (response && response.url) {
+        window.location.href = response.url;
+      } else {
+        showToast('Error generating Google auth URL');
+      }
+    } catch (err) {
+      showToast('Connection failed');
     }
-    updateField('integrations', 'integrations.connections', newConns);
+  };
+
+  const handleGoogleDisconnect = async () => {
+    try {
+      showToast('Disconnecting Google Calendar…');
+      await api.post('/api/integrations/google/disconnect');
+      showToast('Google Calendar disconnected successfully');
+      
+      const newConns = conns.filter((c: string) => c !== 'calendar');
+      updateField('integrations', 'integrations.connections', newConns);
+    } catch (err) {
+      showToast('Disconnect failed');
+    }
+  };
+
+  const handleTestAutoPause = async () => {
+    try {
+      showToast('Triggering mock auto-pause...');
+      await api.post('/api/integrations/google/test-sync');
+      showToast('Mock meeting active! DND enabled for 5 minutes.');
+    } catch (err) {
+      showToast('Mock DND trigger failed');
+    }
   };
 
   return (
@@ -793,28 +825,39 @@ const IntegrationsSection = ({ local, updateField, showToast }: any) => {
           <div style={{ flex: 1 }}>
             <div className="integ-name">Google Calendar</div>
             <div className={`integ-st ${conns.includes('calendar') ? 'ist-on' : 'ist-off'}`}>
-              {conns.includes('calendar') ? '✓ Connected · alex.kim@gmail.com · Auto-pauses during events' : 'Not connected · Auto-pauses during events'}
+              {conns.includes('calendar') ? `✓ Connected · ${googleEmail} · Auto-pauses during events` : 'Not connected · Auto-pauses during events'}
             </div>
           </div>
-          <button className={`conn-btn ${conns.includes('calendar') ? 'on' : ''}`} onClick={() => toggleConn('calendar', 'Google Calendar')}>
-            {conns.includes('calendar') ? 'Disconnect' : 'Connect'}
-          </button>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            {isDevMode && conns.includes('calendar') && (
+              <button className="btn-qa-inline" onClick={handleTestAutoPause}>
+                Test Auto-Pause
+              </button>
+            )}
+            {conns.includes('calendar') ? (
+              <button className="conn-btn on" onClick={handleGoogleDisconnect}>Disconnect</button>
+            ) : (
+              <button className="conn-btn" onClick={handleGoogleConnect}>Connect</button>
+            )}
+          </div>
         </div>
-        <div className={`integ-card ${conns.includes('teams') ? 'connected' : ''}`}>
+
+        <div className="integ-card placeholder-card">
           <div className="integ-ico">🗓️</div>
           <div style={{ flex: 1 }}>
-            <div className="integ-name">Microsoft Outlook / Teams</div>
-            <div className="integ-st ist-off">Not connected · Auto-pauses during Teams meetings</div>
+            <div className="integ-name" style={{ color: 'var(--muted)' }}>Microsoft Outlook / Teams</div>
+            <div className="integ-st ist-off">Not connected · Coming Soon</div>
           </div>
-          <button className="conn-btn" onClick={() => toggleConn('teams', 'Outlook')}>Connect</button>
+          <button className="conn-btn disabled" disabled>Coming Soon</button>
         </div>
-        <div className={`integ-card ${conns.includes('slack') ? 'connected' : ''}`}>
+
+        <div className="integ-card placeholder-card">
           <div className="integ-ico">💬</div>
           <div style={{ flex: 1 }}>
-            <div className="integ-name">Slack</div>
-            <div className="integ-st ist-off">Not connected · Sets status to 🏃 during breaks</div>
+            <div className="integ-name" style={{ color: 'var(--muted)' }}>Slack</div>
+            <div className="integ-st ist-off">Not connected · Coming Soon</div>
           </div>
-          <button className="conn-btn" onClick={() => toggleConn('slack', 'Slack')}>Connect</button>
+          <button className="conn-btn disabled" disabled>Coming Soon</button>
         </div>
       </SettingCard>
 
@@ -824,13 +867,13 @@ const IntegrationsSection = ({ local, updateField, showToast }: any) => {
           { id: 'fitbit', icon: '🟢', name: 'Fitbit / WearOS', sub: 'Break reminders sent to your wrist' },
           { id: 'garmin', icon: '🏃', name: 'Garmin Connect', sub: 'Activity-aware break scheduling' }
         ].map(i => (
-          <div key={i.id} className={`integ-card ${conns.includes(i.id) ? 'connected' : ''}`}>
-            <div className="integ-ico">{i.icon}</div>
+          <div key={i.id} className="integ-card placeholder-card">
+            <div className="integ-ico" style={{ opacity: 0.5 }}>{i.icon}</div>
             <div style={{ flex: 1 }}>
-              <div className="integ-name">{i.name}</div>
-              <div className="integ-st ist-off">Not connected · {i.sub}</div>
+              <div className="integ-name" style={{ color: 'var(--muted)' }}>{i.name}</div>
+              <div className="integ-st ist-off">Not connected · Coming Soon</div>
             </div>
-            <button className="conn-btn" onClick={() => toggleConn(i.id, i.name)}>Connect</button>
+            <button className="conn-btn disabled" disabled>Coming Soon</button>
           </div>
         ))}
       </SettingCard>
@@ -978,6 +1021,30 @@ export default function SettingsPage() {
   } = useSettings();
 
   const isDirty = hasChanges;
+
+  // Load initial section and show toast notifications from URL parameters (e.g. OAuth callbacks)
+  useEffect(() => {
+    if (isLoading) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab) {
+      setActiveSection(tab);
+    }
+    
+    const status = params.get('status');
+    const email = params.get('email');
+    const message = params.get('message');
+    
+    if (status === 'success') {
+      showToast(`✓ Google Calendar connected successfully (${email || ''})`);
+      // Clean up URL query parameters
+      window.history.replaceState(null, '', window.location.pathname);
+    } else if (status === 'error') {
+      showToast(`❌ Connection failed: ${message || 'Unknown error'}`);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, [isLoading]);
 
   const showToast = (msg: string) => {
     setToast({ show: true, msg });

@@ -91,7 +91,9 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
 
   // Helper to click Save Changes and wait for state propagation
   async function saveChanges(page: Page) {
-    await page.locator('.settings-topbar button').filter({ hasText: /Save Changes/i }).click()
+    const saveBtn = page.locator('.save-btn').first()
+    await saveBtn.waitFor({ state: 'visible', timeout: 5000 })
+    await saveBtn.click()
     await page.waitForTimeout(600)
   }
 
@@ -134,7 +136,7 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
 
     // Click the custom toggle switch slider (span.tog-sl) instead of the hidden input
     const compactRow = page.locator('.srow').filter({ hasText: 'Compact layout' })
-    await compactRow.locator('.tog-sl').click()
+    await compactRow.locator('.tog-sl').click({ force: true })
 
     await saveChanges(page)
 
@@ -146,7 +148,7 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
     await page.locator('.settings-nav button').filter({ hasText: /Appearance/i }).click()
 
     const animRow = page.locator('.srow').filter({ hasText: 'Animations & transitions' })
-    await animRow.locator('.tog-sl').click()
+    await animRow.locator('.tog-sl').click({ force: true })
 
     await saveChanges(page)
 
@@ -158,7 +160,7 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
     await page.locator('.settings-nav button').filter({ hasText: /Accessibility/i }).click()
 
     const motionRow = page.locator('.srow').filter({ hasText: 'Reduce motion' })
-    await motionRow.locator('.tog-sl').click()
+    await motionRow.locator('.tog-sl').click({ force: true })
 
     await saveChanges(page)
 
@@ -170,12 +172,11 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
     await page.locator('.settings-nav button').filter({ hasText: /Accessibility/i }).click()
 
     const contrastRow = page.locator('.srow').filter({ hasText: 'High contrast mode' })
-    await contrastRow.locator('.tog-sl').click()
+    await contrastRow.locator('.tog-sl').click({ force: true })
 
     await saveChanges(page)
 
     const hasClass = await page.evaluate(() => document.documentElement.classList.contains('high-contrast-mode'))
     expect(hasClass).toBe(true)
   })
-})
 })

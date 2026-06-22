@@ -138,6 +138,35 @@ export async function sendPushNotification(
       }
     }
 
+    // 3.4. Auto-Pause Calendar DND check
+    const { data: userSettings } = await supabaseAdmin
+      .from('user_settings')
+      .select('preferences')
+      .eq('id', userId)
+      .maybeSingle();
+
+    const prefsNotifications = userSettings?.preferences?.notifications || {};
+    const pauseCalendar = prefsNotifications.pause_calendar !== false;
+
+    if (pauseCalendar) {
+      const nowStr = new Date().toISOString();
+      const { data: activeMeetings, error: cacheErr } = await supabaseAdmin
+        .from('calendar_events_cache')
+        .select('summary')
+        .eq('user_id', userId)
+        .lte('start_time', nowStr)
+        .gte('end_time', nowStr);
+
+      if (!cacheErr && activeMeetings && activeMeetings.length > 0) {
+        logger.info('Push notification skipped: User is currently in a calendar meeting (DND)', {
+          userId,
+          type,
+          meetings: activeMeetings.map((m: any) => m.summary)
+        });
+        return;
+      }
+    }
+
     // 4. Query all registered device tokens for the user
     const { data: devices, error: dbErr } = await supabaseAdmin
       .from('user_devices')

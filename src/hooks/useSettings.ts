@@ -62,9 +62,10 @@ export function useSettings() {
       const { section } = variables;
       setDirtyMap((prev) => ({ ...prev, [section]: false }));
       showToast('Saved!');
-      // Update the main server state
+      // Update the main server state using the local representation to match getSettings structure
       queryClient.setQueryData(['settings'], (old: any) => {
-        return { ...old, [section]: data };
+        const updatedSection = local && local[section] !== undefined ? local[section] : data;
+        return { ...old, [section]: updatedSection };
       });
       // Synchronize frontend auth store state
       if (section === 'profile') {
@@ -84,9 +85,12 @@ export function useSettings() {
     if (section === 'exercises') {
       // Remap frontend keys → API contract keys
       const ex = local.exercises || {};
+      const diffArr: string[] = Array.isArray(ex.difficulty) ? ex.difficulty : ex.difficulty ? [ex.difficulty] : ['Beginner'];
       payload = {
         preferred_categories: ex.categories ?? [],
-        preferred_difficulty: Array.isArray(ex.difficulty) ? ex.difficulty[0]?.toLowerCase() : ex.difficulty ?? 'beginner',
+        // Store full multi-select array AND single primary value
+        preferred_difficulty: diffArr[0]?.toLowerCase() ?? 'beginner',
+        preferred_difficulties: diffArr.map((d: string) => d.toLowerCase()),
         audio_coaching_enabled: ex.audio_cues ?? false,
         exercise_position: ex.position ?? [],
         exercise_randomise: ex.randomise ?? true,

@@ -113,14 +113,57 @@ router.get(
         high_contrast: payload.high_contrast ?? payload.preferences?.high_contrast ?? false,
       };
 
+      // ── Integrations Section Mappings ──
+      const { data: userIntegrations } = await userClient
+        .from('user_integrations')
+        .select('provider')
+        .eq('user_id', userId)
+        .eq('is_connected', true);
+
+      const connectedProviders = [];
+      const hasGoogle = userIntegrations?.some((ui: any) => ui.provider === 'google') ?? false;
+      if (hasGoogle) {
+        connectedProviders.push('calendar');
+      }
+
+      // Fetch the authenticated Google email from credentials
+      let googleEmail = 'Not Connected';
+      if (hasGoogle) {
+        const { data: googleCreds } = await userClient
+          .from('integration_credentials')
+          .select('external_user_id')
+          .eq('user_id', userId)
+          .maybeSingle();
+        if (googleCreds?.external_user_id) {
+          googleEmail = googleCreds.external_user_id;
+        }
+      }
+
+      payload.integrations = {
+        connections: connectedProviders,
+        googleEmail
+      };
+
       // Construct exercise preferences from stored JSONB fields → frontend shape
       const prefs = payload.preferences || {};
-      const savedDifficulty = prefs.preferred_difficulty;
+
+      // Difficulty: prefer the full multi-select array (preferred_difficulties),
+      // fall back to single value (preferred_difficulty) for backward compat
+      let difficultyArr: string[];
+      if (Array.isArray(prefs.preferred_difficulties) && prefs.preferred_difficulties.length > 0) {
+        difficultyArr = prefs.preferred_difficulties.map(
+          (d: string) => d.charAt(0).toUpperCase() + d.slice(1)
+        );
+      } else if (prefs.preferred_difficulty) {
+        const d = prefs.preferred_difficulty;
+        difficultyArr = [d.charAt(0).toUpperCase() + d.slice(1)];
+      } else {
+        difficultyArr = ['Beginner'];
+      }
+
       payload.exercises = {
         categories: prefs.preferred_categories ?? ['Neck & Shoulders', 'Wrists & Hands', 'Full Body Reset'],
-        difficulty: savedDifficulty
-          ? [savedDifficulty.charAt(0).toUpperCase() + savedDifficulty.slice(1)]
-          : ['Beginner'],
+        difficulty: difficultyArr,
         audio_cues: prefs.audio_coaching_enabled ?? false,
         position: prefs.exercise_position ?? ['Seated'],
         randomise: prefs.exercise_randomise ?? true,
