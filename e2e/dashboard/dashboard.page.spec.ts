@@ -46,7 +46,7 @@ test.describe('1. Page Load', () => {
     const sidebar = page.locator('aside.sidebar')
     await expect(sidebar).toBeVisible()
     await expect(sidebar.getByText('Dashboard')).toBeVisible()
-    await expect(sidebar.getByText('Exercise Library')).toBeVisible()
+    await expect(sidebar.getByText('Exercises')).toBeVisible()
     await expect(sidebar.getByText('Schedule')).toBeVisible()
     await expect(sidebar.getByText('Progress')).toBeVisible()
     await expect(sidebar.getByText('Badges')).toBeVisible()

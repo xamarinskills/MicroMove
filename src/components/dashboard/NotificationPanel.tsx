@@ -3,10 +3,11 @@
 // "Mark all read" → fires notify mutation for each badge in sequence.
 // PRESERVED CLASS NAMES: .notif-panel .np-header .np-list .np-item
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, ROUTES } from '../../lib/api'
 import { inv } from '../../lib/queryClient'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface UnnotifiedBadge {
@@ -41,6 +42,8 @@ interface Props {
 // ── Component ──────────────────────────────────────────────────────────────────
 export default function NotificationPanel({ isOpen, onClose }: Props) {
   const qc = useQueryClient()
+  const panelRef = useRef<HTMLElement>(null)
+  useFocusTrap(panelRef, isOpen, onClose)
 
   // Fetch only when the panel is opened (enabled: isOpen)
   const {
@@ -110,6 +113,7 @@ export default function NotificationPanel({ isOpen, onClose }: Props) {
 
       {/* Panel */}
       <aside
+        ref={panelRef}
         className="notif-panel"
         role="dialog"
         aria-modal="true"

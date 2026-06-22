@@ -10,6 +10,7 @@ import { useExercises, type Exercise, type DifficultyFilter } from '../../hooks/
 import { api, ROUTES } from '../../lib/api'
 import { inv }          from '../../lib/queryClient'
 import { useDashboard } from '../../hooks/useDashboard'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import './ExerciseLibrary.css'
 
 // ── Difficulty → pip count ────────────────────────────────────────────────────
@@ -275,6 +276,9 @@ function ExerciseModal({
   const [isDone,      setIsDone]      = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  useFocusTrap(modalRef, isOpen, onClose)
 
   const clearTimer = useCallback(() => {
     if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null }
@@ -354,6 +358,7 @@ function ExerciseModal({
 
   return (
     <div
+      ref={modalRef}
       className={`ex-modal-overlay${isOpen ? ' open' : ''}`}
       role="dialog"
       aria-modal="true"

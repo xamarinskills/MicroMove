@@ -65,7 +65,11 @@ export function useSettings() {
       // Update the main server state using the local representation to match getSettings structure
       queryClient.setQueryData(['settings'], (old: any) => {
         const updatedSection = local && local[section] !== undefined ? local[section] : data;
-        return { ...old, [section]: updatedSection };
+        const res = { ...old, [section]: updatedSection };
+        if (section === 'accessibility' && local?.preferences) {
+          res.preferences = { ...old.preferences, ...local.preferences };
+        }
+        return res;
       });
       // Synchronize frontend auth store state
       if (section === 'profile') {
@@ -95,6 +99,11 @@ export function useSettings() {
         exercise_position: ex.position ?? [],
         exercise_randomise: ex.randomise ?? true,
         pain_areas: ex.pain_areas ?? [],
+      };
+    } else if (section === 'accessibility') {
+      payload = {
+        ...(local.accessibility || {}),
+        volume: local.preferences?.volume ?? 60,
       };
     } else {
       payload = local[section] || {};

@@ -4,10 +4,12 @@ const mockQueryBuilder = {
   select: jest.fn<any>().mockReturnThis(),
   insert: jest.fn<any>().mockReturnThis(),
   update: jest.fn<any>().mockReturnThis(),
+  upsert: jest.fn<any>().mockReturnThis(),
   delete: jest.fn<any>().mockReturnThis(),
   eq: jest.fn<any>().mockReturnThis(),
   neq: jest.fn<any>().mockReturnThis(),
   single: jest.fn<any>(),
+  maybeSingle: jest.fn<any>(),
 };
 
 const mockAuthAdmin = {

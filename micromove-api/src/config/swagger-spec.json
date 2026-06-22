@@ -4392,6 +4392,41 @@
         }
       }
     },
+    "/api/settings/integrations": {
+      "patch": {
+        "summary": "Update integrations settings (connections list fallback)",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "connections": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Connections updated successfully"
+          }
+        }
+      }
+    },
     "/api/settings/notifications": {
       "patch": {
         "summary": "Update notification settings",

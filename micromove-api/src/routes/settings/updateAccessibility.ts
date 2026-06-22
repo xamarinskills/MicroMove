@@ -49,6 +49,12 @@ router.patch(
     body('reduce_motion').optional().isBoolean(),
     body('high_contrast').optional().isBoolean(),
     body('font_scale').optional().isFloat({ min: 0.8, max: 1.4 }).withMessage('font_scale must be between 0.8 and 1.4'),
+    body('color_blind').optional().isBoolean(),
+    body('custom_cursor').optional().isBoolean(),
+    body('audio_voice').optional().isString().isIn(['Off', 'Voice (EN-US)', 'Voice (EN-GB)', 'Voice (EN-AU)']).withMessage('Invalid audio voice value'),
+    body('keyboard_shortcuts').optional().isBoolean(),
+    body('screen_reader').optional().isBoolean(),
+    body('volume').optional().isInt({ min: 0, max: 100 }).withMessage('volume must be an integer between 0 and 100'),
   ],
   handleValidationErrors,
   async (req: Request, res: Response, next: NextFunction) => {
@@ -56,12 +62,28 @@ router.patch(
       const userId = req.user!.id;
 
       // ── SECURITY: Whitelist only accessibility fields ──
-      const { reduce_motion, high_contrast, font_scale } = req.body;
+      const {
+        reduce_motion,
+        high_contrast,
+        font_scale,
+        color_blind,
+        custom_cursor,
+        audio_voice,
+        keyboard_shortcuts,
+        screen_reader,
+        volume
+      } = req.body;
 
       const incomingPrefs: Record<string, unknown> = {};
-      if (reduce_motion !== undefined)  incomingPrefs.reduce_motion = reduce_motion;
-      if (high_contrast !== undefined)  incomingPrefs.high_contrast = high_contrast;
-      if (font_scale !== undefined)     incomingPrefs.font_scale = font_scale;
+      if (reduce_motion !== undefined)      incomingPrefs.reduce_motion = reduce_motion;
+      if (high_contrast !== undefined)      incomingPrefs.high_contrast = high_contrast;
+      if (font_scale !== undefined)         incomingPrefs.font_scale = font_scale;
+      if (color_blind !== undefined)        incomingPrefs.color_blind = color_blind;
+      if (custom_cursor !== undefined)      incomingPrefs.custom_cursor = custom_cursor;
+      if (audio_voice !== undefined)        incomingPrefs.audio_voice = audio_voice;
+      if (keyboard_shortcuts !== undefined) incomingPrefs.keyboard_shortcuts = keyboard_shortcuts;
+      if (screen_reader !== undefined)      incomingPrefs.screen_reader = screen_reader;
+      if (volume !== undefined)             incomingPrefs.volume = volume;
 
       if (Object.keys(incomingPrefs).length === 0) {
         return error(res, 'No fields provided', 400, ErrorCodes.NO_FIELDS);
@@ -84,9 +106,17 @@ router.patch(
         ...incomingPrefs,
       };
 
+      // Construct db update with column sync and preferences
+      const dbUpdate: Record<string, any> = {
+        id: userId,
+        preferences: mergedPreferences,
+      };
+      if (reduce_motion !== undefined) dbUpdate.reduce_motion = reduce_motion;
+      if (high_contrast !== undefined) dbUpdate.high_contrast = high_contrast;
+
       const { data, error: dbErr } = await userClient
         .from('user_settings')
-        .upsert({ id: userId, preferences: mergedPreferences }, { onConflict: 'id' })
+        .upsert(dbUpdate, { onConflict: 'id' })
         .select()
         .single();
 

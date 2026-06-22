@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../store/auth.store';
-import { api } from '../lib/api';
+import { api, ROUTES } from '../lib/api';
 import Cursor from './Cursor';
+import BreakModal from './dashboard/BreakModal';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 
 const NAV_MAIN = [
   { icon: '📊', label: 'Dashboard',   href: '/dashboard' },
@@ -242,11 +244,19 @@ export default function AppLayout() {
   const displayName = user?.display_name || '';
   const plan = user?.plan || 'free';
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showBadgeModal, setShowBadgeModal] = useState(false);
   const [showFloatingWidget, setShowFloatingWidget] = useState(false);
   const [activeQaNotification, setActiveQaNotification] = useState<any>(null);
+
+  // Load the settings query to access and apply appearance/accessibility preferences
+  const { data: settings } = useQuery({
+    queryKey: ['settings'],
+    queryFn: () => api.get<any>('/api/settings'),
+    staleTime: 60_000,
+  });
 
   // We fetch dashboard data to get the streak_days and schedule count for the topbar
   const { data: dashboardData } = useQuery({
@@ -255,15 +265,26 @@ export default function AppLayout() {
     staleTime: 60_000,
   });
 
+  // Load startSession mutation to trigger break early via keyboard shortcut
+  const { mutate: startSession } = useMutation({
+    mutationFn: (id: string) => api.patch(ROUTES.DASH.startSession(id), {}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dashboard-layout-stats'] });
+    },
+  });
+
+  useKeyboardShortcuts({
+    active: settings?.accessibility?.keyboard_shortcuts !== false,
+    onStartBreak: () => {
+      const nextSess = dashboardData?.next_session;
+      if (nextSess) {
+        startSession(nextSess.id);
+      }
+    }
+  });
+
   const streakDays = dashboardData?.stats?.streak_days || 0;
   const scheduleCount = dashboardData?.today_schedule?.length || 0;
-
-  // Load the settings query to access and apply appearance/accessibility preferences
-  const { data: settings } = useQuery({
-    queryKey: ['settings'],
-    queryFn: () => api.get<any>('/api/settings'),
-    staleTime: 60_000,
-  });
 
   useEffect(() => {
     if (!settings) return;
@@ -334,14 +355,16 @@ export default function AppLayout() {
   // Web Audio API soft alert chime synthesizer
   const playChime = () => {
     try {
+      const volumeScale = (settings?.preferences?.volume ?? 60) / 100;
+      if (volumeScale <= 0) return;
       const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
       const playTone = (freq: number, start: number, duration: number) => {
         const osc = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, start);
-        gainNode.gain.setValueAtTime(0.15, start);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        gainNode.gain.setValueAtTime(0.15 * volumeScale, start);
+        gainNode.gain.exponentialRampToValueAtTime(0.001 * volumeScale, start + duration);
         osc.connect(gainNode);
         gainNode.connect(audioCtx.destination);
         osc.start(start);
@@ -466,9 +489,11 @@ export default function AppLayout() {
     return () => window.removeEventListener('trigger-qa-notification', handleQaNotification);
   }, []);
 
+  const activeSession = dashboardData?.today_schedule?.find((s: any) => s.status === 'in_progress');
+
   return (
     <div className="dashboard-layout">
-      <Cursor />
+      <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
       <Sidebar streakDays={streakDays} displayName={displayName} plan={plan} />
       <main className="dash-main">
         <Topbar displayName={displayName} scheduleCount={scheduleCount} />
@@ -522,6 +547,31 @@ export default function AppLayout() {
             <button className="tb-btn primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => setShowSuccessModal(false)}>Continue</button>
           </div>
         </div>
+      )}
+
+      {activeSession && (
+        <BreakModal
+          session={{
+            id: activeSession.id,
+            title: activeSession.exercise,
+            description: activeSession.exercise,
+            duration_min: activeSession.duration_secs / 60,
+            scheduled_at: new Date().toISOString(),
+          } as any}
+          isOpen={true}
+          onClose={() => {
+            api.patch(ROUTES.DASH.completeSession(activeSession.id), { mood_after: null })
+              .then(() => {
+                queryClient.invalidateQueries({ queryKey: ['dashboard-layout-stats'] });
+              });
+          }}
+          onNext={() => {
+            api.patch(ROUTES.DASH.completeSession(activeSession.id), { mood_after: null })
+              .then(() => {
+                queryClient.invalidateQueries({ queryKey: ['dashboard-layout-stats'] });
+              });
+          }}
+        />
       )}
     </div>
   );

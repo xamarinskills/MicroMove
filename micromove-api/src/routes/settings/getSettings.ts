@@ -105,6 +105,11 @@ router.get(
       payload.accessibility = {
         reduce_motion: payload.reduce_motion ?? payload.preferences?.reduce_motion ?? false,
         high_contrast: payload.high_contrast ?? payload.preferences?.high_contrast ?? false,
+        color_blind: payload.preferences?.color_blind ?? false,
+        custom_cursor: payload.preferences?.custom_cursor ?? true,
+        audio_voice: payload.preferences?.audio_voice || "Off",
+        keyboard_shortcuts: payload.preferences?.keyboard_shortcuts ?? true,
+        screen_reader: payload.preferences?.screen_reader ?? false,
       };
 
       // ── Integrations Section Mappings ──

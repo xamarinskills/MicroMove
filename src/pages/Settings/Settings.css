@@ -327,6 +327,7 @@
   font-size: 1.9rem;
   letter-spacing: -.04em;
   margin-bottom: 6px;
+  color: var(--text);
 }
 
 .sec-sub {
@@ -442,6 +443,11 @@
   width: 0;
   height: 0;
   position: absolute;
+}
+
+.tog input:focus-visible + .tog-sl {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .tog-sl {
