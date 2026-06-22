@@ -3,6 +3,7 @@ import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
 import { logger } from '@/utils/logger';
+import { supabaseAdmin } from '@/config/supabase';
 
 const router = Router();
 
@@ -32,15 +33,8 @@ router.get(
     try {
       const userId = req.user!.id;
 
-      const { createClient } = await import('@supabase/supabase-js');
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
       // Fetch user_settings and LEFT JOIN profiles natively natively cleanly explicitly 
-      const { data, error: dbError } = await userClient
+      const { data, error: dbError } = await supabaseAdmin
         .from('user_settings')
         .select(`
           *,
@@ -71,7 +65,7 @@ router.get(
       const profileData = payload.profiles ? (Array.isArray(payload.profiles) ? payload.profiles[0] : payload.profiles) : null;
 
       if (!profileData) {
-        const { data: prof } = await userClient
+        const { data: prof } = await supabaseAdmin
           .from('profiles')
           .select('display_name, username, avatar_url, bio, timezone, locale, first_name, last_name, department, phone, job_title')
           .eq('id', userId)
@@ -114,7 +108,7 @@ router.get(
       };
 
       // ── Integrations Section Mappings ──
-      const { data: userIntegrations } = await userClient
+      const { data: userIntegrations } = await supabaseAdmin
         .from('user_integrations')
         .select('provider')
         .eq('user_id', userId)
@@ -129,7 +123,7 @@ router.get(
       // Fetch the authenticated Google email from credentials
       let googleEmail = 'Not Connected';
       if (hasGoogle) {
-        const { data: googleCreds } = await userClient
+        const { data: googleCreds } = await supabaseAdmin
           .from('integration_credentials')
           .select('external_user_id')
           .eq('user_id', userId)
