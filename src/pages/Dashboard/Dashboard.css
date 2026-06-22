@@ -153,7 +153,14 @@
   color: #07080D;
   flex-shrink: 0;
 }
-.sb-user-name { font-size: 0.82rem; font-weight: 500; }
+.sb-user-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 130px;
+}
 .sb-user-plan { font-size: 0.7rem; color: var(--accent); }
 
 /* ─── MAIN AREA ─── */
@@ -670,7 +677,32 @@
   font-weight: 400;
   letter-spacing: 0.04em;
 }
-.kpi-icon { font-size: 1rem; }
+.kpi-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.kpi-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+  transition: transform 0.3s ease;
+}
+.kpi-card:hover .kpi-icon {
+  transform: scale(1.12) rotate(8deg);
+  background: var(--icon-hover-bg, rgba(255, 255, 255, 0.08));
+  border-color: currentColor;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
+}
+.kpi-card:hover .kpi-icon svg {
+  transform: scale(1.1);
+}
 .kpi-val {
   font-family: var(--font-display);
   font-size: 2.2rem;
