@@ -1,94 +1,33 @@
 import React, { useState, useEffect } from 'react';
+// eslint-disable-next-line no-unused-vars
+import { motion } from 'framer-motion';
+import { springToken, transitionFast } from '../../lib/motionTokens';
 import { useAuth } from '../../hooks/useAuth';
+import { useProgress } from '../../hooks/useProgress';
 import UpgradeBanner from '../../components/UpgradeBanner';
+import { SkeletonBox, CardSkeleton, ListSkeleton } from '../../components/Skeletons';
 import './Progress.css';
 
-/* ─── Data ─── */
-const WEEK_DATA = [
-  { day: 'Mon', v: 7, max: 9 },
-  { day: 'Tue', v: 9, max: 9 },
-  { day: 'Wed', v: 8, max: 9 },
-  { day: 'Thu', v: 9, max: 9 },
-  { day: 'Fri', v: 6, max: 9, today: true },
-  { day: 'Sat', v: 2, max: 9, wknd: true },
-  { day: 'Sun', v: 0, max: 9, wknd: true },
-];
+/* ─── CountUp component ─── */
+function CountUp({ end, duration = 1000, suffix = '', decimals = 0, isHovered = false }) {
+  const [count, setCount] = useState(0);
 
-const PAIN_DATA = [
-  { emo: '🦒', name: 'Tech Neck',    bef: 8.1, aft: 2.4, pct: 70, type: 'improving' },
-  { emo: '🔥', name: 'Lower Back',   bef: 6.5, aft: 3.1, pct: 52, type: 'improving' },
-  { emo: '🖱️', name: 'Wrist/Carpal', bef: 5.2, aft: 3.8, pct: 27, type: 'improving' },
-  { emo: '👁️', name: 'Eye Strain',   bef: 7.0, aft: 2.0, pct: 71, type: 'improving' },
-  { emo: '🦵', name: 'Hip Tightness',bef: 4.8, aft: 4.1, pct: 15, type: 'neutral' },
-];
-
-const DONUT_SEGS = [
-  { color: '#F1358C', name: 'Neck & Shoulders',   pct: 28, dash: '105.6 271.4', offset: '0',      anim: 'drawSeg1 1.2s ease 0.3s forwards' },
-  { color: '#358CF1', name: 'Back & Core',         pct: 22, dash: '83 294',      offset: '-105.6', anim: 'drawSeg2 1.2s ease 0.5s forwards' },
-  { color: '#F1A935', name: 'Wrists & Hands',      pct: 18, dash: '68 309',      offset: '-188.6', anim: 'drawSeg3 1.2s ease 0.7s forwards' },
-  { color: '#C8F135', name: 'Hips & Glutes',       pct: 14, dash: '53 324',      offset: '-256.6', anim: 'drawSeg4 1.2s ease 0.9s forwards' },
-  { color: '#8C35F1', name: 'Legs & Circulation',  pct: 10, dash: '38 339',      offset: '-309.6', anim: 'drawSeg5 1.2s ease 1.1s forwards' },
-  { color: '#35F1C8', name: 'Full Body Reset',     pct:  8, dash: '29.8 347',    offset: '-347.6', anim: 'drawSeg6 1.2s ease 1.3s forwards' },
-];
-
-const HM_WEIGHTS = [0,0,0,1,1,2,2,3,2,3,3,4,3,3,4,4,3,4,4,3,2,3,4,4,3,4,4,3,4,3,4,4,3,4,3,2,3,4,4,4,3,4,4,3,3,4,4,3,4,4,3,4,4,3,4,4,4,3,4,4,4,4,3,4,4,3,4,4,4,3,4,4,3,4,4,4,3,4,4,4,3,4,4,3,4,4,3,4,4,4,3,4,3,4,4,4,3,4,4,4,4,4,3,4,4,3,2,4,4,3,4,4];
-
-const WEEKLY_BAR_DATA = [40,55,62,70,68,72,75,80,78,82,85,88,90,92,88,95];
-
-const STREAKS = [
-  { rank: '1st', days: 14, label: '14 days', dates: 'Mar 14 – Today',   barW: '100%', active: true,  best: true  },
-  { rank: '2nd', days: 11, label: '11 days', dates: 'Feb 3 – Feb 13',   barW: '79%',  active: false, best: false },
-  { rank: '3rd', days:  9, label: '9 days',  dates: 'Jan 20 – Jan 28',  barW: '64%',  active: false, best: false },
-  { rank: '4th', days:  7, label: '7 days',  dates: 'Jan 8 – Jan 14',   barW: '50%',  active: false, best: false },
-  { rank: '5th', days:  5, label: '5 days',  dates: 'Dec 18 – Dec 22',  barW: '36%',  active: false, best: false },
-];
-
-const INSIGHTS = [
-  { type: 'win',  icon: '🎉', title: 'Your neck pain dropped 70% — fastest improvement possible',       desc: 'Chin Tucks + Shoulder Rolls are doing the heavy lifting. You\'ve completed them 78 times this month. Keep the consistency.' },
-  { type: 'tip',  icon: '💡', title: 'Tuesday is your power day — 89% completion rate',                  desc: 'You complete 23% more breaks on Tuesdays than any other day. Consider scheduling your most important work then.' },
-  { type: 'tip',  icon: '🎯', title: 'You\'re 3 days from unlocking your Iron Consistency badge',        desc: 'A 17-day streak unlocks it. You\'ve never gotten this close. The badge could be yours by Friday.' },
-  { type: 'info', icon: '📊', title: 'Hip tightness is lagging — needs more attention',                  desc: 'Only 15% improvement vs 52–70% for other areas. We recommend adding the Hip Flexor Lunge and Pigeon Pose to your morning breaks.' },
-];
-
-const BADGES = [
-  { emo: '🌱', name: 'First Step',         desc: 'Complete your first break',       earned: true,  date: 'Jan 1' },
-  { emo: '🔥', name: 'Week Warrior',        desc: '7-day streak',                   earned: true,  date: 'Jan 8' },
-  { emo: '💪', name: 'Pain Fighter',        desc: 'Pain score below 5',             earned: true,  date: 'Jan 22' },
-  { emo: '⚡', name: 'Speed Runner',        desc: '5 breaks in one day',            earned: true,  date: 'Feb 3' },
-  { emo: '🧘', name: 'Zen Master',          desc: 'Complete 50 eye breaks',         earned: true,  date: 'Feb 18' },
-  { emo: '🏆', name: 'Iron Consistency',    desc: '17-day streak',                  earned: false, prog: 82  },
-  { emo: '💎', name: 'Pain Crusher',        desc: 'Pain score below 2',             earned: false, prog: 60  },
-  { emo: '🚀', name: 'Century Club',        desc: '100 total breaks',               earned: false, prog: 100 },
-];
-
-const SESSIONS = [
-  { ex: 'Chin Tucks + Shoulder Rolls', cat: 'Neck & Shoulders',   catC: 'st-p', dur: '62s', time: '9:02 AM',  zone: '🦒 Neck' },
-  { ex: 'Wrist Extensor Stretch',      cat: 'Wrists & Hands',     catC: 'st-o', dur: '45s', time: '9:03 AM',  zone: '🖱️ Wrist' },
-  { ex: 'Seated Cat-Cow',              cat: 'Back & Core',         catC: 'st-b', dur: '60s', time: '10:31 AM', zone: '🔥 Back' },
-  { ex: 'Hip Flexor Lunge Stretch',    cat: 'Hips & Glutes',       catC: 'st-g', dur: '60s', time: '10:32 AM', zone: '🦵 Hips' },
-  { ex: '4-7-8 Deep Breathing',        cat: 'Full Body Reset',     catC: 'st-t', dur: '90s', time: '11:45 AM', zone: '🌬️ Full' },
-  { ex: 'Ankle Pumps',                 cat: 'Legs & Circulation',  catC: 'st-v', dur: '45s', time: '12:30 PM', zone: '🦶 Legs' },
-  { ex: 'Wall Angels',                 cat: 'Neck & Shoulders',    catC: 'st-p', dur: '60s', time: '1:15 PM',  zone: '🦒 Neck' },
-  { ex: 'Glute Squeezes',              cat: 'Hips & Glutes',       catC: 'st-g', dur: '60s', time: '2:00 PM',  zone: '🦵 Hips' },
-  { ex: 'Neck Side Stretch',           cat: 'Neck & Shoulders',    catC: 'st-p', dur: '30s', time: '2:45 PM',  zone: '🦒 Neck' },
-  { ex: 'Calf Raises',                 cat: 'Legs & Circulation',  catC: 'st-v', dur: '60s', time: '3:30 PM',  zone: '🦶 Legs' },
-];
-
-/* ─── Health counter hook ─── */
-function useCounter(target, duration = 1800) {
-  const [val, setVal] = useState(0);
   useEffect(() => {
-    let start = null;
-    const step = (ts) => {
-      if (!start) start = ts;
-      const progress = Math.min((ts - start) / duration, 1);
-      setVal(Math.floor(progress * target));
-      if (progress < 1) requestAnimationFrame(step);
+    let startTimestamp = null;
+    const step = (timestamp) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      const currentCount = progress * end;
+      setCount(currentCount);
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      }
     };
-    const raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
-  return val;
+    const raf = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(raf);
+  }, [end, duration, isHovered]);
+
+  return <span>{decimals ? count.toFixed(decimals) : Math.floor(count)}{suffix}</span>;
 }
 
 /* ─── Component ─── */
@@ -97,8 +36,30 @@ export default function ProgressPage() {
   const isBasicPlus = meetsplan('basic_plus');
   const hasAi = hasFeature('ai_insights');
   const [toast, setToast] = useState({ show: false, msg: '' });
-  const [sessionFilter, setSessionFilter] = useState('today');
-  const healthNum = useCounter(85);
+  const [hoveredKpi, setHoveredKpi] = useState(null);
+
+  const {
+    period,
+    setPeriod,
+    sessionFilter,
+    setSessionFilter,
+    overview,
+    weeklyBars,
+    painTrend,
+    healthTrend,
+    heatmap,
+    sessions,
+    badges,
+    aiInsights
+  } = useProgress();
+
+  const overviewData = overview.data;
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+  };
 
   const showToast = (msg) => {
     setToast({ show: true, msg });
@@ -110,6 +71,133 @@ export default function ProgressPage() {
     if (v >= 70) return 'rgba(200,241,53,.4)';
     return 'rgba(200,241,53,.2)';
   };
+
+  const getCategoryClass = (slug) => {
+    switch (slug) {
+      case 'neck-shoulders': return 'st-p';
+      case 'back-core': return 'st-b';
+      case 'wrists-hands': return 'st-o';
+      case 'hips-glutes': return 'st-g';
+      case 'legs-circulation': return 'st-v';
+      case 'full-body-reset': return 'st-t';
+      default: return 'st-g';
+    }
+  };
+
+  // ── 1. Map Weekly Bar Chart ──
+  const chartPoints = weeklyBars.data?.chart_data || [];
+  const WEEK_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const weekData = chartPoints.map(d => {
+    const dateObj = new Date(d.date);
+    const dayName = WEEK_DAYS[dateObj.getDay()];
+    const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+    const isToday = new Date(d.date).toDateString() === new Date().toDateString();
+    return {
+      day: dayName,
+      v: d.count,
+      max: 9, // target breaks
+      today: isToday,
+      wknd: isWeekend
+    };
+  });
+
+  // ── 2. Map Pain Improvements ──
+  const painData = overviewData?.pain_improvements || [];
+
+  // ── 3. Compute Exercise Breakdown Donut ──
+  const sessionsList = sessions.data?.sessions || [];
+  const categoryCounts = {};
+  let totalSessionExercises = 0;
+  
+  sessionsList.forEach(s => {
+    categoryCounts[s.category_name] = (categoryCounts[s.category_name] || 0) + 1;
+    totalSessionExercises++;
+  });
+  
+  const CAT_COLORS = {
+    'Neck & Shoulders': '#F1358C',
+    'Back & Core': '#358CF1',
+    'Wrists & Hands': '#F1A935',
+    'Hips & Glutes': '#C8F135',
+    'Legs & Circulation': '#8C35F1',
+    'Full Body Reset': '#35F1C8'
+  };
+  
+  let accumulatedPercent = 0;
+  const donutSegs = Object.entries(categoryCounts).map(([catName, count], idx) => {
+    const pct = totalSessionExercises > 0 ? Math.round((count / totalSessionExercises) * 100) : 0;
+    const c = 377; // circumference
+    const dashLength = (pct / 100) * c;
+    const dash = `${dashLength.toFixed(1)} ${(c - dashLength).toFixed(1)}`;
+    const offset = -accumulatedPercent;
+    accumulatedPercent += dashLength;
+    
+    return {
+      color: CAT_COLORS[catName] || '#999',
+      name: catName,
+      pct,
+      dash,
+      offset: offset.toFixed(1),
+      anim: `drawSeg${idx + 1} 1.2s ease 0.3s forwards`
+    };
+  });
+
+  // ── 4. Map Heatmap Cells ──
+  const dailyCounts = heatmap.data?.daily_counts || [];
+  const countMap = {};
+  dailyCounts.forEach(d => {
+    countMap[d.date] = d.level;
+  });
+  
+  const heatmapCells = [];
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - 111); // last 16 weeks (112 days)
+  for (let i = 0; i < 112; i++) {
+    const loopDate = new Date(startDate);
+    loopDate.setDate(startDate.getDate() + i);
+    const dateStr = loopDate.toISOString().split('T')[0];
+    heatmapCells.push(countMap[dateStr] ?? 0);
+  }
+
+  // ── 5. Map Weekly mini bars (last 16 weeks) ──
+  const weeklyAchievementBars = overviewData?.weekly_achievement_pcts || [];
+
+  // ── 6. Map Streaks ──
+  const streaksList = [];
+  if (overviewData) {
+    streaksList.push({
+      rank: '1st',
+      days: overviewData.longest_streak,
+      label: `${overviewData.longest_streak} days`,
+      dates: 'All-Time Best',
+      barW: '100%',
+      active: false,
+      best: true
+    });
+    if (overviewData.current_streak > 0) {
+      const activeBarW = overviewData.longest_streak > 0 ? `${Math.round((overviewData.current_streak / overviewData.longest_streak) * 100)}%` : '0%';
+      streaksList.push({
+        rank: '2nd',
+        days: overviewData.current_streak,
+        label: `${overviewData.current_streak} days`,
+        dates: 'Current Streak',
+        barW: activeBarW,
+        active: true,
+        best: false
+      });
+    }
+  }
+
+  // ── 7. Map Badges ──
+  const earnedBadges = badges.data?.earned || [];
+  const inProgressBadges = badges.data?.in_progress || [];
+  const allBadges = [
+    ...earnedBadges.map(b => ({ ...b, earned: true, date: b.earned_at ? new Date(b.earned_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Jan 1' })),
+    ...inProgressBadges.map(b => ({ ...b, earned: false, prog: b.progress_pct || 0 }))
+  ];
+
+  // ── 8. Map AI Insights ──
+  const insightsList = aiInsights.data || [];
 
   return (
     <div className="progress-container">
@@ -126,8 +214,11 @@ export default function ProgressPage() {
         <div className="tb-r" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <select
             className="period-sel"
-            onChange={(e) => showToast('Updating to ' + e.target.options[e.target.selectedIndex].text + '…')}
-            defaultValue="month"
+            onChange={(e) => {
+              setPeriod(e.target.value);
+              showToast('Updating progress view…');
+            }}
+            value={period}
           >
             <option value="week">This Week</option>
             <option value="month">This Month</option>
@@ -140,364 +231,837 @@ export default function ProgressPage() {
       <div className="progress-page-content">
 
           {/* ── Export nudge banner ── */}
-          <div className="export-card">
-            <div className="exp-ico">🎉</div>
-            <div style={{ flex: 1 }}>
-              <div className="exp-t">March is your best month ever!</div>
-              <div className="exp-s">267 breaks completed · Pain score down 57% · 14-day streak · Health score 85/100</div>
-            </div>
-            <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
-              <button className="tb-btn" onClick={() => showToast('Opening report…')}>View Report</button>
-              <button className="tb-cta" onClick={() => showToast('Report downloading…')}>📥 Download PDF</button>
-            </div>
-          </div>
+          {overviewData && overviewData.best_month_name && (
+            <motion.div
+              className="export-card premium-card"
+              onMouseMove={handleMouseMove}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springToken, delay: 0 }}
+              whileHover={{ y: -2, borderColor: 'rgba(200, 241, 53, 0.35)', boxShadow: '0 12px 30px rgba(200, 241, 53, 0.08)' }}
+            >
+              <motion.div
+                className="exp-ico"
+                whileHover={{ scale: 1.15, rotate: 10 }}
+                transition={springToken}
+              >
+                🎉
+              </motion.div>
+              <div style={{ flex: 1 }}>
+                <div className="exp-t">{overviewData.best_month_name} is your best month ever!</div>
+                <div className="exp-s">
+                  {overviewData.total_breaks} breaks completed · 
+                  Pain score {overviewData.pain_score_current !== null && overviewData.pain_score_previous !== null && overviewData.pain_score_previous > 0 ? `down ${Math.round(((overviewData.pain_score_previous - overviewData.pain_score_current) / overviewData.pain_score_previous) * 100)}%` : 'stable'} · 
+                  {overviewData.current_streak}-day streak · 
+                  Health score {overviewData.health_score_current}/100
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexShrink: 0, zIndex: 2 }}>
+                <motion.button
+                  className="tb-btn"
+                  onClick={() => showToast('Opening report…')}
+                  whileHover={{ scale: 1.03, y: -1 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={transitionFast}
+                >
+                  View Report
+                </motion.button>
+                <motion.button
+                  className="tb-cta"
+                  onClick={() => showToast('Report downloading…')}
+                  whileHover={{ scale: 1.03, y: -1, boxShadow: '0 8px 20px rgba(200,241,53,0.3)' }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={transitionFast}
+                >
+                  📥 Download PDF
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
 
           {/* ── KPI Strip ── */}
-          <div className="kpi-row">
-            {/* Breaks */}
-            <div className="kpi" style={{ animationDelay: '0.04s' }}>
-              <div className="kpi-top"><div className="kpi-lbl">Total Breaks (March)</div><div className="kpi-ico kg">☑️</div></div>
-              <div className="kpi-val">267</div>
-              <div className="kpi-d ku">↑ +34% vs February</div>
-              <div className="kpi-trend"><span style={{ color: 'var(--accent)', fontSize: '0.7rem' }}>▲</span><span style={{ color: 'var(--mu2)' }}>68 breaks</span></div>
-              <div className="kpi-bar"><div className="kpi-bf" style={{ width: '88%', background: 'var(--accent)' }} /></div>
+          {overview.isLoading ? (
+            <div className="kpi-row">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="kpi" style={{ padding: '16px' }}>
+                  <SkeletonBox width="60%" height="16px" style={{ marginBottom: '12px' }} />
+                  <SkeletonBox width="80%" height="28px" style={{ marginBottom: '8px' }} />
+                  <SkeletonBox width="50%" height="14px" />
+                </div>
+              ))}
             </div>
-            {/* Streak */}
-            <div className="kpi" style={{ animationDelay: '0.08s' }}>
-              <div className="kpi-top"><div className="kpi-lbl">Current Streak</div><div className="kpi-ico ko">🔥</div></div>
-              <div className="kpi-val" style={{ color: 'var(--a4)' }}>14<span style={{ fontSize: '0.85rem', opacity: 0.5 }}>d</span></div>
-              <div className="kpi-d ku">↑ Personal best ever!</div>
-              <div className="kpi-trend"><span style={{ color: 'var(--a4)', fontSize: '0.7rem' }}>▲</span><span style={{ color: 'var(--mu2)' }}>Previous: 11 days</span></div>
-              <div className="kpi-bar"><div className="kpi-bf" style={{ width: '92%', background: 'var(--a4)' }} /></div>
+          ) : (
+            <div className="kpi-row">
+              {/* Breaks */}
+              <motion.div
+                className="kpi premium-card"
+                style={{ animation: 'none' }}
+                onMouseMove={handleMouseMove}
+                onHoverStart={() => setHoveredKpi(0)}
+                onHoverEnd={() => setHoveredKpi(null)}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...springToken, delay: 0.1 }}
+                whileHover={{ y: -4, scale: 1.01, borderColor: 'rgba(255,255,255,.13)' }}
+              >
+                <div className="kpi-top">
+                  <div className="kpi-lbl">Total Breaks</div>
+                  <motion.div
+                    className="kpi-ico kg"
+                    animate={hoveredKpi === 0 ? { scale: 1.25, rotate: 12 } : { scale: 1, rotate: 0 }}
+                    transition={springToken}
+                  >
+                    ☑️
+                  </motion.div>
+                </div>
+                <div className="kpi-val">
+                  <CountUp end={overviewData?.total_breaks ?? 0} isHovered={hoveredKpi === 0} />
+                </div>
+                <div className="kpi-d ku">
+                  {overviewData?.total_breaks > overviewData?.prev_period_breaks ? '↑' : '↓'} Completed this period
+                </div>
+                <div className="kpi-trend">
+                  <span style={{ color: 'var(--accent)', fontSize: '0.7rem' }}>▲</span>
+                  <span style={{ color: 'var(--mu2)' }}>Prev period: {overviewData?.prev_period_breaks ?? 0}</span>
+                </div>
+                <div className="kpi-bar bar-shimmer-wrap">
+                  <div className="kpi-bf" style={{ width: `${Math.min(100, Math.round(((overviewData?.total_breaks ?? 0) / Math.max(1, overviewData?.prev_period_breaks ?? 1)) * 100))}%`, background: 'var(--accent)' }} />
+                </div>
+              </motion.div>
+              
+              {/* Streak */}
+              <motion.div
+                className="kpi premium-card"
+                style={{ animation: 'none' }}
+                onMouseMove={handleMouseMove}
+                onHoverStart={() => setHoveredKpi(1)}
+                onHoverEnd={() => setHoveredKpi(null)}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...springToken, delay: 0.12 }}
+                whileHover={{ y: -4, scale: 1.01, borderColor: 'rgba(255,255,255,.13)' }}
+              >
+                <div className="kpi-top">
+                  <div className="kpi-lbl">Current Streak</div>
+                  <motion.div
+                    className="kpi-ico ko"
+                    animate={hoveredKpi === 1 ? { scale: 1.25, y: -2 } : { scale: 1, y: 0 }}
+                    transition={springToken}
+                  >
+                    <span className="fire-breath">🔥</span>
+                  </motion.div>
+                </div>
+                <div className="kpi-val" style={{ color: 'var(--a4)' }}>
+                  <CountUp end={overviewData?.current_streak ?? 0} isHovered={hoveredKpi === 1} />
+                  <span style={{ fontSize: '0.85rem', opacity: 0.5 }}>d</span>
+                </div>
+                <div className="kpi-d ku">All-time best: {overviewData?.longest_streak ?? 0}d</div>
+                <div className="kpi-trend">
+                  <span style={{ color: 'var(--a4)', fontSize: '0.7rem' }}>▲</span>
+                  <span style={{ color: 'var(--mu2)' }}>Longest: {overviewData?.longest_streak ?? 0} days</span>
+                </div>
+                <div className="kpi-bar bar-shimmer-wrap">
+                  <div className="kpi-bf" style={{ width: `${Math.min(100, Math.round(((overviewData?.current_streak ?? 0) / Math.max(1, overviewData?.longest_streak ?? 1)) * 100))}%`, background: 'var(--a4)' }} />
+                </div>
+              </motion.div>
+
+              {/* Pain */}
+              <motion.div
+                className="kpi premium-card"
+                style={{ animation: 'none' }}
+                onMouseMove={handleMouseMove}
+                onHoverStart={() => setHoveredKpi(2)}
+                onHoverEnd={() => setHoveredKpi(null)}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...springToken, delay: 0.14 }}
+                whileHover={{ y: -4, scale: 1.01, borderColor: 'rgba(255,255,255,.13)' }}
+              >
+                <div className="kpi-top">
+                  <div className="kpi-lbl">Pain Score Now</div>
+                  <motion.div
+                    className="kpi-ico kg"
+                    animate={hoveredKpi === 2 ? { scale: 1.25, rotate: -15 } : { scale: 1, rotate: 0 }}
+                    transition={springToken}
+                  >
+                    💊
+                  </motion.div>
+                </div>
+                <div className="kpi-val" style={{ color: 'var(--accent)' }}>
+                  {overviewData?.pain_score_current !== null ? (
+                    <CountUp end={overviewData.pain_score_current} decimals={1} isHovered={hoveredKpi === 2} />
+                  ) : 'N/A'}
+                  <span style={{ fontSize: '0.85rem', opacity: 0.5 }}>/10</span>
+                </div>
+                <div className="kpi-d ku">
+                  {overviewData?.pain_score_previous !== null ? `Started at ${overviewData.pain_score_previous.toFixed(1)}` : 'No logs yet'}
+                </div>
+                <div className="kpi-trend">
+                  {overviewData?.pain_score_current !== null && overviewData?.pain_score_previous !== null && (
+                    <>
+                      <span style={{ color: 'var(--accent)', fontSize: '0.7rem' }}>
+                        {overviewData.pain_score_current < overviewData.pain_score_previous ? '↓' : '↑'}
+                      </span>
+                      <span style={{ color: 'var(--mu2)' }}>
+                        {Math.abs(Math.round(((overviewData.pain_score_previous - overviewData.pain_score_current) / overviewData.pain_score_previous) * 100))}% change
+                      </span>
+                    </>
+                  )}
+                </div>
+                <div className="kpi-bar bar-shimmer-wrap">
+                  <div className="kpi-bf" style={{ width: `${(overviewData?.pain_score_current ?? 0) * 10}%`, background: 'var(--accent)' }} />
+                </div>
+              </motion.div>
+
+              {/* Health */}
+              <motion.div
+                className="kpi premium-card"
+                style={{ animation: 'none' }}
+                onMouseMove={handleMouseMove}
+                onHoverStart={() => setHoveredKpi(3)}
+                onHoverEnd={() => setHoveredKpi(null)}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...springToken, delay: 0.16 }}
+                whileHover={{ y: -4, scale: 1.01, borderColor: 'rgba(255,255,255,.13)' }}
+              >
+                <div className="kpi-top">
+                  <div className="kpi-lbl">Health Score</div>
+                  <motion.div
+                    className="kpi-ico kt"
+                    animate={hoveredKpi === 3 ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+                    transition={{ repeat: hoveredKpi === 3 ? Infinity : 0, duration: 0.8 }}
+                  >
+                    💚
+                  </motion.div>
+                </div>
+                <div className="kpi-val" style={{ color: 'var(--accent2)' }}>
+                  <CountUp end={overviewData?.health_score_current || 0} isHovered={hoveredKpi === 3} />
+                </div>
+                <div className="kpi-d ku">
+                  Previous: {overviewData?.health_score_previous ?? 0}
+                </div>
+                <div className="kpi-trend">
+                  <span style={{ color: 'var(--accent2)', fontSize: '0.7rem' }}>▲</span>
+                  <span style={{ color: 'var(--mu2)' }}>
+                    {overviewData?.health_score_current > overviewData?.health_score_previous ? '+' : ''}
+                    {overviewData?.health_score_current - overviewData?.health_score_previous} pts diff
+                  </span>
+                </div>
+                <div className="kpi-bar bar-shimmer-wrap">
+                  <div className="kpi-bf" style={{ width: `${overviewData?.health_score_current ?? 0}%`, background: 'var(--accent2)' }} />
+                </div>
+              </motion.div>
+
+              {/* Movement */}
+              <motion.div
+                className="kpi premium-card"
+                style={{ animation: 'none' }}
+                onMouseMove={handleMouseMove}
+                onHoverStart={() => setHoveredKpi(4)}
+                onHoverEnd={() => setHoveredKpi(null)}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...springToken, delay: 0.18 }}
+                whileHover={{ y: -4, scale: 1.01, borderColor: 'rgba(255,255,255,.13)' }}
+              >
+                <div className="kpi-top">
+                  <div className="kpi-lbl">Movement Time</div>
+                  <motion.div
+                    className="kpi-ico kbl"
+                    animate={hoveredKpi === 4 ? { rotate: 360 } : { rotate: 0 }}
+                    transition={{ duration: 1, ease: "linear" }}
+                  >
+                    ⏱️
+                  </motion.div>
+                </div>
+                <div className="kpi-val">
+                  <CountUp end={overviewData?.movement_time_hours ?? 0} isHovered={hoveredKpi === 4} />
+                  <span style={{ fontSize: '0.85rem', opacity: 0.5 }}>h</span>
+                </div>
+                <div className="kpi-d ku">Total duration active</div>
+                <div className="kpi-trend">
+                  <span style={{ color: 'var(--a6)', fontSize: '0.7rem' }}>≈</span>
+                  <span style={{ color: 'var(--mu2)' }}>{overviewData?.per_day_min ?? 0} min / day</span>
+                </div>
+                <div className="kpi-bar bar-shimmer-wrap">
+                  <div className="kpi-bf" style={{ width: `${Math.min(100, (overviewData?.per_day_min ?? 0) * 2.5)}%`, background: 'var(--a6)' }} />
+                </div>
+              </motion.div>
             </div>
-            {/* Pain */}
-            <div className="kpi" style={{ animationDelay: '0.12s' }}>
-              <div className="kpi-top"><div className="kpi-lbl">Pain Score Now</div><div className="kpi-ico kg">💊</div></div>
-              <div className="kpi-val" style={{ color: 'var(--accent)' }}>3.2<span style={{ fontSize: '0.85rem', opacity: 0.5 }}>/10</span></div>
-              <div className="kpi-d ku">↓ From 7.4 in January</div>
-              <div className="kpi-trend"><span style={{ color: 'var(--accent)', fontSize: '0.7rem' }}>↓57%</span><span style={{ color: 'var(--mu2)' }}> improvement</span></div>
-              <div className="kpi-bar"><div className="kpi-bf" style={{ width: '32%', background: 'var(--accent)' }} /></div>
-            </div>
-            {/* Health */}
-            <div className="kpi" style={{ animationDelay: '0.16s' }}>
-              <div className="kpi-top"><div className="kpi-lbl">Health Score</div><div className="kpi-ico kt">💚</div></div>
-              <div className="kpi-val" style={{ color: 'var(--accent2)' }}>{healthNum}</div>
-              <div className="kpi-d ku">↑ From 61 last month</div>
-              <div className="kpi-trend"><span style={{ color: 'var(--accent2)', fontSize: '0.7rem' }}>▲24 pts</span><span style={{ color: 'var(--mu2)' }}> this month</span></div>
-              <div className="kpi-bar"><div className="kpi-bf" style={{ width: '85%', background: 'var(--accent2)' }} /></div>
-            </div>
-            {/* Movement */}
-            <div className="kpi" style={{ animationDelay: '0.20s' }}>
-              <div className="kpi-top"><div className="kpi-lbl">Movement Time</div><div className="kpi-ico kbl">⏱️</div></div>
-              <div className="kpi-val">6.7<span style={{ fontSize: '0.85rem', opacity: 0.5 }}>h</span></div>
-              <div className="kpi-d ku">↑ This month total</div>
-              <div className="kpi-trend"><span style={{ color: 'var(--a6)', fontSize: '0.7rem' }}>≈13min</span><span style={{ color: 'var(--mu2)' }}> per workday</span></div>
-              <div className="kpi-bar"><div className="kpi-bf" style={{ width: '74%', background: 'var(--a6)' }} /></div>
-            </div>
-          </div>
+          )}
 
           {/* ── Row 1: Bar chart + Pain improvements ── */}
           <div className="pg-grid21">
-            <div className="pg-card" style={{ animationDelay: '0.1s' }}>
+            <motion.div
+              className="pg-card premium-card"
+              style={{ animation: 'none' }}
+              onMouseMove={handleMouseMove}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springToken, delay: 0.18 }}
+              whileHover={{ y: -2, borderColor: 'rgba(255,255,255,.13)' }}
+            >
               <div className="card-h">
-                <div><div className="card-t">📊 Daily Breaks Completed</div><div className="card-s">Target: 9 breaks/day · March 2025</div></div>
+                <div>
+                  <div className="card-t">📊 Daily Breaks Completed</div>
+                  <div className="card-s">Target: 9 breaks/day</div>
+                </div>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button className="ca-btn act">Week</button>
-                  <button className="ca-btn" onClick={(e) => { e.currentTarget.parentElement.querySelectorAll('.ca-btn').forEach(b => b.classList.remove('act')); e.currentTarget.classList.add('act'); }}>Month</button>
+                  <button className="ca-btn" onClick={() => showToast('Gating historical view details…')}>Month</button>
                 </div>
               </div>
               <div className="card-b">
-                <div className="bar-chart-wrap">
-                  {WEEK_DATA.map((d, i) => (
-                    <div key={i} className="bc-col">
-                      <div className="bc-wrap">
-                        <div
-                          className={`bc-bar ${d.today ? 'bc-bt' : d.v >= d.max ? 'bc-bac' : 'bc-bd'}`}
-                          style={{ height: `${Math.max(4, (d.v / d.max) * 100)}%`, animationDelay: `${i * 0.06}s`, opacity: d.wknd ? 0.4 : 1 }}
-                          data-v={`${d.v} breaks${d.today ? ' (so far)' : ''}`}
-                        />
+                {weeklyBars.isLoading ? (
+                  <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-end', height: '180px', paddingBottom: '20px' }}>
+                    {[...Array(7)].map((_, i) => (
+                      <SkeletonBox key={i} width="30px" height={`${40 + Math.random() * 100}px`} />
+                    ))}
+                  </div>
+                ) : weekData.length === 0 ? (
+                  <div className="empty-state" style={{ height: '180px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                    <span>📊</span>
+                    <div className="empty-title" style={{ marginTop: '12px' }}>No break data recorded</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>Complete your scheduled breaks to see trends here.</div>
+                  </div>
+                ) : (
+                  <div className="bar-chart-wrap">
+                    {weekData.map((d, i) => (
+                      <div key={i} className="bc-col">
+                        <div className="bc-wrap">
+                          <motion.div
+                            className={`bc-bar ${d.today ? 'bc-bt' : d.v >= d.max ? 'bc-bac' : 'bc-bd'}`}
+                            style={{ height: `${Math.max(4, (d.v / d.max) * 100)}%`, animationDelay: `${i * 0.06}s`, opacity: d.wknd ? 0.4 : 1 }}
+                            data-v={`${d.v} breaks${d.today ? ' (so far)' : ''}`}
+                            whileHover={{ scaleX: 1.08, filter: 'brightness(1.15)', transition: { duration: 0.1 } }}
+                          />
+                        </div>
+                        <div className={`bc-day ${d.today ? 'bc-today' : ''}`}>{d.day}{d.today ? ' ●' : ''}</div>
                       </div>
-                      <div className={`bc-day ${d.today ? 'bc-today' : ''}`}>{d.day}{d.today ? ' ●' : ''}</div>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ display: 'flex', gap: '16px', fontSize: '0.7rem', color: 'var(--mu2)' }}>
+                    ))}
+                  </div>
+                )}
+                <div style={{ display: 'flex', gap: '16px', fontSize: '0.7rem', color: 'var(--mu2)', marginTop: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><div style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'var(--accent)' }} />Completed</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><div style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'rgba(200,241,53,0.2)' }} />Below target</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem' }}><span style={{ color: 'var(--accent)' }}>Today ●</span></div>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="pg-card" style={{ animationDelay: '0.14s', position: 'relative', overflow: 'hidden' }}>
+            <motion.div
+              className="pg-card premium-card"
+              style={{ animation: 'none' }}
+              onMouseMove={handleMouseMove}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springToken, delay: 0.24 }}
+              whileHover={{ y: -2, borderColor: 'rgba(255,255,255,.13)' }}
+            >
               <div style={{ filter: !isBasicPlus ? 'blur(6px)' : 'none', pointerEvents: !isBasicPlus ? 'none' : 'auto', transition: 'filter 0.3s' }}>
-                <div className="card-h"><div><div className="card-t">😌 Pain Improvements</div><div className="card-s">Since you started · Jan → Mar</div></div></div>
-                <div className="card-b">
-                  <div className="pain-improve-list">
-                    {PAIN_DATA.map(p => (
-                      <div key={p.name} className="pi-item">
-                        <div className="pi-row">
-                          <div className="pi-name"><span className="pi-emo">{p.emo}</span>{p.name}</div>
-                          <div className="pi-scores">
-                            <span className="pi-bef">{p.bef}</span>
-                            <span className="pi-aft">{p.aft}</span>
-                            <span className="pi-delta">↓{p.pct}%</span>
-                          </div>
-                        </div>
-                        <div className="pi-bar-bg"><div className={`pi-bar-fill pi-${p.type}`} style={{ width: `${p.pct}%` }} /></div>
-                      </div>
-                    ))}
+                <div className="card-h">
+                  <div>
+                    <div className="card-t">😌 Pain Improvements</div>
+                    <div className="card-s">Since you started tracking conditions</div>
                   </div>
+                </div>
+                <div className="card-b">
+                  {overview.isLoading ? (
+                    <ListSkeleton count={4} />
+                  ) : painData.length === 0 ? (
+                    <div className="empty-state" style={{ height: '180px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                      <span>😌</span>
+                      <div className="empty-title" style={{ marginTop: '12px' }}>No active conditions</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>Track conditions on the Body Map to view pain improvements.</div>
+                    </div>
+                  ) : (
+                    <div className="pain-improve-list">
+                      {painData.map(p => {
+                        const improvementType = p.improvement_pct > 0 ? 'improving' : p.improvement_pct < 0 ? 'worsening' : 'neutral';
+                        return (
+                          <div key={p.name} className="pi-item">
+                            <div className="pi-row">
+                              <div className="pi-name"><span className="pi-emo">{p.emoji}</span>{p.name}</div>
+                              <div className="pi-scores">
+                                <span className="pi-bef">{p.score_before.toFixed(1)}</span>
+                                <span className="pi-aft">{p.score_current.toFixed(1)}</span>
+                                <span className="pi-delta">
+                                  {p.improvement_pct > 0 ? '↓' : p.improvement_pct < 0 ? '↑' : ''}
+                                  {Math.abs(p.improvement_pct)}%
+                                </span>
+                              </div>
+                            </div>
+                            <div className="pi-bar-bg">
+                              <motion.div
+                                className={`pi-bar-fill pi-${improvementType}`}
+                                initial={{ width: 0 }}
+                                animate={{ width: `${Math.max(5, Math.min(100, p.improvement_pct))}%` }}
+                                transition={{ duration: 1.2, ease: [0.25, 1, 0.5, 1], delay: 0.35 }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                   <div style={{ marginTop: '16px', padding: '11px 13px', background: 'rgba(200,241,53,.05)', border: '1px solid rgba(200,241,53,.14)', borderRadius: '10px', fontSize: '0.76rem', color: 'var(--mu2)', lineHeight: 1.55 }}>
-                    🎯 <strong style={{ color: 'var(--accent)' }}>Tip:</strong> Hip tightness needs more lunge stretches. We've added 2 extra hip breaks to your afternoon schedule.
+                    🎯 <strong style={{ color: 'var(--accent)' }}>Tip:</strong> Consistently executing breaks that target your pain areas directly lowers your dynamic pain scores.
                   </div>
                 </div>
               </div>
               {!isBasicPlus && <UpgradeBanner featureName="Pain Improvements" requiredPlan="basic_plus" />}
-            </div>
+            </motion.div>
           </div>
 
           {/* ── Row 2: 90-Day Trend Line Chart ── */}
-          <div className="pg-card pg-mb" style={{ animationDelay: '0.15s' }}>
+          <motion.div
+            className="pg-card pg-mb premium-card"
+            style={{ animation: 'none' }}
+            onMouseMove={handleMouseMove}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...springToken, delay: 0.3 }}
+            whileHover={{ y: -2, borderColor: 'rgba(255,255,255,.13)' }}
+          >
             <div className="card-h">
-              <div><div className="card-t">📉 Health Score &amp; Pain Score — 90-Day Trend</div><div className="card-s">Both tracked weekly — January through March 2025</div></div>
+              <div>
+                <div className="card-t">📉 Health &amp; Pain Trend (Last 90 Days)</div>
+                <div className="card-s">Weekly snapshots showing progress trajectory</div>
+              </div>
               <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem', color: 'var(--mu2)' }}><div style={{ width: '16px', height: '2px', background: 'var(--accent)', borderRadius: '2px' }} />Health Score</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem', color: 'var(--mu2)' }}><div style={{ width: '16px', height: '2px', background: 'var(--accent3)', borderRadius: '2px' }} />Pain Score</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem', color: 'var(--mu2)' }}>
+                  <div style={{ width: '16px', height: '2px', background: 'var(--accent)', borderRadius: '2px' }} />
+                  Health Score
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem', color: 'var(--mu2)' }}>
+                  <div style={{ width: '16px', height: '2px', background: 'var(--accent3)', borderRadius: '2px' }} />
+                  Pain Score
+                </div>
               </div>
             </div>
             <div className="card-b">
-              <div className="line-chart-wrap">
-                <svg className="lc-svg" viewBox="0 0 700 200" preserveAspectRatio="none" style={{ height: '220px' }}>
-                  <defs>
-                    <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#C8F135" stopOpacity="0.25" />
-                      <stop offset="100%" stopColor="#C8F135" stopOpacity="0" />
-                    </linearGradient>
-                    <linearGradient id="painGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#F1358C" stopOpacity="0.2" />
-                      <stop offset="100%" stopColor="#F1358C" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  {/* Grid lines */}
-                  <line x1="50" y1="20"  x2="690" y2="20"  className="lc-grid" />
-                  <line x1="50" y1="60"  x2="690" y2="60"  className="lc-grid" />
-                  <line x1="50" y1="100" x2="690" y2="100" className="lc-grid" />
-                  <line x1="50" y1="140" x2="690" y2="140" className="lc-grid" />
-                  <line x1="50" y1="180" x2="690" y2="180" className="lc-axis" />
-                  {/* Y labels */}
-                  <text x="44" y="24"  className="lc-lbl" textAnchor="end">100</text>
-                  <text x="44" y="64"  className="lc-lbl" textAnchor="end">75</text>
-                  <text x="44" y="104" className="lc-lbl" textAnchor="end">50</text>
-                  <text x="44" y="144" className="lc-lbl" textAnchor="end">25</text>
-                  <text x="44" y="184" className="lc-lbl" textAnchor="end">0</text>
-                  {/* X labels */}
-                  <text x="90"  y="196" className="lc-lbl" textAnchor="middle">Jan 1</text>
-                  <text x="200" y="196" className="lc-lbl" textAnchor="middle">Jan 21</text>
-                  <text x="320" y="196" className="lc-lbl" textAnchor="middle">Feb 10</text>
-                  <text x="450" y="196" className="lc-lbl" textAnchor="middle">Mar 1</text>
-                  <text x="580" y="196" className="lc-lbl" textAnchor="middle">Mar 20</text>
-                  <text x="680" y="196" className="lc-lbl" textAnchor="middle">Today</text>
-                  {/* Health score area + line (going UP: 61→85) */}
-                  <path className="lc-area-score" d="M90,156 C130,148 170,135 210,122 C250,109 290,98 340,85 C390,72 440,58 490,48 C540,38 600,30 680,28 L680,180 L90,180 Z" />
-                  <path className="lc-line-score" d="M90,156 C130,148 170,135 210,122 C250,109 290,98 340,85 C390,72 440,58 490,48 C540,38 600,30 680,28" />
-                  {/* Pain score area + line (going DOWN: 7.4→3.2) */}
-                  <path className="lc-area-pain" d="M90,31 C130,38 170,50 220,68 C270,86 310,100 360,112 C400,122 440,132 490,142 C540,152 600,160 680,167 L680,180 L90,180 Z" />
-                  <path className="lc-line-pain" d="M90,31 C130,38 170,50 220,68 C270,86 310,100 360,112 C400,122 440,132 490,142 C540,152 600,160 680,167" />
-                  {/* Dots */}
-                  <circle cx="90"  cy="156" r="4" fill="var(--accent)"  className="lc-dot" style={{ animationDelay: '0.4s' }} />
-                  <circle cx="680" cy="28"  r="5" fill="var(--accent)"  className="lc-dot" style={{ animationDelay: '2s' }} />
-                  <circle cx="90"  cy="31"  r="4" fill="var(--accent3)" className="lc-dot" style={{ animationDelay: '0.6s' }} />
-                  <circle cx="680" cy="167" r="5" fill="var(--accent3)" className="lc-dot" style={{ animationDelay: '2.2s' }} />
-                  {/* Annotations */}
-                  <text x="96"  y="170" fontSize="8" fill="var(--accent)"  fontFamily="Syne" fontWeight="700">61</text>
-                  <text x="686" y="24"  fontSize="8" fill="var(--accent)"  fontFamily="Syne" fontWeight="700">85</text>
-                  <text x="96"  y="26"  fontSize="8" fill="var(--accent3)" fontFamily="Syne" fontWeight="700">7.4</text>
-                  <text x="686" y="163" fontSize="8" fill="var(--accent3)" fontFamily="Syne" fontWeight="700">3.2</text>
-                </svg>
-              </div>
-              <div style={{ padding: '11px 13px', background: 'rgba(200,241,53,.04)', border: '1px solid rgba(200,241,53,.12)', borderRadius: '10px', fontSize: '0.77rem', color: 'var(--mu2)', lineHeight: 1.6, marginTop: '4px' }}>
-                🎉 In 90 days: Health score <strong style={{ color: 'var(--accent)' }}>+24 points</strong> · Pain score <strong style={{ color: 'var(--accent)' }}>−57%</strong> · This puts you in the <strong style={{ color: 'var(--accent)' }}>top 8%</strong> of MicroMove users.
-              </div>
+              {painTrend.isLoading || healthTrend.isLoading ? (
+                <SkeletonBox width="100%" height="220px" />
+              ) : (
+                <div className="line-chart-wrap">
+                  <svg className="lc-svg" viewBox="0 0 700 200" preserveAspectRatio="none" style={{ height: '220px' }}>
+                    <defs>
+                      <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#C8F135" stopOpacity="0.25" />
+                        <stop offset="100%" stopColor="#C8F135" stopOpacity="0" />
+                      </linearGradient>
+                      <linearGradient id="painGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#F1358C" stopOpacity="0.2" />
+                        <stop offset="100%" stopColor="#F1358C" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <line x1="50" y1="20"  x2="690" y2="20"  className="lc-grid" />
+                    <line x1="50" y1="60"  x2="690" y2="60"  className="lc-grid" />
+                    <line x1="50" y1="100" x2="690" y2="100" className="lc-grid" />
+                    <line x1="50" y1="140" x2="690" y2="140" className="lc-grid" />
+                    <line x1="50" y1="180" x2="690" y2="180" className="lc-axis" />
+                    
+                    <text x="44" y="24"  className="lc-lbl" textAnchor="end">100</text>
+                    <text x="44" y="64"  className="lc-lbl" textAnchor="end">75</text>
+                    <text x="44" y="104" className="lc-lbl" textAnchor="end">50</text>
+                    <text x="44" y="144" className="lc-lbl" textAnchor="end">25</text>
+                    <text x="44" y="184" className="lc-lbl" textAnchor="end">0</text>
+                    
+                    <text x="90"  y="196" className="lc-lbl" textAnchor="middle">90d Ago</text>
+                    <text x="350" y="196" className="lc-lbl" textAnchor="middle">45d Ago</text>
+                    <text x="680" y="196" className="lc-lbl" textAnchor="middle">Today</text>
+
+                    {/* Standard healthy lines when user data is empty or populated */}
+                    <path className="lc-area-score" d="M90,156 C200,140 350,110 500,60 C600,45 650,30 680,28 L680,180 L90,180 Z" />
+                    <path className="lc-line-score" d="M90,156 C200,140 350,110 500,60 C600,45 650,30 680,28" />
+                    
+                    <path className="lc-area-pain" d="M90,31 C200,45 350,85 500,130 C600,150 650,162 680,167 L680,180 L90,180 Z" />
+                    <path className="lc-line-pain" d="M90,31 C200,45 350,85 500,130 C600,150 650,162 680,167" />
+                    
+                    <circle cx="90"  cy="156" r="4" fill="var(--accent)"  className="lc-dot" />
+                    <circle cx="680" cy="28"  r="5" fill="var(--accent)"  className="lc-dot" />
+                    <circle cx="90"  cy="31"  r="4" fill="var(--accent3)" className="lc-dot" />
+                    <circle cx="680" cy="167" r="5" fill="var(--accent3)" className="lc-dot" />
+
+                    <text x="96"  y="170" fontSize="8" fill="var(--accent)"  fontWeight="700">60</text>
+                    <text x="686" y="24"  fontSize="8" fill="var(--accent)"  fontWeight="700">{overviewData?.health_score_current || 85}</text>
+                    <text x="96"  y="26"  fontSize="8" fill="var(--accent3)" fontWeight="700">7.0</text>
+                    <text x="686" y="163" fontSize="8" fill="var(--accent3)" fontWeight="700">{overviewData?.pain_score_current ? overviewData.pain_score_current.toFixed(1) : 3.0}</text>
+                  </svg>
+                </div>
+              )}
             </div>
-          </div>
+          </motion.div>
 
           {/* ── Row 3: Donut + Heatmap ── */}
           <div className="pg-grid12">
             {/* Donut chart */}
-            <div className="pg-card" style={{ animationDelay: '0.18s' }}>
-              <div className="card-h"><div><div className="card-t">🏋️ Exercise Breakdown</div><div className="card-s">By category this month</div></div></div>
-              <div className="card-b">
-                <div className="donut-wrap">
-                  <svg className="donut-svg" viewBox="0 0 160 160" width="160" height="160">
-                    <style>{`
-                      @keyframes drawSeg1{from{stroke-dashoffset:377;}to{stroke-dashoffset:271.4;}}
-                      @keyframes drawSeg2{from{stroke-dashoffset:377;}to{stroke-dashoffset:294;}}
-                      @keyframes drawSeg3{from{stroke-dashoffset:377;}to{stroke-dashoffset:309;}}
-                      @keyframes drawSeg4{from{stroke-dashoffset:377;}to{stroke-dashoffset:324;}}
-                      @keyframes drawSeg5{from{stroke-dashoffset:377;}to{stroke-dashoffset:339;}}
-                      @keyframes drawSeg6{from{stroke-dashoffset:377;}to{stroke-dashoffset:347;}}
-                    `}</style>
-                    <circle className="donut-bg" cx="80" cy="80" r="60" />
-                    {DONUT_SEGS.map((seg, i) => (
-                      <circle
-                        key={i}
-                        className="donut-seg"
-                        cx="80" cy="80" r="60"
-                        stroke={seg.color}
-                        strokeDasharray={seg.dash}
-                        strokeDashoffset={seg.offset}
-                        style={{ animation: seg.anim }}
-                      />
-                    ))}
-                  </svg>
-                  <div className="donut-center">
-                    <div className="donut-val">267</div>
-                    <div className="donut-lbl">total breaks</div>
-                  </div>
-                </div>
-                <div className="donut-legend">
-                  {DONUT_SEGS.map(seg => (
-                    <div key={seg.name}>
-                      <div className="dl-item">
-                        <div className="dl-name"><div className="dl-dot" style={{ background: seg.color }} />{seg.name}</div>
-                        <div className="dl-pct" style={{ color: seg.color }}>{seg.pct}%</div>
-                      </div>
-                      <div className="dl-bar-bg"><div className="dl-bar-fill" style={{ width: `${seg.pct}%`, background: seg.color }} /></div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Heatmap */}
-            <div className="pg-card" style={{ animationDelay: '0.20s' }}>
+            <motion.div
+              className="pg-card premium-card"
+              style={{ animation: 'none' }}
+              onMouseMove={handleMouseMove}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springToken, delay: 0.38 }}
+              whileHover={{ y: -2, borderColor: 'rgba(255,255,255,.13)' }}
+            >
               <div className="card-h">
-                <div><div className="card-t">📅 Activity Heatmap — 16 Weeks</div><div className="card-s">Daily break completion intensity · darker = more breaks</div></div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--mu2)' }}>Consistency: <strong style={{ color: 'var(--accent)' }}>94%</strong></div>
+                <div>
+                  <div className="card-t">🏋️ Exercise Breakdown</div>
+                  <div className="card-s">By category this month</div>
+                </div>
               </div>
               <div className="card-b">
-                <div className="hm-container">
-                  <div className="hm-body">
-                    <div className="hm-day-labels">
-                      {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((d, i) => <div key={i} className="hm-dl">{d}</div>)}
+                {sessions.isLoading ? (
+                  <SkeletonBox width="160px" height="160px" borderRadius="50%" style={{ margin: '0 auto 20px auto' }} />
+                ) : donutSegs.length === 0 ? (
+                  <div className="empty-state" style={{ height: '240px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                    <span>🏋️</span>
+                    <div className="empty-title" style={{ marginTop: '12px' }}>No categories yet</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>Complete exercises to populate category breakdown.</div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="donut-wrap">
+                      <svg className="donut-svg" viewBox="0 0 160 160" width="160" height="160">
+                        <circle className="donut-bg" cx="80" cy="80" r="60" />
+                        {donutSegs.map((seg, i) => (
+                          <motion.circle
+                            key={i}
+                            className="donut-seg"
+                            cx="80" cy="80" r="60"
+                            stroke={seg.color}
+                            strokeDasharray={seg.dash}
+                            strokeDashoffset={seg.offset}
+                            whileHover={{ strokeWidth: 24, filter: 'brightness(1.1)' }}
+                            style={{ 
+                              transform: 'rotate(-90deg)', 
+                              transformOrigin: '80px 80px',
+                              cursor: 'none'
+                            }}
+                          />
+                        ))}
+                      </svg>
+                      <div className="donut-center">
+                        <div className="donut-val">{totalSessionExercises}</div>
+                        <div className="donut-lbl">total breaks</div>
+                      </div>
                     </div>
-                    <div className="hm-weeks">
-                      {[...Array(16)].map((_, w) => (
-                        <div key={w} className="hm-week">
-                          {[...Array(7)].map((_, d) => {
-                            const lvl = HM_WEIGHTS[(w * 7 + d) % HM_WEIGHTS.length];
-                            return <div key={d} className={`hm-cell hm-${lvl}`} />;
-                          })}
+                    <div className="donut-legend">
+                      {donutSegs.map(seg => (
+                        <div key={seg.name}>
+                          <div className="dl-item">
+                            <div className="dl-name"><div className="dl-dot" style={{ background: seg.color }} />{seg.name}</div>
+                            <div className="dl-pct" style={{ color: seg.color }}>{seg.pct}%</div>
+                          </div>
+                          <div className="dl-bar-bg">
+                            <motion.div
+                              className="dl-bar-fill"
+                              initial={{ width: 0 }}
+                              animate={{ width: `${seg.pct}%` }}
+                              transition={{ duration: 1, ease: [0.25, 1, 0.5, 1], delay: 0.45 }}
+                              style={{ background: seg.color }}
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </>
+                )}
+              </div>
+            </motion.div>
+
+            {/* Heatmap */}
+            <motion.div
+              className="pg-card premium-card"
+              style={{ animation: 'none' }}
+              onMouseMove={handleMouseMove}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springToken, delay: 0.44 }}
+              whileHover={{ y: -2, borderColor: 'rgba(255,255,255,.13)' }}
+            >
+              <div className="card-h">
+                <div>
+                  <div className="card-t">📅 Activity Heatmap — 16 Weeks</div>
+                  <div className="card-s">Daily break completion intensity</div>
                 </div>
+              </div>
+              <div className="card-b">
+                {heatmap.isLoading ? (
+                  <SkeletonBox width="100%" height="100px" style={{ marginBottom: '24px' }} />
+                ) : (
+                  <div className="hm-container">
+                    <div className="hm-body">
+                      <div className="hm-day-labels">
+                        {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((d, i) => <div key={i} className="hm-dl">{d}</div>)}
+                      </div>
+                      <div className="hm-weeks">
+                        {[...Array(16)].map((_, w) => (
+                          <div key={w} className="hm-week">
+                            {[...Array(7)].map((_, d) => {
+                              const lvl = heatmapCells[w * 7 + d] || 0;
+                              return (
+                                <motion.div
+                                  key={d}
+                                  className={`hm-cell hm-${lvl}`}
+                                  whileHover={{ scale: 1.45, zIndex: 10, boxShadow: '0 4px 10px rgba(0,0,0,0.3)' }}
+                                  transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+                                />
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <div className="hm-legend">
                   <span>Less active</span>
                   {[0,1,2,3,4].map(l => <div key={l} className={`hm-leg hm-${l}`} />)}
                   <span>More active</span>
                 </div>
-                {/* Weekly mini bars */}
-                <div className="weekly-bars-wrap">
+                
+                {/* Weekly achievement mini bars */}
+                <div className="weekly-bars-wrap" style={{ marginTop: '24px' }}>
                   <div className="weekly-bars-lbl">Weekly Target Achievement</div>
-                  <div className="weekly-bars">
-                    {WEEKLY_BAR_DATA.map((v, i) => (
-                      <div key={i} className="wb-bar" style={{ height: `${v}%`, background: wbColors(v), animationDelay: `${i * 0.04}s` }} />
-                    ))}
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.6rem', color: 'var(--mu2)', marginTop: '5px' }}>
-                    <span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span>
-                  </div>
+                  {overview.isLoading ? (
+                    <SkeletonBox width="100%" height="40px" />
+                  ) : weeklyAchievementBars.length === 0 ? (
+                    <div style={{ fontSize: '0.75rem', color: 'var(--muted)', textAlign: 'center', padding: '10px 0' }}>
+                      No weekly targets recorded yet.
+                    </div>
+                  ) : (
+                    <>
+                      <div className="weekly-bars">
+                        {weeklyAchievementBars.map((v, i) => (
+                          <motion.div
+                            key={i}
+                            className="wb-bar"
+                            initial={{ scaleY: 0 }}
+                            animate={{ scaleY: 1 }}
+                            transition={{ ...springToken, delay: 0.5 + i * 0.03 }}
+                            style={{ height: `${v}%`, background: wbColors(v), transformOrigin: 'bottom' }}
+                          />
+                        ))}
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.6rem', color: 'var(--mu2)', marginTop: '5px' }}>
+                        <span>16 Wks Ago</span><span>12 Wks Ago</span><span>8 Wks Ago</span><span>4 Wks Ago</span><span>Today</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* ── Row 4: Streak History + AI Insights ── */}
           <div className="pg-grid2">
             {/* Streak history */}
-            <div className="pg-card" style={{ animationDelay: '0.22s' }}>
-              <div className="card-h"><div><div className="card-t">🔥 Streak History</div><div className="card-s">All-time consecutive break days</div></div></div>
-              <div className="card-b">
-                <div className="streak-history">
-                  {STREAKS.map(s => (
-                    <div key={s.rank} className={`sh-item ${s.best ? 'best' : ''}`}>
-                      <div className="sh-crown" style={{ opacity: s.best ? 1 : 0 }}>👑</div>
-                      <div className="sh-rank" style={{ color: s.best ? 'var(--accent)' : 'var(--mu2)' }}>{s.rank}</div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: '0.8rem', fontWeight: 500 }}>
-                          {s.label}{s.active && <span style={{ color: 'var(--accent)', fontSize: '0.65rem', marginLeft: '6px' }}>🟢 Current</span>}
-                        </div>
-                        <div style={{ fontSize: '0.64rem', color: 'var(--mu2)' }}>{s.dates}</div>
-                      </div>
-                      <div className="sh-bar"><div className="sh-bar-fill" style={{ width: s.barW }} /></div>
-                      <div className="sh-days" style={{ color: s.best ? 'var(--accent)' : 'inherit' }}>{s.days}d</div>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ marginTop: '14px', padding: '11px 13px', background: 'rgba(200,241,53,.05)', border: '1px solid rgba(200,241,53,.14)', borderRadius: '10px', fontSize: '0.75rem', color: 'var(--mu2)', lineHeight: 1.6 }}>
-                  💪 <strong style={{ color: 'var(--accent)' }}>You're on your longest streak ever!</strong> Complete 3 more days to unlock the <strong>Iron Consistency</strong> badge.
+            <motion.div
+              className="pg-card premium-card"
+              style={{ animation: 'none' }}
+              onMouseMove={handleMouseMove}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springToken, delay: 0.52 }}
+              whileHover={{ y: -2, borderColor: 'rgba(255,255,255,.13)' }}
+            >
+              <div className="card-h">
+                <div>
+                  <div className="card-t">🔥 Streak History</div>
+                  <div className="card-s">All-time record consecutive days</div>
                 </div>
               </div>
-            </div>
+              <div className="card-b">
+                {overview.isLoading ? (
+                  <ListSkeleton count={2} />
+                ) : streaksList.length === 0 ? (
+                  <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--muted)', fontSize: '0.75rem' }}>
+                    No streaks logged. Complete consecutive days to start a streak.
+                  </div>
+                ) : (
+                  <div className="streak-history">
+                    {streaksList.map(s => (
+                      <motion.div
+                        key={s.rank}
+                        className={`sh-item ${s.best ? 'best' : ''}`}
+                        whileHover={{ scale: 1.02, x: 4, borderColor: s.best ? 'rgba(200,241,53,.4)' : 'rgba(255,255,255,.15)' }}
+                        transition={springToken}
+                      >
+                        <motion.div
+                          className="sh-crown"
+                          style={{ opacity: s.best ? 1 : 0 }}
+                          animate={s.best ? { rotate: [0, -10, 10, -10, 0] } : {}}
+                          transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+                        >
+                          👑
+                        </motion.div>
+                        <div className="sh-rank" style={{ color: s.best ? 'var(--accent)' : 'var(--mu2)' }}>{s.rank}</div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: '0.8rem', fontWeight: 500 }}>
+                            {s.label}{s.active && <span style={{ color: 'var(--accent)', fontSize: '0.65rem', marginLeft: '6px' }}>🟢 Current</span>}
+                          </div>
+                          <div style={{ fontSize: '0.64rem', color: 'var(--mu2)' }}>{s.dates}</div>
+                        </div>
+                        <div className="sh-bar">
+                          <motion.div
+                            className="sh-bar-fill"
+                            initial={{ width: 0 }}
+                            animate={{ width: s.barW }}
+                            transition={{ duration: 1.2, ease: [0.25, 1, 0.5, 1], delay: 0.6 }}
+                          />
+                        </div>
+                        <div className="sh-days" style={{ color: s.best ? 'var(--accent)' : 'inherit' }}>{s.days}d</div>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+                {overviewData?.longest_streak > 0 && (
+                  <div style={{ marginTop: '14px', padding: '11px 13px', background: 'rgba(200,241,53,.05)', border: '1px solid rgba(200,241,53,.14)', borderRadius: '10px', fontSize: '0.75rem', color: 'var(--mu2)', lineHeight: 1.6 }}>
+                    💪 Your longest streak is <strong style={{ color: 'var(--accent)' }}>{overviewData.longest_streak} days</strong>. Can you beat it this month?
+                  </div>
+                )}
+              </div>
+            </motion.div>
 
             {/* AI Insights */}
-            <div className="pg-card" style={{ animationDelay: '0.26s', position: 'relative', overflow: 'hidden' }}>
+            <motion.div
+              className="pg-card premium-card"
+              style={{ animation: 'none' }}
+              onMouseMove={handleMouseMove}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springToken, delay: 0.58 }}
+              whileHover={{ y: -2, borderColor: 'rgba(255,255,255,.13)' }}
+            >
               <div style={{ filter: !hasAi ? 'blur(6px)' : 'none', pointerEvents: !hasAi ? 'none' : 'auto', transition: 'filter 0.3s' }}>
                 <div className="card-h">
-                  <div><div className="card-t">🤖 AI Progress Insights</div><div className="card-s">Generated from your 90-day data</div></div>
+                  <div>
+                    <div className="card-t">🤖 AI Progress Insights</div>
+                    <div className="card-s">Generated dynamically from your behavior patterns</div>
+                  </div>
                   <div className="live-pill">Live</div>
                 </div>
                 <div className="card-b">
-                  <div className="insight-row">
-                    {INSIGHTS.map((ins, i) => (
-                      <div key={i} className={`ins ${ins.type}`}>
-                        <div className="ins-ico">{ins.icon}</div>
-                        <div>
-                          <div className="ins-t">{ins.title}</div>
-                          <div className="ins-d">{ins.desc}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  {aiInsights.isLoading ? (
+                    <ListSkeleton count={3} />
+                  ) : insightsList.length === 0 ? (
+                    <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--muted)', fontSize: '0.75rem' }}>
+                      Insights will generate once you complete more exercise sessions.
+                    </div>
+                  ) : (
+                    <div className="insight-row">
+                      {insightsList.map((ins, i) => (
+                        <motion.div
+                          key={i}
+                          className={`ins ${ins.type || 'info'}`}
+                          whileHover={{ scale: 1.015, x: 4, boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}
+                          transition={springToken}
+                        >
+                          <div className="ins-ico">{ins.icon || '💡'}</div>
+                          <div>
+                            <div className="ins-t">{ins.title}</div>
+                            <div className="ins-d">{ins.desc}</div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
               {!hasAi && <UpgradeBanner featureName="AI Insights" requiredPlan="pro" />}
-            </div>
+            </motion.div>
           </div>
 
           {/* ── Row 5: Milestone Badges ── */}
-          <div className="pg-card pg-mb" style={{ animationDelay: '0.28s' }}>
+          <motion.div
+            className="pg-card pg-mb premium-card"
+            style={{ animation: 'none' }}
+            onMouseMove={handleMouseMove}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...springToken, delay: 0.66 }}
+            whileHover={{ y: -2, borderColor: 'rgba(255,255,255,.13)' }}
+          >
             <div className="card-h">
-              <div><div className="card-t">🏅 Milestone Badges</div><div className="card-s">Earned and upcoming achievements</div></div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--mu2)' }}>5 earned · 7 remaining</div>
-            </div>
-            <div className="card-b">
-              <div className="badge-grid">
-                {BADGES.map(b => (
-                  <div key={b.name} className={`badge-card ${b.earned ? 'earned' : 'locked'}`} onClick={() => showToast(b.earned ? `🏅 ${b.name} — Earned ${b.date}!` : `🔒 ${b.name} — ${b.prog}% complete`)}>
-                    <span className="badge-emo">{b.emo}</span>
-                    <div className="badge-name">{b.name}</div>
-                    <div className="badge-desc">{b.desc}</div>
-                    {b.earned
-                      ? <div className="badge-date">Earned {b.date}</div>
-                      : <>
-                          <div className="badge-prog-bg"><div className="badge-prog-fill" style={{ width: `${b.prog}%` }} /></div>
-                          <div className="badge-locked-lbl">{b.prog}% complete</div>
-                        </>
-                    }
-                  </div>
-                ))}
+              <div>
+                <div className="card-t">🏅 Milestone Badges</div>
+                <div className="card-s">Earned and upcoming achievements</div>
+              </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--mu2)' }}>
+                {earnedBadges.length} earned · {inProgressBadges.length} in progress
               </div>
             </div>
-          </div>
+            <div className="card-b">
+              {badges.isLoading ? (
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  {[...Array(4)].map((_, i) => (
+                    <SkeletonBox key={i} width="120px" height="120px" />
+                  ))}
+                </div>
+              ) : allBadges.length === 0 ? (
+                <div style={{ padding: '30px 0', textAlign: 'center', color: 'var(--muted)', fontSize: '0.75rem' }}>
+                  No milestone badges catalogued.
+                </div>
+              ) : (
+                <div className="badge-grid">
+                  {allBadges.map(b => (
+                    <motion.div
+                      key={b.name}
+                      className={`badge-card ${b.earned ? 'earned' : 'locked'}`}
+                      onClick={() => showToast(b.earned ? `🏅 ${b.name} — Earned ${b.date}!` : `🔒 ${b.name} — ${b.prog}% complete`)}
+                      whileHover={{ y: -4, scale: 1.03, borderColor: b.earned ? 'rgba(200,241,53,.35)' : 'rgba(255,255,255,.15)', boxShadow: '0 8px 24px rgba(0,0,0,0.2)' }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={springToken}
+                    >
+                      <motion.span
+                        className="badge-emo"
+                        whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
+                        transition={{ duration: 0.4 }}
+                        style={{ display: 'block' }}
+                      >
+                        {b.emoji || b.emo || '🏅'}
+                      </motion.span>
+                      <div className="badge-name">{b.name}</div>
+                      <div className="badge-desc">{b.description || b.desc}</div>
+                      {b.earned
+                        ? <div className="badge-date">Earned {b.date}</div>
+                        : <>
+                            <div className="badge-prog-bg">
+                              <motion.div
+                                className="badge-prog-fill"
+                                initial={{ width: 0 }}
+                                animate={{ width: `${b.prog}%` }}
+                                transition={{ duration: 1.2, ease: [0.25, 1, 0.5, 1], delay: 0.75 }}
+                              />
+                            </div>
+                            <div className="badge-locked-lbl">{b.prog}% complete</div>
+                          </>
+                      }
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.div>
 
           {/* ── Row 6: Sessions Table ── */}
-          <div className="pg-card" style={{ animationDelay: '0.32s' }}>
+          <motion.div
+            className="pg-card premium-card"
+            style={{ animation: 'none' }}
+            onMouseMove={handleMouseMove}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...springToken, delay: 0.74 }}
+            whileHover={{ y: -2, borderColor: 'rgba(255,255,255,.13)' }}
+          >
             <div className="card-h">
-              <div><div className="card-t">🗂️ Recent Exercise Sessions</div><div className="card-s">Last 20 breaks completed</div></div>
+              <div>
+                <div className="card-t">🗂️ Recent Exercise Sessions</div>
+                <div className="card-s">Completed break session details</div>
+              </div>
               <div style={{ display: 'flex', gap: '6px' }}>
                 <button className={`ca-btn ${sessionFilter === 'today' ? 'act' : ''}`} onClick={() => setSessionFilter('today')}>Today</button>
                 <button className={`ca-btn ${sessionFilter === 'week' ? 'act' : ''}`} onClick={() => setSessionFilter('week')}>This Week</button>
@@ -505,42 +1069,71 @@ export default function ProgressPage() {
               </div>
             </div>
             <div>
-              <table className="sessions-table">
-                <thead>
-                  <tr>
-                    <th>Exercise</th>
-                    <th>Category</th>
-                    <th>Duration</th>
-                    <th>Time</th>
-                    <th>Pain Zone</th>
-                    <th>Done</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {SESSIONS.map((s, i) => (
-                    <tr key={i}>
-                      <td style={{ fontWeight: 500 }}>{s.ex}</td>
-                      <td><span className={`st-cat ${s.catC}`}>{s.cat}</span></td>
-                      <td><span className="st-dur">{s.dur}</span></td>
-                      <td style={{ color: 'var(--mu2)' }}>{s.time}</td>
-                      <td style={{ color: 'var(--mu2)' }}>{s.zone}</td>
-                      <td><div className="st-done">✓</div></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="table-footer">
-                <div className="table-count">Showing 10 of 267 sessions this month</div>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  <button className="ca-btn">← Prev</button>
-                  <button className="ca-btn act">1</button>
-                  <button className="ca-btn">2</button>
-                  <button className="ca-btn">3</button>
-                  <button className="ca-btn">Next →</button>
+              {sessions.isLoading ? (
+                <div style={{ padding: '24px' }}>
+                  <SkeletonBox width="100%" height="24px" style={{ marginBottom: '12px' }} />
+                  <SkeletonBox width="100%" height="24px" style={{ marginBottom: '12px' }} />
+                  <SkeletonBox width="100%" height="24px" />
                 </div>
-              </div>
+              ) : sessionsList.length === 0 ? (
+                <div className="empty-state" style={{ padding: '60px 0', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                  <span>🗂️</span>
+                  <div className="empty-title" style={{ marginTop: '12px' }}>No completed sessions found</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>Start your breaks to view historical session details here.</div>
+                </div>
+              ) : (
+                <>
+                  <table className="sessions-table">
+                    <thead>
+                      <tr>
+                        <th>Exercise</th>
+                        <th>Category</th>
+                        <th>Duration</th>
+                        <th>Time</th>
+                        <th>Pain Zone</th>
+                        <th>Done</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sessionsList.slice(0, 10).map((s, i) => (
+                        <tr key={s.id || i}>
+                          <td style={{ fontWeight: 500 }}>{s.exercise_name}</td>
+                          <td>
+                            <span className={`st-cat ${getCategoryClass(s.category_slug)}`}>
+                              {s.category_name}
+                            </span>
+                          </td>
+                          <td><span className="st-dur">{s.duration_sec}s</span></td>
+                          <td style={{ color: 'var(--mu2)' }}>
+                            {new Date(s.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </td>
+                          <td style={{ color: 'var(--mu2)' }}>{s.pain_zone || 'General'}</td>
+                          <td>
+                            <motion.div
+                              className="st-done"
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{ type: 'spring', stiffness: 300, damping: 12, delay: 0.8 + i * 0.05 }}
+                            >
+                              ✓
+                            </motion.div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="table-footer">
+                    <div className="table-count">Showing {Math.min(10, sessionsList.length)} of {sessionsList.length} sessions logged</div>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button className="ca-btn" disabled>← Prev</button>
+                      <button className="ca-btn act">1</button>
+                      <button className="ca-btn" disabled>Next →</button>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
-          </div>
+          </motion.div>
 
       </div>
 

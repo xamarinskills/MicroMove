@@ -158,6 +158,7 @@ export const ROUTES = {
     /** @param {string} id */
     patchGoal: (id) => `/api/progress/goals/${id}`,
     onboarding:'/api/progress/onboarding',
+    aiInsights:'/api/progress/ai-insights',
   },
 
   BADGE: {

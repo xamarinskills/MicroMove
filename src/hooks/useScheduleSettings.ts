@@ -84,6 +84,7 @@ export function useScheduleSettings() {
     onSuccess: (data) => {
       // Update React Query cache
       queryClient.setQueryData(['scheduleSettings'], data);
+      queryClient.invalidateQueries({ queryKey: ['settings'] });
       // Sync local state
       setLocalState(JSON.parse(JSON.stringify(data)));
     }

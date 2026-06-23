@@ -145,8 +145,8 @@ export async function sendPushNotification(
       .eq('id', userId)
       .maybeSingle();
 
-    const prefsNotifications = userSettings?.preferences?.notifications || {};
-    const pauseCalendar = prefsNotifications.pause_calendar !== false;
+    const settingsPrefs = userSettings?.preferences || {};
+    const pauseCalendar = settingsPrefs.dnd_calendar !== false;
 
     if (pauseCalendar) {
       const nowStr = new Date().toISOString();

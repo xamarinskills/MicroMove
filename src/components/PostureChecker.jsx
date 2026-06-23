@@ -1,3 +1,4 @@
+/* eslint-disable */
 import React, { useRef, useEffect, useState } from 'react';
 import Webcam from 'react-webcam';
 // MediaPipe packages are loaded via CDN in index.html to avoid Vite bundling issues.

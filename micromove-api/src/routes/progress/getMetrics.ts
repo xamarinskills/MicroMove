@@ -110,8 +110,14 @@ router.get(
          }
       }
 
+      const dataPoints = (data || []).map((log: any) => ({
+         date: log.recorded_at,
+         value: Number(log.value)
+      }));
+
       return success(res, {
          logs: data || [],
+         data_points: dataPoints,
          trend: {
             first_value: data && data.length > 0 ? Number(data[0].value) : null,
             last_value: data && data.length > 0 ? Number(data[data.length - 1].value) : null,

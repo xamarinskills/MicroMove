@@ -48,6 +48,9 @@
   align-items: center;
   gap: 10px;
 }
+.sb-streak-banner:hover .sb-streak-fire {
+  filter: drop-shadow(0 0 8px rgba(255, 169, 53, 0.8));
+}
 .sb-streak-fire {
   font-size: 1.6rem;
   animation: fireShake 1.5s ease-in-out infinite;
@@ -104,8 +107,7 @@
   color: var(--accent);
   font-weight: 500;
 }
-.sb-nav a.active::before {
-  content: '';
+.active-sidebar-line {
   position: absolute;
   left: 0;
   top: 20%;
@@ -1300,4 +1302,54 @@
   .topbar-right { width: 100%; justify-content: flex-end; }
   .live-card { flex-direction: column; text-align: center; }
   .live-right { width: 100%; }
+}
+
+/* ─── Premium Motion System Dashboard Extensions ─── */
+
+/* Bell ringing keyframes */
+@keyframes bellRing {
+  0% { transform: rotate(0); }
+  15% { transform: rotate(-15deg); }
+  30% { transform: rotate(12deg); }
+  45% { transform: rotate(-10deg); }
+  60% { transform: rotate(8deg); }
+  75% { transform: rotate(-4deg); }
+  100% { transform: rotate(0); }
+}
+
+.bell-ring-active {
+  animation: bellRing 0.5s ease-out;
+}
+
+/* Sidebar navigation item active breathing glow */
+@keyframes activeNavGlow {
+  0% { box-shadow: 0 0 0 0 rgba(200, 241, 53, 0.2); }
+  70% { box-shadow: 0 0 0 6px rgba(200, 241, 53, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 241, 53, 0); }
+}
+
+.sb-nav a.active::before {
+  animation: activeNavGlow 2.5s infinite;
+}
+
+/* Sidebar user / profile focus and glow effects */
+.sb-user-premium {
+  transition: border-color var(--t-medium), background var(--t-medium), box-shadow var(--t-medium);
+}
+.sb-user-premium:hover {
+  border-color: rgba(200, 241, 53, 0.22);
+  background: rgba(200, 241, 53, 0.03);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Button elevation and sweep animations */
+.tb-btn-premium {
+  transition: transform var(--t-fast) ease-out, border-color var(--t-medium), background var(--t-medium), box-shadow var(--t-medium);
+}
+
+.tb-btn-premium:hover {
+  transform: translateY(-1.5px);
+}
+.tb-btn-premium:active {
+  transform: translateY(0.5px);
 }

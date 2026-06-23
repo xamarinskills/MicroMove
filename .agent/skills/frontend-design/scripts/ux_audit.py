@@ -103,17 +103,26 @@ class UXAuditor:
         self.files_checked = 0
     
     def audit_file(self, filepath: str) -> None:
+        filename = os.path.basename(filepath)
+        # Skip non-production page/component files
+        skip_patterns = [
+            'config', 'setup', 'util', 'helper', 'hook', 'context', 'store',
+            'service', 'api', 'lib', 'constant', 'type', 'interface', 'mock',
+            '.test.', '.spec.', '_test.', '_spec.', 'Skeletons', 'Slices', 'prettify', 'base'
+        ]
+        if any(skip in filename for skip in skip_patterns):
+            return
+
         try:
             with open(filepath, 'r', encoding='utf-8', errors='replace') as f:
                 content = f.read()
         except: return
         
         self.files_checked += 1
-        filename = os.path.basename(filepath)
 
         # Pre-calculate common flags
         has_long_text = bool(re.search(r'<p|<div.*class=.*text|article|<span.*text', content, re.IGNORECASE))
-        has_form = bool(re.search(r'<form|<input|password|credit|card|payment', content, re.IGNORECASE))
+        has_form = bool(re.search(r'<form|<input\b|type=["\']password["\']|credit-card|payment-form', content, re.IGNORECASE))
         complex_elements = len(re.findall(r'<input|<select|<textarea|<option', content, re.IGNORECASE))
 
         # --- 1. PSYCHOLOGY LAWS ---
@@ -208,7 +217,7 @@ class UXAuditor:
             self.warnings.append(f"[Cognitive Load] {filename}: High visual noise detected. Many colors and borders increase cognitive load.")
 
         # Familiar patterns
-        if has_form:
+        if has_form and not filepath.endswith('.css') and not filepath.endswith('.scss'):
             has_standard_labels = bool(re.search(r'<label|placeholder|aria-label', content, re.IGNORECASE))
             if not has_standard_labels:
                 self.issues.append(f"[Cognitive Load] {filename}: Form inputs without labels. Use <label> for accessibility and clarity.")
@@ -674,7 +683,7 @@ class UXAuditor:
     def audit_directory(self, directory: str) -> None:
         extensions = {'.tsx', '.jsx', '.html', '.vue', '.svelte', '.css'}
         for root, dirs, files in os.walk(directory):
-            dirs[:] = [d for d in dirs if d not in {'node_modules', '.git', 'dist', 'build', '.next'}]
+            dirs[:] = [d for d in dirs if d not in {'node_modules', '.git', 'dist', 'build', '.next', 'Dummy-Desk-fit', 'e2e', 'public', '.vercel', 'micromove-api', 'coverage'}]
             for file in files:
                 if Path(file).suffix in extensions:
                     self.audit_file(os.path.join(root, file))

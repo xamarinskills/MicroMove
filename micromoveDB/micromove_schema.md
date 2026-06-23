@@ -625,6 +625,25 @@ CREATE TABLE user_settings (
 );
 CREATE TRIGGER trg_settings_updated_at BEFORE UPDATE ON user_settings
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- ── notification_preferences ──────────────────────────────────────────────────
+CREATE TABLE notification_preferences (
+    user_id             UUID PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+    email_breaks        BOOLEAN NOT NULL DEFAULT TRUE,
+    email_streaks       BOOLEAN NOT NULL DEFAULT TRUE,
+    email_reports       BOOLEAN NOT NULL DEFAULT TRUE,
+    push_breaks         BOOLEAN NOT NULL DEFAULT TRUE,
+    push_streaks        BOOLEAN NOT NULL DEFAULT TRUE,
+    push_badges         BOOLEAN NOT NULL DEFAULT TRUE,
+    push_hydration      BOOLEAN NOT NULL DEFAULT TRUE,
+    quiet_hours_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    quiet_hours_start   TIME NOT NULL DEFAULT '22:00'::TIME,
+    quiet_hours_end     TIME NOT NULL DEFAULT '07:00'::TIME,
+    mute_weekends       BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TRIGGER trg_notification_prefs_updated_at BEFORE UPDATE ON notification_preferences
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
 
 ---
@@ -855,6 +874,7 @@ ALTER TABLE program_assignments    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE coach_assignments      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_onboarding        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_settings          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notification_preferences ENABLE ROW LEVEL SECURITY;
 -- Payment tables
 ALTER TABLE subscription_plans     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE coupons                ENABLE ROW LEVEL SECURITY;
@@ -964,6 +984,7 @@ CREATE POLICY "user_badges_own"        ON user_badges       FOR SELECT USING (us
 CREATE POLICY "user_streaks_own"       ON user_streaks      FOR ALL USING (user_id = auth.uid());
 CREATE POLICY "onboarding_own"         ON user_onboarding   FOR ALL USING (id = auth.uid());
 CREATE POLICY "settings_own"           ON user_settings     FOR ALL USING (id = auth.uid());
+CREATE POLICY "notification_preferences_own" ON notification_preferences FOR ALL USING (user_id = auth.uid());
 CREATE POLICY "workout_plans_own"      ON workout_plans     FOR ALL USING (owner_id = auth.uid());
 
 -- ══ COACHING ════════════════════════════════════════════════════════════════
@@ -1120,6 +1141,7 @@ BEGIN
     INSERT INTO user_settings   (id) VALUES (NEW.id) ON CONFLICT DO NOTHING;
     INSERT INTO user_onboarding (id) VALUES (NEW.id) ON CONFLICT DO NOTHING;
     INSERT INTO user_streaks    (id, user_id) VALUES (NEW.id, NEW.id) ON CONFLICT DO NOTHING;
+    INSERT INTO notification_preferences (user_id) VALUES (NEW.id) ON CONFLICT DO NOTHING;
     RETURN NEW;
 END;
 $$;
@@ -1143,6 +1165,6 @@ CREATE TRIGGER on_profile_created
 | Gamification | `badges`, `user_badges`, `user_streaks` |
 | Coaching | `program_templates`, `program_template_sessions`, `coach_assignments`, `program_assignments` |
 | Onboarding | `user_onboarding` |
-| Settings | `user_settings` |
+| Settings | `user_settings`, `notification_preferences` |
 | **Payments** | `subscription_plans`, `coupons`, `payment_methods`, `subscriptions`, `invoices`, `invoice_items`, `payment_transactions` |
-| **Total** | **35 tables** |
+| **Total** | **36 tables** |

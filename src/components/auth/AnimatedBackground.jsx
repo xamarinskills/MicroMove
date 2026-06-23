@@ -1,7 +1,7 @@
 // src/components/auth/AnimatedBackground.jsx
 import React from 'react';
 
-export default function AnimatedBackground({ variant = 'split' }) {
+export default function AnimatedBackground() {
   // Variant 'split' uses generic .b1 .b2 inside relative container (Left panel)
   // Variant 'card' uses static fixed positioning across the background
 

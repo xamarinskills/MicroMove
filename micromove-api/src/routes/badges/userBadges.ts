@@ -94,8 +94,8 @@ router.get(
           .order('display_order', { ascending: true }),
 
         userClient
-          .from('profiles')
-          .select('timezone')
+          .from('user_settings')
+          .select('preferences')
           .eq('id', userId)
           .maybeSingle()
       ]);
@@ -123,7 +123,8 @@ router.get(
       const earnedIds = new Set(earned.map((b: any) => b.id));
       const in_progress: any[] = [];
 
-      const rawTimezone = profileResult.data?.timezone || 'America/New_York';
+      const preferences = profileResult.data?.preferences || {};
+      const rawTimezone = preferences.timezone || 'America/New_York';
       // Map non-standard dropdown names to standard IANA timezone identifiers
       let tz = 'UTC';
       if (rawTimezone.includes('Eastern Time') || rawTimezone === 'America/New_York') tz = 'America/New_York';

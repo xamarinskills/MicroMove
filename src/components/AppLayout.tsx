@@ -1,12 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { springToken, transitionFast } from '../lib/motionTokens';
 import { useAuthStore } from '../store/auth.store';
 import { api, ROUTES } from '../lib/api';
 import Cursor from './Cursor';
 import BreakModal from './dashboard/BreakModal';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
+
+const MotionLink = motion(Link);
 
 const NAV_MAIN = [
   { icon: '📊', label: 'Dashboard',   href: '/dashboard' },
@@ -24,6 +28,17 @@ const NAV_ACCOUNT = [
   { icon: '💎', label: 'Upgrade',  href: '/settings?tab=billing' },
 ];
 
+const PAGE_HEADERS: Record<string, { title: string; sub: string }> = {
+  '/schedule':       { title: 'Schedule & Notifications', sub: 'Control exactly when, how, and how often MicroMove reminds you' },
+  '/exercises':      { title: 'Exercise Library',         sub: '50+ exercises · stretch, strengthen, recover' },
+  '/progress':       { title: 'Progress',                 sub: 'Track your momentum and milestones' },
+  '/badges':         { title: 'Badges',                   sub: 'Your achievement collection' },
+  '/challenges':     { title: 'Challenges',               sub: 'Push yourself further' },
+  '/settings':       { title: 'Settings',                 sub: 'Manage your account and preferences' },
+  '/notifications':  { title: 'Notifications',            sub: 'Your activity feed' },
+  '/team':           { title: 'Team Admin',               sub: 'Manage your team' },
+};
+
 function NavSection({ label, items }: { label: string; items: typeof NAV_MAIN }) {
   const { pathname } = useLocation();
   return (
@@ -32,11 +47,25 @@ function NavSection({ label, items }: { label: string; items: typeof NAV_MAIN })
       <ul className="sb-nav">
         {items.map(item => (
           <li key={item.label}>
-            <Link to={item.href} className={pathname.startsWith(item.href) ? 'active' : ''}>
-              <span className="nav-icon">{item.icon}</span>
-              {item.label}
-              {item.badge && <span className="nav-badge">{item.badge}</span>}
-            </Link>
+            <MotionLink
+              to={item.href}
+              className={pathname.startsWith(item.href) ? 'active' : ''}
+              whileHover={{ x: 4, background: 'rgba(200,241,53,0.08)' }}
+              whileTap={{ scale: 0.98 }}
+              transition={springToken}
+              style={{ position: 'relative' }}
+            >
+              {pathname.startsWith(item.href) && (
+                <motion.div
+                  layoutId="activeSidebarIndicator"
+                  className="active-sidebar-line"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                />
+              )}
+              <span className="nav-icon" style={{ position: 'relative', zIndex: 1 }}>{item.icon}</span>
+              <span style={{ position: 'relative', zIndex: 1 }}>{item.label}</span>
+              {item.badge && <span className="nav-badge" style={{ position: 'relative', zIndex: 1 }}>{item.badge}</span>}
+            </MotionLink>
           </li>
         ))}
       </ul>
@@ -52,30 +81,51 @@ function Sidebar({ streakDays, displayName, plan }: {
 
   return (
     <aside className="sidebar">
-      <Link to="/" className="sb-logo" style={{ textDecoration: 'none', color: 'inherit' }}>
+      <MotionLink
+        to="/"
+        className="sb-logo"
+        style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+        transition={transitionFast}
+      >
         Micro<span>Move</span>
-      </Link>
+      </MotionLink>
 
-      <div className="sb-streak-banner">
+      <motion.div
+        className="sb-streak-banner"
+        whileHover={{ scale: 1.02, y: -2, borderColor: 'rgba(200,241,53,0.35)', boxShadow: '0 8px 20px rgba(200,241,53,0.06)' }}
+        transition={springToken}
+      >
         <div className="sb-streak-fire">🔥</div>
         <div>
           <div className="sb-streak-num streak-n">{streakDays}</div>
           <div className="sb-streak-label">Day Streak</div>
         </div>
-      </div>
+      </motion.div>
 
       <NavSection label="Main"     items={NAV_MAIN}     />
       <NavSection label="Wellness" items={NAV_WELLNESS}  />
       <NavSection label="Account"  items={NAV_ACCOUNT}   />
 
       <div className="sb-bottom">
-        <div className="sb-user">
-          <div className="sb-avatar sb-av">{initials}</div>
+        <motion.div
+          className="sb-user sb-user-premium"
+          whileHover={{ y: -2, scale: 1.01 }}
+          transition={springToken}
+        >
+          <motion.div
+            className="sb-avatar sb-av"
+            whileHover={{ scale: 1.1, rotate: 5 }}
+            transition={springToken}
+          >
+            {initials}
+          </motion.div>
           <div>
             <div className="sb-user-name sb-un">{displayName}</div>
             <div className="sb-user-plan">{planLabel} ✦</div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </aside>
   );
@@ -158,6 +208,8 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
   const handleExport = () => window.print();
   const handleStartBreak = () => navigate('/schedule');
 
+  const [isBellHovered, setIsBellHovered] = useState(false);
+
   if (location.pathname === '/pain-conditions') {
     return (
       <div className="topbar">
@@ -166,32 +218,112 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
           <p>30 desk-related conditions · causes, risk levels & targeted exercise fixes</p>
         </div>
         <div className="topbar-right">
-          <button className="tb-btn" onClick={handleExport}>
-            <span style={{ fontSize: '.9rem', marginRight: '6px' }}>📋</span> Export My Pain Report
-          </button>
-          <button className="tb-btn primary" onClick={() => navigate('/schedule')}>
-            <span style={{ marginRight: '6px' }}>✨</span> Build My Relief Plan
-          </button>
+          <motion.button
+            className="tb-btn tb-btn-premium"
+            onClick={handleExport}
+            whileHover={{ scale: 1.03, y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            transition={transitionFast}
+          >
+            <motion.span whileHover={{ y: -2 }} transition={springToken} style={{ fontSize: '.9rem', marginRight: '6px', display: 'inline-block' }}>📋</motion.span> Export My Pain Report
+          </motion.button>
+          <motion.button
+            className="tb-btn primary tb-btn-premium"
+            onClick={() => navigate('/schedule')}
+            whileHover={{ scale: 1.03, y: -1, boxShadow: '0 8px 24px rgba(200,241,53,0.35)' }}
+            whileTap={{ scale: 0.97 }}
+            transition={transitionFast}
+          >
+            <motion.span
+              animate={{ rotate: [0, 15, -15, 0] }}
+              transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+              style={{ marginRight: '6px', display: 'inline-block' }}
+            >
+              ✨
+            </motion.span> Build My Relief Plan
+          </motion.button>
         </div>
       </div>
     );
   }
 
+  const pageHeader = Object.entries(PAGE_HEADERS).find(([path]) =>
+    location.pathname.startsWith(path)
+  )?.[1];
+
   return (
     <div className="topbar">
       <div className="topbar-left">
-        <h1>{greeting}, {displayName} 👋</h1>
-        <p>{dateStr} · {scheduleCount} break{scheduleCount !== 1 ? 's' : ''} scheduled today</p>
+        {pageHeader ? (
+          <>
+            <h1>{pageHeader.title}</h1>
+            <p>{pageHeader.sub}</p>
+          </>
+        ) : (
+          <>
+            <h1>{greeting}, {displayName} 👋</h1>
+            <p>{dateStr} · {scheduleCount} break{scheduleCount !== 1 ? 's' : ''} scheduled today</p>
+          </>
+        )}
       </div>
       <div className="topbar-right">
-        <button className="tb-btn" onClick={handleExport}>📤 Export Report</button>
-        <button className="tb-btn primary" onClick={handleStartBreak}>▶ Start Break Now</button>
+        <motion.button
+          className="tb-btn tb-btn-premium"
+          onClick={handleExport}
+          whileHover={{ scale: 1.03, y: -1 }}
+          whileTap={{ scale: 0.97 }}
+          transition={transitionFast}
+        >
+          <motion.span whileHover={{ y: -2 }} transition={springToken} style={{ display: 'inline-block' }}>📤</motion.span> Export Report
+        </motion.button>
+        
+        <motion.button
+          className="tb-btn primary tb-btn-premium"
+          onClick={handleStartBreak}
+          whileHover={{ scale: 1.03, y: -1, boxShadow: '0 8px 24px rgba(200,241,53,0.35)' }}
+          whileTap={{ scale: 0.97 }}
+          transition={transitionFast}
+        >
+          <motion.span
+            animate={{ x: [0, 3, 0] }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+            style={{ display: 'inline-block', marginRight: '4px' }}
+          >
+            ▶
+          </motion.span>{' '}
+          Start Break Now
+        </motion.button>
         
         <div className="tb-notif-container" ref={dropdownRef}>
-          <div className="tb-notif" onClick={() => setShowDropdown(!showDropdown)} style={{ cursor: 'pointer' }}>
-            🔔
-            {unreadCount > 0 && <span className="tb-notif-badge">{unreadCount}</span>}
-          </div>
+          <motion.div
+            className="tb-notif"
+            onClick={() => setShowDropdown(!showDropdown)}
+            style={{ cursor: 'pointer' }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onHoverStart={() => setIsBellHovered(true)}
+            onHoverEnd={() => setIsBellHovered(false)}
+          >
+            <motion.span
+              style={{ display: 'inline-block' }}
+              animate={isBellHovered ? {
+                rotate: [0, -15, 12, -10, 8, -4, 0],
+              } : { rotate: 0 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+            >
+              🔔
+            </motion.span>
+            {unreadCount > 0 && (
+              <motion.span
+                className="tb-notif-badge"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={springToken}
+              >
+                {unreadCount}
+              </motion.span>
+            )}
+          </motion.div>
 
           {showDropdown && (
             <div className="tb-notif-dropdown animate-fade-in">

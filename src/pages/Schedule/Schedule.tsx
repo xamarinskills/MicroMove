@@ -19,6 +19,15 @@ export default function Schedule() {
     return new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   }, []);
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    card.style.setProperty('--mouse-x', `${x}px`);
+    card.style.setProperty('--mouse-y', `${y}px`);
+  };
+
   const { previewItems, previewSummary, workHoursFormatted } = useMemo(() => {
     if (!local) return { previewItems: [], previewSummary: { ex: 0, hyd: 0, eye: 0, skipped: 0 }, workHoursFormatted: '0.0' };
 
@@ -158,10 +167,7 @@ export default function Schedule() {
     <div className="sch-main">
       {/* Topbar */}
       <div className="sch-topbar">
-        <div className="tb-left">
-          <h1>Schedule & Notifications</h1>
-          <p>Control exactly when, how, and how often MicroMove reminds you</p>
-        </div>
+        <div className="tb-left" />
         <div className="sch-topbar-right">
           <button className="sch-btn danger" onClick={resetToDefaults}>↺ Reset Defaults</button>
           <button className="sch-btn primary" onClick={save} disabled={!isDirty || isSaving}>
@@ -174,7 +180,7 @@ export default function Schedule() {
         {/* LEFT COLUMN */}
         <div className="sch-left-col">
           {/* 1. WORK HOURS */}
-          <div className="scard" style={{ animationDelay: '.05s' }}>
+          <div className="scard animate-stagger" style={{ animationDelay: '.05s' } as React.CSSProperties} onMouseMove={handleMouseMove}>
             <div className="scard-head">
               <div>
                 <div className="scard-title"><span className="scard-icon">🕐</span> Work Hours</div>
@@ -247,7 +253,7 @@ export default function Schedule() {
           </div>
 
           {/* 2. BREAK INTERVAL */}
-          <div className="scard" style={{ animationDelay: '.1s' }}>
+          <div className="scard animate-stagger" style={{ animationDelay: '.1s' } as React.CSSProperties} onMouseMove={handleMouseMove}>
             <div className="scard-head">
               <div>
                 <div className="scard-title"><span className="scard-icon">⏱️</span> Break Interval</div>
@@ -328,7 +334,7 @@ export default function Schedule() {
           </div>
 
           {/* 3. NOTIFICATION TYPES */}
-          <div className="scard" style={{ animationDelay: '.15s' }}>
+          <div className="scard animate-stagger" style={{ animationDelay: '.15s' } as React.CSSProperties} onMouseMove={handleMouseMove}>
             <div className="scard-head">
               <div>
                 <div className="scard-title"><span className="scard-icon">🔔</span> Notification Types</div>
@@ -425,7 +431,7 @@ export default function Schedule() {
           </div>
 
           {/* 4. DO NOT DISTURB */}
-          <div className="scard" style={{ animationDelay: '.2s' }}>
+          <div className="scard animate-stagger" style={{ animationDelay: '.2s' } as React.CSSProperties} onMouseMove={handleMouseMove}>
             <div className="scard-head">
               <div>
                 <div className="scard-title"><span className="scard-icon">🔕</span> Do Not Disturb</div>
@@ -489,7 +495,7 @@ export default function Schedule() {
           </div>
 
           {/* 5. DISPLAY & SOUND */}
-          <div className="scard" style={{ animationDelay: '.25s' }}>
+          <div className="scard animate-stagger" style={{ animationDelay: '.25s' } as React.CSSProperties} onMouseMove={handleMouseMove}>
             <div className="scard-head">
               <div>
                 <div className="scard-title"><span className="scard-icon">🔊</span> Display & Sound</div>
@@ -567,7 +573,7 @@ export default function Schedule() {
         </div>
 
         {/* RIGHT COLUMN — LIVE PREVIEW */}
-        <div className="preview-card">
+        <div className="preview-card animate-stagger" style={{ animationDelay: '.3s' } as React.CSSProperties} onMouseMove={handleMouseMove}>
           <div className="preview-head">
             <div className="preview-title">📋 Today's Schedule Preview</div>
             <div className="preview-badge">{totalReminders} reminders</div>

@@ -82,7 +82,7 @@ router.get(
           .from('exercise_restrictions')
           .select('exercise_id')
           .in('condition_id', activeConditionIds)
-          .eq('is_safe', false);
+          .eq('is_blocked', true);
 
         if (restrictionsError) {
            logger.warn('Failed to scrape global restrictions blocklist, defaulting to generic layout', { error: restrictionsError });
