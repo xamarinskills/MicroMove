@@ -1566,3 +1566,236 @@
   border-radius: 4px;
 }
 
+/* ─── PREMIUM MOTION & MICROINTERACTIONS ENHANCEMENTS ─── */
+
+/* 1. Sibling Card Defocus when Drawer is Open */
+.right-panel.drawer-open .cond-card:not(.selected) {
+  opacity: 0.35;
+  filter: blur(0.5px);
+  transition: opacity var(--t-premium), filter var(--t-premium);
+}
+
+/* 2. Selected Card Breathing Glow & Contrast */
+.cond-card.selected {
+  border-color: var(--c) !important;
+  box-shadow: 0 0 24px rgba(var(--c-rgb), 0.25), inset 0 0 0 1px rgba(var(--c-rgb), 0.15) !important;
+  animation: card-selected-breath 3s ease-in-out infinite alternate;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: translateY(-2px) scale(1.005) !important;
+}
+
+@keyframes card-selected-breath {
+  0% {
+    box-shadow: 0 0 16px rgba(var(--c-rgb), 0.15), inset 0 0 0 1px rgba(var(--c-rgb), 0.1);
+  }
+  100% {
+    box-shadow: 0 0 32px rgba(var(--c-rgb), 0.35), inset 0 0 0 1px rgba(var(--c-rgb), 0.25);
+  }
+}
+
+/* 3. Drawer Hero Background Accent Bloom */
+.drawer-hero::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(var(--d-c-rgb), 0.12) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 50%;
+}
+
+.drawer-hero * {
+  position: relative;
+  z-index: 1;
+}
+
+.drawer-title {
+  transition: text-shadow var(--t-med);
+}
+
+.drawer-title:hover {
+  text-shadow: 0 0 16px rgba(var(--d-c-rgb), 0.3);
+}
+
+.drawer-emoji {
+  display: inline-block;
+  transition: transform var(--t-premium) var(--spring-easing), filter var(--t-premium);
+  cursor: grab;
+}
+
+.drawer-emoji:hover {
+  transform: scale(1.1) rotate(-5deg);
+  filter: drop-shadow(0 0 16px rgba(var(--d-c-rgb), 0.45));
+}
+
+/* 4. Stat strip item premium glow & hover */
+.strip-item {
+  transition: transform var(--t-premium), border-color var(--t-premium), background-color var(--t-premium), box-shadow var(--t-premium);
+}
+
+.strip-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(var(--d-c-rgb), 0.3) !important;
+  background: rgba(var(--d-c-rgb), 0.05);
+  box-shadow: 0 8px 24px rgba(var(--d-c-rgb), 0.08);
+}
+
+.strip-item:hover .strip-val {
+  text-shadow: 0 0 8px currentColor;
+}
+
+.strip-item .strip-label {
+  opacity: 0.75;
+  transition: opacity var(--t-med);
+}
+
+.strip-item:hover .strip-label {
+  opacity: 1;
+}
+
+/* 5. Solutions list item bounce & glow */
+.sol-item {
+  transition: transform var(--t-premium), border-color var(--t-premium), background-color var(--t-premium), box-shadow var(--t-premium);
+  cursor: pointer;
+}
+
+.sol-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(200, 241, 53, 0.25) !important;
+  background: rgba(200, 241, 53, 0.06);
+  box-shadow: 0 8px 24px rgba(200, 241, 53, 0.08);
+}
+
+.sol-item:hover .sol-icon {
+  animation: sol-icon-bounce 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes sol-icon-bounce {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-5px) scale(1.15); }
+  70% { transform: translateY(1.5px); }
+}
+
+.sol-item .sol-desc {
+  opacity: 0.75;
+  transition: opacity var(--t-med);
+}
+
+.sol-item:hover .sol-desc {
+  opacity: 0.95;
+}
+
+/* 6. Safe Exercise Card persistent accent and hover */
+.ex-mini-card {
+  transition: transform var(--t-premium), border-color var(--t-premium), background-color var(--t-premium), box-shadow var(--t-premium);
+}
+
+.ex-mini-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--d-c-rgb), 0.3) !important;
+  background: rgba(var(--d-c-rgb), 0.05);
+  box-shadow: 0 6px 18px rgba(var(--d-c-rgb), 0.06);
+}
+
+.ex-mini-card:hover .ex-mini-emoji {
+  filter: drop-shadow(0 0 8px rgba(var(--d-c-rgb), 0.5));
+  transition: filter var(--t-med);
+}
+
+.ex-mini-card .ex-mini-dur {
+  opacity: 0.7;
+  transition: opacity var(--t-med);
+}
+
+.ex-mini-card:hover .ex-mini-dur {
+  opacity: 1;
+}
+
+/* 7. Start Relief Plan Sheen and Nudge */
+.start-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--t-premium) var(--spring-easing), box-shadow var(--t-premium), background var(--t-premium);
+}
+
+.start-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+
+.start-btn:hover::before {
+  left: 150%;
+  transition: left 0.8s ease-in-out;
+}
+
+.start-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(200, 241, 53, .4), 0 0 0 1px rgba(200, 241, 53, 0.4);
+}
+
+.start-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.start-btn-icon {
+  display: inline-block;
+  transition: transform var(--t-med) var(--spring-easing);
+}
+
+.start-btn:hover .start-btn-icon {
+  transform: translateX(4px) scale(1.1);
+}
+
+/* 8. Doctor Warning calme hover */
+.warning-box {
+  transition: border-color var(--t-med), background-color var(--t-med);
+}
+
+.warning-box:hover {
+  border-color: rgba(241, 169, 53, 0.25) !important;
+  background: rgba(241, 169, 53, 0.07);
+}
+
+/* 9. Severity Mini stats custom colored glows */
+.mini-stat {
+  transition: transform var(--t-premium), border-color var(--t-premium), background-color var(--t-premium), box-shadow var(--t-premium);
+}
+
+.mini-stat:nth-child(1):hover {
+  transform: translateY(-3px);
+  border-color: rgba(241, 53, 140, 0.3) !important; /* high pink */
+  background: rgba(241, 53, 140, 0.05);
+  box-shadow: 0 8px 20px rgba(241, 53, 140, 0.08);
+}
+
+.mini-stat:nth-child(2):hover {
+  transform: translateY(-3px);
+  border-color: rgba(241, 169, 53, 0.3) !important; /* med orange */
+  background: rgba(241, 169, 53, 0.05);
+  box-shadow: 0 8px 20px rgba(241, 169, 53, 0.08);
+}
+
+.mini-stat:nth-child(3):hover {
+  transform: translateY(-3px);
+  border-color: rgba(200, 241, 53, 0.3) !important; /* low lime */
+  background: rgba(200, 241, 53, 0.05);
+  box-shadow: 0 8px 20px rgba(200, 241, 53, 0.08);
+}
+

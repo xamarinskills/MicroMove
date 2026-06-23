@@ -426,7 +426,7 @@ export default function PainConditions() {
       </div>
 
       {/* RIGHT PANEL */}
-      <div className="right-panel">
+      <div className={`right-panel ${drawerConditionSlug ? 'drawer-open' : ''}`}>
         {/* Filters */}
         <div className="filter-bar">
           <div className="search-wrap">
@@ -614,6 +614,7 @@ export default function PainConditions() {
             filteredConditions.map((c) => {
               const color = c.accent_color || 'var(--accent)';
               const tracked = isTracking(c.id);
+              const isSelected = drawerConditionSlug === c.slug;
 
               return (
                 <motion.div 
@@ -621,7 +622,7 @@ export default function PainConditions() {
                   variants={itemVariants}
                   whileHover={{ y: -4, scale: 1.015 }}
                   whileTap={{ scale: 0.98 }}
-                  className="cond-card glow-card border-sweep" 
+                  className={`cond-card glow-card border-sweep ${isSelected ? 'selected' : ''}`}
                   onClick={() => openDrawer(c.slug, c.id)}
                   onMouseMove={handleMouseMove}
                   style={{ 
@@ -687,10 +688,13 @@ export default function PainConditions() {
           >
             <motion.div 
               className="drawer"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              initial={{ x: 60, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 60, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+              style={{ 
+                '--d-c-rgb': drawerCondition.data?.accent_color ? getRgbValue(drawerCondition.data.accent_color) : 'var(--lime-rgb)'
+              } as React.CSSProperties}
             >
               {drawerCondition.data ? (
                 <>
@@ -763,11 +767,11 @@ export default function PainConditions() {
                           ))}
                         </div>
                         <button className="start-btn" onClick={() => { closeDrawer(); navigate('/exercises'); }}>
-                          ▶ Start Relief Plan (90 sec)
+                          <span className="start-btn-icon">▶</span> Start Relief Plan (90 sec)
                         </button>
                       </div>
                     )}
-
+ 
                     {drawerCondition.data.blocked_exercises && drawerCondition.data.blocked_exercises.length > 0 && (
                       <div className="drawer-section">
                         <div className="ds-title">Blocked Exercises (Avoid)</div>
@@ -779,7 +783,7 @@ export default function PainConditions() {
                         </div>
                       </div>
                     )}
-
+ 
                     {drawerCondition.data.warning_text && (
                       <div className="drawer-section">
                         <div className="ds-title">When to See a Doctor</div>
