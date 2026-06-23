@@ -7,23 +7,33 @@ import './Settings.css';
 
 /* ── Shared UI Components ── */
 
-const SettingCard = ({ icon, title, subtitle, iconBg, children, className = '' }: any) => (
-  <div className={`scard ${className}`} style={{ marginBottom: '16px' }}>
-    <div className="scard-head">
-      <div className="scard-ico" style={{ background: iconBg }}>{icon}</div>
-      <div>
-        <div className="scard-t">{title}</div>
-        <div className="scard-s">{subtitle}</div>
+const SettingCard = ({ icon, title, subtitle, iconBg, children, className = '', style }: any) => {
+  return (
+    <div 
+      className={`scard ${className}`} 
+      style={{ ...style, marginBottom: '16px' }}
+    >
+      <div className="scard-head">
+        <div 
+          className="scard-ico" 
+          style={{ background: iconBg }}
+        >
+          {icon}
+        </div>
+        <div>
+          <div className="scard-t">{title}</div>
+          <div className="scard-s">{subtitle}</div>
+        </div>
+      </div>
+      <div className="scard-body">
+        {children}
       </div>
     </div>
-    <div className="scard-body">
-      {children}
-    </div>
-  </div>
-);
+  );
+};
 
-const SettingRow = ({ title, subtitle, children }: any) => (
-  <div className="srow">
+const SettingRow = ({ title, subtitle, children, className = '', style }: any) => (
+  <div className={`srow ${className}`} style={style}>
     <div className="srow-l">
       <div className="srow-title">{title}</div>
       <div className="srow-sub">{subtitle}</div>
@@ -155,13 +165,18 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
         onChange={handleFileChange}
       />
 
-      <SettingCard icon="👤" title="Your Profile" subtitle="Displayed in leaderboards and team views" iconBg="rgba(200,241,53,.1)">
+      <SettingCard 
+        icon="👤" 
+        title="Your Profile" 
+        subtitle="Displayed in leaderboards and team views" 
+        iconBg="rgba(200,241,53,.1)"
+      >
         <div className="avatar-section">
           <div className="avatar-big" onClick={triggerFileSelect}>
             {local?.profile?.avatar_url ? (
               <img src={local.profile.avatar_url} alt="Avatar" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
             ) : (
-              initials
+              <span>{initials}</span>
             )}
             <div className="avatar-overlay">📷 Change</div>
           </div>
@@ -169,8 +184,12 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
             <div className="avatar-name">{displayName}</div>
             <div className="avatar-sub">{local?.profile?.job_title || "Software Engineer"} · {planLabel}</div>
             <div className="avatar-btns">
-              <button className="btn-sm-settings" onClick={triggerFileSelect}>📷 Upload Photo</button>
-              <button className="btn-sm-settings" onClick={handleRemovePhoto}>Remove</button>
+              <button className="btn-sm-settings" onClick={triggerFileSelect}>
+                <span className="btn-ico-nudge">📷</span> Upload Photo
+              </button>
+              <button className="btn-sm-settings" onClick={handleRemovePhoto}>
+                Remove
+              </button>
             </div>
           </div>
         </div>
@@ -207,7 +226,12 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
         </div>
       </SettingCard>
 
-      <SettingCard icon="✉️" title="Contact Information" subtitle="Your email address and account login" iconBg="rgba(53,140,241,.1)">
+      <SettingCard 
+        icon="✉️" 
+        title="Contact Information" 
+        subtitle="Your email address and account login" 
+        iconBg="rgba(53,140,241,.1)"
+      >
         <div className="form-grp">
           <label className="form-lbl">Email Address</label>
           <input className="form-inp" type="email" value={local?.profile?.email || "alex.kim@company.com"} readOnly />
@@ -276,9 +300,17 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
       
       {/* DEVELOPMENT TOOLS - ONLY VISIBLE IN DEV ENVIRONMENT */}
       {import.meta.env.DEV && (
-        <div className="scard" style={{ marginTop: '24px', border: '1px dashed var(--accent)', background: 'rgba(200,241,53,0.05)' }}>
+        <div 
+          className="scard" 
+          style={{ marginTop: '24px', border: '1px dashed var(--accent)', background: 'rgba(200,241,53,0.05)' }}
+        >
           <div className="scard-head">
-            <div className="scard-ico" style={{ background: 'var(--accent)', color: '#000' }}>🛠️</div>
+            <div 
+              className="scard-ico" 
+              style={{ background: 'var(--accent)', color: '#000' }}
+            >
+              🛠️
+            </div>
             <div>
               <div className="scard-t" style={{ color: 'var(--accent)' }}>Developer Tools</div>
               <div className="scard-s">Test plan gates and error boundaries (Dev Only)</div>
@@ -302,7 +334,7 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
               if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro' });
             }}>Set Pro Plan</button>
             <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
-            <button className="btn-sm-settings pri" style={{ marginLeft: 'auto', background: '#ff4444', color: '#fff', borderColor: '#ff4444' }} onClick={() => {
+            <button className="btn-sm-settings dev-danger" onClick={() => {
               // Simulate 401 error by dispatching a custom event
               fetch('/api/trigger-401').catch(() => {
                 window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
@@ -335,37 +367,74 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
     }));
   };
 
+  const soundEnabled = local?.notifications?.sound_alerts ?? true;
+  const desktopBannerEnabled = local?.notifications?.desktop_banner ?? false;
+  const floatingWidgetEnabled = local?.notifications?.floating_widget ?? false;
+  const postureCheckEnabled = local?.notifications?.posture_check ?? true;
+  const hydrationReminderEnabled = local?.notifications?.hydration_reminder ?? true;
+  const eyeBreakEnabled = local?.notifications?.eye_break ?? true;
+  const eodSummaryEnabled = local?.notifications?.eod_summary ?? false;
+  const streakRiskEnabled = local?.notifications?.streak_risk ?? true;
+  const badgeUnlockEnabled = local?.notifications?.badge_unlock ?? true;
+  const quietHoursEnabled = local?.notifications?.quiet_hours_enabled ?? true;
+  const pauseCalendarEnabled = local?.notifications?.pause_calendar ?? true;
+  const pauseWeekendsEnabled = local?.notifications?.pause_weekends ?? true;
+
   return (
     <section className="settings-section active">
       <SectionHeader id="Notifications" label="Reminders & alerts" title="Notifications" subtitle="Control exactly when and how MicroMove reminds you to move. Every notification type can be fine-tuned independently." />
 
-      <SettingCard icon="🏃" title="Exercise Break Reminders" subtitle="Core feature — your main movement nudges" iconBg="rgba(200,241,53,.1)">
-        <SettingRow title="Enable exercise break notifications" subtitle="The core MicroMove feature — cannot be fully disabled">
+      <SettingCard 
+        icon="🏃" 
+        title="Exercise Break Reminders" 
+        subtitle="Core feature — your main movement nudges" 
+        iconBg="rgba(200,241,53,.1)"
+      >
+        <SettingRow 
+          title="Enable exercise break notifications" 
+          subtitle="The core MicroMove feature — cannot be fully disabled"
+        >
           <ToggleSwitch checked={true} disabled={true} onChange={() => { }} />
         </SettingRow>
-        <SettingRow title="Sound alerts" subtitle="Play a short chime when a break is due">
+        <SettingRow 
+          title="Sound alerts" 
+          subtitle="Play a short chime when a break is due"
+        >
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            {isDevMode && (local?.notifications?.sound_alerts ?? true) && (
-              <button className="btn-qa-inline" onClick={() => dispatchTestEvent({ action: 'playChime' })}>Test</button>
+            {isDevMode && soundEnabled && (
+              <button 
+                className="btn-qa-inline" 
+                onClick={() => dispatchTestEvent({ action: 'playChime' })}
+              >
+                Test
+              </button>
             )}
-            <ToggleSwitch checked={local?.notifications?.sound_alerts ?? true} onChange={(e) => updateField('notifications', 'notifications.sound_alerts', e.target.checked)} />
+            <ToggleSwitch checked={soundEnabled} onChange={(e) => updateField('notifications', 'notifications.sound_alerts', e.target.checked)} />
           </div>
         </SettingRow>
-        <SettingRow title="Desktop banner notification" subtitle="Show a system notification pop-up on your screen">
+        <SettingRow 
+          title="Desktop banner notification" 
+          subtitle="Show a system notification pop-up on your screen"
+        >
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            {isDevMode && (local?.notifications?.desktop_banner ?? false) && (
-              <button className="btn-qa-inline" onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}>Test</button>
+            {isDevMode && desktopBannerEnabled && (
+              <button 
+                className="btn-qa-inline" 
+                onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}
+              >
+                Test
+              </button>
             )}
             <ToggleSwitch 
-              checked={local?.notifications?.desktop_banner ?? false} 
+              checked={desktopBannerEnabled} 
               onChange={async (e) => {
                 const checked = e.target.checked;
                 // Optimistically update the UI field
                 updateField('notifications', 'notifications.desktop_banner', checked);
                 if (checked) {
                   try {
-                    await registerPush();
-                    showToast('✓ Browser notifications enabled');
+                     await registerPush();
+                     showToast('✓ Browser notifications enabled');
                   } catch (err: any) {
                     showToast('❌ Failed to enable: ' + err.message);
                     updateField('notifications', 'notifications.desktop_banner', false);
@@ -382,21 +451,35 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
             />
           </div>
         </SettingRow>
-        <SettingRow title="Floating widget reminder" subtitle="Persistent floating ball that pulses when a break is due">
+        <SettingRow 
+          title="Floating widget reminder" 
+          subtitle="Persistent floating ball that pulses when a break is due"
+        >
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            {isDevMode && (local?.notifications?.floating_widget ?? false) && (
-              <button className="btn-qa-inline" onClick={() => dispatchTestEvent({ type: 'widget' })}>Test</button>
+            {isDevMode && floatingWidgetEnabled && (
+              <button 
+                className="btn-qa-inline" 
+                onClick={() => dispatchTestEvent({ type: 'widget' })}
+              >
+                Test
+              </button>
             )}
-            <ToggleSwitch checked={local?.notifications?.floating_widget ?? false} onChange={(e) => updateField('notifications', 'notifications.floating_widget', e.target.checked)} />
+            <ToggleSwitch checked={floatingWidgetEnabled} onChange={(e) => updateField('notifications', 'notifications.floating_widget', e.target.checked)} />
           </div>
         </SettingRow>
-        <SettingRow title="Snooze limit" subtitle="Maximum number of times you can snooze per break">
-          <div className="slider-wrap" style={{ width: '120px' }}>
+        <SettingRow 
+          title="Snooze limit" 
+          subtitle="Maximum number of times you can snooze per break"
+        >
+          <div className="slider-wrap" style={{ width: '150px' }}>
             <input type="range" min="0" max="5" value={local?.preferences?.max_snoozes || 2} onChange={(e) => updateField('notifications', 'preferences.max_snoozes', e.target.value)} />
             <span className="slider-val">{local?.preferences?.max_snoozes || 2}×</span>
           </div>
         </SettingRow>
-        <SettingRow title="Snooze duration" subtitle="How long each snooze delays the break reminder">
+        <SettingRow 
+          title="Snooze duration" 
+          subtitle="How long each snooze delays the break reminder"
+        >
           <select className="form-sel" style={{ width: '130px' }} onChange={(e) => updateField('notifications', 'preferences.snooze_duration', e.target.value)} value={local?.preferences?.snooze_duration || "10 minutes"}>
             <option>5 minutes</option>
             <option>10 minutes</option>
@@ -406,33 +489,64 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
         </SettingRow>
       </SettingCard>
 
-      <SettingCard icon="🔔" title="Additional Reminder Types" subtitle="Supplementary wellness nudges throughout your day" iconBg="rgba(53,241,200,.1)">
-        <SettingRow title="🪑 Posture Check" subtitle="Quick text reminder to check your sitting position · 2× per day">
-          <ToggleSwitch checked={local?.notifications?.posture_check ?? true} onChange={(e) => updateField('notifications', 'notifications.posture_check', e.target.checked)} colorClass="blue" />
+      <SettingCard 
+        icon="🔔" 
+        title="Additional Reminder Types" 
+        subtitle="Supplementary wellness nudges throughout your day" 
+        iconBg="rgba(53,241,200,.1)"
+      >
+        <SettingRow 
+          title={<><span className="row-emoji">🪑</span> Posture Check</>} 
+          subtitle="Quick text reminder to check your sitting position · 2× per day"
+        >
+          <ToggleSwitch checked={postureCheckEnabled} onChange={(e) => updateField('notifications', 'notifications.posture_check', e.target.checked)} colorClass="blue" />
         </SettingRow>
-        <SettingRow title="💧 Hydration Reminder" subtitle="Prompted to drink water at your set interval">
-          <ToggleSwitch checked={local?.notifications?.hydration_reminder ?? true} onChange={(e) => updateField('notifications', 'notifications.hydration_reminder', e.target.checked)} colorClass="blue" />
+        <SettingRow 
+          title={<><span className="row-emoji">💧</span> Hydration Reminder</>} 
+          subtitle="Prompted to drink water at your set interval"
+        >
+          <ToggleSwitch checked={hydrationReminderEnabled} onChange={(e) => updateField('notifications', 'notifications.hydration_reminder', e.target.checked)} colorClass="blue" />
         </SettingRow>
-        <SettingRow title="👁️ Eye Break 20-20-20" subtitle="Look 20 ft away for 20 sec every 30 min — protects ciliary muscles">
-          <ToggleSwitch checked={local?.notifications?.eye_break ?? true} onChange={(e) => updateField('notifications', 'notifications.eye_break', e.target.checked)} colorClass="blue" />
+        <SettingRow 
+          title={<><span className="row-emoji">👁️</span> Eye Break 20-20-20</>} 
+          subtitle="Look 20 ft away for 20 sec every 30 min — protects ciliary muscles"
+        >
+          <ToggleSwitch checked={eyeBreakEnabled} onChange={(e) => updateField('notifications', 'notifications.eye_break', e.target.checked)} colorClass="blue" />
         </SettingRow>
-        <SettingRow title="📊 End-of-Day Summary" subtitle="Daily recap of breaks completed, pain score, and streak update">
-          <ToggleSwitch checked={local?.notifications?.eod_summary ?? false} onChange={(e) => updateField('notifications', 'notifications.eod_summary', e.target.checked)} />
+        <SettingRow 
+          title={<><span className="row-emoji">📊</span> End-of-Day Summary</>} 
+          subtitle="Daily recap of breaks completed, pain score, and streak update"
+        >
+          <ToggleSwitch checked={eodSummaryEnabled} onChange={(e) => updateField('notifications', 'notifications.eod_summary', e.target.checked)} />
         </SettingRow>
-        <SettingRow title="🔥 Streak Risk Alert" subtitle="Warning if you're about to lose your streak (2 hrs left in work day)">
-          <ToggleSwitch checked={local?.notifications?.streak_risk ?? true} onChange={(e) => updateField('notifications', 'notifications.streak_risk', e.target.checked)} />
+        <SettingRow 
+          title={<><span className="row-emoji">🔥</span> Streak Risk Alert</>} 
+          subtitle="Warning if you're about to lose your streak (2 hrs left in work day)"
+        >
+          <ToggleSwitch checked={streakRiskEnabled} onChange={(e) => updateField('notifications', 'notifications.streak_risk', e.target.checked)} />
         </SettingRow>
-        <SettingRow title="🏅 Badge Unlock Notifications" subtitle="Animated celebration when you earn a new badge">
-          <ToggleSwitch checked={local?.notifications?.badge_unlock ?? true} onChange={(e) => updateField('notifications', 'notifications.badge_unlock', e.target.checked)} />
+        <SettingRow 
+          title={<><span className="row-emoji">🏅</span> Badge Unlock Notifications</>} 
+          subtitle="Animated celebration when you earn a new badge"
+        >
+          <ToggleSwitch checked={badgeUnlockEnabled} onChange={(e) => updateField('notifications', 'notifications.badge_unlock', e.target.checked)} />
         </SettingRow>
       </SettingCard>
 
-      <SettingCard icon="🌙" title="Quiet Hours & Do Not Disturb" subtitle="Silence all reminders during focus time or out-of-hours" iconBg="rgba(140,53,241,.1)">
-        <SettingRow title="Enable quiet hours" subtitle="Pause all notifications between the specified times">
-          <ToggleSwitch checked={local?.notifications?.quiet_hours_enabled ?? true} onChange={(e) => updateField('notifications', 'notifications.quiet_hours_enabled', e.target.checked)} colorClass="pink" />
+      <SettingCard 
+        icon="🌙" 
+        title="Quiet Hours & Do Not Disturb" 
+        subtitle="Silence all reminders during focus time or out-of-hours" 
+        iconBg="rgba(140,53,241,.1)"
+      >
+        <SettingRow 
+          title="Enable quiet hours" 
+          subtitle="Pause all notifications between the specified times"
+        >
+          <ToggleSwitch checked={quietHoursEnabled} onChange={(e) => updateField('notifications', 'notifications.quiet_hours_enabled', e.target.checked)} colorClass="pink" />
         </SettingRow>
-        <div style={{ paddingTop: '12px', opacity: (local?.notifications?.quiet_hours_enabled ?? true) ? 1 : 0.4, pointerEvents: (local?.notifications?.quiet_hours_enabled ?? true) ? 'auto' : 'none', transition: 'opacity .2s' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+        <div style={{ paddingTop: '12px', opacity: quietHoursEnabled ? 1 : 0.4, pointerEvents: quietHoursEnabled ? 'auto' : 'none', transition: 'opacity .2s' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px', marginTop: '6px', padding: '0 10px', margin: '0 -10px' }}>
             <div className="form-grp" style={{ marginBottom: 0 }}>
               <label className="form-lbl">Quiet from</label>
               <input type="time" value={local?.notifications?.notif_quiet_start || "18:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notifications.notif_quiet_start', e.target.value)} />
@@ -442,49 +556,78 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
               <input type="time" value={local?.notifications?.notif_quiet_end || "09:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notifications.notif_quiet_end', e.target.value)} />
             </div>
           </div>
-          <div className="srow" style={{ borderTop: '1px solid var(--border)', paddingTop: '12px' }}>
-            <div className="srow-l">
-              <div className="srow-title">Auto-pause during calendar meetings</div>
-              <div className="srow-sub">Synced with Google Calendar — skips breaks when busy</div>
-            </div>
-            <ToggleSwitch checked={local?.notifications?.pause_calendar ?? true} onChange={(e) => updateField('notifications', 'notifications.pause_calendar', e.target.checked)} />
-          </div>
-          <SettingRow title="Pause on weekends" subtitle="No notifications on Saturday and Sunday">
-            <ToggleSwitch checked={local?.notifications?.pause_weekends ?? true} onChange={(e) => updateField('notifications', 'notifications.pause_weekends', e.target.checked)} />
+          <SettingRow 
+            style={{ borderTop: '1px solid var(--border)', paddingTop: '12px' }}
+            title="Auto-pause during calendar meetings"
+            subtitle="Synced with Google Calendar — skips breaks when busy"
+          >
+            <ToggleSwitch checked={pauseCalendarEnabled} onChange={(e) => updateField('notifications', 'notifications.pause_calendar', e.target.checked)} />
+          </SettingRow>
+          <SettingRow 
+            title="Pause on weekends" 
+            subtitle="No notifications on Saturday and Sunday"
+          >
+            <ToggleSwitch checked={pauseWeekendsEnabled} onChange={(e) => updateField('notifications', 'notifications.pause_weekends', e.target.checked)} />
           </SettingRow>
         </div>
       </SettingCard>
 
       {/* ─── DEV/QA TESTING CARD ─── */}
       {isDevMode && (
-        <SettingCard icon="🛠️" title="Notification Testing (Dev Only)" subtitle="QA Tools to immediately preview notification types, layouts, synthesized sounds, and widgets." iconBg="rgba(200,241,53,.1)">
+        <SettingCard 
+          icon="🛠️" 
+          title="Notification Testing (Dev Only)" 
+          subtitle="QA Tools to immediately preview notification types, layouts, synthesized sounds, and widgets." 
+          iconBg="rgba(200,241,53,.1)"
+        >
           <div className="qa-grid">
-            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}>
-              <span>🔔</span>
+            <button 
+              className="btn-qa-card qa-bell" 
+              onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}
+            >
+              <span className="btn-qa-icon">🔔</span>
               <span>Test Desktop Notification</span>
             </button>
-            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ action: 'playChime' })}>
-              <span>🔊</span>
+            <button 
+              className="btn-qa-card qa-sound" 
+              onClick={() => dispatchTestEvent({ action: 'playChime' })}
+            >
+              <span className="btn-qa-icon">🔊</span>
               <span>Test Sound Alert</span>
             </button>
-            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'widget' })}>
-              <span>🪟</span>
+            <button 
+              className="btn-qa-card qa-widget" 
+              onClick={() => dispatchTestEvent({ type: 'widget' })}
+            >
+              <span className="btn-qa-icon">🪟</span>
               <span>Test Floating Widget</span>
             </button>
-            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'badge' })}>
-              <span>🏆</span>
+            <button 
+              className="btn-qa-card qa-badge" 
+              onClick={() => dispatchTestEvent({ type: 'badge' })}
+            >
+              <span className="btn-qa-icon">🏆</span>
               <span>Test Badge Unlocked</span>
             </button>
-            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'streak', title: '🔥 Streak Safe', message: 'Complete one more break today to keep your streak.', icon: '🔥' })}>
-              <span>🔥</span>
+            <button 
+              className="btn-qa-card qa-streak" 
+              onClick={() => dispatchTestEvent({ type: 'streak', title: '🔥 Streak Safe', message: 'Complete one more break today to keep your streak.', icon: '🔥' })}
+            >
+              <span className="btn-qa-icon">🔥</span>
               <span>Test Streak Reminder</span>
             </button>
-            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'hydration', title: '💧 Drink Water', message: 'Stay hydrated.', icon: '💧' })}>
-              <span>💧</span>
+            <button 
+              className="btn-qa-card qa-hydration" 
+              onClick={() => dispatchTestEvent({ type: 'hydration', title: '💧 Drink Water', message: 'Stay hydrated.', icon: '💧' })}
+            >
+              <span className="btn-qa-icon">💧</span>
               <span>Test Hydration Reminder</span>
             </button>
-            <button className="btn-qa-card" onClick={() => dispatchTestEvent({ type: 'success' })}>
-              <span>🎉</span>
+            <button 
+              className="btn-qa-card qa-success" 
+              onClick={() => dispatchTestEvent({ type: 'success' })}
+            >
+              <span className="btn-qa-icon">🎉</span>
               <span>Test Success Modal</span>
             </button>
           </div>
@@ -574,31 +717,55 @@ const ExercisesSection = ({ local, updateField }: any) => {
     <section className="settings-section active">
       <SectionHeader id="Exercises" label="Movement preferences" title="Exercise Preferences" subtitle="Personalise which exercises MicroMove serves you — by category, difficulty, position, and your pain areas." />
 
-      <SettingCard icon="🎯" title="Preferred Exercise Categories" subtitle="MicroMove will prioritise these categories in your break rotation" iconBg="rgba(241,53,140,.1)">
+      <SettingCard 
+        icon="🎯" 
+        title="Preferred Exercise Categories" 
+        subtitle="MicroMove will prioritise these categories in your break rotation" 
+        iconBg="rgba(241,53,140,.1)"
+      >
         <div className="pill-sel">
           {[
-            { id: 'Neck & Shoulders', label: '🦒 Neck & Shoulders' },
-            { id: 'Back & Core', label: '🔵 Back & Core' },
-            { id: 'Wrists & Hands', label: '✋ Wrists & Hands' },
-            { id: 'Hips & Glutes', label: '🦵 Hips & Glutes' },
-            { id: 'Legs & Circulation', label: '🦶 Legs & Circulation' },
-            { id: 'Full Body Reset', label: '🌟 Full Body Reset' }
+            { id: 'Neck & Shoulders', icon: '🦒', label: 'Neck & Shoulders' },
+            { id: 'Back & Core', icon: '🔵', label: 'Back & Core' },
+            { id: 'Wrists & Hands', icon: '✋', label: 'Wrists & Hands' },
+            { id: 'Hips & Glutes', icon: '🦵', label: 'Hips & Glutes' },
+            { id: 'Legs & Circulation', icon: '🦶', label: 'Legs & Circulation' },
+            { id: 'Full Body Reset', icon: '🌟', label: 'Full Body Reset' }
           ].map(c => (
-            <button key={c.id} className={`psel ${cats.includes(c.id) ? 'active' : ''}`} onClick={() => toggleArr(c.id, 'categories', cats)}>{c.label}</button>
+            <button 
+              key={c.id} 
+              className={`psel ${cats.includes(c.id) ? 'active' : ''}`} 
+              onClick={() => toggleArr(c.id, 'categories', cats)}
+            >
+              <span className="psel-icon">{c.icon}</span>
+              <span>{c.label}</span>
+            </button>
           ))}
         </div>
       </SettingCard>
 
-      <SettingCard icon="⚡" title="Difficulty & Position" subtitle="Match exercises to your current situation and fitness level" iconBg="rgba(53,241,200,.1)">
+      <SettingCard 
+        icon="⚡" 
+        title="Difficulty & Position" 
+        subtitle="Match exercises to your current situation and fitness level" 
+        iconBg="rgba(53,241,200,.1)"
+      >
         <div className="form-grp">
           <label className="form-lbl">Difficulty Level</label>
           <div className="pill-sel">
             {[
-              { id: 'Beginner', label: '🌱 Beginner' },
-              { id: 'Intermediate', label: '⚡ Intermediate' },
-              { id: 'Advanced', label: '🔥 Advanced' }
+              { id: 'Beginner', icon: '🌱', label: 'Beginner' },
+              { id: 'Intermediate', icon: '⚡', label: 'Intermediate' },
+              { id: 'Advanced', icon: '🔥', label: 'Advanced' }
             ].map(d => (
-              <button key={d.id} className={`psel ${diff.includes(d.id) ? 'active' : ''}`} onClick={() => toggleArr(d.id, 'difficulty', diff)}>{d.label}</button>
+              <button 
+                key={d.id} 
+                className={`psel ${diff.includes(d.id) ? 'active' : ''}`} 
+                onClick={() => toggleArr(d.id, 'difficulty', diff)}
+              >
+                <span className="psel-icon">{d.icon}</span>
+                <span>{d.label}</span>
+              </button>
             ))}
           </div>
         </div>
@@ -606,39 +773,65 @@ const ExercisesSection = ({ local, updateField }: any) => {
           <label className="form-lbl">Default Position</label>
           <div className="pill-sel">
             {[
-              { id: 'Seated', label: '🪑 Seated' },
-              { id: 'Standing', label: '🧍 Standing' },
-              { id: 'Both', label: '🔀 Both' }
+              { id: 'Seated', icon: '🪑', label: 'Seated' },
+              { id: 'Standing', icon: '🧍', label: 'Standing' },
+              { id: 'Both', icon: '🔀', label: 'Both' }
             ].map(p => (
-              <button key={p.id} className={`psel ${pos.includes(p.id) ? 'active' : ''}`} onClick={() => toggleArr(p.id, 'position', pos)}>{p.label}</button>
+              <button 
+                key={p.id} 
+                className={`psel ${pos.includes(p.id) ? 'active' : ''}`} 
+                onClick={() => toggleArr(p.id, 'position', pos)}
+              >
+                <span className="psel-icon">{p.icon}</span>
+                <span>{p.label}</span>
+              </button>
             ))}
           </div>
         </div>
-        <SettingRow title="Randomise exercise order" subtitle="Shuffle exercises each break — prevents repetition boredom">
+        <SettingRow 
+          title="Randomise exercise order" 
+          subtitle="Shuffle exercises each break — prevents repetition boredom"
+        >
           <ToggleSwitch checked={local?.exercises?.randomise ?? true} onChange={(e) => updateField('exercises', 'exercises.randomise', e.target.checked)} />
         </SettingRow>
-        <SettingRow title="Audio coaching cues" subtitle="Voice guidance during exercises so you don't need to watch the screen">
+        <SettingRow 
+          title="Audio coaching cues" 
+          subtitle="Voice guidance during exercises so you don't need to watch the screen"
+        >
           <ToggleSwitch checked={local?.exercises?.audio_cues ?? false} onChange={(e) => updateField('exercises', 'exercises.audio_cues', e.target.checked)} />
         </SettingRow>
       </SettingCard>
 
-      <SettingCard icon="😣" title="Pain Area Targeting" subtitle="Exercises for your active pain areas will be shown more often" iconBg="rgba(241,53,140,.1)">
+      <SettingCard 
+        icon="😣" 
+        title="Pain Area Targeting" 
+        subtitle="Exercises for your active pain areas will be shown more often" 
+        iconBg="rgba(241,53,140,.1)"
+      >
         <div className="pill-sel">
-          {['Tech Neck', 'Lower Back', 'Wrist / Carpal', 'Eye Strain', 'Hip Flexors', 'Shoulders'].map(p => {
-            const isActive = pains.includes(p);
+          {[
+            { id: 'Tech Neck', icon: '🦒', label: 'Tech Neck' },
+            { id: 'Lower Back', icon: '🔥', label: 'Lower Back' },
+            { id: 'Wrist / Carpal', icon: '🖱️', label: 'Wrist / Carpal' },
+            { id: 'Eye Strain', icon: '👁️', label: 'Eye Strain' },
+            { id: 'Hip Flexors', icon: '🦵', label: 'Hip Flexors' },
+            { id: 'Shoulders', icon: '🧊', label: 'Shoulders' }
+          ].map(p => {
+            const isActive = pains.includes(p.id);
             return (
               <button
-                key={p}
+                key={p.id}
                 className={`psel ${isActive ? 'active' : ''}`}
-                style={isActive && p === 'Tech Neck' ? { borderColor: 'rgba(241,53,140,.3)', color: 'var(--accent3)', background: 'rgba(241,53,140,.06)' } : {}}
-                onClick={() => toggleArr(p, 'pain_areas', pains)}
+                style={isActive && p.id === 'Tech Neck' ? { borderColor: 'rgba(241,53,140,.3)', color: 'var(--accent3)', background: 'rgba(241,53,140,.06)' } : {}}
+                onClick={() => toggleArr(p.id, 'pain_areas', pains)}
               >
-                {p === 'Tech Neck' ? '🦒 Tech Neck' : p === 'Lower Back' ? '🔥 Lower Back' : p === 'Wrist / Carpal' ? '🖱️ Wrist / Carpal' : p === 'Eye Strain' ? '👁️ Eye Strain' : p === 'Hip Flexors' ? '🦵 Hip Flexors' : '🧊 Shoulders'}
+                <span className="psel-icon">{p.icon}</span>
+                <span>{p.label}</span>
               </button>
             );
           })}
         </div>
-        <div style={{ marginTop: '12px', padding: '10px 13px', background: 'rgba(200,241,53,.05)', border: '1px solid rgba(200,241,53,.14)', borderRadius: '10px', fontSize: '.75rem', color: 'var(--muted)', lineHeight: 1.6 }}>
+        <div className="pain-info-bar" style={{ marginTop: '12px', padding: '10px 13px', background: 'rgba(200,241,53,.05)', border: '1px solid rgba(200,241,53,.14)', borderRadius: '10px', fontSize: '.75rem', color: 'var(--muted)', lineHeight: 1.6 }}>
           🎯 <strong style={{ color: 'var(--accent)' }}>{pains.length} active target{pains.length !== 1 ? 's' : ''}</strong> — exercises for Tech Neck will appear 40% more often in your break rotation.
         </div>
       </SettingCard>

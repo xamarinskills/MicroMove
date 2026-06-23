@@ -48,15 +48,14 @@ router.post(
       const userId = req.user!.id;
 
       const { createClient } = await import('@supabase/supabase-js');
-      const userClient = createClient(
+      const adminClient = createClient(
         process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+        { auth: { autoRefreshToken: false, persistSession: false } }
       );
 
-      // RLS enforces ownership — the update will affect 0 rows if the badge
-      // doesn't belong to this user, which we treat as 404.
-      const { data, error: dbError } = await userClient
+      // Explicitly check user ownership and badge_id to maintain security
+      const { data, error: dbError } = await adminClient
         .from('user_badges')
         .update({ notified: true })
         .eq('user_id', userId)

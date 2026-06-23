@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion, Variants } from 'framer-motion';
 import { springToken, transitionFast } from '../lib/motionTokens';
 import { useAuthStore } from '../store/auth.store';
 import { api, ROUTES } from '../lib/api';
@@ -11,6 +11,52 @@ import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
 
 const MotionLink = motion(Link);
+
+/* ── Nested Topbar Motion Variants ── */
+const exportButtonVariants: Variants = {
+  initial: { scale: 1, y: 0, boxShadow: '0 0 0 rgba(255,255,255,0)' },
+  hover: (reduce: boolean) => reduce ? {} : { 
+    scale: 1.03, 
+    y: -1, 
+    boxShadow: '0 4px 15px rgba(255, 255, 255, 0.05)',
+    borderColor: 'rgba(255, 255, 255, 0.2)' 
+  }
+};
+const exportIconVariants: Variants = {
+  initial: { y: 0 },
+  hover: (reduce: boolean) => reduce ? {} : { y: -3, transition: springToken }
+};
+
+const startBreakButtonVariants: Variants = {
+  initial: { scale: 1, y: 0, boxShadow: '0 0 0 rgba(200,241,53,0)' },
+  hover: (reduce: boolean) => reduce ? {} : { 
+    scale: 1.04, 
+    y: -4, 
+    boxShadow: '0 12px 28px rgba(200,241,53,0.4), 0 0 15px rgba(200,241,53,0.2)',
+    borderColor: 'rgba(200, 241, 53, 0.6)'
+  }
+};
+const startBreakIconVariants: Variants = {
+  initial: { x: 0 },
+  hover: (reduce: boolean) => reduce ? {} : { x: 4, transition: springToken }
+};
+
+const bellContainerVariants: Variants = {
+  initial: { scale: 1 },
+  hover: (reduce: boolean) => reduce ? {} : { scale: 1.08, transition: springToken }
+};
+const bellIconVariants: Variants = {
+  initial: { rotate: 0 },
+  hover: (reduce: boolean) => reduce ? {} : {
+    rotate: [0, -15, 12, -10, 8, -4, 0],
+    transition: { duration: 0.5, ease: "easeOut" as const }
+  }
+};
+const badgeVariants: Variants = {
+  initial: { scale: 0, boxShadow: '0 0 0 rgba(241,53,140,0)' },
+  animate: (reduce: boolean) => reduce ? { scale: 1 } : { scale: 1, boxShadow: '0 0 8px rgba(241,53,140,0.6)' },
+  hover: (reduce: boolean) => reduce ? {} : { scale: 1.15, boxShadow: '0 0 14px rgba(241,53,140,0.95)', transition: springToken }
+};
 
 const NAV_MAIN = [
   { icon: '📊', label: 'Dashboard',   href: '/dashboard' },
@@ -151,6 +197,7 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
   const queryClient = useQueryClient();
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   const h = new Date().getHours();
   const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
@@ -270,24 +317,30 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
         <motion.button
           className="tb-btn tb-btn-premium"
           onClick={handleExport}
-          whileHover={{ scale: 1.03, y: -1 }}
+          initial="initial"
+          whileHover="hover"
           whileTap={{ scale: 0.97 }}
+          variants={exportButtonVariants}
+          custom={shouldReduceMotion}
           transition={transitionFast}
         >
-          <motion.span whileHover={{ y: -2 }} transition={springToken} style={{ display: 'inline-block' }}>📤</motion.span> Export Report
+          <motion.span custom={shouldReduceMotion} variants={exportIconVariants} style={{ display: 'inline-block', marginRight: '6px' }}>📤</motion.span> Export Report
         </motion.button>
         
         <motion.button
           className="tb-btn primary tb-btn-premium"
           onClick={handleStartBreak}
-          whileHover={{ scale: 1.03, y: -1, boxShadow: '0 8px 24px rgba(200,241,53,0.35)' }}
-          whileTap={{ scale: 0.97 }}
-          transition={transitionFast}
+          initial="initial"
+          whileHover="hover"
+          whileTap={{ scale: 0.94 }}
+          variants={startBreakButtonVariants}
+          custom={shouldReduceMotion}
+          transition={springToken}
         >
           <motion.span
-            animate={{ x: [0, 3, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-            style={{ display: 'inline-block', marginRight: '4px' }}
+            custom={shouldReduceMotion}
+            variants={startBreakIconVariants}
+            style={{ display: 'inline-block', marginRight: '6px' }}
           >
             ▶
           </motion.span>{' '}
@@ -299,26 +352,28 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
             className="tb-notif"
             onClick={() => setShowDropdown(!showDropdown)}
             style={{ cursor: 'pointer' }}
-            whileHover={{ scale: 1.05 }}
+            initial="initial"
+            whileHover="hover"
             whileTap={{ scale: 0.95 }}
+            variants={bellContainerVariants}
+            custom={shouldReduceMotion}
             onHoverStart={() => setIsBellHovered(true)}
             onHoverEnd={() => setIsBellHovered(false)}
           >
             <motion.span
               style={{ display: 'inline-block' }}
-              animate={isBellHovered ? {
-                rotate: [0, -15, 12, -10, 8, -4, 0],
-              } : { rotate: 0 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
+              variants={bellIconVariants}
+              custom={shouldReduceMotion}
             >
               🔔
             </motion.span>
             {unreadCount > 0 && (
               <motion.span
                 className="tb-notif-badge"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={springToken}
+                variants={badgeVariants}
+                initial="initial"
+                animate="animate"
+                custom={shouldReduceMotion}
               >
                 {unreadCount}
               </motion.span>

@@ -201,6 +201,66 @@ router.get(
         lunchtimeLifterDaysCount = lunchtimeLifterDays.size;
       }
 
+      // ── Phase 2: Category-based exercise counts ──────────────────────────────
+      // Uses session_exercises joined with exercise_categories (same join used in
+      // progress/sessions.ts). Only runs if the user has completed sessions.
+
+      // Collect all completed session IDs (already have completed_at data above,
+      // but we need IDs for the session_exercises join).
+      const categoryExerciseCounts: Record<string, number> = {};
+      const uniqueExerciseCategories = new Set<string>();
+      let totalExercisesCompleted = 0;
+
+      if ((completedSessionsResult.data?.length ?? 0) > 0) {
+        // Step 1: Get completed session IDs
+        const { data: completedSessionIds } = await userClient
+          .from('scheduled_sessions')
+          .select('id')
+          .eq('user_id', userId)
+          .eq('status', 'completed');
+
+        const sessionIdList = (completedSessionIds || []).map((s: any) => s.id);
+
+        // Step 2: Join session_exercises → exercises → exercise_categories
+        if (sessionIdList.length > 0) {
+          const { data: seData } = await userClient
+            .from('session_exercises')
+            .select(`
+              exercise_id,
+              exercises (
+                exercise_categories ( name, slug )
+              )
+            `)
+            .in('session_id', sessionIdList);
+
+          (seData || []).forEach((se: any) => {
+            const ex = Array.isArray(se.exercises) ? se.exercises[0] : se.exercises;
+            const cat = ex
+              ? (Array.isArray(ex.exercise_categories) ? ex.exercise_categories[0] : ex.exercise_categories)
+              : null;
+
+            totalExercisesCompleted++;
+            if (cat?.slug) {
+              categoryExerciseCounts[cat.slug] = (categoryExerciseCounts[cat.slug] || 0) + 1;
+              uniqueExerciseCategories.add(cat.slug);
+            }
+          });
+        }
+      }
+
+      // Slug → exercise_category slugs mapping for category_count badges
+      const SLUG_TO_CATEGORIES: Record<string, string[]> = {
+        'neck-ninja':      ['neck-shoulders', 'neck_shoulders', 'neck'],
+        'wrist-whisperer': ['wrist-hand', 'wrist_hand', 'wrist'],
+        'core-crusher':    ['lower-back-core', 'lower_back_core', 'core'],
+        'shoulder-opener': ['shoulders', 'shoulder'],
+        'hip-liberator':   ['hips', 'hip'],
+        'back-defender':   ['lower-back-core', 'lower_back_core', 'back', 'core'],
+        'neck-relief':     ['neck-shoulders', 'neck_shoulders', 'neck'],
+        'back-to-life':    ['lower-back-core', 'lower_back_core', 'back'],
+        'wrist-relief':    ['wrist-hand', 'wrist_hand', 'wrist'],
+      };
+
       if (allBadgesResult.data) {
         for (const badge of allBadgesResult.data) {
           if (earnedIds.has(badge.id)) {
@@ -208,16 +268,50 @@ router.get(
           }
 
           let progress_pct = 0;
+
           if (badge.condition_type === 'session_count' && badge.condition_value) {
+            // Total completed sessions from user_streaks
             progress_pct = Math.min(100, Math.round((total_sessions / badge.condition_value) * 100));
+
           } else if (badge.condition_type === 'streak_days' && badge.condition_value) {
+            // Uses longest_streak (intentional: badge text says "achieve X day streak")
             progress_pct = Math.min(100, Math.round((longest_streak / badge.condition_value) * 100));
+
+          } else if (badge.condition_type === 'category_count' && badge.condition_value) {
+            // Per-category exercise count (e.g. Neck Ninja, Core Crusher)
+            const categorySlugs = SLUG_TO_CATEGORIES[badge.slug] || [];
+            const catCount = categorySlugs.reduce(
+              (sum, slug) => sum + (categoryExerciseCounts[slug] || 0), 0
+            );
+            progress_pct = Math.min(100, Math.round((catCount / badge.condition_value) * 100));
+
+          } else if (badge.condition_type === 'all_categories' && badge.condition_value) {
+            // Full Body Fanatic: must exercise in all N categories
+            progress_pct = Math.min(100, Math.round(
+              (uniqueExerciseCategories.size / badge.condition_value) * 100
+            ));
+
           } else if (badge.condition_type === 'custom' && badge.condition_value) {
             if (badge.slug === 'early-bird') {
               progress_pct = Math.min(100, Math.round((earlyBirdDaysCount / badge.condition_value) * 100));
             } else if (badge.slug === 'lunchtime-lifter') {
               progress_pct = Math.min(100, Math.round((lunchtimeLifterDaysCount / badge.condition_value) * 100));
+            } else if (badge.slug === 'stretch-master') {
+              // Any exercise counts toward stretch-master
+              progress_pct = Math.min(100, Math.round((totalExercisesCompleted / badge.condition_value) * 100));
+            } else if (badge.slug === 'centurion') {
+              // 100 total exercises completed (same metric, different slug than session_count)
+              progress_pct = Math.min(100, Math.round((totalExercisesCompleted / badge.condition_value) * 100));
+            } else if (SLUG_TO_CATEGORIES[badge.slug]) {
+              // Custom-typed but category-addressable (back-defender, neck-relief, etc.)
+              const categorySlugs = SLUG_TO_CATEGORIES[badge.slug];
+              const catCount = categorySlugs.reduce(
+                (sum, slug) => sum + (categoryExerciseCounts[slug] || 0), 0
+              );
+              progress_pct = Math.min(100, Math.round((catCount / badge.condition_value) * 100));
             }
+            // All other custom badges (team, pain-score, health-score, profile-complete, etc.)
+            // remain at progress_pct = 0 — they require event-based logic not computable from sessions.
           }
 
           if (progress_pct > 0) {
@@ -229,6 +323,7 @@ router.get(
           }
         }
       }
+
 
       return success(res, {
         earned,

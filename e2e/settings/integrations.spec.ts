@@ -136,11 +136,9 @@ test.describe('Settings – Integrations & DND Auto-Pause', () => {
     // Manually navigate to the generated redirect url to trigger callback simulation
     isConnected = true;
     await page.goto(connectBody.url);
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
 
-    // Verify redirected back to Settings and URL contains '/settings'
-    expect(page.url()).toContain('/settings');
+    // Verify redirected back to Settings
+    await expect(page).toHaveURL(/.*settings.*/);
     console.log('✅ Callback redirected back to Settings page');
 
     // Verify success toast notification was shown
