@@ -173,13 +173,15 @@ export default function PainConditions() {
     }
   };
 
-  // Milestone Badge wiggle animation variants
-  const emojiVariants = {
-    hover: {
-      scale: 1.2,
-      rotate: [0, -10, 10, 0],
-      transition: { duration: 0.4 }
-    }
+  // Milestone Badge wiggle animation props (only animate on direct hover)
+  const emojiWiggleProps = {
+    whileHover: { scale: 1.2, rotate: [0, -10, 10, 0] },
+    transition: { duration: 0.4 }
+  };
+
+  const dotScaleProps = {
+    whileHover: { scale: 1.2 },
+    transition: { duration: 0.4 }
   };
 
   const tabVariants = {
@@ -351,7 +353,7 @@ export default function PainConditions() {
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" variants={emojiVariants} style={{background: 'var(--text)', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{background: 'var(--text)', position: 'relative', zIndex: 1}}></motion.div> 
               <span style={{ position: 'relative', zIndex: 1 }}>All zones</span>
             </motion.button>
             <motion.button 
@@ -369,7 +371,7 @@ export default function PainConditions() {
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" variants={emojiVariants} style={{background: '#8C35F1', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#8C35F1', position: 'relative', zIndex: 1}}></motion.div> 
               <span style={{ position: 'relative', zIndex: 1 }}>Eyes</span>
             </motion.button>
             <motion.button 
@@ -387,7 +389,7 @@ export default function PainConditions() {
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" variants={emojiVariants} style={{background: '#F1358C', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#F1358C', position: 'relative', zIndex: 1}}></motion.div> 
               <span style={{ position: 'relative', zIndex: 1 }}>Neck</span>
             </motion.button>
             <motion.button 
@@ -405,7 +407,7 @@ export default function PainConditions() {
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" variants={emojiVariants} style={{background: '#F1A935', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#F1A935', position: 'relative', zIndex: 1}}></motion.div> 
               <span style={{ position: 'relative', zIndex: 1 }}>Arms</span>
             </motion.button>
             <motion.button 
@@ -423,7 +425,7 @@ export default function PainConditions() {
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" variants={emojiVariants} style={{background: '#358CF1', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#358CF1', position: 'relative', zIndex: 1}}></motion.div> 
               <span style={{ position: 'relative', zIndex: 1 }}>Back</span>
             </motion.button>
             <motion.button 
@@ -441,7 +443,7 @@ export default function PainConditions() {
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" variants={emojiVariants} style={{background: '#C8F135', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#C8F135', position: 'relative', zIndex: 1}}></motion.div> 
               <span style={{ position: 'relative', zIndex: 1 }}>Legs</span>
             </motion.button>
             <motion.button 
@@ -459,7 +461,7 @@ export default function PainConditions() {
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" variants={emojiVariants} style={{background: '#35F1C8', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#35F1C8', position: 'relative', zIndex: 1}}></motion.div> 
               <span style={{ position: 'relative', zIndex: 1 }}>Internal</span>
             </motion.button>
           </div>
@@ -489,7 +491,7 @@ export default function PainConditions() {
           style={{ padding: '18px 20px', '--c-rgb': 'var(--lime-rgb)' } as React.CSSProperties}
         >
           <div style={{fontFamily: 'var(--fd)', fontWeight: 700, fontSize: '.9rem', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px'}}>
-            <motion.span variants={emojiVariants} style={{ display: 'inline-block' }}>🩺</motion.span> Your Pain Profile
+            <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🩺</motion.span> Your Pain Profile
           </div>
           <div style={{fontSize: '.73rem', color: 'var(--muted)', marginBottom: '14px'}}>Based on your onboarding answers</div>
           <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
@@ -500,7 +502,7 @@ export default function PainConditions() {
                 return (
                   <div key={uc.id} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '.78rem'}}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <motion.span variants={emojiVariants} style={{ display: 'inline-block' }}>
+                      <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>
                         {matchedCondition.icon || '😣'}
                       </motion.span>
                       {matchedCondition.name}
@@ -547,10 +549,14 @@ export default function PainConditions() {
         {/* Filters */}
         <div className="filter-bar">
           <motion.div whileHover="hover" className="search-wrap">
-            <div style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', display: 'flex', alignItems: 'center', pointerEvents: 'none', zIndex: 3 }}>
+            <div style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', display: 'flex', alignItems: 'center', zIndex: 3 }}>
               <motion.span 
-                variants={emojiVariants} 
-                style={{ display: 'inline-block' }}
+                {...emojiWiggleProps} 
+                style={{ display: 'inline-block', cursor: 'text' }}
+                onClick={() => {
+                  const input = document.querySelector('.search-input') as HTMLInputElement;
+                  if (input) input.focus();
+                }}
               >
                 🔍
               </motion.span>
@@ -580,7 +586,7 @@ export default function PainConditions() {
               className={`sev-btn ${activeSev === 'high' ? 'active-high' : ''}`} 
               onClick={() => setActiveSev('high')}
             >
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block', marginRight: '4px' }}>🔴</motion.span> High
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🔴</motion.span> High
             </motion.button>
             <motion.button 
               variants={sevBtnVariants}
@@ -589,7 +595,7 @@ export default function PainConditions() {
               className={`sev-btn ${activeSev === 'medium' ? 'active-med' : ''}`} 
               onClick={() => setActiveSev('medium')}
             >
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block', marginRight: '4px' }}>🟡</motion.span> Medium
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟡</motion.span> Medium
             </motion.button>
             <motion.button 
               variants={sevBtnVariants}
@@ -598,7 +604,7 @@ export default function PainConditions() {
               className={`sev-btn ${activeSev === 'low' ? 'active-low' : ''}`} 
               onClick={() => setActiveSev('low')}
             >
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block', marginRight: '4px' }}>🟢</motion.span> Low
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟢</motion.span> Low
             </motion.button>
           </div>
         </div>
@@ -622,7 +628,7 @@ export default function PainConditions() {
               />
             )}
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block' }}>🔥</motion.span>
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🔥</motion.span>
               All
             </span> 
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.all}</span>
@@ -644,7 +650,7 @@ export default function PainConditions() {
               />
             )}
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block' }}>🦒</motion.span>
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🦒</motion.span>
               Neck & Shoulders
             </span> 
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.upper}</span>
@@ -666,7 +672,7 @@ export default function PainConditions() {
               />
             )}
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block' }}>✋</motion.span>
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>✋</motion.span>
               Arms & Hands
             </span> 
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.arm}</span>
@@ -688,7 +694,7 @@ export default function PainConditions() {
               />
             )}
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block' }}>🔵</motion.span>
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🔵</motion.span>
               Back
             </span> 
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.back}</span>
@@ -710,7 +716,7 @@ export default function PainConditions() {
               />
             )}
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block' }}>🦵</motion.span>
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🦵</motion.span>
               Hips & Legs
             </span> 
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.hip}</span>
@@ -732,7 +738,7 @@ export default function PainConditions() {
               />
             )}
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block' }}>👁️</motion.span>
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>👁️</motion.span>
               Eyes & Head
             </span> 
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.eye}</span>
@@ -754,7 +760,7 @@ export default function PainConditions() {
               />
             )}
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <motion.span variants={emojiVariants} style={{ display: 'inline-block' }}>🫁</motion.span>
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🫁</motion.span>
               Internal
             </span> 
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.internal}</span>
@@ -830,15 +836,15 @@ export default function PainConditions() {
                 >
                   <div style={{position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: color, opacity: .5}}></div>
                   <div className="cond-top">
-                    <motion.span className="cond-emoji" variants={emojiVariants} style={{ display: 'inline-block' }}>{c.icon || '😣'}</motion.span>
+                    <motion.span className="cond-emoji" {...emojiWiggleProps} style={{ display: 'inline-block' }}>{c.icon || '😣'}</motion.span>
                     <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                       {tracked && (
                         <span className="cond-sev" style={{ background: 'rgba(255, 255, 255, 0.06)', border: '1px solid var(--border)', color: 'var(--text)' }}>
-                          <motion.span variants={emojiVariants} style={{ display: 'inline-block', marginRight: '4px' }}>✓</motion.span> Tracked
+                          <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>✓</motion.span> Tracked
                         </span>
                       )}
                       <span className={`cond-sev ${SEV_CLASS[c.severity] || 'sev-med'}`}>
-                        <motion.span variants={emojiVariants} style={{ display: 'inline-block', marginRight: '4px' }}>
+                        <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>
                           {c.severity === 'high' ? '🔴' : c.severity === 'low' ? '🟢' : '🟡'}
                         </motion.span>
                         {c.severity === 'high' ? 'High Risk' : c.severity === 'low' ? 'Preventable' : 'Moderate'}
@@ -929,10 +935,8 @@ export default function PainConditions() {
                     <div className="drawer-badges">
                       <span className={`dbadge dbadge-sev-${drawerCondition.data.severity}`}>
                         <motion.span 
-                          variants={emojiVariants} 
+                          {...emojiWiggleProps} 
                           style={{ display: 'inline-block', marginRight: '4px' }}
-                          whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
-                          transition={{ duration: 0.4 }}
                         >
                           {drawerCondition.data.severity === 'high' ? '🔴' : drawerCondition.data.severity === 'low' ? '🟢' : '🟡'}
                         </motion.span>
@@ -965,7 +969,7 @@ export default function PainConditions() {
                         <div className="solution-list">
                           {drawerCondition.data.solutions.map((s: any, i: number) => (
                             <motion.div key={i} variants={solItemVariants} whileHover="hover" className="sol-item">
-                              <motion.div className="sol-icon" variants={emojiVariants} style={{ display: 'inline-block' }}>{s.icon}</motion.div>
+                              <motion.div className="sol-icon" {...emojiWiggleProps} style={{ display: 'inline-block' }}>{s.icon}</motion.div>
                               <div className="sol-body">
                                 <div className="sol-name">{s.name}</div>
                                 <div className="sol-desc">{s.desc}</div>
@@ -982,7 +986,7 @@ export default function PainConditions() {
                         <div className="exercises-grid-mini">
                           {drawerCondition.data.safe_exercises.map((e: any, i: number) => (
                             <motion.div key={i} variants={exMiniCardVariants} whileHover="hover" className="ex-mini-card">
-                              <motion.div className="ex-mini-emoji" variants={emojiVariants} style={{ display: 'inline-block' }}>{e.emoji || '🧘'}</motion.div>
+                              <motion.div className="ex-mini-emoji" {...emojiWiggleProps} style={{ display: 'inline-block' }}>{e.emoji || '🧘'}</motion.div>
                               <div>
                                 <div className="ex-mini-name">{e.name}</div>
                                 <div className="ex-mini-dur">⏱ {e.dur || '1m'}</div>
@@ -991,7 +995,7 @@ export default function PainConditions() {
                           ))}
                         </div>
                         <motion.button whileHover="hover" className="start-btn" onClick={() => { closeDrawer(); navigate('/exercises'); }}>
-                          <motion.span className="start-btn-icon" variants={emojiVariants} style={{ display: 'inline-block', marginRight: '6px' }}>▶</motion.span> Start Relief Plan (90 sec)
+                          <motion.span className="start-btn-icon" {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '6px' }}>▶</motion.span> Start Relief Plan (90 sec)
                         </motion.button>
                       </div>
                     )}
@@ -1000,7 +1004,7 @@ export default function PainConditions() {
                       <div className="drawer-section">
                         <div className="ds-title">Blocked Exercises (Avoid)</div>
                         <motion.div whileHover="hover" className="warning-box">
-                          <motion.div className="warn-icon" variants={emojiVariants} style={{ display: 'inline-block' }}>🚫</motion.div>
+                          <motion.div className="warn-icon" {...emojiWiggleProps} style={{ display: 'inline-block' }}>🚫</motion.div>
                           <div>
                             Avoid: {drawerCondition.data.blocked_exercises.map((e: any) => e.name).join(', ')}
                           </div>
@@ -1012,7 +1016,7 @@ export default function PainConditions() {
                       <div className="drawer-section">
                         <div className="ds-title">When to See a Doctor</div>
                         <motion.div whileHover="hover" className="warning-box">
-                          <motion.div className="warn-icon" variants={emojiVariants} style={{ display: 'inline-block' }}>⚕️</motion.div>
+                          <motion.div className="warn-icon" {...emojiWiggleProps} style={{ display: 'inline-block' }}>⚕️</motion.div>
                           <div>{drawerCondition.data.warning_text}</div>
                         </motion.div>
                       </div>
