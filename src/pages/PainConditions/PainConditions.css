@@ -297,14 +297,13 @@
   background: transparent;
   cursor: pointer;
   position: relative;
-  transition: transform var(--t-med), background-color var(--t-med), border-color var(--t-med), color var(--t-med);
+  transition: background-color var(--t-med), border-color var(--t-med), color var(--t-med);
   display: flex;
   align-items: center;
   gap: 5px;
 }
 
 .reg-pill:hover {
-  transform: scale(1.05);
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, .2);
   color: var(--text);
@@ -330,12 +329,6 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  transition: transform var(--t-med), box-shadow var(--t-med);
-}
-
-.reg-pill:hover .rp-dot {
-  transform: scale(1.2);
-  box-shadow: 0 0 6px currentColor;
 }
 
 /* Stats row inside Body Map Card */
@@ -579,7 +572,7 @@
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: transform var(--t-med) var(--spring-easing), border-color var(--t-med), color var(--t-med), background var(--t-med), box-shadow var(--t-med);
+  transition: border-color var(--t-med), color var(--t-med), background var(--t-med), box-shadow var(--t-med);
   white-space: nowrap;
   display: flex;
   align-items: center;
@@ -598,7 +591,6 @@
 }
 
 .cat-tab:hover {
-  transform: scale(1.04);
   border-color: rgba(255, 255, 255, .18);
   color: var(--text);
 }
@@ -723,17 +715,12 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   cursor: pointer;
-  transition: border-color var(--t-premium), box-shadow var(--t-premium), opacity var(--t-premium), transform var(--t-premium);
+  transition: opacity var(--t-premium);
   overflow: hidden;
   position: relative;
   display: flex;
   flex-direction: column;
   isolation: isolate;
-}
-
-.cond-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 20px 56px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255,255,255,0.06);
 }
 
 /* Sibling dimming - cards dim when their grid is hovered */
@@ -771,12 +758,17 @@
   font-size: 1.8rem;
   line-height: 1;
   flex-shrink: 0;
-  transition: transform var(--t-premium) var(--spring-easing), filter var(--t-premium);
+  transition: filter var(--t-premium);
   display: inline-block;
+  animation: badgePop .6s cubic-bezier(.34,1.4,.64,1) both;
+}
+
+@keyframes badgePop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
 }
 
 .cond-card:hover .cond-emoji {
-  transform: rotate(4deg) scale(1.12);
   filter: drop-shadow(0 2px 8px var(--c, rgba(200,241,53,0.4)));
 }
 
@@ -1660,25 +1652,14 @@
 
 /* 5. Solutions list item bounce & glow */
 .sol-item {
-  transition: transform var(--t-premium), border-color var(--t-premium), background-color var(--t-premium), box-shadow var(--t-premium);
+  transition: border-color var(--t-premium), background-color var(--t-premium), box-shadow var(--t-premium);
   cursor: pointer;
 }
 
 .sol-item:hover {
-  transform: translateY(-2px);
   border-color: rgba(200, 241, 53, 0.25) !important;
   background: rgba(200, 241, 53, 0.06);
   box-shadow: 0 8px 24px rgba(200, 241, 53, 0.08);
-}
-
-.sol-item:hover .sol-icon {
-  animation: sol-icon-bounce 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-
-@keyframes sol-icon-bounce {
-  0%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-5px) scale(1.15); }
-  70% { transform: translateY(1.5px); }
 }
 
 .sol-item .sol-desc {
@@ -1692,11 +1673,10 @@
 
 /* 6. Safe Exercise Card persistent accent and hover */
 .ex-mini-card {
-  transition: transform var(--t-premium), border-color var(--t-premium), background-color var(--t-premium), box-shadow var(--t-premium);
+  transition: border-color var(--t-premium), background-color var(--t-premium), box-shadow var(--t-premium);
 }
 
 .ex-mini-card:hover {
-  transform: translateY(-2px);
   border-color: rgba(var(--d-c-rgb), 0.3) !important;
   background: rgba(var(--d-c-rgb), 0.05);
   box-shadow: 0 6px 18px rgba(var(--d-c-rgb), 0.06);
@@ -1756,11 +1736,6 @@
 
 .start-btn-icon {
   display: inline-block;
-  transition: transform var(--t-med) var(--spring-easing);
-}
-
-.start-btn:hover .start-btn-icon {
-  transform: translateX(4px) scale(1.1);
 }
 
 /* 8. Doctor Warning calme hover */
