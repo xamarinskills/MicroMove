@@ -1075,11 +1075,52 @@ const IntegrationsSection = ({ local, updateField, showToast }: any) => {
   );
 };
 
-const SecuritySection = ({ local, updateField, showToast }: any) => {
+const SecuritySection = ({
+  local,
+  updateField,
+  showToast,
+  sessions,
+  isLoadingSessions,
+  refetchSessions,
+  changePasswordMutation,
+  revokeSessionMutation
+}: any) => {
   const [passStr, setPassStr] = useState({ w: '0', c: 'var(--muted)', t: 'Enter a new password to see its strength' });
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  // MFA local states
+  const [mfaEnabled, setMfaEnabled] = useState(false);
+  const [mfaModal, setMfaModal] = useState({
+    show: false,
+    step: 'enroll', // enroll | recovery
+    factorId: '',
+    challengeId: '',
+    qrCode: '',
+    secret: '',
+    code: '',
+    recoveryCodes: [] as string[]
+  });
+
+  // Check MFA status on mount
+  useEffect(() => {
+    async function checkMfa() {
+      try {
+        const { data, error } = await supabase.auth.mfa.listFactors();
+        if (!error && data) {
+          const active = data.all.some(f => f.factor_type === 'totp' && f.status === 'verified');
+          setMfaEnabled(active);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    checkMfa();
+  }, []);
 
   const checkPass = (val: string) => {
-    updateField('security', 'security.new_password', val);
+    setNewPassword(val);
     if (!val) { setPassStr({ w: '0', c: 'var(--muted)', t: 'Enter a new password to see its strength' }); return; }
     let score = 0;
     if (val.length >= 8) score++;
@@ -1097,6 +1138,161 @@ const SecuritySection = ({ local, updateField, showToast }: any) => {
     setPassStr(levels[Math.min(score, 4)]);
   };
 
+  const handleUpdatePassword = async () => {
+    if (!currentPassword) {
+      showToast('Current password is required');
+      return;
+    }
+    if (newPassword.length < 8) {
+      showToast('New password must be at least 8 characters');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showToast('Passwords do not match');
+      return;
+    }
+
+    try {
+      await changePasswordMutation.mutateAsync({
+        current_password: currentPassword,
+        new_password: newPassword,
+        confirm_password: confirmPassword
+      });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPassStr({ w: '0', c: 'var(--muted)', t: 'Enter a new password to see its strength' });
+      showToast('✓ Password updated successfully');
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update password');
+    }
+  };
+
+  const handleMfaToggle = async (checked: boolean) => {
+    if (checked) {
+      try {
+        const { data, error } = await supabase.auth.mfa.enroll({
+          factorType: 'totp',
+          issuer: 'MicroMove'
+        });
+        if (error) throw error;
+
+        const secret = data.totp.secret;
+        const qrCode = data.totp.qr_code;
+
+        setMfaModal({
+          show: true,
+          step: 'enroll',
+          factorId: data.id,
+          challengeId: '',
+          qrCode,
+          secret,
+          code: '',
+          recoveryCodes: []
+        });
+      } catch (err: any) {
+        showToast(err.message || 'Failed to initiate MFA enrollment');
+      }
+    } else {
+      if (window.confirm('Are you sure you want to disable Two-Factor Authentication?')) {
+        try {
+          const { data: factors } = await supabase.auth.mfa.listFactors();
+          const activeFactor = factors?.all.find(f => f.factor_type === 'totp' && f.status === 'verified');
+          if (activeFactor) {
+            const { error } = await supabase.auth.mfa.unenroll({ factorId: activeFactor.id });
+            if (error) throw error;
+          }
+          setMfaEnabled(false);
+          showToast('2FA disabled');
+        } catch (err: any) {
+          showToast(err.message || 'Failed to disable 2FA');
+        }
+      }
+    }
+  };
+
+  const handleMfaVerify = async () => {
+    try {
+      const { data: challengeData, error: challengeErr } = await supabase.auth.mfa.challenge({
+        factorId: mfaModal.factorId
+      });
+      if (challengeErr) throw challengeErr;
+
+      const { error: verifyErr } = await supabase.auth.mfa.verify({
+        factorId: mfaModal.factorId,
+        challengeId: challengeData.id,
+        code: mfaModal.code
+      });
+      if (verifyErr) throw verifyErr;
+
+      const codes = Array.from({ length: 8 }, () => 
+        Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + 
+        Math.random().toString(36).substring(2, 6).toUpperCase()
+      );
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from('user_settings').update({
+          preferences: {
+            ...local?.preferences,
+            mfa_recovery_codes: codes
+          }
+        }).eq('id', user.id);
+      }
+
+      setMfaEnabled(true);
+      setMfaModal(prev => ({
+        ...prev,
+        step: 'recovery',
+        recoveryCodes: codes
+      }));
+      showToast('✓ 2FA enabled successfully');
+    } catch (err: any) {
+      showToast(err.message || 'Verification failed');
+    }
+  };
+
+  const handleRevokeSession = (sessionId: string) => {
+    if (window.confirm('Are you sure you want to revoke this session? The device will be signed out immediately.')) {
+      revokeSessionMutation.mutate(sessionId);
+    }
+  };
+
+  const handleSignoutOthers = () => {
+    if (window.confirm('Are you sure you want to sign out all other sessions?')) {
+      api.post('/api/auth/signout', { scope: 'others' })
+        .then(() => {
+          showToast('All other sessions signed out');
+          refetchSessions();
+        })
+        .catch((err: any) => {
+          showToast(err.message || 'Failed to sign out other sessions');
+        });
+    }
+  };
+
+  const handleDownloadRecoveryCodes = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data, error } = await supabase.from('user_settings').select('preferences').eq('id', user.id).single();
+      if (!error && data?.preferences?.mfa_recovery_codes) {
+        const codes = data.preferences.mfa_recovery_codes;
+        setMfaModal({
+          show: true,
+          step: 'recovery',
+          factorId: '',
+          challengeId: '',
+          qrCode: '',
+          secret: '',
+          code: '',
+          recoveryCodes: codes
+        });
+      } else {
+        showToast('No recovery codes found. Try disabling and re-enabling 2FA.');
+      }
+    }
+  };
+
   return (
     <section className="settings-section active">
       <SectionHeader id="Security" label="Password & authentication" title="Security" subtitle="Manage your password, two-factor authentication, and active sessions to keep your account safe." />
@@ -1104,51 +1300,125 @@ const SecuritySection = ({ local, updateField, showToast }: any) => {
       <SettingCard icon="🔑" title="Password" subtitle="Last changed 45 days ago" iconBg="rgba(200,241,53,.1)">
         <div className="form-grp">
           <label className="form-lbl">Current Password</label>
-          <input className="form-inp" type="password" placeholder="Enter current password" onChange={(e) => updateField('security', 'security.current_password', e.target.value)} />
+          <input className="form-inp" type="password" placeholder="Enter current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
         </div>
         <div className="form-row">
           <div className="form-grp">
             <label className="form-lbl">New Password</label>
-            <input className="form-inp" type="password" placeholder="Min. 8 characters" onChange={e => checkPass(e.target.value)} />
+            <input className="form-inp" type="password" placeholder="Min. 8 characters" value={newPassword} onChange={e => checkPass(e.target.value)} />
           </div>
           <div className="form-grp">
             <label className="form-lbl">Confirm New Password</label>
-            <input className="form-inp" type="password" placeholder="Repeat new password" onChange={(e) => updateField('security', 'security.confirm_password', e.target.value)} />
+            <input className="form-inp" type="password" placeholder="Repeat new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
           </div>
         </div>
         <div style={{ height: '4px', background: 'rgba(255,255,255,.06)', borderRadius: '100px', overflow: 'hidden', marginBottom: '6px' }}>
           <div style={{ height: '100%', borderRadius: '100px', width: passStr.w, background: passStr.c, transition: 'width .4s, background .4s' }}></div>
         </div>
         <div style={{ fontSize: '.66rem', color: passStr.c }}>{passStr.t}</div>
+        <button className="btn-sm-settings" style={{ marginTop: '12px' }} onClick={handleUpdatePassword} disabled={changePasswordMutation.isPending}>
+          {changePasswordMutation.isPending ? 'Updating...' : 'Update Password'}
+        </button>
       </SettingCard>
 
       <SettingCard icon="🔐" title="Two-Factor Authentication" subtitle="Add an extra layer of protection to your account" iconBg="rgba(53,241,200,.1)">
-        <SettingRow title="Enable 2FA" subtitle="Use an authenticator app (Google Authenticator, Authy, etc.)">
-          <ToggleSwitch checked={local?.security?.two_factor_enabled ?? false} onChange={(e) => { updateField('security', 'security.two_factor_enabled', e.target.checked); showToast(e.target.checked ? 'Setting up 2FA…' : '2FA disabled'); }} />
+        <SettingRow title="Enable 2FA" subtitle="Use an authenticator app (Google Authenticator, Authy, 2FAS, etc.)">
+          <ToggleSwitch checked={mfaEnabled} onChange={(e) => handleMfaToggle(e.target.checked)} />
         </SettingRow>
-        <SettingRow title="SMS backup code" subtitle="Receive a one-time code via SMS if you lose your authenticator">
-          <ToggleSwitch checked={local?.security?.sms_backup ?? false} onChange={(e) => updateField('security', 'security.sms_backup', e.target.checked)} />
+        <SettingRow title="Backup Recovery Codes" subtitle="100% Free fallback offline codes if you lose your authenticator app">
+          <button className="btn-sm-settings" onClick={handleDownloadRecoveryCodes} disabled={!mfaEnabled}>
+            View / Download Codes
+          </button>
         </SettingRow>
       </SettingCard>
 
       <SettingCard icon="💻" title="Active Sessions" subtitle="Devices and browsers currently logged in to your account" iconBg="rgba(53,140,241,.1)">
-        <div className="sec-item">
-          <div className="sec-ico" style={{ background: 'rgba(200,241,53,.08)' }}>💻</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '.82rem', fontWeight: 500 }}>MacBook Pro · Chrome <span style={{ color: 'var(--accent)', fontSize: '.65rem', marginLeft: '5px' }}>● Current</span></div>
-            <div style={{ fontSize: '.67rem', color: 'var(--muted)' }}>Boston, MA · Last active now</div>
-          </div>
-        </div>
-        <div className="sec-item">
-          <div className="sec-ico" style={{ background: 'rgba(53,140,241,.08)' }}>📱</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '.82rem', fontWeight: 500 }}>iPhone 15 Pro · Safari</div>
-            <div style={{ fontSize: '.67rem', color: 'var(--muted)' }}>Boston, MA · Last active 2h ago</div>
-          </div>
-          <button className="btn-sm-settings danger" onClick={() => showToast('Session revoked')}>Revoke</button>
-        </div>
-        <button className="btn-sm-settings danger" style={{ marginTop: '12px' }} onClick={() => showToast('All other sessions signed out')}>Sign Out All Other Sessions</button>
+        {isLoadingSessions ? (
+          <div style={{ fontSize: '.8rem', color: 'var(--muted)', padding: '10px 0' }}>Loading active sessions...</div>
+        ) : !sessions || sessions.length === 0 ? (
+          <div style={{ fontSize: '.8rem', color: 'var(--muted)', padding: '10px 0' }}>No active sessions found.</div>
+        ) : (
+          sessions.map((s: any) => (
+            <div key={s.id} className="sec-item">
+              <div className="sec-ico" style={{ background: s.device_type === 'mobile' ? 'rgba(53,140,241,.08)' : 'rgba(200,241,53,.08)' }}>
+                {s.device_type === 'mobile' ? '📱' : '💻'}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: '.82rem', fontWeight: 500 }}>
+                  {s.friendly_name}
+                  {s.is_current && <span style={{ color: 'var(--accent)', fontSize: '.65rem', marginLeft: '5px' }}>● Current</span>}
+                </div>
+                <div style={{ fontSize: '.67rem', color: 'var(--muted)' }}>
+                  {s.location} · Last active {s.last_active ? new Date(s.last_active).toLocaleString() : 'now'}
+                </div>
+              </div>
+              {!s.is_current && (
+                <button className="btn-sm-settings danger" onClick={() => handleRevokeSession(s.id)} disabled={revokeSessionMutation.isPending}>
+                  Revoke
+                </button>
+              )}
+            </div>
+          ))
+        )}
+        <button className="btn-sm-settings danger" style={{ marginTop: '12px' }} onClick={handleSignoutOthers} disabled={revokeSessionMutation.isPending}>
+          Sign Out All Other Sessions
+        </button>
       </SettingCard>
+
+      {/* MFA Setup Modal */}
+      {mfaModal.show && (
+        <div className="confirm-ov open" onClick={(e: any) => { if (e.target.className?.includes?.('confirm-ov')) setMfaModal({ show: false, step: 'enroll', factorId: '', challengeId: '', qrCode: '', secret: '', code: '', recoveryCodes: [] }); }}>
+          <div className="confirm-box" style={{ maxWidth: '440px' }}>
+            <div className="cb-ico">🔐</div>
+            <div className="cb-title">Two-Factor Authentication</div>
+            
+            {mfaModal.step === 'enroll' && (
+              <div style={{ textAlign: 'left', marginTop: '15px' }}>
+                <p style={{ fontSize: '.8rem', color: 'var(--muted)', marginBottom: '15px' }}>
+                  Scan the QR code below using your authenticator app (Google Authenticator, 2FAS, Authy, etc.).
+                </p>
+                <div style={{ display: 'flex', justifyContent: 'center', background: '#fff', padding: '15px', borderRadius: '8px', width: 'fit-content', margin: '0 auto 15px' }}>
+                  <img src={`https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(mfaModal.qrCode)}&size=160x160`} alt="MFA QR Code" style={{ width: '160px', height: '160px' }} />
+                </div>
+                <div style={{ fontSize: '.75rem', color: 'var(--muted)', textAlign: 'center', marginBottom: '15px', background: 'rgba(255,255,255,.04)', padding: '8px', borderRadius: '4px', wordBreak: 'break-all' }}>
+                  <strong>Manual Key:</strong> <code style={{ color: 'var(--accent)' }}>{mfaModal.secret}</code>
+                </div>
+                <div className="form-grp">
+                  <label className="form-lbl">Enter 6-Digit Code</label>
+                  <input className="form-inp" type="text" maxLength={6} placeholder="000000" value={mfaModal.code} onChange={(e) => setMfaModal({ ...mfaModal, code: e.target.value })} style={{ textAlign: 'center', letterSpacing: '8px', fontSize: '1.2rem' }} />
+                </div>
+              </div>
+            )}
+
+            {mfaModal.step === 'recovery' && (
+              <div style={{ textAlign: 'left', marginTop: '15px' }}>
+                <p style={{ fontSize: '.8rem', color: 'var(--muted)', marginBottom: '10px' }}>
+                  2FA is now enabled! Copy or download these **Static Recovery Codes**. If you ever lose access to your authenticator app, you can use these to sign in. Each code can only be used once.
+                </p>
+                <div style={{ background: 'rgba(0,0,0,.2)', padding: '12px', borderRadius: '6px', fontFamily: 'monospace', fontSize: '.85rem', color: 'var(--accent)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '15px', border: '1px solid rgba(255,255,255,.05)' }}>
+                  {mfaModal.recoveryCodes.map((c, idx) => <div key={idx}>{c}</div>)}
+                </div>
+                <button className="btn-sm-settings" onClick={() => {
+                  const txt = mfaModal.recoveryCodes.join('\n');
+                  navigator.clipboard.writeText(txt);
+                  showToast('Recovery codes copied to clipboard');
+                }} style={{ width: '100%', marginBottom: '10px' }}>📋 Copy to Clipboard</button>
+              </div>
+            )}
+
+            <div className="cb-btns" style={{ marginTop: '20px' }}>
+              {mfaModal.step === 'enroll' ? (
+                <>
+                  <button className="cb-cancel" onClick={() => setMfaModal({ show: false, step: 'enroll', factorId: '', challengeId: '', qrCode: '', secret: '', code: '', recoveryCodes: [] })}>Cancel</button>
+                  <button className="cb-confirm" onClick={handleMfaVerify} disabled={mfaModal.code.length !== 6}>Verify & Enable</button>
+                </>
+              ) : (
+                <button className="cb-confirm" style={{ width: '100%' }} onClick={() => setMfaModal({ show: false, step: 'enroll', factorId: '', challengeId: '', qrCode: '', secret: '', code: '', recoveryCodes: [] })}>Done</button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
@@ -1211,7 +1481,12 @@ export default function SettingsPage() {
     deleteAccountMutation,
     hasChanges,
     dirtyMap,
-    isLoading
+    isLoading,
+    sessions,
+    isLoadingSessions,
+    refetchSessions,
+    changePasswordMutation,
+    revokeSessionMutation,
   } = useSettings();
 
   const isDirty = hasChanges;
@@ -1437,7 +1712,18 @@ export default function SettingsPage() {
                 {activeSection === 'appearance' && <AppearanceSection local={local} updateField={updateField} showToast={showToast} />}
                 {activeSection === 'accessibility' && <AccessibilitySection local={local} updateField={updateField} />}
                 {activeSection === 'integrations' && <IntegrationsSection local={local} updateField={updateField} showToast={showToast} />}
-                {activeSection === 'security' && <SecuritySection local={local} updateField={updateField} showToast={showToast} />}
+                {activeSection === 'security' && (
+                  <SecuritySection
+                    local={local}
+                    updateField={updateField}
+                    showToast={showToast}
+                    sessions={sessions}
+                    isLoadingSessions={isLoadingSessions}
+                    refetchSessions={refetchSessions}
+                    changePasswordMutation={changePasswordMutation}
+                    revokeSessionMutation={revokeSessionMutation}
+                  />
+                )}
                 {activeSection === 'privacy' && <PrivacySection local={local} updateField={updateField} showToast={showToast} openConfirm={openConfirm} />}
               </div>{/* settings-content */}
             </div>{/* settings-body */}

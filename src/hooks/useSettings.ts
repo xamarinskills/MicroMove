@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../lib/api';
+import { api, ROUTES } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
 
 export function useSettings() {
@@ -131,6 +131,27 @@ export function useSettings() {
     }
   });
 
+  // Security settings queries & mutations
+  const { data: sessions, isLoading: isLoadingSessions, refetch: refetchSessions } = useQuery({
+    queryKey: ['settings-sessions'],
+    queryFn: () => api.get(ROUTES.SET.listSessions),
+  });
+
+  const changePasswordMutation = useMutation({
+    mutationFn: (payload: any) => api.patch(ROUTES.SET.changePassword, payload),
+    onSuccess: () => {
+      showToast('Password changed successfully');
+    },
+  });
+
+  const revokeSessionMutation = useMutation({
+    mutationFn: (sessionId: string) => api.delete(ROUTES.SET.revokeSession(sessionId)),
+    onSuccess: () => {
+      showToast('Session revoked');
+      refetchSessions();
+    },
+  });
+
   const hasChanges = Object.values(dirtyMap).some(Boolean);
 
   return {
@@ -145,5 +166,10 @@ export function useSettings() {
     toast,
     showToast,
     deleteAccountMutation,
+    sessions,
+    isLoadingSessions,
+    refetchSessions,
+    changePasswordMutation,
+    revokeSessionMutation,
   };
 }

@@ -32,6 +32,7 @@ const mockAuth = {
 const mockClient: any = {
   auth: mockAuth,
   from: jest.fn<any>(() => mockQueryBuilder),
+  rpc: jest.fn<any>(),
 };
 mockClient.schema = jest.fn<any>(() => mockClient);
 
@@ -44,6 +45,7 @@ export const mockSupabase = {
   auth: mockAuth,
   admin: mockAuthAdmin,
   db: mockQueryBuilder,
+  rpc: mockClient.rpc,
 };
 
 beforeEach(() => {

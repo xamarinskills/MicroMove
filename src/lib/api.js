@@ -209,6 +209,9 @@ export const ROUTES = {
     accessibility:   '/api/settings/accessibility',
     privacy:         '/api/settings/privacy',
     account:         '/api/settings/account',
+    changePassword:  '/api/settings/security/password',
+    listSessions:    '/api/settings/security/sessions',
+    revokeSession:   (id) => `/api/settings/security/sessions/${id}`,
   },
 
   BILL: {
