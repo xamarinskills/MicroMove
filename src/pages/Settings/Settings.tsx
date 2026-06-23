@@ -591,7 +591,7 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
     { color: '#35F1C8', name: 'Teal', class: 'swatch-a2' },
     { color: '#F1358C', name: 'Pink', class: 'swatch-a3' },
     { color: '#F1A935', name: 'Orange', class: 'swatch-a4' },
-    { color: '#8C35F1', name: 'Purple', class: 'swatch-a5' },
+    { color: '#8C35F1', name: 'Plum', class: 'swatch-a5' },
     { color: '#358CF1', name: 'Blue', class: 'swatch-a6' }
   ];
 

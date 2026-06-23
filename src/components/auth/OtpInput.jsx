@@ -63,6 +63,7 @@ export default function OtpInput({ length = 6, value, onChange, errorState }) {
           onKeyDown={(e) => handleKeyDown(e, i)}
           onPaste={handlePaste}
           autoFocus={i === 0}
+          aria-label={`Verification code digit ${i + 1}`}
         />
       ))}
     </div>
