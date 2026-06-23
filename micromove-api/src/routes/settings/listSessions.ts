@@ -95,6 +95,7 @@ router.get(
           id: s.id,
           friendly_name: `${device_name} · ${browser}`,
           device_type,
+          ip: ip || 'Unknown IP',
           location,
           last_active: s.updated_at,
           is_current: isCurrent,

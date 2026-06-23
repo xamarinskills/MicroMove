@@ -1252,6 +1252,16 @@ const SecuritySection = ({
     }
   };
 
+  const handleLogoutCurrent = async () => {
+    if (window.confirm('Are you sure you want to log out of this device?')) {
+      try {
+        await supabase.auth.signOut();
+      } catch (err: any) {
+        showToast(err.message || 'Failed to log out');
+      }
+    }
+  };
+
   const handleRevokeSession = (sessionId: string) => {
     if (window.confirm('Are you sure you want to revoke this session? The device will be signed out immediately.')) {
       revokeSessionMutation.mutate(sessionId);
@@ -1345,14 +1355,18 @@ const SecuritySection = ({
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: '.82rem', fontWeight: 500 }}>
-                  {s.friendly_name}
+                  {s.friendly_name} · <span style={{ color: 'var(--muted)', fontFamily: 'monospace' }}>{s.ip || 'Unknown IP'}</span>
                   {s.is_current && <span style={{ color: 'var(--accent)', fontSize: '.65rem', marginLeft: '5px' }}>● Current</span>}
                 </div>
                 <div style={{ fontSize: '.67rem', color: 'var(--muted)' }}>
                   {s.location} · Last active {s.last_active ? new Date(s.last_active).toLocaleString() : 'now'}
                 </div>
               </div>
-              {!s.is_current && (
+              {s.is_current ? (
+                <button className="btn-sm-settings danger" onClick={handleLogoutCurrent}>
+                  Log Out
+                </button>
+              ) : (
                 <button className="btn-sm-settings danger" onClick={() => handleRevokeSession(s.id)} disabled={revokeSessionMutation.isPending}>
                   Revoke
                 </button>

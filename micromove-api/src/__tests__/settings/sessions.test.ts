@@ -49,12 +49,14 @@ describe('Active Sessions Endpoints', () => {
       const current = res.body.data.find((s: any) => s.id === 'session-current');
       expect(current.friendly_name).toBe('MacBook · Chrome');
       expect(current.device_type).toBe('desktop');
+      expect(current.ip).toBe('127.0.0.1');
       expect(current.is_current).toBe(true);
       expect(current.location).toBe('Localhost');
 
       const other = res.body.data.find((s: any) => s.id === 'session-other');
       expect(other.friendly_name).toBe('iPhone · Safari');
       expect(other.device_type).toBe('mobile');
+      expect(other.ip).toBe('8.8.8.8');
       expect(other.is_current).toBe(false);
       expect(other.location).toBe('United States');
     });

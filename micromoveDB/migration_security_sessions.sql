@@ -21,7 +21,11 @@ BEGIN
         RETURN QUERY
         SELECT s.id, s.user_agent, s.ip, s.created_at, s.updated_at
         FROM auth.sessions s
-        WHERE s.user_id = user_uuid;
+        WHERE s.user_id = user_uuid
+          AND EXISTS (
+              SELECT 1 FROM auth.refresh_tokens r
+              WHERE r.session_id = s.id AND r.revoked = false
+          );
     ELSE
         RAISE EXCEPTION 'Access denied. You can only view your own sessions.';
     END IF;
