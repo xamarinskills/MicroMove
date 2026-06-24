@@ -148,8 +148,21 @@ export function useSettings() {
     mutationFn: (sessionId: string) => api.delete(ROUTES.SET.revokeSession(sessionId)),
     onSuccess: () => {
       showToast('Session revoked');
+      queryClient.invalidateQueries({ queryKey: ['settings-sessions'] });
       refetchSessions();
     },
+  });
+
+  const signOutOthersMutation = useMutation({
+    mutationFn: () => api.post(ROUTES.AUTH.signout, { scope: 'others' }),
+    onSuccess: () => {
+      showToast('All other sessions signed out');
+      queryClient.invalidateQueries({ queryKey: ['settings-sessions'] });
+      refetchSessions();
+    },
+    onError: (err: any) => {
+      showToast(err.message || 'Failed to sign out other sessions');
+    }
   });
 
   const hasChanges = Object.values(dirtyMap).some(Boolean);
@@ -171,5 +184,6 @@ export function useSettings() {
     refetchSessions,
     changePasswordMutation,
     revokeSessionMutation,
+    signOutOthersMutation,
   };
 }

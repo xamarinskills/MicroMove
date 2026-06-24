@@ -21,6 +21,7 @@ const mockAuth = {
   signUp: jest.fn<any>(),
   signInWithPassword: jest.fn<any>(),
   signOut: jest.fn<any>(),
+  setSession: jest.fn<any>().mockResolvedValue({ data: { session: {} }, error: null }),
   resetPasswordForEmail: jest.fn<any>(),
   updateUser: jest.fn<any>(),
   getUser: jest.fn<any>(),

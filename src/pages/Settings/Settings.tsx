@@ -1083,7 +1083,8 @@ const SecuritySection = ({
   isLoadingSessions,
   refetchSessions,
   changePasswordMutation,
-  revokeSessionMutation
+  revokeSessionMutation,
+  signOutOthersMutation
 }: any) => {
   const [passStr, setPassStr] = useState({ w: '0', c: 'var(--muted)', t: 'Enter a new password to see its strength' });
   const [currentPassword, setCurrentPassword] = useState('');
@@ -1253,11 +1254,21 @@ const SecuritySection = ({
   };
 
   const handleLogoutCurrent = async () => {
-    if (window.confirm('Are you sure you want to log out of this device?')) {
+    if (window.confirm('Are you sure you want to sign out of this device?')) {
       try {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
       } catch (err: any) {
-        showToast(err.message || 'Failed to log out');
+        showToast(err.message || 'Failed to sign out');
+      }
+    }
+  };
+
+  const handleSignoutAll = async () => {
+    if (window.confirm('Are you sure you want to sign out of all devices? This will log you out globally.')) {
+      try {
+        await supabase.auth.signOut({ scope: 'global' });
+      } catch (err: any) {
+        showToast(err.message || 'Failed to sign out all devices');
       }
     }
   };
@@ -1270,14 +1281,7 @@ const SecuritySection = ({
 
   const handleSignoutOthers = () => {
     if (window.confirm('Are you sure you want to sign out all other sessions?')) {
-      api.post('/api/auth/signout', { scope: 'others' })
-        .then(() => {
-          showToast('All other sessions signed out');
-          refetchSessions();
-        })
-        .catch((err: any) => {
-          showToast(err.message || 'Failed to sign out other sessions');
-        });
+      signOutOthersMutation.mutate();
     }
   };
 
@@ -1364,7 +1368,7 @@ const SecuritySection = ({
               </div>
               {s.is_current ? (
                 <button className="btn-sm-settings danger" onClick={handleLogoutCurrent}>
-                  Log Out
+                  Sign Out This Device
                 </button>
               ) : (
                 <button className="btn-sm-settings danger" onClick={() => handleRevokeSession(s.id)} disabled={revokeSessionMutation.isPending}>
@@ -1374,9 +1378,14 @@ const SecuritySection = ({
             </div>
           ))
         )}
-        <button className="btn-sm-settings danger" style={{ marginTop: '12px' }} onClick={handleSignoutOthers} disabled={revokeSessionMutation.isPending}>
-          Sign Out All Other Sessions
-        </button>
+        <div style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
+          <button className="btn-sm-settings danger" onClick={handleSignoutOthers} disabled={signOutOthersMutation.isPending || revokeSessionMutation.isPending}>
+            {signOutOthersMutation.isPending ? 'Signing Out...' : 'Sign Out Other Devices'}
+          </button>
+          <button className="btn-sm-settings danger" onClick={handleSignoutAll}>
+            Sign Out All Devices
+          </button>
+        </div>
       </SettingCard>
 
       {/* MFA Setup Modal */}
@@ -1501,6 +1510,7 @@ export default function SettingsPage() {
     refetchSessions,
     changePasswordMutation,
     revokeSessionMutation,
+    signOutOthersMutation,
   } = useSettings();
 
   const isDirty = hasChanges;
@@ -1736,6 +1746,7 @@ export default function SettingsPage() {
                     refetchSessions={refetchSessions}
                     changePasswordMutation={changePasswordMutation}
                     revokeSessionMutation={revokeSessionMutation}
+                    signOutOthersMutation={signOutOthersMutation}
                   />
                 )}
                 {activeSection === 'privacy' && <PrivacySection local={local} updateField={updateField} showToast={showToast} openConfirm={openConfirm} />}
