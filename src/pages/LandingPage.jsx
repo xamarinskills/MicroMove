@@ -11,6 +11,8 @@ import AudienceSection from '../components/AudienceSection';
 import PostureTipWidget from '../components/PostureTipWidget';
 import CTASection from '../components/CTASection';
 import Footer from '../components/Footer';
+import CinematicCanvas from '../components/CinematicCanvas';
+import SoundController from '../components/SoundController';
 
 export default function LandingPage() {
   useScrollReveal();
@@ -20,7 +22,9 @@ export default function LandingPage() {
       <Cursor />
       <Navbar />
       <Ticker />
-      <main>
+      <SoundController />
+      <CinematicCanvas />
+      <main style={{ position: 'relative', zIndex: 10, background: 'transparent' }}>
         <Hero />
         {/* PostureChecker will be integrated in page3_exercise_library */}
         {/* <PostureChecker /> */}

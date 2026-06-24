@@ -1,3 +1,5 @@
+import WorkspaceSimulator from './WorkspaceSimulator';
+
 const STEPS = [
     {
         num: '01',
@@ -39,7 +41,7 @@ export default function HowItWorks() {
             <p className="section-desc reveal reveal-delay-2">
                 Four steps. Less than 2 minutes per break. Repeat all day. Watch your pain disappear over weeks.
             </p>
-            <div className="steps-grid reveal reveal-delay-3">
+            <div className="steps-grid reveal reveal-delay-3" style={{ marginBottom: '40px' }}>
                 {STEPS.map((s) => (
                     <div className="step-card" key={s.num}>
                         <div className="step-num">{s.num}</div>
@@ -48,6 +50,10 @@ export default function HowItWorks() {
                         <div className="step-desc">{s.desc}</div>
                     </div>
                 ))}
+            </div>
+            
+            <div className="reveal reveal-delay-4" style={{ display: 'flex', justifyContent: 'center' }}>
+                <WorkspaceSimulator />
             </div>
         </section>
     );

@@ -2315,3 +2315,327 @@ html.system-cursor textarea {
 .mo .ds2:hover {
   color: var(--text);
 }
+
+/* ==========================================================================
+   WORKSPACE SIMULATOR STYLES
+   ========================================================================== */
+.workspace-simulator {
+  width: 100%;
+  max-width: 900px;
+  background: #141720;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  font-family: var(--font-body);
+  color: #c9d1d9;
+  margin: 32px auto 0;
+}
+.window-header {
+  height: 36px;
+  background: #0f1118;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.window-controls {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+}
+.window-controls .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-close { background: #ff5f56; }
+.dot-minimize { background: #ffbd2e; }
+.dot-maximize { background: #27c93f; }
+.window-title {
+  font-size: 0.85rem;
+  color: #8b949e;
+  flex: 2;
+  text-align: center;
+}
+.window-meta {
+  font-size: 0.85rem;
+  color: #8b949e;
+  flex: 1;
+  text-align: right;
+}
+.window-body {
+  display: flex;
+  height: 400px;
+}
+.os-sidebar {
+  width: 160px;
+  background: #0f1118;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.os-tab {
+  background: transparent;
+  border: none;
+  color: #8b949e;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+.os-tab:hover, .os-tab.active {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+.os-stats {
+  margin-top: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 12px;
+}
+.os-stat-title {
+  font-size: 0.75rem;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.os-stat-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+}
+.os-content {
+  flex: 1;
+  background: #141720;
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+}
+.editor-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.editor-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.editor-tabactive {
+  background: #1e222b;
+  color: #ffffff;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+.editor-tab {
+  color: #8b949e;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+.editor-code {
+  font-family: monospace;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #7ee787;
+  overflow: auto;
+  text-align: left;
+  white-space: pre-wrap;
+}
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+  color: #adff2f;
+}
+@keyframes blink {
+  from, to { opacity: 0 }
+  50% { opacity: 1 }
+}
+.slack-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-align: left;
+}
+.slack-header {
+  font-weight: bold;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.slack-msg {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.slack-avatar {
+  font-size: 1.2rem;
+}
+.slack-time {
+  font-size: 0.75rem;
+  color: #8b949e;
+  margin-left: 6px;
+}
+.workspace-timer {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.workspace-timer span {
+  color: #adff2f;
+  font-weight: bold;
+}
+.micromove-widget-floating {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 260px;
+  background: #0f1118;
+  border: 1px solid rgba(173, 255, 47, 0.2);
+  border-radius: 6px;
+  padding: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  text-align: left;
+}
+.micromove-widget-floating.incoming {
+  transform: translateY(0);
+  opacity: 1;
+}
+.micromove-widget-floating.active {
+  transform: translateY(0);
+  opacity: 1;
+  border-color: #adff2f;
+}
+.micromove-widget-floating.completed {
+  transform: translateY(0);
+  opacity: 1;
+  border-color: #98fb98;
+}
+.widget-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.widget-icon.pulsing {
+  animation: pulse-icon 1s infinite alternate;
+}
+@keyframes pulse-icon {
+  from { transform: scale(1); }
+  to { transform: scale(1.2); }
+}
+.widget-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.widget-btn-primary {
+  flex: 1;
+  background: #adff2f;
+  color: #070809;
+  border: none;
+  padding: 6px;
+  border-radius: 3px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.widget-btn-secondary {
+  flex: 1;
+  background: transparent;
+  color: #8b949e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 6px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.widget-stretch-animation {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.widget-countdown {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #adff2f;
+  margin-top: 6px;
+}
+.widget-success {
+  text-align: center;
+}
+.success-icon {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 6px;
+}
+.success-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: #adff2f;
+}
+/* Stickman Animation */
+.stickman {
+  position: relative;
+  width: 20px;
+  height: 60px;
+}
+.stickman .head {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #adff2f;
+  border-radius: 50%;
+  position: absolute;
+  top: 0;
+  left: 4px;
+}
+.stickman .body {
+  width: 2px;
+  height: 20px;
+  background: #adff2f;
+  position: absolute;
+  top: 12px;
+  left: 9px;
+}
+.stickman .left-arm.roll {
+  width: 12px;
+  height: 2px;
+  background: #adff2f;
+  position: absolute;
+  top: 14px;
+  left: -2px;
+  transform-origin: right center;
+  animation: shoulder-roll 1.5s infinite linear;
+}
+.stickman .right-arm.roll {
+  width: 12px;
+  height: 2px;
+  background: #adff2f;
+  position: absolute;
+  top: 14px;
+  left: 10px;
+  transform-origin: left center;
+  animation: shoulder-roll 1.5s infinite linear;
+}
+@keyframes shoulder-roll {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
