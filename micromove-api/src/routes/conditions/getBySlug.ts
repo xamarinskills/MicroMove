@@ -63,7 +63,7 @@ router.get(
       const { data: restrictions, error: restrError } = await supabaseAnon
         .from('exercise_restrictions')
         .select(`
-          is_safe,
+          is_blocked,
           exercises (
             id,
             name,
@@ -96,7 +96,7 @@ router.get(
         };
 
         // Push single flat object
-        if (r.is_safe) {
+        if (!r.is_blocked) {
             safeExercises.push(mappedPayload);
         } else {
             blockedExercises.push(mappedPayload);

@@ -1,6 +1,7 @@
 import { env } from '@/config/env';
 import { createApp } from './app';
 import { logger } from '@/utils/logger';
+import { startCalendarSyncScheduler, stopCalendarSyncScheduler } from '@/services/calendarSync';
 
 const app = createApp();
 
@@ -12,12 +13,16 @@ const server = app.listen(env.PORT, () => {
   logger.info(`   Swagger docs  →  http://localhost:${env.PORT}/api-docs`);
   logger.info(`   Auth routes   →  http://localhost:${env.PORT}/api/auth`);
   logger.info(`   CORS origin   →  ${env.FRONTEND_URL}`);
+  
+  // Start background Google Calendar synchronization
+  startCalendarSyncScheduler();
 });
 
 // ── Graceful Shutdown ─────────────────────────────────────────────────────────
 
 function shutdown(signal: string): void {
   logger.info(`${signal} received — shutting down gracefully...`);
+  stopCalendarSyncScheduler();
   server.close(() => {
     logger.info('HTTP server closed. Exiting process.');
     process.exit(0);

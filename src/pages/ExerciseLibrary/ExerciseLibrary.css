@@ -494,13 +494,14 @@
   background: rgba(255,255,255,0.06);
   border: 1px solid var(--border);
   border-radius: 50%;
-  cursor: none;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.85rem;
   color: var(--muted);
   transition: background 0.2s, color 0.2s;
+  z-index: 10;
 }
 .modal-close:hover {
   background: rgba(241,53,140,0.12);
@@ -701,7 +702,8 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 20px 0;
+  padding: 40px 0 20px;
+  min-height: 320px;
 }
 .done-confetti {
   font-size: 4rem;
@@ -762,14 +764,17 @@
 /* ─── Responsive ─── */
 @media (max-width: 1100px) {
   /* Wrap the combined filter bar gracefully */
-  .filter-bar-single {
+  .filter-bar-single,
+  .el-filter-bar {
     flex-wrap: wrap;
     row-gap: 8px;
   }
-  .filter-bar-single .filter-divider {
+  .filter-bar-single .filter-divider,
+  .el-filter-bar .filter-divider {
     display: none;
   }
-  .filter-bar-single .result-count {
+  .filter-bar-single .result-count,
+  .el-filter-bar .result-count {
     margin-left: 0;
     width: 100%;
   }
@@ -780,7 +785,8 @@
   .ex-card.featured { grid-column: span 1; }
   .quick-stats { flex-wrap: wrap; }
   .filter-bar { flex-wrap: wrap; }
-  .filter-bar-single { flex-wrap: wrap; }
+  .filter-bar-single,
+  .el-filter-bar { flex-wrap: wrap; }
   .ex-topbar { flex-direction: column; gap: 12px; align-items: flex-start; }
   .ex-topbar-right { width: 100%; justify-content: flex-end; }
 }

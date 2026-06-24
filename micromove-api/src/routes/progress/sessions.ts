@@ -14,6 +14,16 @@ const planWeights: Record<string, number> = {
   team: 3
 };
 
+interface SessionRow {
+  id: string;
+  exercise_name: string;
+  category_name: string;
+  category_slug: string;
+  duration_sec: number;
+  completed_at: string;
+  pain_zone?: string;
+}
+
 /**
  * @swagger
  * /api/progress/sessions:
@@ -76,7 +86,6 @@ router.get(
       }
 
       // ── Limit Enforcements ──
-      // Calculate delta milliseconds and block constraints explicitly
       if (weight === 0) { // Free Users
          const msLimit = 7 * 24 * 60 * 60 * 1000;
          const boundaryOrigin = new Date();
@@ -86,7 +95,6 @@ router.get(
          if (!from) from = boundaryOrigin;
          if (!to) to = new Date();
 
-         // Hard clip boundaries explicitly forcing them inwards preventing query leakages natively
          if (from < boundaryOrigin) from = boundaryOrigin;
          if (to.getTime() - from.getTime() > msLimit) {
             to = new Date(from.getTime() + msLimit);
@@ -100,21 +108,20 @@ router.get(
         { global: { headers: { Authorization: `Bearer ${req.token}` } } }
       );
 
-      // We scrape sessions logically
+      // Fetch sessions
       let query = userClient
         .from('scheduled_sessions')
         .select('*')
         .eq('user_id', userId);
 
-      if (from) query = query.gte('created_at', from.toISOString());
-      if (to) query = query.lte('created_at', to.toISOString());
+      if (from) query = query.gte('scheduled_at', from.toISOString());
+      if (to) query = query.lte('scheduled_at', to.toISOString());
       if (status) query = query.eq('status', status);
 
-      // If limit is provided, fetch the most recent sessions descending
       if (limit && !isNaN(limit)) {
-        query = query.order('created_at', { ascending: false }).limit(limit);
+        query = query.order('scheduled_at', { ascending: false }).limit(limit);
       } else {
-        query = query.order('created_at', { ascending: true });
+        query = query.order('scheduled_at', { ascending: true });
       }
 
       const { data: sessions, error: dbError } = await query;
@@ -129,16 +136,81 @@ router.get(
         orderedSessions = [...orderedSessions].reverse();
       }
 
+      // ── Retrieve Joined Exercise Details ──
+      const sessionIds = orderedSessions.map((s: any) => s.id);
+      let exercisesMap: Record<string, any[]> = {};
+
+      if (sessionIds.length > 0) {
+        const { data: seData, error: seErr } = await userClient
+          .from('session_exercises')
+          .select(`
+            session_id,
+            exercise_id,
+            duration_sec,
+            exercises (
+              id,
+              name,
+              pain_areas,
+              exercise_categories (
+                name,
+                slug
+              )
+            )
+          `)
+          .in('session_id', sessionIds);
+
+        if (seErr) {
+          logger.error('Failed to load session exercises details', { error: seErr, userId });
+        } else {
+          (seData || []).forEach((se: any) => {
+            if (!exercisesMap[se.session_id]) {
+              exercisesMap[se.session_id] = [];
+            }
+            exercisesMap[se.session_id].push(se);
+          });
+        }
+      }
+
+      // ── Transform sessions into detailed SessionRow list ──
+      const transformedSessions: SessionRow[] = [];
+      orderedSessions.forEach((session: any) => {
+        const sesExs = exercisesMap[session.id] || [];
+        if (sesExs.length === 0) {
+          transformedSessions.push({
+            id: session.id,
+            exercise_name: session.title,
+            category_name: 'General',
+            category_slug: 'general',
+            duration_sec: (session.duration_min || 0) * 60,
+            completed_at: session.completed_at || session.scheduled_at,
+            pain_zone: 'General'
+          });
+        } else {
+          sesExs.forEach((se: any) => {
+            const ex = Array.isArray(se.exercises) ? se.exercises[0] : se.exercises;
+            const cat = ex ? (Array.isArray(ex.exercise_categories) ? ex.exercise_categories[0] : ex.exercise_categories) : null;
+            
+            transformedSessions.push({
+              id: `${session.id}-${se.exercise_id || Math.random()}`,
+              exercise_name: ex ? ex.name : session.title,
+              category_name: cat ? cat.name : 'General',
+              category_slug: cat ? cat.slug : 'general',
+              duration_sec: se.duration_sec || (session.duration_min || 0) * 60 || 60,
+              completed_at: session.completed_at || session.scheduled_at,
+              pain_zone: ex && ex.pain_areas && ex.pain_areas.length > 0 ? ex.pain_areas[0] : 'General'
+            });
+          });
+        }
+      });
+
       // ── Node.js Group By Logic Map ──
       const groupings: Record<string, { count: number; duration_min: number }> = {};
 
-      (orderedSessions || []).forEach((session: any) => {
-         const dateMarker = new Date(session.created_at);
+      orderedSessions.forEach((session: any) => {
+         const dateMarker = new Date(session.scheduled_at);
          let groupingKey = dateMarker.toISOString().split('T')[0]; // generic fallback: YYYY-MM-DD
          
          if (groupBy === 'week') {
-            // Standardizing purely based on mathematical week boundaries isn't perfect locally,
-            // Simple generic workaround: group by start of ISO Week visually
             dateMarker.setDate(dateMarker.getDate() - dateMarker.getDay());
             groupingKey = dateMarker.toISOString().split('T')[0];
          } else if (groupBy === 'month') {
@@ -150,16 +222,30 @@ router.get(
          groupings[groupingKey].duration_min += Number(session.duration_min) || 0;
       });
 
-      // Flattens grouping dictionary output natively matching requested specs
       const chartData = Object.keys(groupings).sort().map(key => ({
          date: key,
          count: groupings[key].count,
          duration_min: groupings[key].duration_min
       }));
 
+      // For heatmap
+      const dailyCounts = chartData.map(c => {
+        let level: 0 | 1 | 2 | 3 | 4 = 0;
+        if (c.count >= 8) level = 4;
+        else if (c.count >= 5) level = 3;
+        else if (c.count >= 3) level = 2;
+        else if (c.count >= 1) level = 1;
+        return {
+          date: c.date,
+          count: c.count,
+          level
+        };
+      });
+
       return success(res, {
-         sessions: orderedSessions || [],
+         sessions: transformedSessions,
          chart_data: chartData,
+         daily_counts: dailyCounts,
          limited_range: weight === 0
       }, 'Session groupings aggregated successfully');
 

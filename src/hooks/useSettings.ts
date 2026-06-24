@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../lib/api';
+import { api, ROUTES } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
 
 export function useSettings() {
@@ -62,10 +62,19 @@ export function useSettings() {
       const { section } = variables;
       setDirtyMap((prev) => ({ ...prev, [section]: false }));
       showToast('Saved!');
-      // Update the main server state
+      // Update the main server state using the local representation to match getSettings structure
       queryClient.setQueryData(['settings'], (old: any) => {
-        return { ...old, [section]: data };
+        const updatedSection = local && local[section] !== undefined ? local[section] : data;
+        const res = { ...old, [section]: updatedSection };
+        if (section === 'accessibility' && local?.preferences) {
+          res.preferences = { ...old.preferences, ...local.preferences };
+        }
+        return res;
       });
+      // Synchronize frontend auth store state
+      if (section === 'profile') {
+        useAuthStore.getState().refreshSession();
+      }
     },
     onError: () => {
       showToast('Error saving settings');
@@ -74,11 +83,32 @@ export function useSettings() {
 
   const saveSection = (section: string) => {
     if (!local) return;
-    
-    // Extract payload based on section
-    // If the data is nested under local[section], we send that
-    const payload = local[section] || {};
-    
+
+    let payload: Record<string, unknown>;
+
+    if (section === 'exercises') {
+      // Remap frontend keys → API contract keys
+      const ex = local.exercises || {};
+      const diffArr: string[] = Array.isArray(ex.difficulty) ? ex.difficulty : ex.difficulty ? [ex.difficulty] : ['Beginner'];
+      payload = {
+        preferred_categories: ex.categories ?? [],
+        // Store full multi-select array AND single primary value
+        preferred_difficulty: diffArr[0]?.toLowerCase() ?? 'beginner',
+        preferred_difficulties: diffArr.map((d: string) => d.toLowerCase()),
+        audio_coaching_enabled: ex.audio_cues ?? false,
+        exercise_position: ex.position ?? [],
+        exercise_randomise: ex.randomise ?? true,
+        pain_areas: ex.pain_areas ?? [],
+      };
+    } else if (section === 'accessibility') {
+      payload = {
+        ...(local.accessibility || {}),
+        volume: local.preferences?.volume ?? 60,
+      };
+    } else {
+      payload = local[section] || {};
+    }
+
     saveMutation.mutate({ section, payload });
   };
 
@@ -101,6 +131,40 @@ export function useSettings() {
     }
   });
 
+  // Security settings queries & mutations
+  const { data: sessions, isLoading: isLoadingSessions, refetch: refetchSessions } = useQuery({
+    queryKey: ['settings-sessions'],
+    queryFn: () => api.get(ROUTES.SET.listSessions),
+  });
+
+  const changePasswordMutation = useMutation({
+    mutationFn: (payload: any) => api.patch(ROUTES.SET.changePassword, payload),
+    onSuccess: () => {
+      showToast('Password changed successfully');
+    },
+  });
+
+  const revokeSessionMutation = useMutation({
+    mutationFn: (sessionId: string) => api.delete(ROUTES.SET.revokeSession(sessionId)),
+    onSuccess: () => {
+      showToast('Session revoked');
+      queryClient.invalidateQueries({ queryKey: ['settings-sessions'] });
+      refetchSessions();
+    },
+  });
+
+  const signOutOthersMutation = useMutation({
+    mutationFn: () => api.post(ROUTES.AUTH.signout, { scope: 'others' }),
+    onSuccess: () => {
+      showToast('All other sessions signed out');
+      queryClient.invalidateQueries({ queryKey: ['settings-sessions'] });
+      refetchSessions();
+    },
+    onError: (err: any) => {
+      showToast(err.message || 'Failed to sign out other sessions');
+    }
+  });
+
   const hasChanges = Object.values(dirtyMap).some(Boolean);
 
   return {
@@ -115,5 +179,11 @@ export function useSettings() {
     toast,
     showToast,
     deleteAccountMutation,
+    sessions,
+    isLoadingSessions,
+    refetchSessions,
+    changePasswordMutation,
+    revokeSessionMutation,
+    signOutOthersMutation,
   };
 }

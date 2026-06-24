@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { CheckSquare, Flame, Activity, Timer } from 'lucide-react'
 import type { DashboardStats } from '../../types/dashboard.types'
 
 interface Props { stats: DashboardStats | undefined; isLoading: boolean }
@@ -22,7 +23,7 @@ function useCountUp(target: number, duration = 800) {
 function KpiCard({
   label, icon, value, unit, delta, deltaType, barWidth, barColor, valColor,
 }: {
-  label: string; icon: string; value: number; unit: string
+  label: string; icon: React.ReactNode; value: number; unit: string
   delta: string; deltaType: 'up' | 'down'
   barWidth: number; barColor: string; valColor?: string
 }) {
@@ -46,7 +47,16 @@ function KpiCard({
     <div className="kpi-card">
       <div className="kpi-header">
         <div className="kpi-label">{label}</div>
-        <div className="kpi-icon">{icon}</div>
+        <div
+          className="kpi-icon"
+          style={{
+            color: barColor,
+            borderColor: `${barColor}33`,
+            ['--icon-hover-bg' as any]: `${barColor}15`
+          }}
+        >
+          {icon}
+        </div>
       </div>
       <div className="kpi-val" style={valColor ? { color: valColor } : undefined}>
         {Number.isInteger(value) ? counted : value.toFixed(1)}
@@ -77,8 +87,10 @@ export default function KpiCards({ stats, isLoading }: Props) {
 
   const cards = [
     {
-      label: 'Breaks Today', icon: '☑️',
-      value: stats.breaks_today, unit: `/${stats.breaks_target}`,
+      label: 'Breaks Today',
+      icon: <CheckSquare size={20} />,
+      value: stats.breaks_today,
+      unit: `/${stats.breaks_target}`,
       delta: stats.breaks_delta >= 0
         ? `↑ ${stats.breaks_delta} more than yesterday`
         : `↓ ${Math.abs(stats.breaks_delta)} fewer than yesterday`,
@@ -87,16 +99,20 @@ export default function KpiCards({ stats, isLoading }: Props) {
       barColor: 'var(--accent)',
     },
     {
-      label: 'Streak', icon: '🔥',
-      value: stats.streak_days, unit: 'd',
+      label: 'Streak',
+      icon: <Flame size={20} />,
+      value: stats.streak_days,
+      unit: 'd',
       delta: stats.streak_is_best ? '↑ Personal best!' : `↑ Keep it up!`,
       deltaType: 'up' as 'up'|'down',
       barWidth: Math.min(100, Math.round((stats.streak_days / 30) * 100)),
       barColor: '#F1A935',
     },
     {
-      label: 'Pain Score', icon: '💊',
-      value: stats.pain_score, unit: '/10',
+      label: 'Pain Score',
+      icon: <Activity size={20} />,
+      value: stats.pain_score,
+      unit: '/10',
       delta: `↓ From ${stats.pain_from.toFixed(1)} last month`,
       deltaType: 'up' as 'up'|'down',
       barWidth: painBarWidth,
@@ -104,8 +120,10 @@ export default function KpiCards({ stats, isLoading }: Props) {
       valColor: 'var(--accent)',
     },
     {
-      label: 'Time Moved', icon: '⏱️',
-      value: stats.time_moved_minutes, unit: 'min',
+      label: 'Time Moved',
+      icon: <Timer size={20} />,
+      value: stats.time_moved_minutes,
+      unit: 'min',
       delta: `↑ On track for ${stats.time_goal_minutes}min goal`,
       deltaType: 'up' as 'up'|'down',
       barWidth: Math.round((stats.time_moved_minutes / stats.time_goal_minutes) * 100),

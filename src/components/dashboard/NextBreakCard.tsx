@@ -4,7 +4,12 @@ import { api, ROUTES } from '../../lib/api'
 import { inv } from '../../lib/queryClient'
 import type { NextSession } from '../../types/dashboard.types'
 
-interface Props { session: NextSession | null; onStart?: () => void }
+interface Props {
+  session: NextSession | null
+  onStart?: () => void
+  breaksToday?: number
+  breaksTarget?: number
+}
 
 function fmt(s: number) {
   const m = Math.floor(s / 60)
@@ -12,7 +17,7 @@ function fmt(s: number) {
   return `${m}:${String(sec).padStart(2, '0')}`
 }
 
-export default function NextBreakCard({ session, onStart }: Props) {
+export default function NextBreakCard({ session, onStart, breaksToday, breaksTarget }: Props) {
   const [secs, setSecs] = useState(0)
   const [progress, setProgress] = useState(0)
 
@@ -41,12 +46,22 @@ export default function NextBreakCard({ session, onStart }: Props) {
   })
 
   if (!session) {
+    const today = breaksToday ?? 5
+    const target = breaksTarget ?? 5
+    const isGoalMet = today >= target
+
     return (
       <div className="live-card" style={{ justifyContent: 'center' }}>
-        <div className="live-icon">🎉</div>
+        <div className="live-icon">{isGoalMet ? '🎉' : '🧘'}</div>
         <div className="live-body">
-          <div className="live-title">All done for today!</div>
-          <div className="live-desc">You've completed all scheduled breaks. Great work!</div>
+          <div className="live-title">
+            {isGoalMet ? 'All done for today!' : 'Keep it going!'}
+          </div>
+          <div className="live-desc">
+            {isGoalMet
+              ? `You've completed ${today} breaks today and met your daily target. Great work!`
+              : `You've completed ${today} of ${target} breaks today. Start an ad-hoc break or schedule more to reach your goal.`}
+          </div>
         </div>
       </div>
     )

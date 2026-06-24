@@ -46,7 +46,7 @@ test.describe('1. Page Load', () => {
     const sidebar = page.locator('aside.sidebar')
     await expect(sidebar).toBeVisible()
     await expect(sidebar.getByText('Dashboard')).toBeVisible()
-    await expect(sidebar.getByText('Exercise Library')).toBeVisible()
+    await expect(sidebar.getByText('Exercises')).toBeVisible()
     await expect(sidebar.getByText('Schedule')).toBeVisible()
     await expect(sidebar.getByText('Progress')).toBeVisible()
     await expect(sidebar.getByText('Badges')).toBeVisible()
@@ -73,7 +73,7 @@ test.describe('1. Page Load', () => {
   })
 
   test('HealthScoreRing is visible', async ({ dashboardPage: page }) => {
-    await expect(page.getByText('Health Score')).toBeVisible()
+    await expect(page.getByText('Health Score', { exact: true }).first()).toBeVisible()
     await expect(page.locator('.score-ring-wrap')).toBeVisible()
   })
 
@@ -185,25 +185,25 @@ test.describe('2. Layout & Responsiveness', () => {
 test.describe('3. Core UI Interactions', () => {
   test.describe('WeeklyChart tabs', () => {
     test('W tab is active by default', async ({ dashboardPage: page }) => {
-      const wTab = page.getByRole('button', { name: 'W' })
+      const wTab = page.getByRole('button', { name: 'W', exact: true })
       await expect(wTab).toHaveClass(/active/)
     })
 
     test('clicking M tab makes it active', async ({ dashboardPage: page }) => {
-      await page.getByRole('button', { name: 'M' }).click()
-      await expect(page.getByRole('button', { name: 'M' })).toHaveClass(/active/)
-      await expect(page.getByRole('button', { name: 'W' })).not.toHaveClass(/active/)
+      await page.getByRole('button', { name: 'M', exact: true }).click()
+      await expect(page.getByRole('button', { name: 'M', exact: true })).toHaveClass(/active/)
+      await expect(page.getByRole('button', { name: 'W', exact: true })).not.toHaveClass(/active/)
     })
 
     test('clicking 3M tab makes it active', async ({ dashboardPage: page }) => {
-      await page.getByRole('button', { name: '3M' }).click()
-      await expect(page.getByRole('button', { name: '3M' })).toHaveClass(/active/)
+      await page.getByRole('button', { name: '3M', exact: true }).click()
+      await expect(page.getByRole('button', { name: '3M', exact: true })).toHaveClass(/active/)
     })
 
     test('tabs are clickable without page crash', async ({ dashboardPage: page }) => {
       const tabs = ['W', 'M', '3M']
       for (const t of tabs) {
-        await page.getByRole('button', { name: t }).first().click()
+        await page.getByRole('button', { name: t, exact: true }).first().click()
         // No error boundary should appear
         await expect(page.locator('.dashboard-layout')).toBeVisible()
       }
@@ -234,9 +234,9 @@ test.describe('3. Core UI Interactions', () => {
       await expect(log.getByRole('button', { name: /View All/i })).toBeVisible()
     })
 
-    test('Update button is visible in Pain Tracker', async ({ dashboardPage: page }) => {
+    test('Log Pain button is visible in Pain Tracker', async ({ dashboardPage: page }) => {
       const tracker = page.locator('.log-card').filter({ hasText: 'Pain Tracker' })
-      await expect(tracker.getByRole('button', { name: /Update/i })).toBeVisible()
+      await expect(tracker.getByRole('button', { name: /Log Pain/i })).toBeVisible()
     })
   })
 
@@ -358,10 +358,10 @@ test.describe('5. API Data Regression', () => {
     })
 
     test('KPI labels render: Breaks Today, Streak, Pain Score, Time Moved', async ({ dashboardPage: page }) => {
-      await expect(page.getByText('Breaks Today')).toBeVisible()
-      await expect(page.getByText('Streak')).toBeVisible()
-      await expect(page.getByText('Pain Score')).toBeVisible()
-      await expect(page.getByText('Time Moved')).toBeVisible()
+      await expect(page.getByText('Breaks Today', { exact: true }).first()).toBeVisible()
+      await expect(page.getByText('Streak', { exact: true }).first()).toBeVisible()
+      await expect(page.getByText('Pain Score', { exact: true }).first()).toBeVisible()
+      await expect(page.getByText('Time Moved', { exact: true }).first()).toBeVisible()
     })
 
     test('bar chart has correct number of day columns', async ({ dashboardPage: page }) => {
@@ -444,7 +444,7 @@ test.describe('5. API Data Regression', () => {
         })
       )
       await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
-      await expect(page.getByText('Health Score')).toBeVisible()
+      await expect(page.getByText('Health Score', { exact: true }).first()).toBeVisible()
     })
   })
 
@@ -525,9 +525,9 @@ test.describe('6. CRUD / Data Mutations', () => {
   })
 
   test.describe('Pain score submission', () => {
-    test('Update button in PainTracker does not crash the page', async ({ dashboardPage: page }) => {
+    test('Log Pain button in PainTracker does not crash the page', async ({ dashboardPage: page }) => {
       const tracker = page.locator('.log-card').filter({ hasText: 'Pain Tracker' })
-      await tracker.getByRole('button', { name: /Update/i }).click()
+      await tracker.getByRole('button', { name: /Log Pain/i }).click()
       await expect(page.locator('.dashboard-layout')).toBeVisible()
     })
   })
@@ -547,7 +547,10 @@ test.describe('7. Edge Cases', () => {
       route.fulfill({
         json: {
           success: true,
-          data: { ...MOCK_USER, display_name: longName },
+          data: {
+            profile: { ...MOCK_USER, display_name: longName },
+            settings: null,
+          },
           message: 'ok',
           timestamp: new Date().toISOString(),
         },
@@ -567,11 +570,11 @@ test.describe('7. Edge Cases', () => {
   })
 
   test('rapid tab switching does not crash the page', async ({ dashboardPage: page }) => {
-    const weeklyCard = page.locator('.dash-card').filter({ hasText: 'Weekly Breaks' })
+    const weeklyCard = page.locator('.dash-card').filter({ hasText: 'Breaks Completed' })
     for (let i = 0; i < 10; i++) {
-      await weeklyCard.getByRole('button', { name: 'W' }).click()
-      await weeklyCard.getByRole('button', { name: 'M' }).click()
-      await weeklyCard.getByRole('button', { name: '3M' }).click()
+      await weeklyCard.getByRole('button', { name: 'W', exact: true }).click()
+      await weeklyCard.getByRole('button', { name: 'M', exact: true }).click()
+      await weeklyCard.getByRole('button', { name: '3M', exact: true }).click()
     }
     await expect(page.locator('.dashboard-layout')).toBeVisible()
   })

@@ -78,6 +78,7 @@ export interface RecentActivity {
   title:       string
   meta:        string
   time:        string   // "9:02 AM"
+  time_iso?:   string
   completed:   boolean
 }
 

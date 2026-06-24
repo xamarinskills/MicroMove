@@ -1,50 +1,156 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useBadges, BadgeCatalogueItem } from '../../hooks/useBadges';
 import { useProgress } from '../../hooks/useProgress';
-import { motion, useReducedMotion, Variants, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion, Variants, AnimatePresence, animate } from 'framer-motion';
 import './Badges.css';
 
 // ── Framer Motion Animation Variants ────────────────────────────────────────
+
+const transitionFast = { duration: 0.12, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
+const transitionMedium = { duration: 0.22, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
+const transitionPremium = { duration: 0.32, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
+const transitionSpring = { type: 'spring' as const, stiffness: 260, damping: 24 };
+
+// Count-up animation component
+function AnimatedCounter({ value, duration = 1.2 }: { value: number; duration?: number }) {
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    const controls = animate(0, value, {
+      duration,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (latest) => {
+        setDisplayValue(Math.round(latest));
+      }
+    });
+    return () => controls.stop();
+  }, [value, duration]);
+
+  return <>{displayValue}</>;
+}
 
 const containerVariants: Variants = {
   hidden: { opacity: 1 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.03
+      staggerChildren: 0.025
     }
   }
 };
 
 const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 16 },
   visible: { 
     opacity: 1, 
     y: 0, 
-    transition: { type: 'spring', stiffness: 300, damping: 24 } 
+    transition: transitionSpring 
   },
-  hover: {
-    y: -6,
-    scale: 1.015,
-    transition: { duration: 0.25, ease: 'easeOut' }
+  hover: (custom: { status: string; reduce: boolean }) => {
+    if (custom.reduce) return {};
+    if (custom.status === 'locked') {
+      return {
+        y: -2,
+        transition: { type: 'spring' as const, stiffness: 400, damping: 25 }
+      };
+    }
+    return {
+      y: -6,
+      scale: 1.025,
+      transition: { type: 'spring' as const, stiffness: 260, damping: 20 }
+    };
+  }
+};
+
+const rankVariants: Variants = {
+  initial: { scale: 1, rotate: 0 },
+  hover: (reduce: boolean) => {
+    if (reduce) return {};
+    return {
+      scale: 1.25,
+      rotate: [0, -8, 8, -4, 4, 0],
+      transition: { duration: 0.45, ease: "easeInOut" }
+    };
   }
 };
 
 const emojiVariants: Variants = {
   initial: { scale: 1, rotate: 0 },
-  hover: { scale: 1.12, rotate: -5, transition: { type: 'spring', stiffness: 400, damping: 20 } }
+  hover: (reduce: boolean) => {
+    if (reduce) return {};
+    return { scale: 1.1, rotate: -5, transition: { type: 'spring', stiffness: 350, damping: 18 } };
+  }
+};
+
+const iconFloatVariants: Variants = {
+  initial: { y: 0, scale: 1, rotate: 0 },
+  animate: (reduce: boolean) => {
+    if (reduce) return {};
+    return {
+      y: [0, -3, 0],
+      transition: { duration: 3.5, repeat: Infinity, ease: 'easeInOut' }
+    };
+  },
+  hover: (reduce: boolean) => {
+    if (reduce) return {};
+    return { scale: 1.12, rotate: 6, transition: transitionSpring };
+  }
+};
+
+const iconBounceVariants: Variants = {
+  initial: { y: 0, scale: 1, rotate: 0 },
+  hover: (reduce: boolean) => {
+    if (reduce) return {};
+    return {
+      y: -4,
+      scale: 1.15,
+      rotate: [0, -6, 6, 0],
+      transition: { type: 'spring', stiffness: 300, damping: 12 }
+    };
+  }
+};
+
+const iconPulseVariants: Variants = {
+  initial: { scale: 1, rotate: 0 },
+  animate: (reduce: boolean) => {
+    if (reduce) return {};
+    return {
+      scale: [1, 1.05, 1],
+      transition: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+    };
+  },
+  hover: (reduce: boolean) => {
+    if (reduce) return {};
+    return { scale: 1.15, rotate: -5, transition: transitionSpring };
+  }
+};
+
+const rowVariants: Variants = {
+  hidden: { opacity: 0, x: -10 },
+  visible: { 
+    opacity: 1, 
+    x: 0,
+    transition: transitionSpring
+  },
+  hover: (reduce: boolean) => {
+    if (reduce) return {};
+    return {
+      x: 3,
+      transition: transitionMedium
+    };
+  }
 };
 
 const tooltipVariants: Variants = {
   hidden: { opacity: 0, y: 4, scale: 0.95, x: '-50%' },
-  hover: { opacity: 1, y: 0, scale: 1, x: '-50%', transition: { duration: 0.2, ease: 'easeOut' } }
+  hover: { opacity: 1, y: 0, scale: 1, x: '-50%', transition: transitionFast }
 };
 
 const progressFillVariants: Variants = {
   hidden: { width: 0 },
   visible: (targetWidth: number) => ({
     width: `${targetWidth}%`,
-    transition: { duration: 1.0, ease: 'easeOut' }
+    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] }
   })
 };
 
@@ -121,6 +227,17 @@ function ConfettiPieces() {
 
 export default function Badges() {
   const shouldReduceMotion = useReducedMotion();
+  
+  // Optimized mouse-move gradient coordinate tracker
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (shouldReduceMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    e.currentTarget.style.setProperty('--mouse-x', `${x}px`);
+    e.currentTarget.style.setProperty('--mouse-y', `${y}px`);
+  };
+
   const {
     catalogue, userBadges, leaderboard,
     showCelebration, setShowCelebration, setLeaderboardEnabled,
@@ -224,6 +341,10 @@ export default function Badges() {
   const overallPct = totalCatalogue > 0 ? Math.round((totalEarned / totalCatalogue) * 100) : 0;
   const inProgressCount = userBadgesData?.in_progress?.length ?? 0;
 
+  // Task 1.2 + 1.3: loading and error guards for the badge grid
+  const isPageLoading = catalogue.isLoading || userBadges.isLoading;
+  const isPageError   = catalogue.isError   || userBadges.isError;
+
   const firstBadge = catalogueData[0];
   const ringGradStart = firstBadge?.gradient_start || '#C8F135';
   const ringGradEnd = firstBadge?.gradient_end || '#35F1C8';
@@ -246,28 +367,49 @@ export default function Badges() {
     return activeCats.size;
   }, [catalogueData, isEarned, getProgress]);
 
-  // Find next streak target
-  const streakMilestones = [7, 14, 17, 30];
-  const nextMilestone = streakMilestones.find(m => m > currentStreak) || 30;
-  const daysToNext = Math.max(0, nextMilestone - currentStreak);
+  // Phase 4: Dynamic next streak badge — sourced from the live catalogue.
+  // Finds the closest unearned streak_days badge above the user's current streak.
+  const nextStreakBadge = useMemo(() => {
+    return catalogueData
+      .filter((b) =>
+        b.condition_type === 'streak_days' &&
+        !isEarned(b.id) &&
+        (b.condition_value || 0) > currentStreak
+      )
+      .sort((a, b) => (a.condition_value || 0) - (b.condition_value || 0))[0] || null;
+  }, [catalogueData, currentStreak, userBadgesData]);
 
-  // Next milestone badge name
-  const nextBadgeName = useMemo(() => {
-    if (nextMilestone === 7) return 'Week Warrior';
-    if (nextMilestone === 14) return 'Fortnight Force';
-    if (nextMilestone === 17) return 'Iron Consistency';
-    return 'Unstoppable';
-  }, [nextMilestone]);
+  const daysToNext = Math.max(0, (nextStreakBadge?.condition_value || 30) - currentStreak);
+  const nextBadgeName = nextStreakBadge?.name || 'Unstoppable';
 
   return (
     <div className="content">
       {/* ── SUMMARY HERO ── */}
-      <div className="summary-hero">
+      <div 
+        className="summary-hero mouse-active"
+        onMouseMove={handleMouseMove}
+        style={{
+          '--accent-rgb': hexToRgb(ringGradStart),
+        } as React.CSSProperties}
+      >
         <div className="sh-inner">
           {/* Left */}
           <div className="sh-left">
-            <div className="sh-greeting"><div className="gdot"></div>Your Achievement Hub</div>
-            <h1 className="sh-title">{totalEarned} Badges<br /><span>Earned.</span></h1>
+            <div className="sh-greeting">
+              <motion.div 
+                className="gdot" 
+                animate={shouldReduceMotion ? {} : { scale: [1, 1.2, 1], opacity: [1, 0.4, 1] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              />
+              Your Achievement Hub
+            </div>
+            <motion.h1 
+              className="sh-title"
+              whileHover={shouldReduceMotion ? {} : { color: '#ffffff' }}
+              transition={transitionFast}
+            >
+              <AnimatedCounter value={totalEarned} /> Badges<br /><span>Earned.</span>
+            </motion.h1>
             <p className="sh-sub">
               You've unlocked {totalEarned} of {totalCatalogue} badges. Keep hitting your breaks to earn more — you're {daysToNext} days from your next unlock.
             </p>
@@ -277,10 +419,12 @@ export default function Badges() {
                 <span className="opl-val">{totalEarned} / {totalCatalogue} unlocked</span>
               </div>
               <div className="overall-bar">
-                <div 
+                <motion.div 
                   className="overall-bar-fill" 
+                  initial={{ width: 0 }}
+                  animate={{ width: `${overallPct}%` }}
+                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
                   style={{ 
-                    width: `${overallPct}%`,
                     background: `linear-gradient(90deg, ${ringGradStart}, ${ringGradEnd})`
                   }}
                 />
@@ -293,29 +437,45 @@ export default function Badges() {
 
           {/* Centre stats */}
           <div className="sh-stats">
-            <div className="sh-stat">
-              <div className="sh-stat-v" style={{ color: 'var(--accent)' }}>
-                {categoriesWithProgress}/{categories.length} <span style={{ fontSize: '1rem', opacity: .5 }}>cat</span>
+            <motion.div 
+              className="sh-stat"
+              whileHover={shouldReduceMotion ? {} : { y: -2, scale: 1.01 }}
+              transition={transitionMedium}
+            >
+              <div className="sh-stat-v" style={{ color: 'var(--accent)', textShadow: shouldReduceMotion ? 'none' : '0 0 10px rgba(200, 241, 53, 0.2)' }}>
+                <AnimatedCounter value={categoriesWithProgress} />/{categories.length} <span style={{ fontSize: '1rem', opacity: .5 }}>cat</span>
               </div>
               <div className="sh-stat-l">Categories with progress</div>
-            </div>
-            <div className="sh-stat">
-              <div className="sh-stat-v" style={{ color: 'var(--accent4)' }}>
-                {inProgressCount} <span style={{ fontSize: '1rem', opacity: .5 }}>in-prog</span>
+            </motion.div>
+            <motion.div 
+              className="sh-stat"
+              whileHover={shouldReduceMotion ? {} : { y: -2, scale: 1.01 }}
+              transition={transitionMedium}
+            >
+              <div className="sh-stat-v" style={{ color: 'var(--accent4)', textShadow: shouldReduceMotion ? 'none' : '0 0 10px rgba(241, 169, 53, 0.2)' }}>
+                <AnimatedCounter value={inProgressCount} /> <span style={{ fontSize: '1rem', opacity: .5 }}>in-prog</span>
               </div>
               <div className="sh-stat-l">Badges actively in progress</div>
-            </div>
-            <div className="sh-stat">
-              <div className="sh-stat-v" style={{ color: 'var(--accent2)' }}>
-                {totalBreaks} <span style={{ fontSize: '1rem', opacity: .5 }}>actions</span>
+            </motion.div>
+            <motion.div 
+              className="sh-stat"
+              whileHover={shouldReduceMotion ? {} : { y: -2, scale: 1.01 }}
+              transition={transitionMedium}
+            >
+              <div className="sh-stat-v" style={{ color: 'var(--accent2)', textShadow: shouldReduceMotion ? 'none' : '0 0 10px rgba(53, 241, 200, 0.2)' }}>
+                <AnimatedCounter value={totalBreaks} /> <span style={{ fontSize: '1rem', opacity: .5 }}>actions</span>
               </div>
               <div className="sh-stat-l">Total qualifying actions logged</div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Right: streak ring */}
           <div className="sh-right">
-            <div className="streak-ring-wrap">
+            <motion.div 
+              className="streak-ring-wrap"
+              whileHover={shouldReduceMotion ? {} : { scale: 1.03 }}
+              transition={transitionMedium}
+            >
               <svg className="sring-svg" viewBox="0 0 160 160" width="160" height="160">
                 <defs>
                   <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -324,24 +484,30 @@ export default function Badges() {
                   </linearGradient>
                 </defs>
                 <circle className="sring-bg" cx="80" cy="80" r="70" />
-                <circle 
+                <motion.circle 
                   className="sring-fill" 
                   cx="80" 
                   cy="80" 
                   r="70" 
+                  initial={{ strokeDashoffset: 440 }}
+                  animate={{ strokeDashoffset: 440 - (440 * Math.min(currentStreak / (nextStreakBadge?.condition_value || 30), 1)) }}
+                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
                   style={{
                     strokeDasharray: '440',
-                    strokeDashoffset: 440 - (440 * Math.min(currentStreak / nextMilestone, 1))
                   }}
                 />
               </svg>
-              <div className="sring-center">
-                <div className="sring-n">{currentStreak}</div>
+              <motion.div 
+                className="sring-center"
+                animate={shouldReduceMotion ? {} : { scale: [1, 1.02, 1] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <div className="sring-n"><AnimatedCounter value={currentStreak} /></div>
                 <div className="sring-l">day streak</div>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
             <div className="sring-sub">
-              Personal best {longestStreak}d 🔥<br />
+              Personal best {longestStreak}d <motion.span style={{ display: 'inline-block' }} whileHover={shouldReduceMotion ? {} : { y: -2, scale: 1.15 }} transition={transitionFast}>🔥</motion.span><br />
               <strong>{daysToNext} days</strong> to {nextBadgeName}
             </div>
           </div>
@@ -365,10 +531,17 @@ export default function Badges() {
               const categoryLabel = badge.category_label || badge.category.charAt(0).toUpperCase() + badge.category.slice(1);
               
               return (
-                <div 
+                <motion.div 
                   key={earned.id || earned.badge_id || `recent-${i}`} 
-                  className="recent-badge" 
-                  style={{ animationDelay: `${i * 0.045}s` }}
+                  className="recent-badge mouse-active" 
+                  onMouseMove={handleMouseMove}
+                  style={{ 
+                    animationDelay: `${i * 0.045}s`,
+                    '--accent-rgb': rgb,
+                  } as React.CSSProperties}
+                  whileHover={shouldReduceMotion ? {} : 'hover'}
+                  whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+                  transition={transitionSpring}
                   onClick={() => {
                     if (isEarned(badge.id)) {
                       setShowCelebration(badge);
@@ -376,8 +549,17 @@ export default function Badges() {
                   }}
                 >
                   <div className="rb-emo-wrap">
-                    <span className="rb-emo">{badge.emoji || '🏅'}</span>
-                    <div className="rb-shine">✓</div>
+                    <motion.span 
+                      className="rb-emo" 
+                      role="img" 
+                      aria-label={badge.name}
+                      variants={iconBounceVariants}
+                      custom={shouldReduceMotion}
+                      style={{ display: 'block' }}
+                    >
+                      {badge.emoji || '🏅'}
+                    </motion.span>
+                    <div className="rb-shine" role="img" aria-label="Earned">✓</div>
                   </div>
                   <div className="rb-body">
                     <div 
@@ -394,7 +576,7 @@ export default function Badges() {
                     <div className="rb-desc">{badge.description.substring(0, 60)}…</div>
                     <div className="rb-when">🕐 {relativeDate(earned.earned_at)}</div>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -403,8 +585,24 @@ export default function Badges() {
 
       {/* ── PAGE TABS ── */}
       <div className="page-tabs">
-        <button className={`page-tab ${activeTab === 'badges' ? 'active' : ''}`} onClick={() => handleTabSwitch('badges')}>🏅 Badges</button>
-        <button className={`page-tab ${activeTab === 'leaderboard' ? 'active' : ''}`} onClick={() => handleTabSwitch('leaderboard')}>🏆 Leaderboard</button>
+        <motion.button 
+          className={`page-tab ${activeTab === 'badges' ? 'active' : ''}`} 
+          whileHover={shouldReduceMotion ? {} : { scale: 1.02 }}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+          transition={transitionFast}
+          onClick={() => handleTabSwitch('badges')}
+        >
+          🏅 Badges
+        </motion.button>
+        <motion.button 
+          className={`page-tab ${activeTab === 'leaderboard' ? 'active' : ''}`} 
+          whileHover={shouldReduceMotion ? {} : { scale: 1.02 }}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+          transition={transitionFast}
+          onClick={() => handleTabSwitch('leaderboard')}
+        >
+          🏆 Leaderboard
+        </motion.button>
       </div>
 
       {activeTab === 'badges' && (
@@ -412,9 +610,12 @@ export default function Badges() {
           {/* ── FILTER BAR ── */}
           <div className="filter-bar">
             <div className="cat-tabs">
-              <button 
+              <motion.button 
                 className={`cat-tab ct-all ${activeCat === 'all' ? 'active' : ''}`} 
                 onClick={() => setActiveCat('all')}
+                whileHover={shouldReduceMotion ? {} : { scale: 1.04 }}
+                whileTap={shouldReduceMotion ? {} : { scale: 0.97 }}
+                transition={transitionSpring}
                 style={activeCat === 'all' ? {
                   background: 'rgba(255, 255, 255, 0.1)',
                   borderColor: 'rgba(255, 255, 255, 0.25)',
@@ -423,7 +624,7 @@ export default function Badges() {
                 } : undefined}
               >
                 🔥 All <span className="tab-cnt">{totalCatalogue}</span>
-              </button>
+              </motion.button>
               {categories.map((cat) => {
                 const count = catalogueData.filter((b) => {
                   const label = b.category_label || b.category.charAt(0).toUpperCase() + b.category.slice(1);
@@ -438,14 +639,20 @@ export default function Badges() {
                   fontWeight: 600,
                 } : undefined;
                 return (
-                  <button
+                  <motion.button
                     key={cat.label}
                     className={`cat-tab ct-${cat.label.toLowerCase().replace(/\s+/g, '')} ${activeCat === cat.label ? 'active' : ''}`}
-                    style={activeStyle}
+                    style={{
+                      ...activeStyle,
+                      '--accent-rgb': rgb,
+                    } as React.CSSProperties}
+                    whileHover={shouldReduceMotion ? {} : { scale: 1.04 }}
+                    whileTap={shouldReduceMotion ? {} : { scale: 0.97 }}
+                    transition={transitionSpring}
                     onClick={() => setActiveCat(cat.label)}
                   >
                     {cat.emoji} {cat.label} <span className="tab-cnt">{count}</span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -460,20 +667,43 @@ export default function Badges() {
           </div>
 
           {/* ── BADGE GRID ── */}
-          <motion.div 
-            className="badge-grid"
-            key={`${activeCat}-${sortBy}`}
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            {filteredBadges.length === 0 ? (
-              <div className="badge-grid-empty">
-                <div className="empty-ico">🔍</div>
-                <div>No badges found in this category.</div>
+          {isPageError ? (
+            /* Task 1.3 — error state */
+            <div className="badge-grid">
+              <div className="badge-error-state">
+                <div style={{ fontSize: '2rem', marginBottom: '10px' }}>⚠️</div>
+                <div style={{ marginBottom: '12px' }}>Failed to load badges. Please refresh.</div>
+                <button
+                  className="cat-tab"
+                  onClick={() => { catalogue.refetch(); userBadges.refetch(); }}
+                >
+                  Try Again
+                </button>
               </div>
-            ) : (
-              filteredBadges.map((badge, i) => {
+            </div>
+          ) : isPageLoading ? (
+            /* Task 1.2 — shimmer skeleton grid while queries load */
+            <div className="badge-grid">
+              {Array.from({ length: 10 }, (_, i) => (
+                <div key={i} className="badge-card-skeleton" />
+              ))}
+            </div>
+          ) : (
+            /* Loaded — render the animated badge grid */
+            <motion.div
+              className="badge-grid"
+              key={`${activeCat}-${sortBy}`}
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+            >
+              {filteredBadges.length === 0 ? (
+                <div className="badge-grid-empty">
+                  <div className="empty-ico">🔍</div>
+                  <div>No badges found in this category.</div>
+                </div>
+              ) : (
+                filteredBadges.map((badge, i) => {
                 const earned = isEarned(badge.id);
                 const progress = getProgress(badge.id);
                 const earnedDate = getEarnedDate(badge.id);
@@ -495,13 +725,21 @@ export default function Badges() {
 
                 const reqText = formatRequirementText(badge);
 
+                const catLower = (badge.category || '').toLowerCase();
+                const iconVar = catLower === 'streaks' || catLower === 'streak'
+                  ? iconPulseVariants
+                  : catLower === 'milestones' || catLower === 'milestone'
+                    ? iconBounceVariants
+                    : iconFloatVariants;
+
                 return (
                   <motion.div
                     key={badge.id}
                     className={`badge-card ${status}`}
                     variants={cardVariants}
-                    whileHover={shouldReduceMotion ? {} : 'hover'}
-                    whileTap={{ scale: 0.99 }}
+                    custom={{ status, reduce: shouldReduceMotion }}
+                    whileHover="hover"
+                    whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
                     style={cardStyle}
                     onMouseEnter={() => setHoveredBadgeId(badge.id)}
                     onMouseLeave={() => setHoveredBadgeId(null)}
@@ -510,12 +748,15 @@ export default function Badges() {
                       handleCardClick(badge.id);
                     }}
                   >
-                    <div 
-                      className="bc-top-bar" 
-                      style={{ 
-                        background: `linear-gradient(90deg, ${badge.gradient_start || accentColor}, ${badge.gradient_end || '#35F1C8'})` 
-                      }} 
-                    />
+                    <div className="bc-top-bar-wrapper">
+                      <div 
+                        className="bc-top-bar" 
+                        style={{ 
+                          background: `linear-gradient(90deg, ${badge.gradient_start || accentColor}, ${badge.gradient_end || '#35F1C8'})` 
+                        }} 
+                      />
+                    </div>
+                    <div className="badge-card-shimmer" />
                     {!isSecret && (
                       <AnimatePresence>
                         {(hoveredBadgeId === badge.id || activeTooltipId === badge.id) && (
@@ -537,11 +778,16 @@ export default function Badges() {
                       <span className="badge-emo-wrap">
                         <motion.span 
                           className="badge-emo"
-                          variants={emojiVariants}
+                          variants={iconVar}
+                          animate={shouldReduceMotion ? "initial" : "animate"}
+                          custom={shouldReduceMotion}
+                          role="img"
+                          aria-label={isSecret ? 'Secret badge' : badge.name}
+                          style={{ display: 'block' }}
                         >
                           {isSecret ? '🔒' : (badge.emoji || badge.icon_url || '🏅')}
                         </motion.span>
-                        {earned && <div className="unlock-sparkle">✓</div>}
+                        {earned && <div className="unlock-sparkle" role="img" aria-label="Earned">✓</div>}
                       </span>
                       <div className="bc-status">
                         <div className={`status-pill sp-${status === 'earned' ? 'unlocked' : status === 'in-progress' ? 'progress' : 'locked'}`}>
@@ -634,52 +880,145 @@ export default function Badges() {
                   </motion.div>
                 );
               })
-            )}
-          </motion.div>
+              )}
+            </motion.div>
+          )}
+
         </>
       )}
 
       {activeTab === 'leaderboard' && (
-        <div className="leaderboard-list">
+        <motion.div 
+          className="leaderboard-list"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {/* Loading skeleton */}
           {leaderboard.isLoading && (
             <div style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>Loading leaderboard…</div>
           )}
-          {(leaderboard.data?.leaderboard ?? []).map((entry) => {
-            const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : null;
-            const initials = (entry.display_name || '').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
-            return (
-              <div key={entry.user_id} className={`lb-row ${entry.rank <= 3 ? 'top-3' : ''}`}>
-                <div className="lb-rank" style={{ color: entry.rank <= 3 ? 'var(--accent)' : 'var(--muted)' }}>
-                  {medal || `#${entry.rank}`}
-                </div>
-                <div className="lb-avatar">{initials}</div>
-                <div className="lb-name">{entry.display_name || 'Anonymous'}</div>
-                <div style={{ fontSize: '.72rem', color: 'var(--muted)' }}>{entry.badge_count} badges</div>
-                <div className="lb-pts">{entry.total_points} XP</div>
+
+          {/* Error state */}
+          {leaderboard.isError && !leaderboard.isLoading && (
+            <div style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--muted)' }}>
+              <div style={{ fontSize: '1.6rem', marginBottom: '10px' }}>⚠️</div>
+              <div style={{ marginBottom: '12px' }}>Failed to load leaderboard.</div>
+              <button className="cat-tab" onClick={() => leaderboard.refetch()}>Retry</button>
+            </div>
+          )}
+
+          {/* Empty state — no public profiles yet */}
+          {!leaderboard.isLoading && !leaderboard.isError && (leaderboard.data?.leaderboard ?? []).length === 0 && (
+            <div style={{ textAlign: 'center', padding: '52px 20px', color: 'var(--muted)' }}>
+              <div style={{ fontSize: '2.4rem', marginBottom: '12px' }}>🏆</div>
+              <div style={{ fontWeight: 600, fontSize: '.92rem', color: 'var(--text)', marginBottom: '6px' }}>Leaderboard is warming up</div>
+              <div style={{ fontSize: '.76rem', lineHeight: 1.7 }}>
+                Enable <strong style={{ color: 'var(--accent)' }}>Public Profile</strong> in Settings → Privacy to appear here.
               </div>
+            </div>
+          )}
+
+          {/* Leaderboard rows — Task 1.1: read entry.user.display_name and entry.points */}
+          {(leaderboard.data?.leaderboard ?? []).map((entry: any) => {
+            const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : null;
+            const displayName = entry.user?.display_name || entry.display_name || 'Anonymous';
+            const pts = entry.points ?? entry.total_points ?? 0;
+            const initials = displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
+            
+            const isTop3 = entry.rank <= 3;
+            const rowStyle = isTop3 ? {
+              '--accent-rgb': entry.rank === 1 ? '200, 241, 53' : entry.rank === 2 ? '53, 241, 200' : '241, 169, 53'
+            } as React.CSSProperties : undefined;
+
+            return (
+              <motion.div 
+                key={`lb-${entry.rank}`} 
+                className={`lb-row ${isTop3 ? 'top-3 mouse-active' : ''}`}
+                onMouseMove={isTop3 ? handleMouseMove : undefined}
+                style={rowStyle}
+                variants={rowVariants}
+                custom={shouldReduceMotion}
+                whileHover="hover"
+                whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
+                transition={transitionSpring}
+              >
+                <motion.div 
+                  className="lb-rank" 
+                  style={{ color: isTop3 ? 'var(--accent)' : 'var(--muted)', display: 'inline-block' }}
+                  variants={rankVariants}
+                  custom={shouldReduceMotion}
+                >
+                  {medal || `#${entry.rank}`}
+                </motion.div>
+                <motion.div 
+                  className="lb-avatar" 
+                  aria-label={displayName}
+                  whileHover={shouldReduceMotion ? {} : { scale: 1.1, rotate: 5 }}
+                  transition={transitionFast}
+                  style={{ overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  {entry.user?.avatar_url || entry.avatar_url ? (
+                    <img 
+                      src={entry.user?.avatar_url || entry.avatar_url} 
+                      alt={displayName} 
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                    />
+                  ) : (
+                    initials
+                  )}
+                </motion.div>
+                <div className="lb-name">{displayName}</div>
+                <div style={{ fontSize: '.72rem', color: 'var(--muted)' }}>{entry.badge_count ?? 0} badges</div>
+                <motion.div 
+                  className="lb-pts"
+                  whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
+                  transition={transitionFast}
+                >
+                  {pts} XP
+                </motion.div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       )}
 
       {/* ── UNLOCK CELEBRATION MODAL ── */}
-      <div className={`unlock-overlay ${showCelebration ? 'open' : ''}`}>
-        <div className="unlock-modal">
-          <ConfettiPieces />
-          <span className="um-badge-shine">
-            {showCelebration?.emoji || showCelebration?.icon_url || '🏅'}
-          </span>
-          <div className="um-label">🎉 Badge Unlocked!</div>
-          <div className="um-name">{showCelebration?.name}</div>
-          <div className="um-desc">{showCelebration?.description}</div>
-          {showCelebration?.points && (
-            <div className="um-pts">+{showCelebration.points} XP earned</div>
-          )}
-          <button className="um-dismiss" onClick={handleDismissCelebration}>
-            Awesome! Keep Going →
-          </button>
-        </div>
-      </div>
+      <AnimatePresence>
+        {showCelebration && (
+          <motion.div 
+            className="unlock-overlay open"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={transitionMedium}
+            onClick={handleDismissCelebration}
+          >
+            <motion.div 
+              className="unlock-modal"
+              initial={{ scale: 0.85, y: 30, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.9, y: 20, opacity: 0 }}
+              transition={transitionSpring}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <ConfettiPieces />
+              <span className="um-badge-shine">
+                {showCelebration?.emoji || showCelebration?.icon_url || '🏅'}
+              </span>
+              <div className="um-label">🎉 Badge Unlocked!</div>
+              <div className="um-name">{showCelebration?.name}</div>
+              <div className="um-desc">{showCelebration?.description}</div>
+              {showCelebration?.points && (
+                <div className="um-pts">+{showCelebration.points} XP earned</div>
+              )}
+              <button className="um-dismiss" onClick={handleDismissCelebration}>
+                Awesome! Keep Going →
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

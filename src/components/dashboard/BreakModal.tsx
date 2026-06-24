@@ -6,10 +6,11 @@
 //   .ctrls .cb .cs .cp .ck .dv .dv.sh .dc .dt .ds
 
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { api, ROUTES } from '../../lib/api'
 import { inv } from '../../lib/queryClient'
 import type { NextSession } from '../../types/dashboard.types'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 // ── SVG Ring constants ────────────────────────────────────────────────────────
 const RADIUS  = 54
@@ -41,6 +42,12 @@ function ringColor(pct: number): string {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function BreakModal({ session, isOpen, onClose, onNext }: Props) {
+  // Load settings query cache
+  const { data: settings } = useQuery<any>({
+    queryKey: ['settings'],
+    queryFn: () => api.get<any>('/api/settings'),
+    staleTime: 60_000,
+  });
   // Total seconds: prefer session.duration_min if present, else fall back to 90
   const totalSecs = (session as any).duration_min != null
     ? Math.round((session as any).duration_min * 60)
@@ -64,6 +71,9 @@ export default function BreakModal({ session, isOpen, onClose, onNext }: Props) 
   const [showDone,    setShowDone]    = useState(false)
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  useFocusTrap(modalRef, isOpen, onClose)
 
   // Derived
   const pct       = timeLeft / totalSecs
@@ -108,6 +118,52 @@ export default function BreakModal({ session, isOpen, onClose, onNext }: Props) 
     setShowDone(false)
   }, [session.id, totalSecs, isOpen])
 
+  // Native Text-to-Speech (TTS) Voice Coaching
+  useEffect(() => {
+    if (!isOpen || !isRunning) {
+      window.speechSynthesis?.cancel();
+      return;
+    }
+
+    const audioVoice = settings?.accessibility?.audio_voice || 'Off';
+    if (audioVoice === 'Off') {
+      window.speechSynthesis?.cancel();
+      return;
+    }
+
+    const textToSpeak = steps[currentStep];
+    if (!textToSpeak) return;
+
+    window.speechSynthesis?.cancel(); // cancel any active speech
+
+    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+
+    // Map audioVoice to corresponding SpeechSynthesis voice locale
+    let lang = 'en-US';
+    if (audioVoice.includes('EN-GB')) lang = 'en-GB';
+    else if (audioVoice.includes('EN-AU')) lang = 'en-AU';
+
+    utterance.lang = lang;
+
+    if (window.speechSynthesis) {
+      const voices = window.speechSynthesis.getVoices();
+      const matchingVoice = voices.find(v => v.lang.toLowerCase().replace('_', '-') === lang.toLowerCase());
+      if (matchingVoice) {
+        utterance.voice = matchingVoice;
+      }
+    }
+
+    // Set volume based on settings volume preference (default to 60%)
+    const volumeScale = (settings?.preferences?.volume ?? 60) / 100;
+    utterance.volume = volumeScale;
+
+    window.speechSynthesis?.speak(utterance);
+
+    return () => {
+      window.speechSynthesis?.cancel();
+    };
+  }, [isOpen, isRunning, currentStep, settings, steps]);
+
   // ── Complete mutation ──────────────────────────────────────────────────────
   const { mutate: completeBreak, isPending: completing } = useMutation({
     mutationFn: () => api.patch(ROUTES.DASH.completeSession(session.id), {
@@ -140,116 +196,110 @@ export default function BreakModal({ session, isOpen, onClose, onNext }: Props) 
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div className={`mo${isOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Break session modal">
-
-      {/* Top metadata bar */}
+    <div ref={modalRef} className={`mo${isOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Break session modal">
       <div className="tm">
-        <div className="mc">
-          <div className="mbr">{session.description ?? 'Exercise Break'}</div>
-          <div className="mbd">
-            {steps.length} exercise{steps.length !== 1 ? 's' : ''} · {Math.ceil(totalSecs / 60)} min
+        <button className="mc" onClick={onClose} aria-label="Close modal">✕</button>
+
+        {/* Exercise view */}
+        {!showDone && (
+          <div id="exV">
+            <div className="mbr">
+              <div className="mld"></div>
+              <div className="mbd">
+                {steps.length} exercise{steps.length !== 1 ? 's' : ''} · {Math.ceil(totalSecs / 60)} min
+              </div>
+            </div>
+
+            <span className="me">🧘</span>
+
+            <div className="mn2">{session.title}</div>
+            <div className="mcat">{session.description}</div>
+
+            <div className="rw">
+              <svg className="rs" viewBox="0 0 180 180">
+                <circle className="rt" cx="90" cy="90" r="80"
+                  fill="none" stroke="rgba(255,255,255,.05)" strokeWidth="10" />
+                <circle className="rf" cx="90" cy="90" r="80"
+                  fill="none" stroke={stroke} strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray="502"
+                  strokeDashoffset={502 * (1 - pct)}
+                  style={{ transition: 'stroke-dashoffset .9s linear, stroke .5s ease' }}
+                />
+              </svg>
+              <div className="rc2">
+                <div className="rt2" style={{ color: stroke, transition: 'color .5s ease' }}>{display}</div>
+                <div className="rl">{isRunning ? 'In Progress' : timeLeft === totalSecs ? 'Ready' : 'Paused'}</div>
+              </div>
+            </div>
+
+            {/* Step progression pills */}
+            <div className="mst">
+              {steps.map((step, i) => (
+                <div
+                  key={i}
+                  className={`msp${i === currentStep ? ' cur' : ''}${i < currentStep ? ' dn' : ''}`}
+                >
+                  <div className="sn">{i < currentStep ? '✓' : i + 1}</div>
+                  {step}
+                </div>
+              ))}
+            </div>
+
+            <div className="ctrls">
+              <button
+                className="cb cs"
+                onClick={() => setIsRunning(r => !r)}
+                aria-label={isRunning ? 'Pause break' : 'Start break'}
+              >
+                {isRunning ? '⏸ Pause' : timeLeft === totalSecs ? '▶ Start' : '▶ Resume'}
+              </button>
+              <button className="cb ck" onClick={onNext} aria-label="Skip to next break" title="Skip">
+                ⏭
+              </button>
+            </div>
           </div>
-        </div>
-        <button className="mld" onClick={onClose} aria-label="Close modal">✕</button>
-      </div>
-
-      {/* Session header */}
-      <div className="me">
-        <div className="mn2">{session.title}</div>
-        <div className="mcat">{session.description}</div>
-      </div>
-
-      {/* Ring + Timer */}
-      <div className="rw">
-        <div className="rs">
-          <svg className="rt" viewBox="0 0 120 120" width="220" height="220">
-            {/* Track */}
-            <circle className="rf" cx="60" cy="60" r={RADIUS}
-              fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="8" />
-            {/* Progress */}
-            <circle className="rc2" cx="60" cy="60" r={RADIUS}
-              fill="none" stroke={stroke} strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray={CIRC}
-              strokeDashoffset={svgOffset}
-              transform="rotate(-90 60 60)"
-              style={{ transition: 'stroke-dashoffset .9s linear, stroke .5s ease' }}
-            />
-          </svg>
-          {/* Time overlay */}
-          <div className="rt2">
-            <div className="rl" style={{ color: stroke, transition: 'color .5s ease' }}>{display}</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Step progression pills */}
-      <div className="mst">
-        {steps.map((step, i) => (
-          <div
-            key={i}
-            className={`msp${i === currentStep ? ' cur' : ''}${i < currentStep ? ' dn' : ''}`}
-          >
-            <span className="msp-num">{i + 1}</span>
-            <span className="msp-name">{step}</span>
-            {i < currentStep && <span className="msp-check">✓</span>}
-          </div>
-        ))}
-      </div>
-
-      {/* Controls */}
-      <div className="ctrls">
-        {/* Start / Pause */}
-        {!isDone && (
-          <button
-            className="cb"
-            onClick={() => setIsRunning(r => !r)}
-            aria-label={isRunning ? 'Pause break' : 'Start break'}
-          >
-            {isRunning ? '⏸ Pause' : timeLeft === totalSecs ? '▶ Start' : '▶ Resume'}
-          </button>
-        )}
-
-        {/* Skip */}
-        {!isDone && (
-          <button className="cs" onClick={onNext} aria-label="Skip to next break">
-            Skip ›
-          </button>
         )}
 
         {/* Done overlay */}
         <div className={`dv${showDone ? ' sh' : ''}`}>
+          <div className="dc">🎉</div>
+          <div className="dt">Nailed it!</div>
+          <div className="ds">{session.title} complete! +1 break · Streak safe 🔥</div>
+
           {/* Mood picker */}
-          <div className="dc">How do you feel?</div>
-          <div className="dt">
-            {MOODS.map(m => (
-              <button
-                key={m.value}
-                className={`ck${moodAfter === m.value ? ' sel' : ''}`}
-                onClick={() => setMoodAfter(m.value)}
-                aria-label={m.label}
-                title={m.label}
-                style={{
-                  fontSize: '1.6rem',
-                  background: moodAfter === m.value ? 'var(--accent,#00d4aa)' : 'var(--surface,#1a1d2e)',
-                  border: `2px solid ${moodAfter === m.value ? 'var(--accent,#00d4aa)' : 'var(--border,rgba(255,255,255,.08))'}`,
-                  borderRadius: 12,
-                  padding: '10px 14px',
-                  cursor: 'pointer',
-                  transition: 'all .2s ease',
-                }}
-              >
-                {m.emoji}
-              </button>
-            ))}
+          <div style={{ margin: '16px 0' }}>
+            <div style={{ fontSize: '0.85rem', color: 'var(--muted)', marginBottom: 12 }}>How do you feel?</div>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
+              {MOODS.map(m => (
+                <button
+                  key={m.value}
+                  className={`ck${moodAfter === m.value ? ' sel' : ''}`}
+                  onClick={() => setMoodAfter(m.value)}
+                  aria-label={m.label}
+                  title={m.label}
+                  style={{
+                    fontSize: '1.6rem',
+                    background: moodAfter === m.value ? 'var(--accent,#00d4aa)' : 'var(--surface,#1a1d2e)',
+                    border: `2px solid ${moodAfter === m.value ? 'var(--accent,#00d4aa)' : 'var(--border,rgba(255,255,255,.08))'}`,
+                    borderRadius: 12,
+                    padding: '10px 14px',
+                    cursor: 'pointer',
+                    transition: 'all .2s ease',
+                  }}
+                >
+                  {m.emoji}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="ds">
+          <div className="da">
             <button
-              className="cp"
+              className="dab dp2"
               disabled={completing}
               onClick={() => completeBreak()}
-              aria-label="Mark break complete"
+              aria-label="Complete Break"
             >
               {completing ? 'Saving…' : 'Complete Break ✓'}
             </button>
@@ -257,5 +307,5 @@ export default function BreakModal({ session, isOpen, onClose, onNext }: Props) 
         </div>
       </div>
     </div>
-  )
+  );
 }

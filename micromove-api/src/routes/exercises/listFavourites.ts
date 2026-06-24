@@ -94,12 +94,15 @@ router.get(
           primaryMedia = exercise.exercise_media.find((m: any) => m.is_primary) || exercise.exercise_media[0] || null;
         }
 
+        // Normalise Supabase join column name: exercise_categories → category
+        const { exercise_categories, exercise_media, ...rest } = exercise ?? {};
+
         return {
-          favourited_at: fav.created_at,
-          exercise: {
-            ...exercise,
-            media: primaryMedia ? [primaryMedia] : []
-          }
+          ...rest,
+          category: Array.isArray(exercise_categories) ? exercise_categories[0] : exercise_categories,
+          media: primaryMedia ? [primaryMedia] : [],
+          is_favourite: true,
+          favourited_at: fav.created_at
         };
       });
 

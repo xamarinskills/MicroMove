@@ -48,6 +48,9 @@
   align-items: center;
   gap: 10px;
 }
+.sb-streak-banner:hover .sb-streak-fire {
+  filter: drop-shadow(0 0 8px rgba(255, 169, 53, 0.8));
+}
 .sb-streak-fire {
   font-size: 1.6rem;
   animation: fireShake 1.5s ease-in-out infinite;
@@ -104,8 +107,7 @@
   color: var(--accent);
   font-weight: 500;
 }
-.sb-nav a.active::before {
-  content: '';
+.active-sidebar-line {
   position: absolute;
   left: 0;
   top: 20%;
@@ -153,7 +155,14 @@
   color: #07080D;
   flex-shrink: 0;
 }
-.sb-user-name { font-size: 0.82rem; font-weight: 500; }
+.sb-user-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 130px;
+}
 .sb-user-plan { font-size: 0.7rem; color: var(--accent); }
 
 /* ─── MAIN AREA ─── */
@@ -250,6 +259,197 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* ─── Notification Dropdown ─── */
+.tb-notif-container {
+  position: relative;
+}
+
+.tb-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 360px;
+  background: rgba(19, 22, 31, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  z-index: 50;
+  transform-origin: top right;
+}
+
+/* Slide down & fade in animation */
+.animate-fade-in {
+  animation: tbNotifShow 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tbNotifShow {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tb-notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tb-notif-header h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tb-notif-mark-read {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+}
+
+.tb-notif-mark-read:hover {
+  background: rgba(200, 241, 53, 0.08);
+}
+
+.tb-notif-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+/* Custom scrollbar for notifications list */
+.tb-notif-list::-webkit-scrollbar {
+  width: 6px;
+}
+.tb-notif-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.tb-notif-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+.tb-notif-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.tb-notif-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.tb-notif-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  cursor: none;
+  transition: background-color 0.2s;
+  text-align: left;
+}
+
+.tb-notif-item:last-child {
+  border-bottom: none;
+}
+
+.tb-notif-item:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.tb-notif-item.unread {
+  background: rgba(200, 241, 53, 0.02);
+}
+
+.tb-notif-item.unread:hover {
+  background: rgba(200, 241, 53, 0.04);
+}
+
+.tb-notif-item-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.unread .tb-notif-item-icon {
+  border-color: rgba(200, 241, 53, 0.25);
+  background: rgba(200, 241, 53, 0.08);
+}
+
+.tb-notif-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.tb-notif-item-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unread .tb-notif-item-title {
+  color: var(--accent);
+}
+
+.tb-notif-item-msg {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+  margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tb-notif-item-time {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.tb-notif-footer {
+  padding: 12px 20px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  cursor: none;
+  transition: color 0.2s, background-color 0.2s;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.tb-notif-footer:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 /* ─── CONTENT ─── */
@@ -479,7 +679,32 @@
   font-weight: 400;
   letter-spacing: 0.04em;
 }
-.kpi-icon { font-size: 1rem; }
+.kpi-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.kpi-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+  transition: transform 0.3s ease;
+}
+.kpi-card:hover .kpi-icon {
+  transform: scale(1.12) rotate(8deg);
+  background: var(--icon-hover-bg, rgba(255, 255, 255, 0.08));
+  border-color: currentColor;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
+}
+.kpi-card:hover .kpi-icon svg {
+  transform: scale(1.1);
+}
 .kpi-val {
   font-family: var(--font-display);
   font-size: 2.2rem;
@@ -1077,4 +1302,54 @@
   .topbar-right { width: 100%; justify-content: flex-end; }
   .live-card { flex-direction: column; text-align: center; }
   .live-right { width: 100%; }
+}
+
+/* ─── Premium Motion System Dashboard Extensions ─── */
+
+/* Bell ringing keyframes */
+@keyframes bellRing {
+  0% { transform: rotate(0); }
+  15% { transform: rotate(-15deg); }
+  30% { transform: rotate(12deg); }
+  45% { transform: rotate(-10deg); }
+  60% { transform: rotate(8deg); }
+  75% { transform: rotate(-4deg); }
+  100% { transform: rotate(0); }
+}
+
+.bell-ring-active {
+  animation: bellRing 0.5s ease-out;
+}
+
+/* Sidebar navigation item active breathing glow */
+@keyframes activeNavGlow {
+  0% { box-shadow: 0 0 0 0 rgba(200, 241, 53, 0.2); }
+  70% { box-shadow: 0 0 0 6px rgba(200, 241, 53, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 241, 53, 0); }
+}
+
+.sb-nav a.active::before {
+  animation: activeNavGlow 2.5s infinite;
+}
+
+/* Sidebar user / profile focus and glow effects */
+.sb-user-premium {
+  transition: border-color var(--t-medium), background var(--t-medium), box-shadow var(--t-medium);
+}
+.sb-user-premium:hover {
+  border-color: rgba(200, 241, 53, 0.22);
+  background: rgba(200, 241, 53, 0.03);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Button elevation and sweep animations */
+.tb-btn-premium {
+  transition: transform var(--t-fast) ease-out, border-color var(--t-medium), background var(--t-medium), box-shadow var(--t-medium);
+}
+
+.tb-btn-premium:hover {
+  transform: translateY(-1.5px);
+}
+.tb-btn-premium:active {
+  transform: translateY(0.5px);
 }

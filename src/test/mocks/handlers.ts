@@ -110,6 +110,47 @@ export const handlers = [
     })
   ),
 
+  // Notifications
+  http.get(`${BASE}/api/notifications`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        notifications: [
+          {
+            id: 'notif-1',
+            type: 'break',
+            title: 'Time for a break!',
+            message: 'Step away and stretch for 2 minutes.',
+            url: '/schedule',
+            status: 'unread',
+            created_at: new Date().toISOString()
+          }
+        ],
+        unreadCount: 1
+      },
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+
+  http.post(`${BASE}/api/notifications/read-all`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [],
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+
+  http.patch(`${BASE}/api/notifications/:id/read`, () =>
+    HttpResponse.json({
+      success: true,
+      data: { status: 'read' },
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+
   // Auth me (fallback)
   http.get(`${BASE}/api/auth/me`, () =>
     HttpResponse.json({ success: true, data: { id: 'user-123', email: 'alex@micromove.io', display_name: 'Alex Kim', avatar_url: null, role: 'user', plan: 'pro' }, message: 'ok', timestamp: new Date().toISOString() })

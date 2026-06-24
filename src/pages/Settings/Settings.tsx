@@ -1,27 +1,39 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSettings } from '../../hooks/useSettings';
 import { useAuthStore } from '../../store/auth.store';
+import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import './Settings.css';
 
 /* ── Shared UI Components ── */
 
-const SettingCard = ({ icon, title, subtitle, iconBg, children, className = '' }: any) => (
-  <div className={`scard ${className}`} style={{ marginBottom: '16px' }}>
-    <div className="scard-head">
-      <div className="scard-ico" style={{ background: iconBg }}>{icon}</div>
-      <div>
-        <div className="scard-t">{title}</div>
-        <div className="scard-s">{subtitle}</div>
+const SettingCard = ({ icon, title, subtitle, iconBg, children, className = '', style }: any) => {
+  return (
+    <div 
+      className={`scard ${className}`} 
+      style={{ ...style, marginBottom: '16px' }}
+    >
+      <div className="scard-head">
+        <div 
+          className="scard-ico" 
+          style={{ background: iconBg }}
+        >
+          {icon}
+        </div>
+        <div>
+          <div className="scard-t">{title}</div>
+          <div className="scard-s">{subtitle}</div>
+        </div>
+      </div>
+      <div className="scard-body">
+        {children}
       </div>
     </div>
-    <div className="scard-body">
-      {children}
-    </div>
-  </div>
-);
+  );
+};
 
-const SettingRow = ({ title, subtitle, children }: any) => (
-  <div className="srow">
+const SettingRow = ({ title, subtitle, children, className = '', style }: any) => (
+  <div className={`srow ${className}`} style={style}>
     <div className="srow-l">
       <div className="srow-title">{title}</div>
       <div className="srow-sub">{subtitle}</div>
@@ -32,14 +44,15 @@ const SettingRow = ({ title, subtitle, children }: any) => (
   </div>
 );
 
-const ToggleSwitch = ({ checked, onChange, colorClass = '', disabled = false }: {
+const ToggleSwitch = ({ checked, onChange, colorClass = '', disabled = false, ariaLabel = '' }: {
   checked: boolean;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   colorClass?: string;
   disabled?: boolean;
+  ariaLabel?: string;
 }) => (
   <label className={`tog ${colorClass}`}>
-    <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />
+    <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} aria-label={ariaLabel} />
     <span className="tog-sl"></span>
   </label>
 );
@@ -57,12 +70,14 @@ const SectionHeader = ({ id, label, title, subtitle }: any) => (
 
 /* ── Section Components ── */
 
-const ProfileSection = ({ local, updateField, showToast }: any) => {
+const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any) => {
   const { user } = useAuthStore();
   const firstName = local?.profile?.first_name || '';
   const lastName = local?.profile?.last_name || '';
   const displayName = local?.profile?.display_name || '';
   const initials = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').substring(0, 2).toUpperCase() : 'AK';
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const plan = user?.plan || 'free';
   const planLabel = plan ? plan.charAt(0).toUpperCase() + plan.slice(1) + ' Plan' : 'Free Plan';
@@ -90,22 +105,91 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
     if (type === 'last') updateField('profile', 'profile.last_name', val);
   };
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('❌ Image size must be less than 5MB');
+      return;
+    }
+
+    try {
+      showToast('Uploading photo...');
+      
+      const { user: authUser } = useAuthStore.getState();
+      if (!authUser) throw new Error('Not authenticated');
+
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${authUser.id}/${Date.now()}.${fileExt}`;
+
+      const { error } = await supabase.storage
+        .from('avatars')
+        .upload(fileName, file, {
+          cacheControl: '3600',
+          upsert: true
+        });
+
+      if (error) throw error;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(fileName);
+
+      updateField('profile', 'profile.avatar_url', publicUrl);
+      showToast('✓ Photo uploaded! Click Save to apply.');
+    } catch (err: any) {
+      console.error(err);
+      showToast(`❌ Upload failed: ${err.message || 'Unknown error'}`);
+    }
+  };
+
+  const triggerFileSelect = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleRemovePhoto = () => {
+    updateField('profile', 'profile.avatar_url', '');
+    showToast('✓ Photo removed! Click Save to apply.');
+  };
+
   return (
     <section className="settings-section active">
       <SectionHeader id="Profile" label="Account & personal info" title="Profile & Account" subtitle="Manage your personal information, plan, and account preferences." />
 
-      <SettingCard icon="👤" title="Your Profile" subtitle="Displayed in leaderboards and team views" iconBg="rgba(200,241,53,.1)">
+      <input
+        type="file"
+        ref={fileInputRef}
+        style={{ display: 'none' }}
+        accept="image/*"
+        onChange={handleFileChange}
+      />
+
+      <SettingCard 
+        icon="👤" 
+        title="Your Profile" 
+        subtitle="Displayed in leaderboards and team views" 
+        iconBg="rgba(200,241,53,.1)"
+      >
         <div className="avatar-section">
-          <div className="avatar-big" onClick={() => showToast('Photo upload coming soon')}>
-            {initials}
+          <div className="avatar-big" onClick={triggerFileSelect}>
+            {local?.profile?.avatar_url ? (
+              <img src={local.profile.avatar_url} alt="Avatar" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+            ) : (
+              <span>{initials}</span>
+            )}
             <div className="avatar-overlay">📷 Change</div>
           </div>
           <div className="avatar-info">
             <div className="avatar-name">{displayName}</div>
-            <div className="avatar-sub">{local?.profile?.role || "Software Engineer"} · {planLabel}</div>
+            <div className="avatar-sub">{local?.profile?.job_title || "Software Engineer"} · {planLabel}</div>
             <div className="avatar-btns">
-              <button className="btn-sm-settings" onClick={() => showToast('Opening file picker…')}>📷 Upload Photo</button>
-              <button className="btn-sm-settings" onClick={() => showToast('Avatar removed')}>Remove</button>
+              <button className="btn-sm-settings" onClick={triggerFileSelect}>
+                <span className="btn-ico-nudge">📷</span> Upload Photo
+              </button>
+              <button className="btn-sm-settings" onClick={handleRemovePhoto}>
+                Remove
+              </button>
             </div>
           </div>
         </div>
@@ -126,7 +210,7 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
         <div className="form-row">
           <div className="form-grp">
             <label className="form-lbl">Role / Job Title</label>
-            <select className="form-sel" onChange={(e) => updateField('profile', 'profile.role', e.target.value)} value={local?.profile?.role || "Software Engineer"}>
+            <select className="form-sel" onChange={(e) => updateField('profile', 'profile.job_title', e.target.value)} value={local?.profile?.job_title || "Software Engineer"}>
               <option>Software Engineer</option>
               <option>Designer</option>
               <option>Manager / Lead</option>
@@ -137,12 +221,17 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
           </div>
           <div className="form-grp">
             <label className="form-lbl">Department</label>
-            <input className="form-inp" type="text" value={local?.profile?.department || "Engineering"} onChange={(e) => updateField('profile', 'profile.department', e.target.value)} />
+            <input className="form-inp" type="text" value={local?.profile?.department || ""} placeholder="Engineering" onChange={(e) => updateField('profile', 'profile.department', e.target.value)} />
           </div>
         </div>
       </SettingCard>
 
-      <SettingCard icon="✉️" title="Contact Information" subtitle="Your email address and account login" iconBg="rgba(53,140,241,.1)">
+      <SettingCard 
+        icon="✉️" 
+        title="Contact Information" 
+        subtitle="Your email address and account login" 
+        iconBg="rgba(53,140,241,.1)"
+      >
         <div className="form-grp">
           <label className="form-lbl">Email Address</label>
           <input className="form-inp" type="email" value={local?.profile?.email || "alex.kim@company.com"} readOnly />
@@ -154,16 +243,34 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
         </div>
         <div className="form-grp">
           <label className="form-lbl">Timezone</label>
-          <select className="form-sel" onChange={(e) => updateField('profile', 'profile.timezone', e.target.value)} value={local?.profile?.timezone || "UTC-05:00 Eastern Time (ET)"}>
-            <option>UTC-05:00 Eastern Time (ET)</option>
-            <option>UTC-06:00 Central Time (CT)</option>
-            <option>UTC-07:00 Mountain Time (MT)</option>
-            <option>UTC-08:00 Pacific Time (PT)</option>
-            <option>UTC+00:00 GMT / London</option>
-            <option>UTC+01:00 Central European Time</option>
-            <option>UTC+05:30 India Standard Time</option>
-            <option>UTC+08:00 China Standard Time</option>
-            <option>UTC+09:00 Japan Standard Time</option>
+          <select 
+            className="form-sel" 
+            onChange={(e) => updateField('profile', 'profile.timezone', e.target.value)} 
+            value={
+              (() => {
+                const tz = local?.profile?.timezone || "";
+                if (tz.includes("Eastern Time") || tz === "America/New_York") return "America/New_York";
+                if (tz.includes("Central Time") || tz === "America/Chicago") return "America/Chicago";
+                if (tz.includes("Mountain Time") || tz === "America/Denver") return "America/Denver";
+                if (tz.includes("Pacific Time") || tz === "America/Los_Angeles") return "America/Los_Angeles";
+                if (tz.includes("London") || tz === "Europe/London") return "Europe/London";
+                if (tz.includes("Central European") || tz === "Europe/Paris") return "Europe/Paris";
+                if (tz.includes("India") || tz === "Asia/Kolkata") return "Asia/Kolkata";
+                if (tz.includes("China") || tz === "Asia/Shanghai") return "Asia/Shanghai";
+                if (tz.includes("Japan") || tz === "Asia/Tokyo") return "Asia/Tokyo";
+                return "America/New_York"; // Default
+              })()
+            }
+          >
+            <option value="America/New_York">UTC-05:00 Eastern Time (ET)</option>
+            <option value="America/Chicago">UTC-06:00 Central Time (CT)</option>
+            <option value="America/Denver">UTC-07:00 Mountain Time (MT)</option>
+            <option value="America/Los_Angeles">UTC-08:00 Pacific Time (PT)</option>
+            <option value="Europe/London">UTC+00:00 GMT / London</option>
+            <option value="Europe/Paris">UTC+01:00 Central European Time</option>
+            <option value="Asia/Kolkata">UTC+05:30 India Standard Time</option>
+            <option value="Asia/Shanghai">UTC+08:00 China Standard Time</option>
+            <option value="Asia/Tokyo">UTC+09:00 Japan Standard Time</option>
           </select>
         </div>
       </SettingCard>
@@ -193,9 +300,17 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
       
       {/* DEVELOPMENT TOOLS - ONLY VISIBLE IN DEV ENVIRONMENT */}
       {import.meta.env.DEV && (
-        <div className="scard" style={{ marginTop: '24px', border: '1px dashed var(--accent)', background: 'rgba(200,241,53,0.05)' }}>
+        <div 
+          className="scard" 
+          style={{ marginTop: '24px', border: '1px dashed var(--accent)', background: 'rgba(200,241,53,0.05)' }}
+        >
           <div className="scard-head">
-            <div className="scard-ico" style={{ background: 'var(--accent)', color: '#000' }}>🛠️</div>
+            <div 
+              className="scard-ico" 
+              style={{ background: 'var(--accent)', color: '#000' }}
+            >
+              🛠️
+            </div>
             <div>
               <div className="scard-t" style={{ color: 'var(--accent)' }}>Developer Tools</div>
               <div className="scard-s">Test plan gates and error boundaries (Dev Only)</div>
@@ -218,7 +333,8 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
               const u = useAuthStore.getState().user;
               if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro' });
             }}>Set Pro Plan</button>
-            <button className="btn-sm-settings pri" style={{ marginLeft: 'auto', background: '#ff4444', color: '#fff', borderColor: '#ff4444' }} onClick={() => {
+            <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
+            <button className="btn-sm-settings dev-danger" onClick={() => {
               // Simulate 401 error by dispatching a custom event
               fetch('/api/trigger-401').catch(() => {
                 window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
@@ -237,31 +353,133 @@ const ProfileSection = ({ local, updateField, showToast }: any) => {
   );
 };
 
-const NotificationsSection = ({ local, updateField }: any) => {
+const NotificationsSection = ({ local, updateField, showToast, registerPush, deregisterPush }: any) => {
+  const isDevMode =
+    import.meta.env.DEV ||
+    import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).QA_MODE === 'true';
+
+  const dispatchTestEvent = (detail: any) => {
+    const soundEnabled = local?.notifications?.sound_alerts !== false;
+    window.dispatchEvent(new CustomEvent('trigger-qa-notification', { 
+      detail: { ...detail, soundEnabled } 
+    }));
+  };
+
+  const soundEnabled = local?.notifications?.sound_alerts ?? true;
+  const desktopBannerEnabled = local?.notifications?.desktop_banner ?? false;
+  const floatingWidgetEnabled = local?.notifications?.floating_widget ?? false;
+  const postureCheckEnabled = local?.notifications?.posture_check ?? true;
+  const hydrationReminderEnabled = local?.notifications?.hydration_reminder ?? true;
+  const eyeBreakEnabled = local?.notifications?.eye_break ?? true;
+  const eodSummaryEnabled = local?.notifications?.eod_summary ?? false;
+  const streakRiskEnabled = local?.notifications?.streak_risk ?? true;
+  const badgeUnlockEnabled = local?.notifications?.badge_unlock ?? true;
+  const quietHoursEnabled = local?.notifications?.quiet_hours_enabled ?? true;
+  const pauseCalendarEnabled = local?.notifications?.pause_calendar ?? true;
+  const pauseWeekendsEnabled = local?.notifications?.pause_weekends ?? true;
+
   return (
     <section className="settings-section active">
       <SectionHeader id="Notifications" label="Reminders & alerts" title="Notifications" subtitle="Control exactly when and how MicroMove reminds you to move. Every notification type can be fine-tuned independently." />
 
-      <SettingCard icon="🏃" title="Exercise Break Reminders" subtitle="Core feature — your main movement nudges" iconBg="rgba(200,241,53,.1)">
-        <SettingRow title="Enable exercise break notifications" subtitle="The core MicroMove feature — cannot be fully disabled">
+      <SettingCard 
+        icon="🏃" 
+        title="Exercise Break Reminders" 
+        subtitle="Core feature — your main movement nudges" 
+        iconBg="rgba(200,241,53,.1)"
+      >
+        <SettingRow 
+          title="Enable exercise break notifications" 
+          subtitle="The core MicroMove feature — cannot be fully disabled"
+        >
           <ToggleSwitch checked={true} disabled={true} onChange={() => { }} />
         </SettingRow>
-        <SettingRow title="Sound alerts" subtitle="Play a short chime when a break is due">
-          <ToggleSwitch checked={local?.notifications?.sound_alerts ?? true} onChange={(e) => updateField('notifications', 'notifications.sound_alerts', e.target.checked)} />
+        <SettingRow 
+          title="Sound alerts" 
+          subtitle="Play a short chime when a break is due"
+        >
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {isDevMode && soundEnabled && (
+              <button 
+                className="btn-qa-inline" 
+                onClick={() => dispatchTestEvent({ action: 'playChime' })}
+              >
+                Test
+              </button>
+            )}
+            <ToggleSwitch checked={soundEnabled} onChange={(e) => updateField('notifications', 'notifications.sound_alerts', e.target.checked)} />
+          </div>
         </SettingRow>
-        <SettingRow title="Desktop banner notification" subtitle="Show a system notification pop-up on your screen">
-          <ToggleSwitch checked={local?.notifications?.desktop_banner ?? true} onChange={(e) => updateField('notifications', 'notifications.desktop_banner', e.target.checked)} />
+        <SettingRow 
+          title="Desktop banner notification" 
+          subtitle="Show a system notification pop-up on your screen"
+        >
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {isDevMode && desktopBannerEnabled && (
+              <button 
+                className="btn-qa-inline" 
+                onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}
+              >
+                Test
+              </button>
+            )}
+            <ToggleSwitch 
+              checked={desktopBannerEnabled} 
+              onChange={async (e) => {
+                const checked = e.target.checked;
+                // Optimistically update the UI field
+                updateField('notifications', 'notifications.desktop_banner', checked);
+                if (checked) {
+                  try {
+                     await registerPush();
+                     showToast('✓ Browser notifications enabled');
+                  } catch (err: any) {
+                    showToast('❌ Failed to enable: ' + err.message);
+                    updateField('notifications', 'notifications.desktop_banner', false);
+                  }
+                } else {
+                  try {
+                    await deregisterPush();
+                    showToast('Browser notifications disabled');
+                  } catch (err: any) {
+                    showToast('❌ Error disabling: ' + err.message);
+                  }
+                }
+              }} 
+            />
+          </div>
         </SettingRow>
-        <SettingRow title="Floating widget reminder" subtitle="Persistent floating ball that pulses when a break is due">
-          <ToggleSwitch checked={local?.notifications?.floating_widget ?? false} onChange={(e) => updateField('notifications', 'notifications.floating_widget', e.target.checked)} />
+        <SettingRow 
+          title="Floating widget reminder" 
+          subtitle="Persistent floating ball that pulses when a break is due"
+        >
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {isDevMode && floatingWidgetEnabled && (
+              <button 
+                className="btn-qa-inline" 
+                onClick={() => dispatchTestEvent({ type: 'widget' })}
+              >
+                Test
+              </button>
+            )}
+            <ToggleSwitch checked={floatingWidgetEnabled} onChange={(e) => updateField('notifications', 'notifications.floating_widget', e.target.checked)} />
+          </div>
         </SettingRow>
-        <SettingRow title="Snooze limit" subtitle="Maximum number of times you can snooze per break">
-          <div className="slider-wrap" style={{ width: '120px' }}>
+        <SettingRow 
+          title="Snooze limit" 
+          subtitle="Maximum number of times you can snooze per break"
+        >
+          <div className="slider-wrap" style={{ width: '150px' }}>
             <input type="range" min="0" max="5" value={local?.preferences?.max_snoozes || 2} onChange={(e) => updateField('notifications', 'preferences.max_snoozes', e.target.value)} />
             <span className="slider-val">{local?.preferences?.max_snoozes || 2}×</span>
           </div>
         </SettingRow>
-        <SettingRow title="Snooze duration" subtitle="How long each snooze delays the break reminder">
+        <SettingRow 
+          title="Snooze duration" 
+          subtitle="How long each snooze delays the break reminder"
+        >
           <select className="form-sel" style={{ width: '130px' }} onChange={(e) => updateField('notifications', 'preferences.snooze_duration', e.target.value)} value={local?.preferences?.snooze_duration || "10 minutes"}>
             <option>5 minutes</option>
             <option>10 minutes</option>
@@ -271,54 +489,150 @@ const NotificationsSection = ({ local, updateField }: any) => {
         </SettingRow>
       </SettingCard>
 
-      <SettingCard icon="🔔" title="Additional Reminder Types" subtitle="Supplementary wellness nudges throughout your day" iconBg="rgba(53,241,200,.1)">
-        <SettingRow title="🪑 Posture Check" subtitle="Quick text reminder to check your sitting position · 2× per day">
-          <ToggleSwitch checked={local?.notifications?.posture_check ?? true} onChange={(e) => updateField('notifications', 'notifications.posture_check', e.target.checked)} colorClass="blue" />
+      <SettingCard 
+        icon="🔔" 
+        title="Additional Reminder Types" 
+        subtitle="Supplementary wellness nudges throughout your day" 
+        iconBg="rgba(53,241,200,.1)"
+      >
+        <SettingRow 
+          title={<><span className="row-emoji">🪑</span> Posture Check</>} 
+          subtitle="Quick text reminder to check your sitting position · 2× per day"
+        >
+          <ToggleSwitch checked={postureCheckEnabled} onChange={(e) => updateField('notifications', 'notifications.posture_check', e.target.checked)} colorClass="blue" />
         </SettingRow>
-        <SettingRow title="💧 Hydration Reminder" subtitle="Prompted to drink water at your set interval">
-          <ToggleSwitch checked={local?.notifications?.hydration_reminder ?? true} onChange={(e) => updateField('notifications', 'notifications.hydration_reminder', e.target.checked)} colorClass="blue" />
+        <SettingRow 
+          title={<><span className="row-emoji">💧</span> Hydration Reminder</>} 
+          subtitle="Prompted to drink water at your set interval"
+        >
+          <ToggleSwitch checked={hydrationReminderEnabled} onChange={(e) => updateField('notifications', 'notifications.hydration_reminder', e.target.checked)} colorClass="blue" />
         </SettingRow>
-        <SettingRow title="👁️ Eye Break 20-20-20" subtitle="Look 20 ft away for 20 sec every 30 min — protects ciliary muscles">
-          <ToggleSwitch checked={local?.notifications?.eye_break ?? true} onChange={(e) => updateField('notifications', 'notifications.eye_break', e.target.checked)} colorClass="blue" />
+        <SettingRow 
+          title={<><span className="row-emoji">👁️</span> Eye Break 20-20-20</>} 
+          subtitle="Look 20 ft away for 20 sec every 30 min — protects ciliary muscles"
+        >
+          <ToggleSwitch checked={eyeBreakEnabled} onChange={(e) => updateField('notifications', 'notifications.eye_break', e.target.checked)} colorClass="blue" />
         </SettingRow>
-        <SettingRow title="📊 End-of-Day Summary" subtitle="Daily recap of breaks completed, pain score, and streak update">
-          <ToggleSwitch checked={local?.notifications?.eod_summary ?? false} onChange={(e) => updateField('notifications', 'notifications.eod_summary', e.target.checked)} />
+        <SettingRow 
+          title={<><span className="row-emoji">📊</span> End-of-Day Summary</>} 
+          subtitle="Daily recap of breaks completed, pain score, and streak update"
+        >
+          <ToggleSwitch checked={eodSummaryEnabled} onChange={(e) => updateField('notifications', 'notifications.eod_summary', e.target.checked)} />
         </SettingRow>
-        <SettingRow title="🔥 Streak Risk Alert" subtitle="Warning if you're about to lose your streak (2 hrs left in work day)">
-          <ToggleSwitch checked={local?.notifications?.streak_risk ?? true} onChange={(e) => updateField('notifications', 'notifications.streak_risk', e.target.checked)} />
+        <SettingRow 
+          title={<><span className="row-emoji">🔥</span> Streak Risk Alert</>} 
+          subtitle="Warning if you're about to lose your streak (2 hrs left in work day)"
+        >
+          <ToggleSwitch checked={streakRiskEnabled} onChange={(e) => updateField('notifications', 'notifications.streak_risk', e.target.checked)} />
         </SettingRow>
-        <SettingRow title="🏅 Badge Unlock Notifications" subtitle="Animated celebration when you earn a new badge">
-          <ToggleSwitch checked={local?.notifications?.badge_unlock ?? true} onChange={(e) => updateField('notifications', 'notifications.badge_unlock', e.target.checked)} />
+        <SettingRow 
+          title={<><span className="row-emoji">🏅</span> Badge Unlock Notifications</>} 
+          subtitle="Animated celebration when you earn a new badge"
+        >
+          <ToggleSwitch checked={badgeUnlockEnabled} onChange={(e) => updateField('notifications', 'notifications.badge_unlock', e.target.checked)} />
         </SettingRow>
       </SettingCard>
 
-      <SettingCard icon="🌙" title="Quiet Hours & Do Not Disturb" subtitle="Silence all reminders during focus time or out-of-hours" iconBg="rgba(140,53,241,.1)">
-        <SettingRow title="Enable quiet hours" subtitle="Pause all notifications between the specified times">
-          <ToggleSwitch checked={local?.notifications?.quiet_hours_enabled ?? true} onChange={(e) => updateField('notifications', 'notifications.quiet_hours_enabled', e.target.checked)} colorClass="pink" />
+      <SettingCard 
+        icon="🌙" 
+        title="Quiet Hours & Do Not Disturb" 
+        subtitle="Silence all reminders during focus time or out-of-hours" 
+        iconBg="rgba(140,53,241,.1)"
+      >
+        <SettingRow 
+          title="Enable quiet hours" 
+          subtitle="Pause all notifications between the specified times"
+        >
+          <ToggleSwitch checked={quietHoursEnabled} onChange={(e) => updateField('notifications', 'notifications.quiet_hours_enabled', e.target.checked)} colorClass="pink" />
         </SettingRow>
-        <div style={{ paddingTop: '12px', opacity: (local?.notifications?.quiet_hours_enabled ?? true) ? 1 : 0.4, pointerEvents: (local?.notifications?.quiet_hours_enabled ?? true) ? 'auto' : 'none', transition: 'opacity .2s' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+        <div style={{ paddingTop: '12px', opacity: quietHoursEnabled ? 1 : 0.4, pointerEvents: quietHoursEnabled ? 'auto' : 'none', transition: 'opacity .2s' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px', marginTop: '6px', padding: '0 10px', margin: '0 -10px' }}>
             <div className="form-grp" style={{ marginBottom: 0 }}>
               <label className="form-lbl">Quiet from</label>
-              <input type="time" value={local?.notif_quiet_start || "18:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notif_quiet_start', e.target.value)} />
+              <input type="time" value={local?.notifications?.notif_quiet_start || "18:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notifications.notif_quiet_start', e.target.value)} />
             </div>
             <div className="form-grp" style={{ marginBottom: 0 }}>
               <label className="form-lbl">Quiet until</label>
-              <input type="time" value={local?.notif_quiet_end || "09:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notif_quiet_end', e.target.value)} />
+              <input type="time" value={local?.notifications?.notif_quiet_end || "09:00"} className="form-inp" onChange={(e) => updateField('notifications', 'notifications.notif_quiet_end', e.target.value)} />
             </div>
           </div>
-          <div className="srow" style={{ borderTop: '1px solid var(--border)', paddingTop: '12px' }}>
-            <div className="srow-l">
-              <div className="srow-title">Auto-pause during calendar meetings</div>
-              <div className="srow-sub">Synced with Google Calendar — skips breaks when busy</div>
-            </div>
-            <ToggleSwitch checked={local?.notifications?.pause_calendar ?? true} onChange={(e) => updateField('notifications', 'notifications.pause_calendar', e.target.checked)} />
-          </div>
-          <SettingRow title="Pause on weekends" subtitle="No notifications on Saturday and Sunday">
-            <ToggleSwitch checked={local?.notifications?.pause_weekends ?? true} onChange={(e) => updateField('notifications', 'notifications.pause_weekends', e.target.checked)} />
+          <SettingRow 
+            style={{ borderTop: '1px solid var(--border)', paddingTop: '12px' }}
+            title="Auto-pause during calendar meetings"
+            subtitle="Synced with Google Calendar — skips breaks when busy"
+          >
+            <ToggleSwitch checked={pauseCalendarEnabled} onChange={(e) => updateField('notifications', 'notifications.pause_calendar', e.target.checked)} />
+          </SettingRow>
+          <SettingRow 
+            title="Pause on weekends" 
+            subtitle="No notifications on Saturday and Sunday"
+          >
+            <ToggleSwitch checked={pauseWeekendsEnabled} onChange={(e) => updateField('notifications', 'notifications.pause_weekends', e.target.checked)} />
           </SettingRow>
         </div>
       </SettingCard>
+
+      {/* ─── DEV/QA TESTING CARD ─── */}
+      {isDevMode && (
+        <SettingCard 
+          icon="🛠️" 
+          title="Notification Testing (Dev Only)" 
+          subtitle="QA Tools to immediately preview notification types, layouts, synthesized sounds, and widgets." 
+          iconBg="rgba(200,241,53,.1)"
+        >
+          <div className="qa-grid">
+            <button 
+              className="btn-qa-card qa-bell" 
+              onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}
+            >
+              <span className="btn-qa-icon">🔔</span>
+              <span>Test Desktop Notification</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-sound" 
+              onClick={() => dispatchTestEvent({ action: 'playChime' })}
+            >
+              <span className="btn-qa-icon">🔊</span>
+              <span>Test Sound Alert</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-widget" 
+              onClick={() => dispatchTestEvent({ type: 'widget' })}
+            >
+              <span className="btn-qa-icon">🪟</span>
+              <span>Test Floating Widget</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-badge" 
+              onClick={() => dispatchTestEvent({ type: 'badge' })}
+            >
+              <span className="btn-qa-icon">🏆</span>
+              <span>Test Badge Unlocked</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-streak" 
+              onClick={() => dispatchTestEvent({ type: 'streak', title: '🔥 Streak Safe', message: 'Complete one more break today to keep your streak.', icon: '🔥' })}
+            >
+              <span className="btn-qa-icon">🔥</span>
+              <span>Test Streak Reminder</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-hydration" 
+              onClick={() => dispatchTestEvent({ type: 'hydration', title: '💧 Drink Water', message: 'Stay hydrated.', icon: '💧' })}
+            >
+              <span className="btn-qa-icon">💧</span>
+              <span>Test Hydration Reminder</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-success" 
+              onClick={() => dispatchTestEvent({ type: 'success' })}
+            >
+              <span className="btn-qa-icon">🎉</span>
+              <span>Test Success Modal</span>
+            </button>
+          </div>
+        </SettingCard>
+      )}
     </section>
   );
 };
@@ -403,31 +717,55 @@ const ExercisesSection = ({ local, updateField }: any) => {
     <section className="settings-section active">
       <SectionHeader id="Exercises" label="Movement preferences" title="Exercise Preferences" subtitle="Personalise which exercises MicroMove serves you — by category, difficulty, position, and your pain areas." />
 
-      <SettingCard icon="🎯" title="Preferred Exercise Categories" subtitle="MicroMove will prioritise these categories in your break rotation" iconBg="rgba(241,53,140,.1)">
+      <SettingCard 
+        icon="🎯" 
+        title="Preferred Exercise Categories" 
+        subtitle="MicroMove will prioritise these categories in your break rotation" 
+        iconBg="rgba(241,53,140,.1)"
+      >
         <div className="pill-sel">
           {[
-            { id: 'Neck & Shoulders', label: '🦒 Neck & Shoulders' },
-            { id: 'Back & Core', label: '🔵 Back & Core' },
-            { id: 'Wrists & Hands', label: '✋ Wrists & Hands' },
-            { id: 'Hips & Glutes', label: '🦵 Hips & Glutes' },
-            { id: 'Legs & Circulation', label: '🦶 Legs & Circulation' },
-            { id: 'Full Body Reset', label: '🌟 Full Body Reset' }
+            { id: 'Neck & Shoulders', icon: '🦒', label: 'Neck & Shoulders' },
+            { id: 'Back & Core', icon: '🔵', label: 'Back & Core' },
+            { id: 'Wrists & Hands', icon: '✋', label: 'Wrists & Hands' },
+            { id: 'Hips & Glutes', icon: '🦵', label: 'Hips & Glutes' },
+            { id: 'Legs & Circulation', icon: '🦶', label: 'Legs & Circulation' },
+            { id: 'Full Body Reset', icon: '🌟', label: 'Full Body Reset' }
           ].map(c => (
-            <button key={c.id} className={`psel ${cats.includes(c.id) ? 'active' : ''}`} onClick={() => toggleArr(c.id, 'categories', cats)}>{c.label}</button>
+            <button 
+              key={c.id} 
+              className={`psel ${cats.includes(c.id) ? 'active' : ''}`} 
+              onClick={() => toggleArr(c.id, 'categories', cats)}
+            >
+              <span className="psel-icon">{c.icon}</span>
+              <span>{c.label}</span>
+            </button>
           ))}
         </div>
       </SettingCard>
 
-      <SettingCard icon="⚡" title="Difficulty & Position" subtitle="Match exercises to your current situation and fitness level" iconBg="rgba(53,241,200,.1)">
+      <SettingCard 
+        icon="⚡" 
+        title="Difficulty & Position" 
+        subtitle="Match exercises to your current situation and fitness level" 
+        iconBg="rgba(53,241,200,.1)"
+      >
         <div className="form-grp">
           <label className="form-lbl">Difficulty Level</label>
           <div className="pill-sel">
             {[
-              { id: 'Beginner', label: '🌱 Beginner' },
-              { id: 'Intermediate', label: '⚡ Intermediate' },
-              { id: 'Advanced', label: '🔥 Advanced' }
+              { id: 'Beginner', icon: '🌱', label: 'Beginner' },
+              { id: 'Intermediate', icon: '⚡', label: 'Intermediate' },
+              { id: 'Advanced', icon: '🔥', label: 'Advanced' }
             ].map(d => (
-              <button key={d.id} className={`psel ${diff.includes(d.id) ? 'active' : ''}`} onClick={() => toggleArr(d.id, 'difficulty', diff)}>{d.label}</button>
+              <button 
+                key={d.id} 
+                className={`psel ${diff.includes(d.id) ? 'active' : ''}`} 
+                onClick={() => toggleArr(d.id, 'difficulty', diff)}
+              >
+                <span className="psel-icon">{d.icon}</span>
+                <span>{d.label}</span>
+              </button>
             ))}
           </div>
         </div>
@@ -435,39 +773,65 @@ const ExercisesSection = ({ local, updateField }: any) => {
           <label className="form-lbl">Default Position</label>
           <div className="pill-sel">
             {[
-              { id: 'Seated', label: '🪑 Seated' },
-              { id: 'Standing', label: '🧍 Standing' },
-              { id: 'Both', label: '🔀 Both' }
+              { id: 'Seated', icon: '🪑', label: 'Seated' },
+              { id: 'Standing', icon: '🧍', label: 'Standing' },
+              { id: 'Both', icon: '🔀', label: 'Both' }
             ].map(p => (
-              <button key={p.id} className={`psel ${pos.includes(p.id) ? 'active' : ''}`} onClick={() => toggleArr(p.id, 'position', pos)}>{p.label}</button>
+              <button 
+                key={p.id} 
+                className={`psel ${pos.includes(p.id) ? 'active' : ''}`} 
+                onClick={() => toggleArr(p.id, 'position', pos)}
+              >
+                <span className="psel-icon">{p.icon}</span>
+                <span>{p.label}</span>
+              </button>
             ))}
           </div>
         </div>
-        <SettingRow title="Randomise exercise order" subtitle="Shuffle exercises each break — prevents repetition boredom">
+        <SettingRow 
+          title="Randomise exercise order" 
+          subtitle="Shuffle exercises each break — prevents repetition boredom"
+        >
           <ToggleSwitch checked={local?.exercises?.randomise ?? true} onChange={(e) => updateField('exercises', 'exercises.randomise', e.target.checked)} />
         </SettingRow>
-        <SettingRow title="Audio coaching cues" subtitle="Voice guidance during exercises so you don't need to watch the screen">
+        <SettingRow 
+          title="Audio coaching cues" 
+          subtitle="Voice guidance during exercises so you don't need to watch the screen"
+        >
           <ToggleSwitch checked={local?.exercises?.audio_cues ?? false} onChange={(e) => updateField('exercises', 'exercises.audio_cues', e.target.checked)} />
         </SettingRow>
       </SettingCard>
 
-      <SettingCard icon="😣" title="Pain Area Targeting" subtitle="Exercises for your active pain areas will be shown more often" iconBg="rgba(241,53,140,.1)">
+      <SettingCard 
+        icon="😣" 
+        title="Pain Area Targeting" 
+        subtitle="Exercises for your active pain areas will be shown more often" 
+        iconBg="rgba(241,53,140,.1)"
+      >
         <div className="pill-sel">
-          {['Tech Neck', 'Lower Back', 'Wrist / Carpal', 'Eye Strain', 'Hip Flexors', 'Shoulders'].map(p => {
-            const isActive = pains.includes(p);
+          {[
+            { id: 'Tech Neck', icon: '🦒', label: 'Tech Neck' },
+            { id: 'Lower Back', icon: '🔥', label: 'Lower Back' },
+            { id: 'Wrist / Carpal', icon: '🖱️', label: 'Wrist / Carpal' },
+            { id: 'Eye Strain', icon: '👁️', label: 'Eye Strain' },
+            { id: 'Hip Flexors', icon: '🦵', label: 'Hip Flexors' },
+            { id: 'Shoulders', icon: '🧊', label: 'Shoulders' }
+          ].map(p => {
+            const isActive = pains.includes(p.id);
             return (
               <button
-                key={p}
+                key={p.id}
                 className={`psel ${isActive ? 'active' : ''}`}
-                style={isActive && p === 'Tech Neck' ? { borderColor: 'rgba(241,53,140,.3)', color: 'var(--accent3)', background: 'rgba(241,53,140,.06)' } : {}}
-                onClick={() => toggleArr(p, 'pain_areas', pains)}
+                style={isActive && p.id === 'Tech Neck' ? { borderColor: 'rgba(241,53,140,.3)', color: 'var(--accent3)', background: 'rgba(241,53,140,.06)' } : {}}
+                onClick={() => toggleArr(p.id, 'pain_areas', pains)}
               >
-                {p === 'Tech Neck' ? '🦒 Tech Neck' : p === 'Lower Back' ? '🔥 Lower Back' : p === 'Wrist / Carpal' ? '🖱️ Wrist / Carpal' : p === 'Eye Strain' ? '👁️ Eye Strain' : p === 'Hip Flexors' ? '🦵 Hip Flexors' : '🧊 Shoulders'}
+                <span className="psel-icon">{p.icon}</span>
+                <span>{p.label}</span>
               </button>
             );
           })}
         </div>
-        <div style={{ marginTop: '12px', padding: '10px 13px', background: 'rgba(200,241,53,.05)', border: '1px solid rgba(200,241,53,.14)', borderRadius: '10px', fontSize: '.75rem', color: 'var(--muted)', lineHeight: 1.6 }}>
+        <div className="pain-info-bar" style={{ marginTop: '12px', padding: '10px 13px', background: 'rgba(200,241,53,.05)', border: '1px solid rgba(200,241,53,.14)', borderRadius: '10px', fontSize: '.75rem', color: 'var(--muted)', lineHeight: 1.6 }}>
           🎯 <strong style={{ color: 'var(--accent)' }}>{pains.length} active target{pains.length !== 1 ? 's' : ''}</strong> — exercises for Tech Neck will appear 40% more often in your break rotation.
         </div>
       </SettingCard>
@@ -476,7 +840,7 @@ const ExercisesSection = ({ local, updateField }: any) => {
 };
 
 const AppearanceSection = ({ local, updateField, showToast }: any) => {
-  const fontSize = local?.preferences?.font_size || 14;
+  const fontSize = local?.appearance?.font_size || 14;
   const globalTheme = local?.appearance?.theme || 'dark';
   const globalAccent = local?.appearance?.accent || '#C8F135';
 
@@ -485,7 +849,7 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
     { color: '#35F1C8', name: 'Teal', class: 'swatch-a2' },
     { color: '#F1358C', name: 'Pink', class: 'swatch-a3' },
     { color: '#F1A935', name: 'Orange', class: 'swatch-a4' },
-    { color: '#8C35F1', name: 'Purple', class: 'swatch-a5' },
+    { color: '#8C35F1', name: 'Plum', class: 'swatch-a5' },
     { color: '#358CF1', name: 'Blue', class: 'swatch-a6' }
   ];
 
@@ -545,7 +909,7 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
       <SettingCard icon="🔤" title="Text Size & Density" subtitle="Adjust for comfort and reading preference" iconBg="rgba(53,140,241,.1)">
         <SettingRow title="Font size" subtitle="Base size for all text in the app">
           <div className="slider-wrap" style={{ width: '180px' }}>
-            <input type="range" min="12" max="20" value={fontSize} onChange={(e) => updateField('appearance', 'preferences.font_size', parseInt(e.target.value, 10))} />
+            <input type="range" min="12" max="20" value={fontSize} onChange={(e) => updateField('appearance', 'appearance.font_size', parseInt(e.target.value, 10))} />
             <span className="slider-val">{fontSize}px</span>
           </div>
         </SettingRow>
@@ -571,10 +935,10 @@ const AccessibilitySection = ({ local, updateField }: any) => (
     <SectionHeader id="Accessibility" label="Inclusive design options" title="Accessibility" subtitle="MicroMove is designed to work for everyone. Adjust these settings to suit your needs." />
 
     <SettingCard icon="👁️" title="Visual" subtitle="Contrast, motion, and visual display options" iconBg="rgba(53,241,200,.1)">
-      <SettingRow title="Reduce motion" subtitle="Disable parallax effects, blob animations, and complex transitions"><ToggleSwitch checked={local?.accessibility?.reduce_motion ?? false} onChange={(e) => updateField('accessibility', 'accessibility.reduce_motion', e.target.checked)} /></SettingRow>
-      <SettingRow title="High contrast mode" subtitle="Increase border and text contrast for better legibility"><ToggleSwitch checked={local?.accessibility?.high_contrast ?? false} onChange={(e) => updateField('accessibility', 'accessibility.high_contrast', e.target.checked)} /></SettingRow>
-      <SettingRow title="Colour-blind safe palette" subtitle="Replace colour-coded statuses with shape-based indicators"><ToggleSwitch checked={local?.accessibility?.color_blind ?? false} onChange={(e) => updateField('accessibility', 'accessibility.color_blind', e.target.checked)} /></SettingRow>
-      <SettingRow title="Custom cursor" subtitle="Use MicroMove's branded cursor (lime dot + ring)"><ToggleSwitch checked={local?.accessibility?.custom_cursor ?? true} onChange={(e) => updateField('accessibility', 'accessibility.custom_cursor', e.target.checked)} /></SettingRow>
+      <SettingRow title="Reduce motion" subtitle="Disable parallax effects, blob animations, and complex transitions"><ToggleSwitch checked={local?.accessibility?.reduce_motion ?? false} onChange={(e) => updateField('accessibility', 'accessibility.reduce_motion', e.target.checked)} ariaLabel="Reduce motion" /></SettingRow>
+      <SettingRow title="High contrast mode" subtitle="Increase border and text contrast for better legibility"><ToggleSwitch checked={local?.accessibility?.high_contrast ?? false} onChange={(e) => updateField('accessibility', 'accessibility.high_contrast', e.target.checked)} ariaLabel="High contrast mode" /></SettingRow>
+      <SettingRow title="Colour-blind safe palette" subtitle="Replace colour-coded statuses with shape-based indicators"><ToggleSwitch checked={local?.accessibility?.color_blind ?? false} onChange={(e) => updateField('accessibility', 'accessibility.color_blind', e.target.checked)} ariaLabel="Colour-blind safe palette" /></SettingRow>
+      <SettingRow title="Custom cursor" subtitle="Use MicroMove's branded cursor (lime dot + ring)"><ToggleSwitch checked={local?.accessibility?.custom_cursor ?? true} onChange={(e) => updateField('accessibility', 'accessibility.custom_cursor', e.target.checked)} ariaLabel="Custom cursor" /></SettingRow>
     </SettingCard>
 
     <SettingCard icon="🔊" title="Audio & Input" subtitle="Sound, voice, and keyboard preferences" iconBg="rgba(140,53,241,.1)">
@@ -588,29 +952,61 @@ const AccessibilitySection = ({ local, updateField }: any) => (
       </SettingRow>
       <SettingRow title="Alert volume" subtitle="Volume of notification chimes and UI sounds">
         <div className="slider-wrap" style={{ width: '160px' }}>
-          <input type="range" min="0" max="100" value={local?.preferences?.volume || 60} onChange={(e) => updateField('accessibility', 'preferences.volume', parseInt(e.target.value, 10))} />
+          <input type="range" min="0" max="100" value={local?.preferences?.volume || 60} onChange={(e) => updateField('accessibility', 'preferences.volume', parseInt(e.target.value, 10))} aria-label="Alert volume" />
           <span className="slider-val">{local?.preferences?.volume || 60}%</span>
         </div>
       </SettingRow>
-      <SettingRow title="Keyboard shortcuts" subtitle="Enable global hotkeys (H=Home, 1–7 for pages, ⌘K for search)"><ToggleSwitch checked={local?.accessibility?.keyboard_shortcuts ?? true} onChange={(e) => updateField('accessibility', 'accessibility.keyboard_shortcuts', e.target.checked)} /></SettingRow>
-      <SettingRow title="Screen reader support" subtitle="Enhanced ARIA labels and keyboard navigation for screen readers"><ToggleSwitch checked={local?.accessibility?.screen_reader ?? false} onChange={(e) => updateField('accessibility', 'accessibility.screen_reader', e.target.checked)} /></SettingRow>
+      <SettingRow title="Keyboard shortcuts" subtitle="Enable global hotkeys (H=Home, 1–7 for pages, ⌘K for search)"><ToggleSwitch checked={local?.accessibility?.keyboard_shortcuts ?? true} onChange={(e) => updateField('accessibility', 'accessibility.keyboard_shortcuts', e.target.checked)} ariaLabel="Keyboard shortcuts" /></SettingRow>
+      <SettingRow title="Screen reader support" subtitle="Enhanced ARIA labels and keyboard navigation for screen readers"><ToggleSwitch checked={local?.accessibility?.screen_reader ?? false} onChange={(e) => updateField('accessibility', 'accessibility.screen_reader', e.target.checked)} ariaLabel="Screen reader support" /></SettingRow>
     </SettingCard>
   </section>
 );
 
 const IntegrationsSection = ({ local, updateField, showToast }: any) => {
-  const conns = local?.integrations?.connections || ['calendar'];
+  const conns = local?.integrations?.connections || [];
+  const googleEmail = local?.integrations?.googleEmail || '';
 
-  const toggleConn = (id: string, name: string) => {
-    let newConns = [];
-    if (conns.includes(id)) {
-      newConns = conns.filter((c: string) => c !== id);
-      showToast('Disconnected');
-    } else {
-      newConns = [...conns, id];
-      showToast(`Connecting ${name}…`);
+  const isDevMode =
+    import.meta.env.DEV ||
+    import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).QA_MODE === 'true';
+
+  const handleGoogleConnect = async () => {
+    try {
+      showToast('Initiating Google connection…');
+      const response: any = await api.get('/api/integrations/google/connect');
+      if (response && response.url) {
+        window.location.href = response.url;
+      } else {
+        showToast('Error generating Google auth URL');
+      }
+    } catch (err) {
+      showToast('Connection failed');
     }
-    updateField('integrations', 'integrations.connections', newConns);
+  };
+
+  const handleGoogleDisconnect = async () => {
+    try {
+      showToast('Disconnecting Google Calendar…');
+      await api.post('/api/integrations/google/disconnect');
+      showToast('Google Calendar disconnected successfully');
+      
+      const newConns = conns.filter((c: string) => c !== 'calendar');
+      updateField('integrations', 'integrations.connections', newConns);
+    } catch (err) {
+      showToast('Disconnect failed');
+    }
+  };
+
+  const handleTestAutoPause = async () => {
+    try {
+      showToast('Triggering mock auto-pause...');
+      await api.post('/api/integrations/google/test-sync');
+      showToast('Mock meeting active! DND enabled for 5 minutes.');
+    } catch (err) {
+      showToast('Mock DND trigger failed');
+    }
   };
 
   return (
@@ -623,28 +1019,39 @@ const IntegrationsSection = ({ local, updateField, showToast }: any) => {
           <div style={{ flex: 1 }}>
             <div className="integ-name">Google Calendar</div>
             <div className={`integ-st ${conns.includes('calendar') ? 'ist-on' : 'ist-off'}`}>
-              {conns.includes('calendar') ? '✓ Connected · alex.kim@gmail.com · Auto-pauses during events' : 'Not connected · Auto-pauses during events'}
+              {conns.includes('calendar') ? `✓ Connected with ${googleEmail} · Auto-pauses during events` : 'Not connected · Auto-pauses during events'}
             </div>
           </div>
-          <button className={`conn-btn ${conns.includes('calendar') ? 'on' : ''}`} onClick={() => toggleConn('calendar', 'Google Calendar')}>
-            {conns.includes('calendar') ? 'Disconnect' : 'Connect'}
-          </button>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            {isDevMode && conns.includes('calendar') && (
+              <button className="btn-qa-inline" onClick={handleTestAutoPause}>
+                Test Auto-Pause
+              </button>
+            )}
+            {conns.includes('calendar') ? (
+              <button className="conn-btn on" onClick={handleGoogleDisconnect}>Disconnect</button>
+            ) : (
+              <button className="conn-btn" onClick={handleGoogleConnect}>Connect</button>
+            )}
+          </div>
         </div>
-        <div className={`integ-card ${conns.includes('teams') ? 'connected' : ''}`}>
+
+        <div className="integ-card placeholder-card">
           <div className="integ-ico">🗓️</div>
           <div style={{ flex: 1 }}>
-            <div className="integ-name">Microsoft Outlook / Teams</div>
-            <div className="integ-st ist-off">Not connected · Auto-pauses during Teams meetings</div>
+            <div className="integ-name" style={{ color: 'var(--muted)' }}>Microsoft Outlook / Teams</div>
+            <div className="integ-st ist-off">Not connected · Coming Soon</div>
           </div>
-          <button className="conn-btn" onClick={() => toggleConn('teams', 'Outlook')}>Connect</button>
+          <button className="conn-btn disabled" disabled>Coming Soon</button>
         </div>
-        <div className={`integ-card ${conns.includes('slack') ? 'connected' : ''}`}>
+
+        <div className="integ-card placeholder-card">
           <div className="integ-ico">💬</div>
           <div style={{ flex: 1 }}>
-            <div className="integ-name">Slack</div>
-            <div className="integ-st ist-off">Not connected · Sets status to 🏃 during breaks</div>
+            <div className="integ-name" style={{ color: 'var(--muted)' }}>Slack</div>
+            <div className="integ-st ist-off">Not connected · Coming Soon</div>
           </div>
-          <button className="conn-btn" onClick={() => toggleConn('slack', 'Slack')}>Connect</button>
+          <button className="conn-btn disabled" disabled>Coming Soon</button>
         </div>
       </SettingCard>
 
@@ -654,13 +1061,13 @@ const IntegrationsSection = ({ local, updateField, showToast }: any) => {
           { id: 'fitbit', icon: '🟢', name: 'Fitbit / WearOS', sub: 'Break reminders sent to your wrist' },
           { id: 'garmin', icon: '🏃', name: 'Garmin Connect', sub: 'Activity-aware break scheduling' }
         ].map(i => (
-          <div key={i.id} className={`integ-card ${conns.includes(i.id) ? 'connected' : ''}`}>
-            <div className="integ-ico">{i.icon}</div>
+          <div key={i.id} className="integ-card placeholder-card">
+            <div className="integ-ico" style={{ opacity: 0.5 }}>{i.icon}</div>
             <div style={{ flex: 1 }}>
-              <div className="integ-name">{i.name}</div>
-              <div className="integ-st ist-off">Not connected · {i.sub}</div>
+              <div className="integ-name" style={{ color: 'var(--muted)' }}>{i.name}</div>
+              <div className="integ-st ist-off">Not connected · Coming Soon</div>
             </div>
-            <button className="conn-btn" onClick={() => toggleConn(i.id, i.name)}>Connect</button>
+            <button className="conn-btn disabled" disabled>Coming Soon</button>
           </div>
         ))}
       </SettingCard>
@@ -668,11 +1075,53 @@ const IntegrationsSection = ({ local, updateField, showToast }: any) => {
   );
 };
 
-const SecuritySection = ({ local, updateField, showToast }: any) => {
+const SecuritySection = ({
+  local,
+  updateField,
+  showToast,
+  sessions,
+  isLoadingSessions,
+  refetchSessions,
+  changePasswordMutation,
+  revokeSessionMutation,
+  signOutOthersMutation
+}: any) => {
   const [passStr, setPassStr] = useState({ w: '0', c: 'var(--muted)', t: 'Enter a new password to see its strength' });
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  // MFA local states
+  const [mfaEnabled, setMfaEnabled] = useState(false);
+  const [mfaModal, setMfaModal] = useState({
+    show: false,
+    step: 'enroll', // enroll | recovery
+    factorId: '',
+    challengeId: '',
+    qrCode: '',
+    secret: '',
+    code: '',
+    recoveryCodes: [] as string[]
+  });
+
+  // Check MFA status on mount
+  useEffect(() => {
+    async function checkMfa() {
+      try {
+        const { data, error } = await supabase.auth.mfa.listFactors();
+        if (!error && data) {
+          const active = data.all.some(f => f.factor_type === 'totp' && f.status === 'verified');
+          setMfaEnabled(active);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    checkMfa();
+  }, []);
 
   const checkPass = (val: string) => {
-    updateField('security', 'security.new_password', val);
+    setNewPassword(val);
     if (!val) { setPassStr({ w: '0', c: 'var(--muted)', t: 'Enter a new password to see its strength' }); return; }
     let score = 0;
     if (val.length >= 8) score++;
@@ -690,6 +1139,174 @@ const SecuritySection = ({ local, updateField, showToast }: any) => {
     setPassStr(levels[Math.min(score, 4)]);
   };
 
+  const handleUpdatePassword = async () => {
+    if (!currentPassword) {
+      showToast('Current password is required');
+      return;
+    }
+    if (newPassword.length < 8) {
+      showToast('New password must be at least 8 characters');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showToast('Passwords do not match');
+      return;
+    }
+
+    try {
+      await changePasswordMutation.mutateAsync({
+        current_password: currentPassword,
+        new_password: newPassword,
+        confirm_password: confirmPassword
+      });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPassStr({ w: '0', c: 'var(--muted)', t: 'Enter a new password to see its strength' });
+      showToast('✓ Password updated successfully');
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update password');
+    }
+  };
+
+  const handleMfaToggle = async (checked: boolean) => {
+    if (checked) {
+      try {
+        const { data, error } = await supabase.auth.mfa.enroll({
+          factorType: 'totp',
+          issuer: 'MicroMove'
+        });
+        if (error) throw error;
+
+        const secret = data.totp.secret;
+        const qrCode = data.totp.qr_code;
+
+        setMfaModal({
+          show: true,
+          step: 'enroll',
+          factorId: data.id,
+          challengeId: '',
+          qrCode,
+          secret,
+          code: '',
+          recoveryCodes: []
+        });
+      } catch (err: any) {
+        showToast(err.message || 'Failed to initiate MFA enrollment');
+      }
+    } else {
+      if (window.confirm('Are you sure you want to disable Two-Factor Authentication?')) {
+        try {
+          const { data: factors } = await supabase.auth.mfa.listFactors();
+          const activeFactor = factors?.all.find(f => f.factor_type === 'totp' && f.status === 'verified');
+          if (activeFactor) {
+            const { error } = await supabase.auth.mfa.unenroll({ factorId: activeFactor.id });
+            if (error) throw error;
+          }
+          setMfaEnabled(false);
+          showToast('2FA disabled');
+        } catch (err: any) {
+          showToast(err.message || 'Failed to disable 2FA');
+        }
+      }
+    }
+  };
+
+  const handleMfaVerify = async () => {
+    try {
+      const { data: challengeData, error: challengeErr } = await supabase.auth.mfa.challenge({
+        factorId: mfaModal.factorId
+      });
+      if (challengeErr) throw challengeErr;
+
+      const { error: verifyErr } = await supabase.auth.mfa.verify({
+        factorId: mfaModal.factorId,
+        challengeId: challengeData.id,
+        code: mfaModal.code
+      });
+      if (verifyErr) throw verifyErr;
+
+      const codes = Array.from({ length: 8 }, () => 
+        Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + 
+        Math.random().toString(36).substring(2, 6).toUpperCase()
+      );
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from('user_settings').update({
+          preferences: {
+            ...local?.preferences,
+            mfa_recovery_codes: codes
+          }
+        }).eq('id', user.id);
+      }
+
+      setMfaEnabled(true);
+      setMfaModal(prev => ({
+        ...prev,
+        step: 'recovery',
+        recoveryCodes: codes
+      }));
+      showToast('✓ 2FA enabled successfully');
+    } catch (err: any) {
+      showToast(err.message || 'Verification failed');
+    }
+  };
+
+  const handleLogoutCurrent = async () => {
+    if (window.confirm('Are you sure you want to sign out of this device?')) {
+      try {
+        await supabase.auth.signOut({ scope: 'local' });
+      } catch (err: any) {
+        showToast(err.message || 'Failed to sign out');
+      }
+    }
+  };
+
+  const handleSignoutAll = async () => {
+    if (window.confirm('Are you sure you want to sign out of all devices? This will log you out globally.')) {
+      try {
+        await supabase.auth.signOut({ scope: 'global' });
+      } catch (err: any) {
+        showToast(err.message || 'Failed to sign out all devices');
+      }
+    }
+  };
+
+  const handleRevokeSession = (sessionId: string) => {
+    if (window.confirm('Are you sure you want to revoke this session? The device will be signed out immediately.')) {
+      revokeSessionMutation.mutate(sessionId);
+    }
+  };
+
+  const handleSignoutOthers = () => {
+    if (window.confirm('Are you sure you want to sign out all other sessions?')) {
+      signOutOthersMutation.mutate();
+    }
+  };
+
+  const handleDownloadRecoveryCodes = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data, error } = await supabase.from('user_settings').select('preferences').eq('id', user.id).single();
+      if (!error && data?.preferences?.mfa_recovery_codes) {
+        const codes = data.preferences.mfa_recovery_codes;
+        setMfaModal({
+          show: true,
+          step: 'recovery',
+          factorId: '',
+          challengeId: '',
+          qrCode: '',
+          secret: '',
+          code: '',
+          recoveryCodes: codes
+        });
+      } else {
+        showToast('No recovery codes found. Try disabling and re-enabling 2FA.');
+      }
+    }
+  };
+
   return (
     <section className="settings-section active">
       <SectionHeader id="Security" label="Password & authentication" title="Security" subtitle="Manage your password, two-factor authentication, and active sessions to keep your account safe." />
@@ -697,51 +1314,134 @@ const SecuritySection = ({ local, updateField, showToast }: any) => {
       <SettingCard icon="🔑" title="Password" subtitle="Last changed 45 days ago" iconBg="rgba(200,241,53,.1)">
         <div className="form-grp">
           <label className="form-lbl">Current Password</label>
-          <input className="form-inp" type="password" placeholder="Enter current password" onChange={(e) => updateField('security', 'security.current_password', e.target.value)} />
+          <input className="form-inp" type="password" placeholder="Enter current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
         </div>
         <div className="form-row">
           <div className="form-grp">
             <label className="form-lbl">New Password</label>
-            <input className="form-inp" type="password" placeholder="Min. 8 characters" onChange={e => checkPass(e.target.value)} />
+            <input className="form-inp" type="password" placeholder="Min. 8 characters" value={newPassword} onChange={e => checkPass(e.target.value)} />
           </div>
           <div className="form-grp">
             <label className="form-lbl">Confirm New Password</label>
-            <input className="form-inp" type="password" placeholder="Repeat new password" onChange={(e) => updateField('security', 'security.confirm_password', e.target.value)} />
+            <input className="form-inp" type="password" placeholder="Repeat new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
           </div>
         </div>
         <div style={{ height: '4px', background: 'rgba(255,255,255,.06)', borderRadius: '100px', overflow: 'hidden', marginBottom: '6px' }}>
           <div style={{ height: '100%', borderRadius: '100px', width: passStr.w, background: passStr.c, transition: 'width .4s, background .4s' }}></div>
         </div>
         <div style={{ fontSize: '.66rem', color: passStr.c }}>{passStr.t}</div>
+        <button className="btn-sm-settings" style={{ marginTop: '12px' }} onClick={handleUpdatePassword} disabled={changePasswordMutation.isPending}>
+          {changePasswordMutation.isPending ? 'Updating...' : 'Update Password'}
+        </button>
       </SettingCard>
 
       <SettingCard icon="🔐" title="Two-Factor Authentication" subtitle="Add an extra layer of protection to your account" iconBg="rgba(53,241,200,.1)">
-        <SettingRow title="Enable 2FA" subtitle="Use an authenticator app (Google Authenticator, Authy, etc.)">
-          <ToggleSwitch checked={local?.security?.two_factor_enabled ?? false} onChange={(e) => { updateField('security', 'security.two_factor_enabled', e.target.checked); showToast(e.target.checked ? 'Setting up 2FA…' : '2FA disabled'); }} />
+        <SettingRow title="Enable 2FA" subtitle="Use an authenticator app (Google Authenticator, Authy, 2FAS, etc.)">
+          <ToggleSwitch checked={mfaEnabled} onChange={(e) => handleMfaToggle(e.target.checked)} />
         </SettingRow>
-        <SettingRow title="SMS backup code" subtitle="Receive a one-time code via SMS if you lose your authenticator">
-          <ToggleSwitch checked={local?.security?.sms_backup ?? false} onChange={(e) => updateField('security', 'security.sms_backup', e.target.checked)} />
+        <SettingRow title="Backup Recovery Codes" subtitle="100% Free fallback offline codes if you lose your authenticator app">
+          <button className="btn-sm-settings" onClick={handleDownloadRecoveryCodes} disabled={!mfaEnabled}>
+            View / Download Codes
+          </button>
         </SettingRow>
       </SettingCard>
 
       <SettingCard icon="💻" title="Active Sessions" subtitle="Devices and browsers currently logged in to your account" iconBg="rgba(53,140,241,.1)">
-        <div className="sec-item">
-          <div className="sec-ico" style={{ background: 'rgba(200,241,53,.08)' }}>💻</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '.82rem', fontWeight: 500 }}>MacBook Pro · Chrome <span style={{ color: 'var(--accent)', fontSize: '.65rem', marginLeft: '5px' }}>● Current</span></div>
-            <div style={{ fontSize: '.67rem', color: 'var(--muted)' }}>Boston, MA · Last active now</div>
-          </div>
+        {isLoadingSessions ? (
+          <div style={{ fontSize: '.8rem', color: 'var(--muted)', padding: '10px 0' }}>Loading active sessions...</div>
+        ) : !sessions || sessions.length === 0 ? (
+          <div style={{ fontSize: '.8rem', color: 'var(--muted)', padding: '10px 0' }}>No active sessions found.</div>
+        ) : (
+          sessions.map((s: any) => (
+            <div key={s.id} className="sec-item">
+              <div className="sec-ico" style={{ background: s.device_type === 'mobile' ? 'rgba(53,140,241,.08)' : 'rgba(200,241,53,.08)' }}>
+                {s.device_type === 'mobile' ? '📱' : '💻'}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: '.82rem', fontWeight: 500 }}>
+                  {s.friendly_name} · <span style={{ color: 'var(--muted)', fontFamily: 'monospace' }}>{s.ip || 'Unknown IP'}</span>
+                  {s.is_current && <span style={{ color: 'var(--accent)', fontSize: '.65rem', marginLeft: '5px' }}>● Current</span>}
+                </div>
+                <div style={{ fontSize: '.67rem', color: 'var(--muted)' }}>
+                  {s.location} · Last active {s.last_active ? new Date(s.last_active).toLocaleString() : 'now'}
+                </div>
+              </div>
+              {s.is_current ? (
+                <button className="btn-sm-settings danger" onClick={handleLogoutCurrent}>
+                  Sign Out This Device
+                </button>
+              ) : (
+                <button className="btn-sm-settings danger" onClick={() => handleRevokeSession(s.id)} disabled={revokeSessionMutation.isPending}>
+                  Revoke
+                </button>
+              )}
+            </div>
+          ))
+        )}
+        <div style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
+          <button className="btn-sm-settings danger" onClick={handleSignoutOthers} disabled={signOutOthersMutation.isPending || revokeSessionMutation.isPending}>
+            {signOutOthersMutation.isPending ? 'Signing Out...' : 'Sign Out Other Devices'}
+          </button>
+          <button className="btn-sm-settings danger" onClick={handleSignoutAll}>
+            Sign Out All Devices
+          </button>
         </div>
-        <div className="sec-item">
-          <div className="sec-ico" style={{ background: 'rgba(53,140,241,.08)' }}>📱</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '.82rem', fontWeight: 500 }}>iPhone 15 Pro · Safari</div>
-            <div style={{ fontSize: '.67rem', color: 'var(--muted)' }}>Boston, MA · Last active 2h ago</div>
-          </div>
-          <button className="btn-sm-settings danger" onClick={() => showToast('Session revoked')}>Revoke</button>
-        </div>
-        <button className="btn-sm-settings danger" style={{ marginTop: '12px' }} onClick={() => showToast('All other sessions signed out')}>Sign Out All Other Sessions</button>
       </SettingCard>
+
+      {/* MFA Setup Modal */}
+      {mfaModal.show && (
+        <div className="confirm-ov open" onClick={(e: any) => { if (e.target.className?.includes?.('confirm-ov')) setMfaModal({ show: false, step: 'enroll', factorId: '', challengeId: '', qrCode: '', secret: '', code: '', recoveryCodes: [] }); }}>
+          <div className="confirm-box" style={{ maxWidth: '440px' }}>
+            <div className="cb-ico">🔐</div>
+            <div className="cb-title">Two-Factor Authentication</div>
+            
+            {mfaModal.step === 'enroll' && (
+              <div style={{ textAlign: 'left', marginTop: '15px' }}>
+                <p style={{ fontSize: '.8rem', color: 'var(--muted)', marginBottom: '15px' }}>
+                  Scan the QR code below using your authenticator app (Google Authenticator, 2FAS, Authy, etc.).
+                </p>
+                <div style={{ display: 'flex', justifyContent: 'center', background: '#fff', padding: '15px', borderRadius: '8px', width: 'fit-content', margin: '0 auto 15px' }}>
+                  <img src={`https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(mfaModal.qrCode)}&size=160x160`} alt="MFA QR Code" style={{ width: '160px', height: '160px' }} />
+                </div>
+                <div style={{ fontSize: '.75rem', color: 'var(--muted)', textAlign: 'center', marginBottom: '15px', background: 'rgba(255,255,255,.04)', padding: '8px', borderRadius: '4px', wordBreak: 'break-all' }}>
+                  <strong>Manual Key:</strong> <code style={{ color: 'var(--accent)' }}>{mfaModal.secret}</code>
+                </div>
+                <div className="form-grp">
+                  <label className="form-lbl">Enter 6-Digit Code</label>
+                  <input className="form-inp" type="text" maxLength={6} placeholder="000000" value={mfaModal.code} onChange={(e) => setMfaModal({ ...mfaModal, code: e.target.value })} style={{ textAlign: 'center', letterSpacing: '8px', fontSize: '1.2rem' }} />
+                </div>
+              </div>
+            )}
+
+            {mfaModal.step === 'recovery' && (
+              <div style={{ textAlign: 'left', marginTop: '15px' }}>
+                <p style={{ fontSize: '.8rem', color: 'var(--muted)', marginBottom: '10px' }}>
+                  2FA is now enabled! Copy or download these **Static Recovery Codes**. If you ever lose access to your authenticator app, you can use these to sign in. Each code can only be used once.
+                </p>
+                <div style={{ background: 'rgba(0,0,0,.2)', padding: '12px', borderRadius: '6px', fontFamily: 'monospace', fontSize: '.85rem', color: 'var(--accent)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '15px', border: '1px solid rgba(255,255,255,.05)' }}>
+                  {mfaModal.recoveryCodes.map((c, idx) => <div key={idx}>{c}</div>)}
+                </div>
+                <button className="btn-sm-settings" onClick={() => {
+                  const txt = mfaModal.recoveryCodes.join('\n');
+                  navigator.clipboard.writeText(txt);
+                  showToast('Recovery codes copied to clipboard');
+                }} style={{ width: '100%', marginBottom: '10px' }}>📋 Copy to Clipboard</button>
+              </div>
+            )}
+
+            <div className="cb-btns" style={{ marginTop: '20px' }}>
+              {mfaModal.step === 'enroll' ? (
+                <>
+                  <button className="cb-cancel" onClick={() => setMfaModal({ show: false, step: 'enroll', factorId: '', challengeId: '', qrCode: '', secret: '', code: '', recoveryCodes: [] })}>Cancel</button>
+                  <button className="cb-confirm" onClick={handleMfaVerify} disabled={mfaModal.code.length !== 6}>Verify & Enable</button>
+                </>
+              ) : (
+                <button className="cb-confirm" style={{ width: '100%' }} onClick={() => setMfaModal({ show: false, step: 'enroll', factorId: '', challengeId: '', qrCode: '', secret: '', code: '', recoveryCodes: [] })}>Done</button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
@@ -804,14 +1504,110 @@ export default function SettingsPage() {
     deleteAccountMutation,
     hasChanges,
     dirtyMap,
-    isLoading
+    isLoading,
+    sessions,
+    isLoadingSessions,
+    refetchSessions,
+    changePasswordMutation,
+    revokeSessionMutation,
+    signOutOthersMutation,
   } = useSettings();
 
   const isDirty = hasChanges;
 
+  // Load initial section and show toast notifications from URL parameters (e.g. OAuth callbacks)
+  useEffect(() => {
+    if (isLoading) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab) {
+      setActiveSection(tab);
+    }
+    
+    const status = params.get('status');
+    const email = params.get('email');
+    const message = params.get('message');
+    
+    if (status === 'success') {
+      showToast(`✓ Google Calendar connected successfully (${email || ''})`);
+      // Clean up URL query parameters
+      window.history.replaceState(null, '', window.location.pathname);
+    } else if (status === 'error') {
+      showToast(`❌ Connection failed: ${message || 'Unknown error'}`);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, [isLoading]);
+
   const showToast = (msg: string) => {
     setToast({ show: true, msg });
     setTimeout(() => setToast({ show: false, msg: '' }), 2800);
+  };
+
+  const urlBase64ToUint8Array = (base64String: string) => {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+      .replace(/\-/g, '+')
+      .replace(/_/g, '/');
+
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+
+    for (let i = 0; i < rawData.length; ++i) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  };
+
+  const registerPush = async () => {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      throw new Error('Push notifications are not supported in this browser');
+    }
+
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      throw new Error('Notification permission denied');
+    }
+
+    const registration = await navigator.serviceWorker.register('/sw.js');
+    
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      const subscribeOptions = {
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array('BBef8ZBayyxbNYrZz6-VRWe49PazN-H8AltpmBVdmYJlQCcNktD7Jcx78OHdpIcV0yeVks2xqBI_eoF0xdylMM8')
+      };
+      subscription = await registration.pushManager.subscribe(subscribeOptions);
+    }
+
+    await api.post('/api/settings/notifications/register', {
+      token: JSON.stringify(subscription),
+      platform: 'web'
+    });
+  };
+
+  const deregisterPush = async () => {
+    if (!('serviceWorker' in navigator)) return;
+    
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration) {
+      const subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        await subscription.unsubscribe();
+        await api.post('/api/settings/notifications/deregister', {
+          token: JSON.stringify(subscription)
+        });
+      }
+    }
+  };
+
+  const triggerTestPush = async () => {
+    try {
+      await api.post('/api/settings/notifications/test', {});
+      showToast('✓ Test push notification sent');
+    } catch (err: any) {
+      showToast('❌ Test push failed: ' + err.message);
+    }
   };
 
   const handleSave = () => { 
@@ -933,14 +1729,26 @@ export default function SettingsPage() {
           <div className="settings-main-area">
             <div className="settings-body">
               <div className="settings-content">
-                {activeSection === 'profile' && <ProfileSection local={local} updateField={updateField} showToast={showToast} />}
-                {activeSection === 'notifications' && <NotificationsSection local={local} updateField={updateField} />}
+                 {activeSection === 'profile' && <ProfileSection local={local} updateField={updateField} showToast={showToast} triggerTestPush={triggerTestPush} />}
+                {activeSection === 'notifications' && <NotificationsSection local={local} updateField={updateField} showToast={showToast} registerPush={registerPush} deregisterPush={deregisterPush} />}
                 {activeSection === 'schedule' && <ScheduleSection local={local} updateField={updateField} />}
                 {activeSection === 'exercises' && <ExercisesSection local={local} updateField={updateField} />}
                 {activeSection === 'appearance' && <AppearanceSection local={local} updateField={updateField} showToast={showToast} />}
                 {activeSection === 'accessibility' && <AccessibilitySection local={local} updateField={updateField} />}
                 {activeSection === 'integrations' && <IntegrationsSection local={local} updateField={updateField} showToast={showToast} />}
-                {activeSection === 'security' && <SecuritySection local={local} updateField={updateField} showToast={showToast} />}
+                {activeSection === 'security' && (
+                  <SecuritySection
+                    local={local}
+                    updateField={updateField}
+                    showToast={showToast}
+                    sessions={sessions}
+                    isLoadingSessions={isLoadingSessions}
+                    refetchSessions={refetchSessions}
+                    changePasswordMutation={changePasswordMutation}
+                    revokeSessionMutation={revokeSessionMutation}
+                    signOutOthersMutation={signOutOthersMutation}
+                  />
+                )}
                 {activeSection === 'privacy' && <PrivacySection local={local} updateField={updateField} showToast={showToast} openConfirm={openConfirm} />}
               </div>{/* settings-content */}
             </div>{/* settings-body */}

@@ -52,8 +52,15 @@ router.patch(
     body('preferred_categories').optional().isArray().withMessage('preferred_categories must be an array'),
     body('preferred_categories.*').optional().isString(),
     body('preferred_difficulty').optional().isIn(['beginner', 'intermediate', 'advanced', 'all_levels']),
+    body('preferred_difficulties').optional().isArray().withMessage('preferred_difficulties must be an array'),
+    body('preferred_difficulties.*').optional().isString(),
     body('audio_coaching_enabled').optional().isBoolean(),
     body('reduce_motion').optional().isBoolean(),
+    body('exercise_position').optional().isArray().withMessage('exercise_position must be an array'),
+    body('exercise_position.*').optional().isString(),
+    body('exercise_randomise').optional().isBoolean(),
+    body('pain_areas').optional().isArray().withMessage('pain_areas must be an array'),
+    body('pain_areas.*').optional().isString(),
   ],
   handleValidationErrors,
   async (req: Request, res: Response, next: NextFunction) => {
@@ -61,13 +68,17 @@ router.patch(
       const userId = req.user!.id;
 
       // ── SECURITY: Whitelist only exercise preference fields ──
-      const { preferred_categories, preferred_difficulty, audio_coaching_enabled, reduce_motion } = req.body;
+      const { preferred_categories, preferred_difficulty, preferred_difficulties, audio_coaching_enabled, reduce_motion, exercise_position, exercise_randomise, pain_areas } = req.body;
 
       const incomingPrefs: Record<string, unknown> = {};
-      if (preferred_categories !== undefined)     incomingPrefs.preferred_categories = preferred_categories;
-      if (preferred_difficulty !== undefined)      incomingPrefs.preferred_difficulty = preferred_difficulty;
-      if (audio_coaching_enabled !== undefined)    incomingPrefs.audio_coaching_enabled = audio_coaching_enabled;
-      if (reduce_motion !== undefined)             incomingPrefs.reduce_motion = reduce_motion;
+      if (preferred_categories !== undefined)    incomingPrefs.preferred_categories   = preferred_categories;
+      if (preferred_difficulty !== undefined)    incomingPrefs.preferred_difficulty    = preferred_difficulty;
+      if (preferred_difficulties !== undefined)  incomingPrefs.preferred_difficulties  = preferred_difficulties;
+      if (audio_coaching_enabled !== undefined)  incomingPrefs.audio_coaching_enabled  = audio_coaching_enabled;
+      if (reduce_motion !== undefined)           incomingPrefs.reduce_motion           = reduce_motion;
+      if (exercise_position !== undefined)       incomingPrefs.exercise_position       = exercise_position;
+      if (exercise_randomise !== undefined)      incomingPrefs.exercise_randomise      = exercise_randomise;
+      if (pain_areas !== undefined)              incomingPrefs.pain_areas              = pain_areas;
 
       if (Object.keys(incomingPrefs).length === 0) {
         return error(res, 'No fields provided', 400, ErrorCodes.NO_FIELDS);

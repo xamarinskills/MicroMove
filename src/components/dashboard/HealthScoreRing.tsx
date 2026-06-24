@@ -11,7 +11,7 @@ export default function HealthScoreRing({ score }: Props) {
 
   useEffect(() => {
     if (!score) return
-    const target = score.score
+    const target = typeof score.score === 'number' && !isNaN(score.score) ? score.score : 0
     // Count-up
     let val = 0
     const id = setInterval(() => {

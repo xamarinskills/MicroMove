@@ -48,21 +48,50 @@ router.patch(
   requireAuth,
   [
     body('theme').optional().isIn(['dark', 'light', 'auto']).withMessage('theme must be dark, light, or auto'),
+    body('accent').optional().matches(/^#[0-9A-Fa-f]{6}$/).withMessage('accent must be a valid 6-digit hex color'),
     body('accent_color').optional().matches(/^#[0-9A-Fa-f]{6}$/).withMessage('accent_color must be a valid 6-digit hex color'),
-    body('font_size').optional().isIn(['sm', 'md', 'lg']).withMessage('font_size must be sm, md, or lg'),
+    body('font_size').optional().custom((val) => {
+      if (typeof val === 'number') {
+        return val >= 12 && val <= 20;
+      }
+      return ['sm', 'md', 'lg', 'small', 'medium', 'large'].includes(val);
+    }).withMessage('font_size must be a number between 12 and 20 or an enum string'),
+    body('compact_layout').optional().isBoolean(),
+    body('animations').optional().isBoolean(),
   ],
   handleValidationErrors,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = req.user!.id;
 
-      // ── SECURITY: Whitelist only appearance fields — no mass-assignment ──
-      const { theme, accent_color, font_size } = req.body;
+      // ── SECURITY: Whitelist only appearance fields ──
+      const { theme, accent, accent_color, font_size, compact_layout, animations } = req.body;
 
       const incomingPrefs: Record<string, unknown> = {};
-      if (theme !== undefined)        incomingPrefs.theme = theme;
-      if (accent_color !== undefined) incomingPrefs.accent_color = accent_color;
-      if (font_size !== undefined)    incomingPrefs.font_size = font_size;
+      const dbUpdate: Record<string, any> = { id: userId };
+
+      if (theme !== undefined) {
+        incomingPrefs.theme = theme;
+        dbUpdate.theme = theme;
+      }
+
+      const chosenAccent = accent || accent_color;
+      if (chosenAccent !== undefined) {
+        incomingPrefs.accent_color = chosenAccent;
+        dbUpdate.accent_color = chosenAccent;
+      }
+
+      if (font_size !== undefined) {
+        incomingPrefs.font_size = font_size;
+        if (typeof font_size === 'number') {
+          dbUpdate.font_size = font_size <= 13 ? 'small' : font_size >= 17 ? 'large' : 'medium';
+        } else {
+          dbUpdate.font_size = font_size === 'sm' ? 'small' : font_size === 'lg' ? 'large' : font_size;
+        }
+      }
+
+      if (compact_layout !== undefined) incomingPrefs.compact_layout = compact_layout;
+      if (animations !== undefined)     incomingPrefs.animations = animations;
 
       if (Object.keys(incomingPrefs).length === 0) {
         return error(res, 'No fields provided', 400, ErrorCodes.NO_FIELDS);
@@ -86,9 +115,11 @@ router.patch(
         ...incomingPrefs,
       };
 
+      dbUpdate.preferences = mergedPreferences;
+
       const { data, error: dbErr } = await userClient
         .from('user_settings')
-        .upsert({ id: userId, preferences: mergedPreferences }, { onConflict: 'id' })
+        .upsert(dbUpdate, { onConflict: 'id' })
         .select()
         .single();
 

@@ -5,7 +5,6 @@
 import { supabase } from './supabase';
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5001';
-console.log('--- API CLIENT BASE URL:', BASE);
 
 // ---------------------------------------------------------------------------
 // Error class
@@ -159,6 +158,7 @@ export const ROUTES = {
     /** @param {string} id */
     patchGoal: (id) => `/api/progress/goals/${id}`,
     onboarding:'/api/progress/onboarding',
+    aiInsights:'/api/progress/ai-insights',
   },
 
   BADGE: {
@@ -209,6 +209,9 @@ export const ROUTES = {
     accessibility:   '/api/settings/accessibility',
     privacy:         '/api/settings/privacy',
     account:         '/api/settings/account',
+    changePassword:  '/api/settings/security/password',
+    listSessions:    '/api/settings/security/sessions',
+    revokeSession:   (id) => `/api/settings/security/sessions/${id}`,
   },
 
   BILL: {

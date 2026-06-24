@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 // src/context/AuthContext.jsx
 // Global auth state — wraps the entire app. Provides useAuth() hook.
 // Delegated to Zustand auth store to avoid duplicate Supabase initialization and lock collisions.

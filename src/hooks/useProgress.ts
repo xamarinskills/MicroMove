@@ -80,6 +80,13 @@ export interface BadgesResponse {
   in_progress: BadgeItem[];
 }
 
+export interface AiInsight {
+  type: 'win' | 'tip' | 'info';
+  icon: string;
+  title: string;
+  desc: string;
+}
+
 export interface SessionRow {
   id: string;
   exercise_name: string;
@@ -144,6 +151,13 @@ export function useProgress() {
     staleTime: 5 * 60 * 1000,
   });
 
+  // ── 8. AI Insights (premium) ─────────────────────────────────────────────
+  const aiInsights = useQuery<AiInsight[]>({
+    queryKey: ['progress', 'ai-insights'],
+    queryFn: () => api.get(ROUTES.PROG.aiInsights),
+    staleTime: 5 * 60 * 1000,
+  });
+
   const isLoading =
     overview.isLoading ||
     weeklyBars.isLoading ||
@@ -151,7 +165,8 @@ export function useProgress() {
     healthTrend.isLoading ||
     heatmap.isLoading ||
     sessions.isLoading ||
-    badges.isLoading;
+    badges.isLoading ||
+    aiInsights.isLoading;
 
   return {
     // State
@@ -168,6 +183,7 @@ export function useProgress() {
     heatmap,
     sessions,
     badges,
+    aiInsights,
 
     // Derived
     isLoading,

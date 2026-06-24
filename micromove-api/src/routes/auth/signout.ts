@@ -158,6 +158,19 @@ async function signoutHandler(req: Request, res: Response): Promise<void> {
     },
   });
 
+  // ── Step 1b: Populate GoTrue client state so signOut triggers correctly ──────
+  // Since persistSession is false, we must explicitly load the token into the 
+  // client context. Otherwise, GoTrue-js signOut may skip or fail silently.
+  await userClient.auth.setSession({
+    access_token: token,
+    refresh_token: 'dummy_non_empty_refresh_token_for_backend_signout'
+  }).catch((err) => {
+    logger.warn('Failed to setSession on ephemeral client (ignoring)', {
+      userId,
+      reason: err instanceof Error ? err.message : String(err)
+    });
+  });
+
   // ── Step 2: Revoke the session via GoTrue ────────────────────────────────────
   //
   // We do NOT early-return on signOut error. Signout is idempotent by contract:

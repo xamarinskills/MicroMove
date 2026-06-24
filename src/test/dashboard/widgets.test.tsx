@@ -67,19 +67,19 @@ import WeeklyChart from '../../components/dashboard/WeeklyChart'
 describe('WeeklyChart', () => {
   it('renders chart title', () => {
     renderWithProviders(
-      <WeeklyChart data={mockDashboard.weekly_progress as any} isPremium={true} />
+      <WeeklyChart weeklyData={mockDashboard.weekly_progress as any} isPremium={true} />
     )
     expect(screen.getByText('Weekly Breaks Completed')).toBeInTheDocument()
   })
 
   it('shows upgrade overlay for free users', () => {
-    renderWithProviders(<WeeklyChart data={[]} isPremium={false} />)
+    renderWithProviders(<WeeklyChart weeklyData={[]} isPremium={false} />)
     expect(screen.getByText(/Basic plan required/i)).toBeInTheDocument()
   })
 
   it('does not show upgrade overlay for premium users', () => {
     renderWithProviders(
-      <WeeklyChart data={mockDashboard.weekly_progress as any} isPremium={true} />
+      <WeeklyChart weeklyData={mockDashboard.weekly_progress as any} isPremium={true} />
     )
     expect(screen.queryByText(/Basic plan required/i)).not.toBeInTheDocument()
   })
@@ -111,7 +111,7 @@ import PainChart from '../../components/dashboard/PainChart'
 describe('PainChart', () => {
   it('renders Pain Trend title', () => {
     renderWithProviders(<PainChart trend={mockDashboard.pain_trend} isBasicPlus={true} />)
-    expect(screen.getByText('Pain Trend')).toBeInTheDocument()
+    expect(screen.getByText('Pain Reduction Over Time')).toBeInTheDocument()
   })
 
   it('shows upgrade overlay for free users', () => {

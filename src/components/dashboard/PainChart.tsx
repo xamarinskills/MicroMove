@@ -16,15 +16,29 @@ export default function PainChart({ trend, isBasicPlus }: Props) {
   const pathRef = useRef<SVGPathElement>(null)
   const W = 400; const H = 120
 
+  const filteredTrend = trend.filter(t => {
+    if (!t.date) return false
+    const logDate = new Date(t.date)
+    const baseDate = trend.length > 0 ? new Date(trend[trend.length - 1].date) : new Date()
+    const cutoff = new Date(baseDate)
+    cutoff.setHours(0, 0, 0, 0)
+    if (activeTab === '30d') {
+      cutoff.setDate(cutoff.getDate() - 30)
+    } else {
+      cutoff.setDate(cutoff.getDate() - 90)
+    }
+    return logDate >= cutoff
+  })
+
   const maxScore = 10
-  const points = trend.map((t, i) => ({
-    x: trend.length > 1 ? (i / (trend.length - 1)) * W : W / 2,
+  const points = filteredTrend.map((t, i) => ({
+    x: filteredTrend.length > 1 ? (i / (filteredTrend.length - 1)) * W : W / 2,
     y: H - (t.score / maxScore) * H,
   }))
   const { line, area } = buildPath(points, W, H)
 
-  const labels = trend.length > 0
-    ? [trend[0].date, trend[Math.floor(trend.length / 2)]?.date ?? '', trend[trend.length - 1].date].map(d => {
+  const labels = filteredTrend.length > 0
+    ? [filteredTrend[0].date, filteredTrend[Math.floor(filteredTrend.length / 2)]?.date ?? '', filteredTrend[filteredTrend.length - 1].date].map(d => {
         if (!d) return ''
         const dt = new Date(d)
         return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -41,7 +55,7 @@ export default function PainChart({ trend, isBasicPlus }: Props) {
       el.style.transition = 'stroke-dashoffset 2s ease 0.5s'
       el.style.strokeDashoffset = '0'
     })
-  }, [trend, isBasicPlus])
+  }, [filteredTrend, isBasicPlus])
 
   return (
     <div className="dash-card" style={{ position: 'relative', overflow: 'hidden' }}>
@@ -77,32 +91,42 @@ export default function PainChart({ trend, isBasicPlus }: Props) {
       </div>
 
       <div className="pain-chart-wrap">
-        <svg className="pain-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent3)" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="var(--accent3)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {area && <path className="pain-area" d={area} />}
-          {line && <path ref={pathRef} className="pain-line" d={line} />}
-          <g className="pain-dots">
-            {points.map((p, i) => (
-              <circle key={i} cx={p.x} cy={p.y} r="4" fill="var(--accent3)"
-                style={{ animationDelay: `${0.5 + i * 0.1}s` }} />
-            ))}
-          </g>
-        </svg>
+        {filteredTrend.length > 1 ? (
+          <svg className="pain-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--accent3)" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="var(--accent3)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {area && <path className="pain-area" d={area} />}
+            {line && <path ref={pathRef} className="pain-line" d={line} />}
+            <g className="pain-dots">
+              {points.map((p, i) => (
+                <circle key={i} cx={p.x} cy={p.y} r="4" fill="var(--accent3)"
+                  style={{ animationDelay: `${0.5 + i * 0.1}s` }} />
+              ))}
+            </g>
+          </svg>
+        ) : (
+          <div style={{
+            height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            fontSize: '0.82rem', color: 'var(--muted)', gap: 8, border: '1px dashed var(--border)', borderRadius: '12px'
+          }}>
+            <span>📉</span>
+            <span>No pain logs yet. Submit a score in the Pain Tracker below!</span>
+          </div>
+        )}
       </div>
 
       <div className="pain-x-axis">
         {labels.map((l, i) => <span key={i}>{l}</span>)}
       </div>
 
-      {trend.length > 1 && (
+      {filteredTrend.length > 1 && (
         <div className="pain-insight">
-          📉 Down from <strong>{trend[0].score.toFixed(1)}</strong> to{' '}
-          <strong>{trend[trend.length - 1].score.toFixed(1)}</strong> — great progress!
+          📉 Down from <strong>{filteredTrend[0].score.toFixed(1)}</strong> to{' '}
+          <strong>{filteredTrend[filteredTrend.length - 1].score.toFixed(1)}</strong> — great progress!
         </div>
       )}
     </div>

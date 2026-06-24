@@ -28,3 +28,13 @@ dist-ssr
 # Agent temp files
 .agent/preview.pid
 *.zip
+
+# Local config & cache files
+.env.vercel.production
+.env.vercel.api
+.vite
+
+# E2E Test artifacts
+e2e/test-results
+e2e/playwright-report
+test-results/

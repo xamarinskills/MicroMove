@@ -3,6 +3,7 @@ import { success } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import overviewRouter from './overview';
 import sessionsRouter from './sessions';
+import aiInsightsRouter from './aiInsights';
 import getMetricsRouter from './getMetrics';
 import addMetricRouter from './addMetric';
 import getGoalsRouter from './getGoals';
@@ -29,6 +30,7 @@ const progressRouter = Router();
 
 progressRouter.use('/overview', overviewRouter);
 progressRouter.use('/sessions', sessionsRouter);
+progressRouter.use('/ai-insights', aiInsightsRouter);
 
 progressRouter.use('/metrics', addMetricRouter);
 progressRouter.use('/metrics', getMetricsRouter);

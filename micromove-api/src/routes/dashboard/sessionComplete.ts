@@ -137,7 +137,7 @@ router.patch(
           mood_after: mood_after ?? null
         })
         .eq('id', sessionId)
-        .select('id, status, completed_at, mood_after')
+        .select('id, status, completed_at, mood_after, duration_min, title')
         .single();
 
       if (updateErr) {
@@ -145,8 +145,39 @@ router.patch(
         return error(res, 'Failed to complete session', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
+      // ── Asynchronously log progress metrics for graphing ────────────────────
+      const logsToInsert = [
+        {
+          user_id: userId,
+          session_id: sessionId,
+          metric: 'custom',
+          value: 1,
+          unit: 'count',
+          notes: `Completed break: ${updated.title || 'Session'}`,
+          recorded_at: resolvedCompletedAt
+        },
+        {
+          user_id: userId,
+          session_id: sessionId,
+          metric: 'duration_sec',
+          value: (updated.duration_min || 2) * 60,
+          unit: 'sec',
+          notes: `Completed break: ${updated.title || 'Session'}`,
+          recorded_at: resolvedCompletedAt
+        }
+      ];
+
+      userClient.from('progress_logs').insert(logsToInsert).then(({ error: logErr }) => {
+        if (logErr) {
+          logger.warn('Failed to insert progress logs for completed session', { error: logErr, sessionId });
+        }
+      });
+
       return success(res, {
-        ...updated,
+        id: updated.id,
+        status: updated.status,
+        completed_at: updated.completed_at,
+        mood_after: updated.mood_after,
         streak_update_via: 'realtime'  // streak engine fires via DB trigger
       }, 'Session completed successfully');
     } catch (err) {

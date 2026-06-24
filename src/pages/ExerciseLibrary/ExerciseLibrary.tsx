@@ -10,6 +10,7 @@ import { useExercises, type Exercise, type DifficultyFilter } from '../../hooks/
 import { api, ROUTES } from '../../lib/api'
 import { inv }          from '../../lib/queryClient'
 import { useDashboard } from '../../hooks/useDashboard'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import './ExerciseLibrary.css'
 
 // ── Difficulty → pip count ────────────────────────────────────────────────────
@@ -275,14 +276,42 @@ function ExerciseModal({
   const [isDone,      setIsDone]      = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  useFocusTrap(modalRef, isOpen, onClose)
 
   const clearTimer = useCallback(() => {
     if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null }
   }, [])
 
+  const [sessionId, setSessionId] = useState<string | null>(null)
+
+  const startSessionMutation = useMutation({
+    mutationFn: () => api.post<{ id: string }>(ROUTES.SCHED.sessions, {
+      exercise_id: exerciseId,
+      status: 'in_progress',
+    }),
+    onSuccess: (data) => {
+      setSessionId(data.id)
+      setIsRunning(true)
+    }
+  })
+
+  const handleStartToggle = () => {
+    if (!isRunning) {
+      if (timeLeft === totalSecs && !sessionId) {
+        startSessionMutation.mutate()
+      } else {
+        setIsRunning(true)
+      }
+    } else {
+      setIsRunning(false)
+    }
+  }
+
   // Reset when exercise changes or modal opens
   useEffect(() => {
-    setTimeLeft(totalSecs); setIsRunning(false); setIsDone(false); setCurrentStep(0)
+    setTimeLeft(totalSecs); setIsRunning(false); setIsDone(false); setCurrentStep(0); setSessionId(null)
   }, [exerciseId, isOpen, totalSecs])
 
   // Timer tick
@@ -309,9 +338,17 @@ function ExerciseModal({
 
   // Complete mutation (no mood — exercise modal is simpler than break modal)
   const { mutate: complete } = useMutation({
-    mutationFn: () => ex
-      ? api.patch(ROUTES.DASH.completeSession(ex.id), { completed_at: new Date().toISOString() })
-      : Promise.resolve(),
+    mutationFn: () => {
+      if (sessionId) {
+        return api.patch(ROUTES.DASH.completeSession(sessionId), { completed_at: new Date().toISOString() })
+      } else if (exerciseId) {
+        return api.post(ROUTES.SCHED.sessions, {
+          exercise_id: exerciseId,
+          status: 'completed',
+        })
+      }
+      return Promise.resolve()
+    },
     onSuccess: () => { inv.dashboard(); onClose() },
   })
 
@@ -320,70 +357,90 @@ function ExerciseModal({
   const stroke    = ringColor(pct)
 
   return (
-    <div className={`ex-modal-overlay${isOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Exercise modal">
+    <div
+      ref={modalRef}
+      className={`ex-modal-overlay${isOpen ? ' open' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Exercise modal"
+      onClick={e => e.target === e.currentTarget && onClose()}
+    >
       <div className="ex-modal">
-        {/* Header */}
-        <div className="modal-badge-row">
-          <div className="modal-live-dot" />
-          <span className="modal-badge">{ex?.category.name ?? '…'}</span>
-        </div>
-        <button className="modal-close" onClick={onClose}>✕</button>
+        {/* Close button — always on top via z-index */}
+        <button className="modal-close" onClick={onClose} style={{ zIndex: 10 }}>✕</button>
 
-        <span className="modal-emoji">{ex?.category.icon}</span>
-        <h2 className="modal-name">{ex?.name ?? (detailQuery.isLoading ? 'Loading…' : '—')}</h2>
-        <p className="modal-cat">{ex?.description}</p>
-
-        {/* SVG ring */}
-        <div className="ring-wrap">
-          <svg className="ring-svg" viewBox="0 0 120 120">
-            <circle className="ring-track" cx="60" cy="60" r={RADIUS} />
-            <circle className="ring-fill" cx="60" cy="60" r={RADIUS}
-              stroke={stroke}
-              strokeDasharray={CIRC}
-              strokeDashoffset={svgOffset}
-            />
-          </svg>
-          <div className="ring-center">
-            <div className="ring-time">{fmt(timeLeft)}</div>
-            <div className="ring-label">{isRunning ? 'Active' : timeLeft === totalSecs ? 'Ready' : 'Paused'}</div>
-          </div>
-        </div>
-
-        {/* Steps */}
-        <div className="modal-steps">
-          {steps.map((step, i) => (
-            <div key={i} className={`modal-step${i === currentStep ? ' current' : ''}${i < currentStep ? ' done' : ''}`}>
-              <span className="step-num">{i + 1}</span>
-              <span className="step-name">{step}</span>
+        {/* Exercise view — hidden when done */}
+        {!isDone && (
+          <div id="exV">
+            {/* Header */}
+            <div className="modal-badge-row">
+              <div className="modal-live-dot" />
+              <span className="modal-badge">{ex?.category.name ?? '…'}</span>
             </div>
-          ))}
-        </div>
 
-        {/* Controls */}
-        <div className="modal-controls">
-          {!isDone && (
-            <>
-              <button
-                className={`ctrl-btn ${isRunning ? 'ctrl-pause' : 'ctrl-start'}`}
-                onClick={() => setIsRunning(r => !r)}
-              >
-                {isRunning ? '⏸ Pause' : timeLeft === totalSecs ? '▶ Start' : '▶ Resume'}
-              </button>
-              <button className="ctrl-btn ctrl-skip" onClick={onNext} aria-label="Skip exercise">›</button>
-            </>
-          )}
-          {isDone && (
-            <div className="done-view">
-              <div className="done-confetti">🎉</div>
-              <div className="done-title">Great work!</div>
-              <div className="done-msg">You've completed this exercise successfully.</div>
-              <div className="done-actions">
-                <button className="done-btn done-btn-primary" onClick={() => complete()}>Complete ✓</button>
-                <button className="done-btn done-btn-secondary" onClick={onNext}>Next Exercise ›</button>
+            <span className="modal-emoji">{ex?.category.icon}</span>
+            <h2 className="modal-name">{ex?.name ?? (detailQuery.isLoading ? 'Loading…' : '—')}</h2>
+            <p className="modal-cat">{ex?.description}</p>
+
+            {/* SVG ring */}
+            <div className="ring-wrap">
+              <svg className="ring-svg" viewBox="0 0 120 120">
+                <circle className="ring-track" cx="60" cy="60" r={RADIUS} />
+                <circle className="ring-fill" cx="60" cy="60" r={RADIUS}
+                  stroke={stroke}
+                  strokeDasharray={CIRC}
+                  strokeDashoffset={svgOffset}
+                />
+              </svg>
+              <div className="ring-center">
+                <div className="ring-time">{fmt(timeLeft)}</div>
+                <div className="ring-label">{isRunning ? 'In Progress' : timeLeft === totalSecs ? 'Ready' : 'Paused'}</div>
               </div>
             </div>
-          )}
-        </div>
+
+            {/* Steps */}
+            <div className="modal-steps">
+              {steps.map((step, i) => (
+                <div key={i} className={`modal-step${i === currentStep ? ' current' : ''}${i < currentStep ? ' done' : ''}`}>
+                  <span className="step-num">{i < currentStep ? '✓' : i + 1}</span>
+                  <span className="step-name">{step}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Controls */}
+            <div className="modal-controls">
+              <button
+                className={`ctrl-btn ${isRunning ? 'ctrl-pause' : 'ctrl-start'}`}
+                onClick={handleStartToggle}
+                disabled={startSessionMutation.isPending}
+              >
+                {startSessionMutation.isPending ? 'Loading...' : isRunning ? '⏸ Pause' : timeLeft === totalSecs ? '▶ Start' : '▶ Resume'}
+              </button>
+              <button
+                className="ctrl-btn ctrl-skip"
+                onClick={() => { clearTimer(); setIsRunning(false); setIsDone(true); setTimeLeft(0) }}
+                aria-label="Skip exercise"
+                title="Skip"
+              >
+                ⏭
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Completion view — shown at modal root level, exactly like reference #dV */}
+        {isDone && (
+          <div className="done-view" id="dV">
+            <div className="done-confetti">🎉</div>
+            <h2 className="done-title">Nailed it!</h2>
+            <p className="done-msg">{ex?.name ?? 'Exercise'} complete! +1 break · Streak safe 🔥</p>
+            <div className="done-actions">
+              <button className="done-btn done-btn-primary" onClick={() => { complete(); onNext() }}>Next Exercise →</button>
+              <button className="done-btn done-btn-secondary" onClick={onClose}>Back to Library</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -489,7 +546,7 @@ export default function ExerciseLibrary() {
       />
 
       {/* ── Combined filter bar (Category + Difficulty + Result count) ── */}
-      <div className="el-filter-bar">
+      <div className="el-filter-bar filter-bar-single">
         <span className="filter-label">Category</span>
 
         <button

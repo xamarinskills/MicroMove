@@ -21,7 +21,7 @@ export interface ConditionExercise {
 }
 
 export interface Condition {
-  id: number;
+  id: string;
   slug?: string;
   body_region?: string; // used for activeZone
   zone?: string; // legacy fallback
@@ -41,12 +41,20 @@ export interface Condition {
   blocked_exercises?: any[]; // For detail view
   warning?: string;
   stats?: ConditionStats[];
+  category?: string;
+  category_label?: string;
+  accent_color?: string;
+  medical_alias?: string;
+  short_cause?: string;
+  full_cause?: string;
+  warning_text?: string;
+  exercise_count?: number;
 }
 
 export interface UserCondition {
   id: string;
   user_id: string;
-  condition_id: number;
+  condition_id: string;
   severity: 'high' | 'medium' | 'low';
   notes?: string;
   created_at?: string;
@@ -105,7 +113,7 @@ export function useConditions() {
 
   // Mutations
   const trackCondition = useMutation({
-    mutationFn: (data: { condition_id: number; severity: string; notes?: string }) => 
+    mutationFn: (data: { condition_id: string; severity: string; notes?: string }) => 
       api.post(ROUTES.COND.user, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-conditions'] });
@@ -123,15 +131,15 @@ export function useConditions() {
   });
 
   // Helpers
-  const isTracking = (conditionId: number) => {
+  const isTracking = (conditionId: string) => {
     return userConditions.data?.some((uc) => uc.condition_id === conditionId) ?? false;
   };
 
-  const getSeverity = (conditionId: number) => {
+  const getSeverity = (conditionId: string) => {
     return userConditions.data?.find((uc) => uc.condition_id === conditionId)?.severity;
   };
 
-  const getUserConditionId = (conditionId: number) => {
+  const getUserConditionId = (conditionId: string) => {
     return userConditions.data?.find((uc) => uc.condition_id === conditionId)?.id;
   };
 
