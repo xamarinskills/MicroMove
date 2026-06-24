@@ -1,99 +1,210 @@
-// src/components/Hero.jsx
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import neckStretch from '../assets/neck-stretch-pose.png';
+import shoulderRoll from '../assets/shoulder-roll-pose.png';
+import torsoTwist from '../assets/torso-twist-pose.png';
+import catCow from '../assets/cat-cow-pose.png';
+import wristStretch from '../assets/wrist-stretch-pose.png';
 
 export default function Hero() {
   const navigate = useNavigate();
+  const [progress, setProgress] = useState(0);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [activePoseIdx, setActivePoseIdx] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const poses = [neckStretch, shoulderRoll, torsoTwist, catCow, wristStretch];
+  const poseNames = ['Neck Stretch', 'Shoulder Roll', 'Standing Twist', 'Cat-Cow', 'Wrist Stretch'];
+
+  // Count up animation for HUD progress
+  useEffect(() => {
+    let current = 0;
+    const duration = 2000; // 2 seconds
+    const intervalTime = 20;
+    const increment = 78 / (duration / intervalTime);
+
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= 78) {
+        setProgress(78);
+        clearInterval(timer);
+      } else {
+        setProgress(Math.floor(current));
+      }
+    }, intervalTime);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  // Cursor parallax tracking
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!containerRef.current) return;
+      const { clientX, clientY } = e;
+      const { innerWidth, innerHeight } = window;
+      
+      // Calculate normalized position (-0.5 to 0.5)
+      const x = (clientX / innerWidth) - 0.5;
+      const y = (clientY / innerHeight) - 0.5;
+      
+      setMousePos({ x, y });
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  // Cycle poses slowly in hero preview if user stays on screen
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActivePoseIdx((prev) => (prev + 1) % poses.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // SVG circular properties
+  const radius = 60;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (progress / 100) * circumference;
 
   return (
-    <section className="hero">
-      <div className="blob blob-1" />
-      <div className="blob blob-2" />
-      <div className="blob blob-3" />
+    <section ref={containerRef} className="hero-redesign">
+      <div className="hero-grid">
+        
+        {/* LEFT COLUMN: Cinematic copy & actions */}
+        <div className="hero-left-col">
+          <div className="hero-eyebrow">
+            <span className="hero-dot-pulse" />
+            <span className="hero-pill">For Desk Warriors</span>
+          </div>
 
-      <div className="hero-eyebrow">
-        <div className="hero-dot" />
-        <div className="hero-pill">For Desk Warriors</div>
-      </div>
+          <h1 className="hero-headline-redesign">
+            Move More.<br />
+            <span className="accent-lime">Hurt Less.</span><br />
+            <span className="text-muted-display">Work Better.</span>
+          </h1>
 
-      <h1 className="hero-headline">
-        <span className="line">Move More.</span>
-        <span className="line"><span className="accent">Hurt Less.</span></span>
-        <span className="line" style={{ color: 'var(--muted)', fontSize: '0.55em', letterSpacing: '-0.02em' }}>
-          Work Better.
-        </span>
-      </h1>
+          <p className="hero-sub-redesign">
+            Tiny 60-second breaks that fight back against neck, wrist pain, and mental fatigue — because the way you move, every day, matters.
+          </p>
 
-      <p className="hero-sub">
-        Tiny 90-second breaks that fight back against tech neck, wrist pain, and dead-butt
-        syndrome — delivered right to your screen, every 45 minutes.
-      </p>
+          <div className="hero-actions-redesign">
+            <button className="btn-primary-redesign" onClick={() => navigate('/signup')}>
+              Start for Free <span className="arrow">↗</span>
+            </button>
+            <button className="btn-secondary-redesign">
+              Watch Demo <span className="arrow">▶</span>
+            </button>
+          </div>
+        </div>
 
-      <div className="hero-actions">
-        <button className="btn-primary" onClick={() => navigate('/signup')}>
-          Start for Free
-          <span className="btn-arrow">↗</span>
-        </button>
-        <button className="btn-secondary">
-          Watch Demo
-          <span className="btn-arrow">▶</span>
-        </button>
-      </div>
+        {/* CENTER COLUMN: Character Sequence Frame & Parallax */}
+        <div className="hero-center-col">
+          <div 
+            className="character-anchor"
+            style={{
+              transform: `translate3d(${mousePos.x * -30}px, ${mousePos.y * -30}px, 0)`,
+              transition: 'transform 0.2s cubic-bezier(0.25, 1, 0.5, 1)'
+            }}
+          >
+            {/* Breathing Animation container */}
+            <div className="character-breathing">
+              <div className="character-glow-back" />
+              {poses.map((pose, idx) => (
+                <img 
+                  key={idx}
+                  src={pose} 
+                  alt={poseNames[idx]}
+                  className={`character-image ${idx === activePoseIdx ? 'active' : ''}`}
+                />
+              ))}
+              <div className="character-label-badge">
+                Active: {poseNames[activePoseIdx]}
+              </div>
+            </div>
+          </div>
+        </div>
 
-      <div className="hero-stats">
-        <div className="stat-item">
-          <div className="stat-num">50<span className="stat-accent">+</span></div>
-          <div className="stat-label">Micro-Exercises</div>
-        </div>
-        <div className="stat-divider" />
-        <div className="stat-item">
-          <div className="stat-num">90<span className="stat-accent">s</span></div>
-          <div className="stat-label">Per Break</div>
-        </div>
-        <div className="stat-divider" />
-        <div className="stat-item">
-          <div className="stat-num"><span className="stat-accent">50</span>%</div>
-          <div className="stat-label">Less Pain Reported</div>
-        </div>
-        <div className="stat-divider" />
-        <div className="stat-item">
-          <div className="stat-num">0<span className="stat-accent">$</span></div>
-          <div className="stat-label">To Start</div>
-        </div>
-      </div>
+        {/* RIGHT COLUMN: Recovery Progress HUD */}
+        <div className="hero-right-col">
+          <div className="hud-glass-panel">
+            <div className="hud-ring-container">
+              {/* Rotating outer compass ring */}
+              <div className="hud-outer-ring" />
+              
+              {/* SVG circular progress ring */}
+              <svg className="hud-svg" width="160" height="160" viewBox="0 0 160 160">
+                <defs>
+                  <linearGradient id="hud-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#C8F135" />
+                    <stop offset="100%" stopColor="#8C35F1" />
+                  </linearGradient>
+                  <filter id="hud-glow">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                {/* Background path */}
+                <circle 
+                  cx="80" 
+                  cy="80" 
+                  r={radius} 
+                  fill="transparent" 
+                  stroke="rgba(255, 255, 255, 0.05)" 
+                  strokeWidth="6" 
+                />
+                {/* Foreground progress trail */}
+                <circle 
+                  cx="80" 
+                  cy="80" 
+                  r={radius} 
+                  fill="transparent" 
+                  stroke="url(#hud-gradient)" 
+                  strokeWidth="8" 
+                  strokeDasharray={circumference}
+                  strokeDashoffset={strokeDashoffset}
+                  strokeLinecap="round"
+                  filter="url(#hud-glow)"
+                  style={{ transition: 'stroke-dashoffset 0.5s ease-out' }}
+                />
+              </svg>
+              {/* Central counter */}
+              <div className="hud-counter">
+                <span className="count-num">{progress}%</span>
+                <span className="count-label">RECOVERED</span>
+              </div>
+            </div>
 
-      {/* Floating exercise card */}
-      <div className="hero-float-card">
-        <div className="float-card-header">
-          <div className="float-card-icon">🧘</div>
-          <div className="float-badge">Live Now</div>
-        </div>
-        <div className="float-card-title">Seated Cat-Cow</div>
-        <div className="float-card-sub">Back &amp; Core · Desk-safe</div>
-        <div className="float-timer">0:45</div>
-        <div className="float-progress-bar">
-          <div className="float-progress-fill" />
-        </div>
-        <div className="float-tags">
-          <span className="float-tag">Lower Back</span>
-          <span className="float-tag">Spine</span>
-          <span className="float-tag">Core</span>
-        </div>
-      </div>
+            <div className="hud-meta">
+              <h3>Daily Goal Streak</h3>
+              <p>Let's hit your daily goal</p>
+              <div className="hud-mini-bar">
+                <div className="hud-mini-fill" style={{ width: `${progress}%` }} />
+              </div>
+              <span className="hud-mini-caption">Almost there!</span>
+            </div>
+          </div>
 
-      {/* Floating notifications */}
-      <div className="notif-float n2">
-        <div className="notif-icon">🔥</div>
-        <div className="notif-text">
-          <strong>7-Day Streak!</strong>
-          <span>You&apos;re on fire. Keep going.</span>
+          {/* Floaters */}
+          <div className="hud-notif n1">
+            <span className="icon">🔥</span>
+            <div>
+              <h4>5 Day Streak</h4>
+              <p>You're on fire! Keep going!</p>
+            </div>
+          </div>
+          <div className="hud-notif n2">
+            <span className="icon">⏰</span>
+            <div>
+              <h4>Time to Move!</h4>
+              <p>Your body will thank you.</p>
+            </div>
+          </div>
         </div>
-      </div>
-      <div className="notif-float n1">
-        <div className="notif-icon">⏰</div>
-        <div className="notif-text">
-          <strong>Time to Move!</strong>
-          <span>Wrist Reset · 60 sec</span>
-        </div>
+
       </div>
     </section>
   );
