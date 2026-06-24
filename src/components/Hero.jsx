@@ -11,7 +11,7 @@ export default function Hero() {
   const [progress, setProgress] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [activePoseIdx, setActivePoseIdx] = useState(0);
-  const containerRef = useRef(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const poses = [neckStretch, shoulderRoll, torsoTwist, catCow, wristStretch];
   const poseNames = ['Neck Stretch', 'Shoulder Roll', 'Standing Twist', 'Cat-Cow', 'Wrist Stretch'];
