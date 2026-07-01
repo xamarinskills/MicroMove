@@ -66,10 +66,11 @@ router.get(
         }
       };
 
-      // 1. Fetch profile and user streak profile
-      const [profileRes, streakRes] = await Promise.all([
+      // 1. Fetch profile, user streak, and user settings
+      const [profileRes, streakRes, settingsRes] = await Promise.all([
         supabaseAdmin.from('profiles').select('*').eq('id', userId).single(),
-        supabaseAdmin.from('user_streaks').select('*').eq('user_id', userId).maybeSingle()
+        supabaseAdmin.from('user_streaks').select('*').eq('user_id', userId).maybeSingle(),
+        supabaseAdmin.from('user_settings').select('preferences').eq('id', userId).maybeSingle()
       ]);
 
       if (profileRes.error || !profileRes.data) {
@@ -323,9 +324,9 @@ router.get(
         });
       }
 
-      // 3c. 3-Month progress
-      const three_month_progress = [];
-      for (let m = 2; m >= 0; m--) {
+      // 3c. 6-Month progress
+      const six_month_progress = [];
+      for (let m = 5; m >= 0; m--) {
         const loopMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth() - m, 1);
         const startOfLoopMonth = new Date(loopMonthDate.getFullYear(), loopMonthDate.getMonth(), 1);
         const endOfLoopMonth = new Date(loopMonthDate.getFullYear(), loopMonthDate.getMonth() + 1, 1);
@@ -342,7 +343,7 @@ router.get(
         const targetForMonth = breaks_target * daysInMonth;
         const pct = targetForMonth > 0 ? Math.min(100, Math.round((monthCompleted / targetForMonth) * 100)) : 0;
         
-        three_month_progress.push({
+        six_month_progress.push({
           day: label,
           value: pct,
           breaks: monthCompleted,
@@ -351,6 +352,8 @@ router.get(
           is_future: false
         });
       }
+      const three_month_progress = six_month_progress.slice(-3);
+
 
       // 4. Health Score formula (consistency, pain average, streak contribution)
       const sevenDaysAgo = new Date(todayDate);
@@ -476,6 +479,7 @@ router.get(
         weekly_progress: isPremium ? weekly_progress : [],
         monthly_progress: isPremium ? monthly_progress : [],
         three_month_progress: isPremium ? three_month_progress : [],
+        six_month_progress: isPremium ? six_month_progress : [],
         health_score,
         pain_trend,
         today_schedule,
@@ -489,7 +493,8 @@ router.get(
           time_iso: sess.completed_at || sess.scheduled_at,
           completed: true
         })),
-        pain_tracker
+        pain_tracker,
+        widget_layout: settingsRes.data?.preferences?.widget_layout || ['mission-row', 'kpi-row', 'timeline-row', 'exercise-row', 'progress-row']
       };
 
       // Fire-and-forget: update last_seen_at

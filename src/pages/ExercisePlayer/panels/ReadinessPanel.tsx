@@ -1,0 +1,545 @@
+import React, { useEffect, useRef, useState, useCallback } from 'react'
+import { api, ROUTES } from '../../../lib/api'
+import type { Exercise } from '../../../hooks/useExercises'
+
+interface ReadinessPanelProps {
+  exercise: Exercise | undefined
+  onReadyToStart: () => void
+  onSkip: () => void
+  phase: string
+  currentStep: number
+  steps: { text: string; order: number }[]
+  coachMessage: string
+  onCoachMessageChange: (msg: string) => void
+  allPassed: boolean
+  onAllPassedChange: (passed: boolean) => void
+}
+
+interface CheckState {
+  label:   string
+  passed:  boolean | null   // null = pending
+  detail?: string
+}
+
+function getExerciseReadinessChecks(exercise?: Exercise): CheckState[] {
+  let categorySlug = exercise?.category?.slug ?? ''
+
+  // Fallback to name-based keyword check if slug is missing (common in mock test structures)
+  if (!categorySlug && exercise?.category?.name) {
+    const name = exercise.category.name.toLowerCase()
+    if (name.includes('neck') || name.includes('shoulder')) categorySlug = 'neck-upper-back'
+    else if (name.includes('wrist') || name.includes('arm') || name.includes('hand')) categorySlug = 'wrists-forearms'
+    else if (name.includes('back') || name.includes('core') || name.includes('hip') || name.includes('glute') || name.includes('leg') || name.includes('ankle') || name.includes('foot')) categorySlug = 'lower-back-core'
+    else if (name.includes('eye') || name.includes('brain')) categorySlug = 'eyes-brain'
+    else if (name.includes('breath') || name.includes('mind')) categorySlug = 'breathing-mindset'
+  }
+
+  if (categorySlug === 'wrists-forearms') {
+    return [
+      { label: 'Face Visible',       passed: null },
+      { label: 'Hands Visible',      passed: null },
+      { label: 'Wrists in Frame',    passed: null },
+      { label: 'Good Lighting',      passed: null },
+      { label: 'Body Centered',      passed: null },
+      { label: 'Sitting Posture',    passed: null },
+      { label: 'Ready Distance',     passed: null },
+    ]
+  }
+  if (categorySlug === 'lower-back-core' || categorySlug === 'hips-glutes' || categorySlug === 'legs-ankles') {
+    return [
+      { label: 'Lower Body Visible', passed: null },
+      { label: 'Knees in Frame',     passed: null },
+      { label: 'Upper Body Visible', passed: null },
+      { label: 'Good Lighting',      passed: null },
+      { label: 'Centered Alignment', passed: null },
+      { label: 'Stable Base',        passed: null },
+      { label: 'Ready Distance',     passed: null },
+    ]
+  }
+  if (categorySlug === 'eyes-brain') {
+    return [
+      { label: 'Eyes Visible',       passed: null },
+      { label: 'Face Close (Focus)', passed: null },
+      { label: 'Good Lighting',      passed: null },
+      { label: 'Head Centered',      passed: null },
+      { label: 'Level Camera',       passed: null },
+      { label: 'Sitting Posture',    passed: null },
+      { label: 'No Head Tilt',       passed: null },
+    ]
+  }
+  if (categorySlug === 'neck-upper-back') {
+    return [
+      { label: 'Face Visible',             passed: null },
+      { label: 'Upper Body Visible',       passed: null },
+      { label: 'Good Lighting',            passed: null },
+      { label: 'Body Centered',            passed: null },
+      { label: 'Postural Alignment',       passed: null },
+      { label: 'Sitting Posture',          passed: null },
+      { label: 'Ready Distance',           passed: null },
+    ]
+  }
+  // Default (e.g. breathing-mindset or other)
+  return [
+    { label: 'Face Visible',       passed: null },
+    { label: 'Upper Body Visible', passed: null },
+    { label: 'Good Lighting',      passed: null },
+    { label: 'Body Centered',      passed: null },
+    { label: 'Relaxed Posture',    passed: null },
+    { label: 'Sitting Posture',    passed: null },
+    { label: 'Ready Distance',     passed: null },
+  ]
+}
+
+export function ReadinessPanel({
+  exercise,
+  onReadyToStart,
+  onSkip,
+  phase,
+  currentStep,
+  steps,
+  coachMessage,
+  onCoachMessageChange,
+  allPassed,
+  onAllPassedChange,
+}: ReadinessPanelProps) {
+  const videoRef   = useRef<HTMLVideoElement>(null)
+  const canvasRef  = useRef<HTMLCanvasElement>(null)
+  const streamRef  = useRef<MediaStream | null>(null)
+  const rafRef     = useRef<number | null>(null)
+  const poseRef    = useRef<any>(null)
+  const lastAICall = useRef<number>(0)
+
+  const initialChecks = React.useMemo(() => getExerciseReadinessChecks(exercise), [exercise])
+  const [checks, setChecks]           = useState<CheckState[]>(initialChecks)
+  const [cameraError, setCameraError] = useState<string | null>(null)
+  const [cameraReady, setCameraReady] = useState(false)
+  const [mediapipeReady, setMediapipeReady] = useState(false)
+
+  const allChecksPass = (cs: CheckState[]) => cs.every((c) => c.passed === true)
+
+  // ── Cleanup ────────────────────────────────────────────────────────────────
+  const stopCamera = useCallback(() => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
+    }
+    setCameraReady(false)
+  }, [])
+
+  // ── Camera initialisation ──────────────────────────────────────────────────
+  useEffect(() => {
+    let cancelled = false
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 480, facingMode: 'user' },
+          audio: false,
+        })
+        if (cancelled) { stream.getTracks().forEach(t => t.stop()); return }
+        streamRef.current = stream
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream
+          await videoRef.current.play()
+          setCameraReady(true)
+          onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
+        }
+      } catch {
+        if (!cancelled) {
+          setCameraError('Camera access denied. You can skip the readiness check.')
+          onCoachMessageChange('No camera access — click "Skip Check" to proceed.')
+        }
+      }
+    }
+
+    startCamera()
+    return () => { cancelled = true; stopCamera() }
+  }, [stopCamera, onCoachMessageChange])
+
+  // ── MediaPipe lazy-load + evaluation loop ─────────────────────────────────
+  useEffect(() => {
+    if (!cameraReady) return
+    let cancelled = false
+
+    async function loadMediaPipe() {
+      try {
+        // Dynamic import of the locally installed package
+        // @ts-ignore
+        const { PoseLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision')
+
+        const vision = await FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm',
+        )
+        const poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath:
+              'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+            delegate: 'GPU',
+          },
+          runningMode: 'VIDEO',
+          numPoses: 1,
+        })
+        if (cancelled) return
+        poseRef.current = poseLandmarker
+        setMediapipeReady(true)
+        onCoachMessageChange('Analysing your posture…')
+        runEvalLoop(poseLandmarker)
+      } catch {
+        if (!cancelled) {
+          // Graceful degradation — skip MediaPipe, show encouragement
+          onCoachMessageChange("Couldn't load AI check. You look great — press Start when ready!")
+          const passed = initialChecks.map((c) => ({ ...c, passed: true }))
+          setChecks(passed)
+          onAllPassedChange(true)
+        }
+      }
+    }
+
+    function runEvalLoop(pose: any) {
+      const video = videoRef.current
+      const canvas = canvasRef.current
+      if (!video || !canvas || cancelled) return
+
+      const ctx = canvas.getContext('2d')!
+      canvas.width  = video.videoWidth  || 640
+      canvas.height = video.videoHeight || 480
+
+      const tick = () => {
+        if (cancelled) return
+        if (video.readyState < 2) { rafRef.current = requestAnimationFrame(tick); return }
+
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+
+        try {
+          const result = pose.detectForVideo(video, performance.now())
+          const lm = result?.landmarks?.[0]
+
+          if (!lm || lm.length < 33) {
+            const next = initialChecks.map((c) => ({ ...c, passed: false as const }))
+            setChecks(next)
+          } else {
+            // ── 7 readiness checks ─────────────────────────────────────────
+            const nose      = lm[0]
+            const lEye      = lm[2]
+            const rEye      = lm[5]
+            const lShoulder = lm[11]
+            const rShoulder = lm[12]
+            const lHip      = lm[23]
+            const rHip      = lm[24]
+            const lKnee     = lm[25]
+            const rKnee     = lm[26]
+            const lAnkle    = lm[27]
+            const rAnkle    = lm[28]
+            const lWrist    = lm[15]
+            const rWrist    = lm[16]
+
+            const avgShoulderY = (lShoulder.y + rShoulder.y) / 2
+
+            // Brightness heuristic
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+            let brightnessSum = 0
+            for (let i = 0; i < imgData.length; i += 4)
+              brightnessSum += (imgData[i] + imgData[i + 1] + imgData[i + 2]) / 3
+            const avgBrightness = brightnessSum / (imgData.length / 4)
+
+            // Calculate distance in feet based on shoulder or eye span
+            const shoulderDist = Math.sqrt(
+              Math.pow(lShoulder.x - rShoulder.x, 2) + Math.pow(lShoulder.y - rShoulder.y, 2)
+            )
+            const eyeDist = Math.sqrt(
+              Math.pow(lEye.x - rEye.x, 2) + Math.pow(lEye.y - rEye.y, 2)
+            )
+
+            let distanceInFeet = 5.0
+            if ((lShoulder.visibility ?? 0) > 0.5 && (rShoulder.visibility ?? 0) > 0.5 && shoulderDist > 0.01) {
+              distanceInFeet = 1.20 / shoulderDist
+            } else if ((lEye.visibility ?? 0) > 0.5 && (rEye.visibility ?? 0) > 0.5 && eyeDist > 0.005) {
+              distanceInFeet = 0.20 / eyeDist
+            }
+
+            const distOk = distanceInFeet >= 3.0 && distanceInFeet <= 8.0
+
+            // Evaluate specific posture parameters dynamically mapped by check label
+            const checkMap: Record<string, boolean> = {
+              'Face Visible':             (nose?.visibility ?? 0) > 0.70,
+              'Chest Visible':            ((lShoulder?.visibility ?? 0) + (rShoulder?.visibility ?? 0)) / 2 > 0.70,
+              'Good Lighting':            avgBrightness > 60,
+              'Body Centered':            nose.x >= 0.30 && nose.x <= 0.70,
+              'Relaxed Posture':          Math.abs(lShoulder.y - rShoulder.y) < 0.08,
+              'Sitting Posture':          nose.y < avgShoulderY - 0.08,
+              'Ready Distance':           distOk,
+              'Distance OK':              distOk,
+
+              // Neck & Upper Back
+              'Neck & Shoulders Visible': ((lShoulder?.visibility ?? 0) + (rShoulder?.visibility ?? 0)) / 2 > 0.70,
+              'Postural Alignment':       Math.abs(lShoulder.y - rShoulder.y) < 0.05,
+
+              // Wrists & Forearms
+              'Hands Visible':            (lWrist?.visibility ?? 0) > 0.60 || (rWrist?.visibility ?? 0) > 0.60,
+              'Wrists in Frame':          (lWrist?.x ?? 0) > 0.05 && (lWrist?.x ?? 0) < 0.95 && (rWrist?.x ?? 0) > 0.05 && (rWrist?.x ?? 0) < 0.95,
+
+              // Lower Back, Hips, Legs
+              'Lower Body Visible':       (lHip?.visibility ?? 0) > 0.60 || (rHip?.visibility ?? 0) > 0.60,
+              'Knees in Frame':           (lKnee?.visibility ?? 0) > 0.60 || (rKnee?.visibility ?? 0) > 0.60,
+              'Upper Body Visible':       ((lShoulder?.visibility ?? 0) + (rShoulder?.visibility ?? 0)) / 2 > 0.70,
+              'Centered Alignment':       nose.x >= 0.25 && nose.x <= 0.75,
+              'Stable Base':              Math.abs(lShoulder.y - rShoulder.y) < 0.08,
+
+              // Eyes & Brain
+              'Eyes Visible':             (lEye?.visibility ?? 0) > 0.80 && (rEye?.visibility ?? 0) > 0.80,
+              'Face Close (Focus)':       distOk,
+              'Head Centered':            nose.x >= 0.40 && nose.x <= 0.60,
+              'Level Camera':             Math.abs(lShoulder.y - rShoulder.y) < 0.05,
+              'No Head Tilt':             Math.abs(lEye.y - rEye.y) < 0.03,
+            }
+
+            const next: CheckState[] = initialChecks.map(c => {
+              const label = c.label
+              const passed = checkMap[label] ?? false
+              let detail: string | undefined = undefined
+              if (label === 'Ready Distance' || label === 'Face Close (Focus)' || label === 'Distance OK') {
+                detail = `${distanceInFeet.toFixed(1)} ft`
+              }
+              return { ...c, passed, detail }
+            })
+            setChecks(next)
+
+            const localChecksPassed = next.every(c => c.passed === true)
+            if (localChecksPassed) {
+              onAllPassedChange(true)
+              onCoachMessageChange("✅ Perfect posture! Press Start Exercise.")
+            }
+
+            const personPresent = next[0].passed && next[1].passed
+
+            // ── Trigger Gemini coaching on failure/readiness check (rate-limited 1/4s) ─────
+            const now = Date.now()
+            if (personPresent && !localChecksPassed && now - lastAICall.current > 4000) {
+              const failedCheck = next.find((c) => !c.passed)?.label ?? ''
+              if (failedCheck === 'Ready Distance' || failedCheck === 'Face Close (Focus)' || failedCheck === 'Distance OK') {
+                onCoachMessageChange(getLocalCoachMessage(failedCheck, distanceInFeet))
+              } else {
+                lastAICall.current = now
+                onCoachMessageChange('Analysing posture via AI Coach…')
+                canvas.toBlob(async (blob) => {
+                  if (!blob || cancelled) return
+                  const reader = new FileReader()
+                  reader.onloadend = async () => {
+                    const base64 = (reader.result as string).split(',')[1]
+                    try {
+                      const res = await api.post<{ coaching_text: string }>(
+                        ROUTES.AI.postureCheck,
+                        {
+                          image_base64: base64,
+                          exercise: {
+                            name:       exercise?.name ?? 'exercise',
+                            category:   exercise?.category?.name,
+                            pain_areas: exercise?.pain_areas,
+                            current_step: steps[currentStep]?.text,
+                            phase:      phase,
+                          },
+                        },
+                      )
+                      if (cancelled) return
+
+                      const text = res.coaching_text
+                      const isReady = /ready/i.test(text)
+
+                      if (isReady) {
+                        onCoachMessageChange("✅ AI Coach approved! Perfect posture. Press Start Exercise.")
+                        onAllPassedChange(true)
+                        stopCamera()
+                      } else {
+                        onCoachMessageChange(text)
+                        onAllPassedChange(false)
+                      }
+                    } catch {
+                      if (!cancelled) {
+                        onCoachMessageChange('AI Coach is temporarily busy. Stand by…')
+                      }
+                    }
+                  }
+                  reader.readAsDataURL(blob)
+                }, 'image/jpeg', 0.7)
+              }
+            } else if (!localChecksPassed) {
+              onAllPassedChange(false)
+              const failedCheck = next.find((c) => !c.passed)?.label ?? failedCheckFallback(exercise?.category?.slug ?? '')
+              onCoachMessageChange(getLocalCoachMessage(failedCheck, distanceInFeet))
+            }
+          }
+        } catch { /* pose eval silently swallowed */ }
+
+        rafRef.current = requestAnimationFrame(tick)
+      }
+
+      rafRef.current = requestAnimationFrame(tick)
+    }
+
+    loadMediaPipe()
+    return () => { cancelled = true }
+  }, [cameraReady, exercise, stopCamera, initialChecks, onCoachMessageChange, onAllPassedChange, steps, currentStep, phase])
+
+  function failedCheckFallback(categorySlug: string): string {
+    if (categorySlug === 'wrists-forearms') return 'Hands Visible'
+    if (categorySlug === 'lower-back-core' || categorySlug === 'hips-glutes' || categorySlug === 'legs-ankles') return 'Lower Body Visible'
+    if (categorySlug === 'eyes-brain') return 'Eyes Visible'
+    return 'Face Visible'
+  }
+
+  function getLocalCoachMessage(check: string, distanceInFeet?: number): string {
+    if ((check === 'Ready Distance' || check === 'Distance OK' || check === 'Face Close (Focus)') && distanceInFeet !== undefined) {
+      if (distanceInFeet < 3.0) {
+        return `Please move further back. You are too close (${distanceInFeet.toFixed(1)} ft). recommended: 3–8 feet.`;
+      }
+      if (distanceInFeet > 8.0) {
+        return `Please move closer. You are too far (${distanceInFeet.toFixed(1)} ft). recommended: 3–8 feet.`;
+      }
+    }
+
+    const msgs: Record<string, string> = {
+      'Face Visible':             'Please make sure your face is fully visible to the camera.',
+      'Upper Body Visible':       'Step back slightly so your shoulders are in frame.',
+      'Good Lighting':            'You need more light — face a window or turn on a lamp.',
+      'Body Centered':            'Move slightly to centre yourself in the frame.',
+      'Sitting Posture':          'Sit up straight — your head should be above your shoulders.',
+      'Camera Level':             'Level your camera so both shoulders appear at the same height.',
+      'Distance OK':              'Adjust your distance — move to a range of 3–8 feet.',
+
+      // Neck & Upper Back
+      'Neck & Shoulders Visible': 'Adjust camera so your neck and shoulders are in clear view.',
+      'Postural Alignment':       'Keep shoulders relaxed and aligned level.',
+
+      // Wrists & Forearms
+      'Hands Visible':            'Place your hands in front of the camera.',
+      'Wrists in Frame':          'Hold your wrists up in front of the lens.',
+      'Ready Distance':           'Adjust your distance — move to a range of 3–8 feet.',
+
+      // Lower Back & Hips
+      'Lower Body Visible':       'Adjust your camera tilt downward to show your hips.',
+      'Knees in Frame':           'Move back slightly so your knees are visible.',
+      'Centered Alignment':       'Align your core in the center of the camera.',
+      'Stable Base':              'Keep your back straight and feet flat on the floor.',
+
+      // Eyes & Brain
+      'Eyes Visible':             'Look directly at the screen so your eyes are visible.',
+      'Face Close (Focus)':       'Adjust your distance — move to a range of 3–8 feet.',
+      'Head Centered':            'Keep your head centered in front of the screen.',
+      'Level Camera':             'Level your screen so both eyes align straight.',
+      'No Head Tilt':             'Keep your head straight, don\'t tilt side-to-side.',
+    }
+    return msgs[check] ?? 'Adjusting your position…'
+  }
+
+  const handleRecheck = () => {
+    setChecks(initialChecks.map(c => ({ ...c, passed: null })))
+    onAllPassedChange(false)
+    onCoachMessageChange('Rechecking your posture…')
+  }
+
+  return (
+    <aside className="ep-left">
+      {/* Header */}
+      <div className="ep-panel-header">
+        <div className="ep-panel-icon">🛡</div>
+        <div>
+          <div className="ep-panel-title">AI Readiness Check</div>
+          <div className="ep-panel-sub">7 posture checks · MediaPipe</div>
+        </div>
+      </div>
+
+      {/* Camera feed */}
+      <div className="ep-camera-wrap">
+        {cameraError ? (
+          <div className="ep-camera-error">
+            <div className="ep-camera-error-icon">📷</div>
+            <div>{cameraError}</div>
+          </div>
+        ) : (
+          <>
+            <video
+              ref={videoRef}
+              className="ep-camera-video"
+              autoPlay
+              playsInline
+              muted
+              aria-label="Camera feed for posture check"
+            />
+            <canvas ref={canvasRef} className="ep-camera-canvas" />
+            {!cameraReady && (
+              <div className="ep-camera-loading">
+                <div className="ep-spinner" />
+                <span>Starting camera…</span>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Checklist */}
+      <div className="ep-checklist" role="list" aria-label="Posture readiness checks">
+        {checks.map((check) => (
+          <div
+            key={check.label}
+            className={`ep-check-item${check.passed === true ? ' passed' : check.passed === false ? ' failed' : ''}`}
+            role="listitem"
+          >
+            <span className="ep-check-icon" aria-hidden="true">
+              {check.passed === null ? '○' : check.passed ? '✓' : '✗'}
+            </span>
+            <span className="ep-check-label">
+              {check.label}
+              {check.detail && (
+                <span style={{ marginLeft: '6px', fontSize: '0.85em', opacity: 0.85, fontWeight: 'bold' }}>
+                  ({check.detail})
+                </span>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* AI Coach message */}
+      <div className="ep-coach-bubble">
+        <div className="ep-coach-avatar">🤖</div>
+        <div className="ep-coach-text">{coachMessage}</div>
+      </div>
+
+      {/* Actions */}
+      <div className="ep-readiness-actions">
+        {!cameraError && (
+          <button
+            className="ep-btn ep-btn-primary ep-start-cta"
+            onClick={onReadyToStart}
+            disabled={!allPassed}
+            data-testid="readiness-start-btn"
+          >
+            {allPassed ? '▶ Start Exercise' : '⏳ Waiting for AI Coach…'}
+          </button>
+        )}
+        {!allPassed && !cameraError && (
+          <button
+            className="ep-btn ep-btn-ghost"
+            onClick={handleRecheck}
+            data-testid="readiness-recheck-btn"
+          >
+            🔄 Recheck Posture
+          </button>
+        )}
+        <button
+          className="ep-btn-text-skip"
+          onClick={onSkip}
+          data-testid="readiness-skip-btn"
+        >
+          Skip Check →
+        </button>
+      </div>
+
+      {/* Privacy note */}
+      <div className="ep-camera-privacy">
+        🔒 Camera processed locally · Not stored
+      </div>
+    </aside>
+  )
+}

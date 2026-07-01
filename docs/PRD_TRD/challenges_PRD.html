@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Challenges PRD</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080D;--surf:#0C0F18;--card:#111520;--card2:#161B28;
+  --bor:rgba(255,255,255,.08);--bor2:rgba(255,255,255,.14);
+  --ac:#C8F135;--a2:#35F1C8;--a3:#F1358C;--a4:#F1A935;--a5:#8C35F1;--a6:#358CF1;
+  --txt:#EFF1F8;--mu:#4B5563;--mu2:#8B96A8;
+  --fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);line-height:1.7;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+
+.doc-wrap{max-width:860px;margin:0 auto;padding:48px 28px 80px;position:relative;z-index:1;}
+
+/* Header */
+.doc-header{border-bottom:1px solid var(--bor);padding-bottom:32px;margin-bottom:40px;}
+.doc-meta-row{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.doc-logo{font-family:var(--fd);font-weight:800;font-size:1rem;letter-spacing:-.03em;}
+.doc-logo span{color:var(--ac);}
+.doc-type{background:rgba(200,241,53,.1);border:1px solid rgba(200,241,53,.25);color:var(--ac);font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:100px;}
+.doc-status{background:rgba(53,241,200,.08);border:1px solid rgba(53,241,200,.2);color:var(--a2);font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:100px;}
+.doc-title{font-family:var(--fd);font-weight:800;font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.04em;line-height:1.05;margin-bottom:12px;}
+.doc-title span{color:var(--ac);}
+.doc-subtitle{font-size:1rem;color:var(--mu2);font-weight:300;line-height:1.7;max-width:560px;margin-bottom:20px;}
+.doc-info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;}
+.dinfo{background:var(--card);border:1px solid var(--bor);border-radius:10px;padding:11px 14px;}
+.dinfo-l{font-size:.62rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu2);margin-bottom:3px;}
+.dinfo-v{font-size:.84rem;font-weight:500;}
+
+/* TOC */
+.toc{background:var(--card);border:1px solid var(--bor);border-radius:14px;padding:22px 24px;margin-bottom:40px;}
+.toc-title{font-family:var(--fd);font-weight:700;font-size:.9rem;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.toc-list{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.toc-list li a{font-size:.82rem;color:var(--mu2);text-decoration:none;display:flex;align-items:center;gap:8px;padding:4px 0;transition:color .2s;}
+.toc-list li a:hover{color:var(--ac);}
+.toc-list li a .toc-num{font-family:var(--fd);font-weight:700;font-size:.72rem;color:var(--ac);width:20px;flex-shrink:0;}
+
+/* Section */
+.doc-section{margin-bottom:48px;scroll-margin-top:24px;}
+.sec-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--bor);}
+.sec-num{font-family:var(--fd);font-weight:800;font-size:.78rem;color:var(--ac);background:rgba(200,241,53,.1);border:1px solid rgba(200,241,53,.2);padding:4px 10px;border-radius:100px;flex-shrink:0;}
+.sec-title{font-family:var(--fd);font-weight:700;font-size:1.35rem;letter-spacing:-.03em;}
+.sec-title-lg{font-family:var(--fd);font-weight:800;font-size:1.6rem;letter-spacing:-.04em;}
+
+/* Content blocks */
+p{font-size:.9rem;color:var(--mu2);line-height:1.75;margin-bottom:14px;}
+p strong{color:var(--txt);font-weight:500;}
+h4{font-family:var(--fd);font-weight:700;font-size:.95rem;color:var(--txt);margin-bottom:8px;margin-top:20px;}
+
+/* callout */
+.callout{padding:14px 18px;border-radius:12px;margin-bottom:16px;display:flex;gap:12px;}
+.callout-ico{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+.callout-body{flex:1;}
+.callout-t{font-size:.82rem;font-weight:600;margin-bottom:3px;}
+.callout-s{font-size:.78rem;color:var(--mu2);line-height:1.6;}
+.co-green{background:rgba(200,241,53,.05);border:1px solid rgba(200,241,53,.15);}
+.co-green .callout-t{color:var(--ac);}
+.co-blue{background:rgba(53,140,241,.05);border:1px solid rgba(53,140,241,.15);}
+.co-blue .callout-t{color:var(--a6);}
+.co-orange{background:rgba(241,169,53,.05);border:1px solid rgba(241,169,53,.15);}
+.co-orange .callout-t{color:var(--a4);}
+.co-pink{background:rgba(241,53,140,.05);border:1px solid rgba(241,53,140,.15);}
+.co-pink .callout-t{color:var(--a3);}
+
+/* table */
+.doc-table{width:100%;border-collapse:collapse;margin-bottom:18px;font-size:.82rem;}
+.doc-table th{background:var(--card2);border:1px solid var(--bor);padding:10px 14px;text-align:left;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu2);}
+.doc-table td{border:1px solid var(--bor);padding:10px 14px;vertical-align:top;color:var(--mu2);line-height:1.6;}
+.doc-table td strong{color:var(--txt);}
+.doc-table tr:hover td{background:rgba(255,255,255,.02);}
+
+/* user story */
+.story-card{background:var(--card);border:1px solid var(--bor);border-radius:12px;padding:16px 18px;margin-bottom:10px;}
+.story-role{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.story-text{font-size:.85rem;color:var(--mu2);line-height:1.65;font-style:italic;}
+.story-text strong{color:var(--ac);font-style:normal;}
+.story-ac{margin-top:10px;padding-top:9px;border-top:1px solid var(--bor);}
+.story-ac-t{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu2);margin-bottom:6px;}
+.ac-item{display:flex;align-items:flex-start;gap:7px;font-size:.78rem;color:var(--mu2);margin-bottom:4px;line-height:1.5;}
+.ac-item::before{content:'✓';color:var(--ac);font-weight:700;flex-shrink:0;margin-top:1px;}
+
+/* feature grid */
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.feat-card{background:var(--card);border:1px solid var(--bor);border-radius:12px;padding:16px;}
+.feat-card.span2{grid-column:span 2;}
+.feat-ico{font-size:1.4rem;margin-bottom:10px;display:block;}
+.feat-t{font-family:var(--fd);font-weight:700;font-size:.88rem;margin-bottom:5px;}
+.feat-d{font-size:.77rem;color:var(--mu2);line-height:1.6;}
+.feat-list{list-style:none;margin-top:9px;}
+.feat-list li{font-size:.77rem;color:var(--mu2);padding:3px 0;display:flex;align-items:flex-start;gap:7px;line-height:1.5;}
+.feat-list li::before{content:'→';color:var(--ac);flex-shrink:0;}
+
+/* priority badge */
+.pri{font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:100px;display:inline-block;margin-left:6px;}
+.p-must{background:rgba(241,53,140,.12);color:var(--a3);border:1px solid rgba(241,53,140,.2);}
+.p-should{background:rgba(241,169,53,.1);color:var(--a4);border:1px solid rgba(241,169,53,.2);}
+.p-could{background:rgba(53,141,241,.1);color:var(--a6);border:1px solid rgba(53,140,241,.2);}
+
+/* metric card */
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.metric-card{background:var(--card);border:1px solid var(--bor);border-radius:12px;padding:16px;text-align:center;}
+.metric-val{font-family:var(--fd);font-size:1.6rem;font-weight:800;letter-spacing:-.05em;color:var(--ac);margin-bottom:4px;}
+.metric-lbl{font-size:.7rem;color:var(--mu2);}
+.metric-sub{font-size:.67rem;color:var(--mu);margin-top:3px;}
+
+/* tag */
+.tag{font-size:.62rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:100px;display:inline-block;margin:2px;}
+.tg{background:rgba(200,241,53,.1);color:var(--ac);}
+.tt{background:rgba(53,241,200,.1);color:var(--a2);}
+.tp{background:rgba(241,53,140,.1);color:var(--a3);}
+.to{background:rgba(241,169,53,.1);color:var(--a4);}
+.tv{background:rgba(140,53,241,.1);color:var(--a5);}
+.tb{background:rgba(53,140,241,.1);color:var(--a6);}
+
+/* footer */
+.doc-footer{border-top:1px solid var(--bor);padding-top:24px;margin-top:60px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.df-logo{font-family:var(--fd);font-weight:800;font-size:.9rem;}
+.df-logo span{color:var(--ac);}
+.df-copy{font-size:.72rem;color:var(--mu2);}
+.nav-btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:rgba(200,241,53,.08);border:1px solid rgba(200,241,53,.2);color:var(--ac);padding:8px 16px;border-radius:100px;font-size:.78rem;font-weight:600;transition:all .2s;}
+.nav-btn:hover{background:rgba(200,241,53,.15);}
+
+@media(max-width:640px){.doc-info-grid{grid-template-columns:1fr 1fr;}.feat-grid{grid-template-columns:1fr;}.feat-card.span2{grid-column:span 1;}.metric-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="doc-wrap">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="doc-meta-row">
+      <div class="doc-logo">Micro<span>Move</span></div>
+      <div class="doc-type">PRD</div>
+      <div class="doc-status">Draft v1.0</div>
+    </div>
+    <h1 class="doc-title">Challenges Feature<br><span>Product Requirements Document</span></h1>
+    <p class="doc-subtitle">Defines the goals, user needs, functional requirements, gamification mechanics, and success metrics for the MicroMove Challenges feature — a system that motivates users through predefined competitive and personal goals.</p>
+    <div class="doc-info-grid">
+      <div class="dinfo"><div class="dinfo-l">Document Type</div><div class="dinfo-v">PRD</div></div>
+      <div class="dinfo"><div class="dinfo-l">Version</div><div class="dinfo-v">1.0 — Draft</div></div>
+      <div class="dinfo"><div class="dinfo-l">Product</div><div class="dinfo-v">MicroMove Web App</div></div>
+      <div class="dinfo"><div class="dinfo-l">Owner</div><div class="dinfo-v">Product Team</div></div>
+      <div class="dinfo"><div class="dinfo-l">Status</div><div class="dinfo-v">For Review</div></div>
+      <div class="dinfo"><div class="dinfo-l">Target Release</div><div class="dinfo-v">Q3 2025</div></div>
+      <div class="dinfo"><div class="dinfo-l">Related</div><div class="dinfo-v">TRD-CHAL-001</div></div>
+      <div class="dinfo"><div class="dinfo-l">Last Updated</div><div class="dinfo-v">31 Mar 2025</div></div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-title">📋 Table of Contents</div>
+    <ol class="toc-list">
+      <li><a href="#s1"><span class="toc-num">01</span>Executive Summary & Objective</a></li>
+      <li><a href="#s2"><span class="toc-num">02</span>Problem Statement</a></li>
+      <li><a href="#s3"><span class="toc-num">03</span>Target Users & Personas</a></li>
+      <li><a href="#s4"><span class="toc-num">04</span>User Stories</a></li>
+      <li><a href="#s5"><span class="toc-num">05</span>Challenge Types & Categories</a></li>
+      <li><a href="#s6"><span class="toc-num">06</span>Core Feature Requirements</a></li>
+      <li><a href="#s7"><span class="toc-num">07</span>Gamification & Reward Mechanics</a></li>
+      <li><a href="#s8"><span class="toc-num">08</span>User Flows</a></li>
+      <li><a href="#s9"><span class="toc-num">09</span>Success Metrics & KPIs</a></li>
+      <li><a href="#s10"><span class="toc-num">10</span>Out of Scope (MVP) & Future Phases</a></li>
+      <li><a href="#s11"><span class="toc-num">11</span>Risks & Mitigations</a></li>
+      <li><a href="#s12"><span class="toc-num">12</span>Appendix</a></li>
+    </ol>
+  </div>
+
+  <!-- S1: OBJECTIVE -->
+  <div class="doc-section" id="s1">
+    <div class="sec-header"><span class="sec-num">01</span><h2 class="sec-title-lg">Executive Summary & Objective</h2></div>
+    <div class="callout co-green">
+      <div class="callout-ico">🎯</div>
+      <div class="callout-body">
+        <div class="callout-t">Core Objective</div>
+        <div class="callout-s">The Challenges feature transforms MicroMove from a passive reminder tool into an active engagement platform. By giving users predefined, time-bound goals — solo, team, and community — we drive consistent daily usage, reduce churn, and make the habit of movement intrinsically motivating rather than obligation-driven.</div>
+      </div>
+    </div>
+    <p>MicroMove's core loop (break reminder → exercise → log → streak) is effective but linear. Users who build a 7–14 day streak have seen strong retention, but those who miss one or two days often disengage permanently. The Challenges feature introduces a <strong>social and competitive layer</strong> that:</p>
+    <ul style="list-style:none;margin-bottom:14px;">
+      <li class="ac-item">Creates extrinsic motivation during the critical first 30 days of app usage</li>
+      <li class="ac-item">Provides re-engagement hooks for users who have broken their streak</li>
+      <li class="ac-item">Unlocks a B2B-specific team challenge system that drives corporate wellness adoption</li>
+      <li class="ac-item">Generates a sense of community and social proof around healthy desk habits</li>
+      <li class="ac-item">Expands the reward surface beyond badges — adding XP, leaderboards, and prizes</li>
+    </ul>
+    <p>The Challenges page will become a top-3 most-visited page in the app, directly behind Dashboard and Exercise Library.</p>
+  </div>
+
+  <!-- S2: PROBLEM -->
+  <div class="doc-section" id="s2">
+    <div class="sec-header"><span class="sec-num">02</span><h2 class="sec-title-lg">Problem Statement</h2></div>
+    <p>Based on product analytics and user research, three critical problems require the Challenges feature:</p>
+    <table class="doc-table">
+      <thead><tr><th>#</th><th>Problem</th><th>Current Impact</th><th>How Challenges Solves It</th></tr></thead>
+      <tbody>
+        <tr><td><strong>P1</strong></td><td><strong>Day-14 Drop-off</strong> — Users who haven't formed a habit by day 14 churn at a 68% rate</td><td>High churn, low LTV</td><td>A 14-day challenge gives them a defined finish line and a reason to push through</td></tr>
+        <tr><td><strong>P2</strong></td><td><strong>Solo experience feels isolating</strong> — No social element beyond team leaderboard</td><td>Low virality, weak referral</td><td>Team and community challenges create social stakes and peer accountability</td></tr>
+        <tr><td><strong>P3</strong></td><td><strong>Streak loss = permanent exit</strong> — Missing one day often means full disengagement</td><td>High post-miss churn</td><td>A mid-challenge join gives users a fresh start anchor that isn't streak-dependent</td></tr>
+        <tr><td><strong>P4</strong></td><td><strong>B2B differentiation gap</strong> — Competitors offer team challenges; we don't</td><td>Lost enterprise sales</td><td>Workplace challenges become a headline B2B feature on the Team Admin page</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- S3: PERSONAS -->
+  <div class="doc-section" id="s3">
+    <div class="sec-header"><span class="sec-num">03</span><h2 class="sec-title-lg">Target Users & Personas</h2></div>
+    <div class="feat-grid">
+      <div class="feat-card"><span class="feat-ico">💻</span><div class="feat-t">Alex — The Desk Warrior</div><div class="feat-d">Software engineer, 28. Uses MicroMove daily but streak motivation fades after week 2. Needs a new goal to lock onto.</div><div class="feat-list"><li>Joins Solo 30-day challenges for personal milestones</li><li>Competes in team Engineering vs Sales challenges</li><li>Driven by leaderboard position and XP</li></div></div>
+      <div class="feat-card"><span class="feat-ico">📊</span><div class="feat-t">Sarah — The HR Manager</div><div class="feat-d">People Ops at a 200-person company. Runs quarterly wellness initiatives. Needs something to show at all-hands.</div><div class="feat-list"><li>Creates company-wide monthly challenges</li><li>Monitors participation rate and completion metrics</li><li>Reports outcomes to leadership for ROI justification</li></div></div>
+      <div class="feat-card"><span class="feat-ico">🎨</span><div class="feat-t">Maya — The Reluctant Mover</div><div class="feat-d">Designer, 34. Knows she should move more but reminders feel nagging. Needs social pressure to stay accountable.</div><div class="feat-list"><li>Joins a friend's challenge after seeing a share</li><li>Motivated by not letting teammates down</li><li>Re-engages through "recovery challenges" post-streak-loss</li></div></div>
+      <div class="feat-card"><span class="feat-ico">🏆</span><div class="feat-t">James — The Competitor</div><div class="feat-d">Sales lead, 31. Highly competitive. Uses the leaderboard daily. Wants head-to-head challenge mechanics.</div><div class="feat-list"><li>Creates 1v1 challenges against colleagues</li><li>Checks live standings multiple times per day</li><li>Motivated by prizes, public recognition, and rank badges</li></div></div>
+    </div>
+  </div>
+
+  <!-- S4: USER STORIES -->
+  <div class="doc-section" id="s4">
+    <div class="sec-header"><span class="sec-num">04</span><h2 class="sec-title-lg">User Stories</h2></div>
+
+    <div class="story-card">
+      <div class="story-role" style="color:var(--ac);">🙋 Individual User — Discovery</div>
+      <div class="story-text">As a <strong>desk worker</strong>, I want to <strong>browse available challenges by type and duration</strong>, so that <strong>I can find one that fits my current motivation level and schedule</strong>.</div>
+      <div class="story-ac"><div class="story-ac-t">Acceptance Criteria</div>
+        <div class="ac-item">Challenge browse page shows cards grouped by: Daily, Weekly, Monthly, Team, Community</div>
+        <div class="ac-item">Each card shows: title, description, duration, participant count, difficulty, reward, and Join CTA</div>
+        <div class="ac-item">User can filter by category, difficulty (Beginner/Intermediate/Advanced), and duration</div>
+        <div class="ac-item">Joined challenges are clearly marked with a "Leave" button and progress state</div>
+      </div>
+    </div>
+
+    <div class="story-card">
+      <div class="story-role" style="color:var(--a2);">🙋 Individual User — Participation</div>
+      <div class="story-text">As a <strong>MicroMove user</strong>, I want to <strong>track my progress within an active challenge</strong>, so that <strong>I know exactly how close I am to completing it and what I'll earn</strong>.</div>
+      <div class="story-ac"><div class="story-ac-t">Acceptance Criteria</div>
+        <div class="ac-item">Active challenge card shows animated progress bar with percentage and current/target values</div>
+        <div class="ac-item">Days remaining shown as a countdown with visual urgency styling for last 48h</div>
+        <div class="ac-item">Leaderboard panel shows user's rank within the challenge</div>
+        <div class="ac-item">Clicking a challenge opens a full detail drawer with full history and daily breakdown</div>
+      </div>
+    </div>
+
+    <div class="story-card">
+      <div class="story-role" style="color:var(--a6);">🏢 HR Admin — Creation</div>
+      <div class="story-text">As an <strong>HR administrator</strong>, I want to <strong>create a custom company challenge with a specific goal and prize</strong>, so that <strong>I can run an organised wellness campaign with measurable outcomes</strong>.</div>
+      <div class="story-ac"><div class="story-ac-t">Acceptance Criteria</div>
+        <div class="ac-item">Admin can create a challenge with: name, description, type (breaks/hydration/streak/exercise-category), target value, start/end date, participant scope (whole company, department, or invited individuals), and prize description</div>
+        <div class="ac-item">Admin can invite participants by email or department</div>
+        <div class="ac-item">Admin dashboard shows real-time participation, completion rate, and individual progress</div>
+        <div class="ac-item">Challenge appears in participants' "My Challenges" section automatically upon invite acceptance</div>
+      </div>
+    </div>
+
+    <div class="story-card">
+      <div class="story-role" style="color:var(--a4);">🏆 Competitive User — Social</div>
+      <div class="story-text">As a <strong>competitive user</strong>, I want to <strong>see a live leaderboard within my team challenge</strong>, so that <strong>I can see exactly who I need to beat and by how much</strong>.</div>
+      <div class="story-ac"><div class="story-ac-t">Acceptance Criteria</div>
+        <div class="ac-item">Challenge leaderboard shows rank, name, avatar, score, and progress bar for each participant</div>
+        <div class="ac-item">User's own row is highlighted and always visible (even if off-screen)</div>
+        <div class="ac-item">Leaderboard updates every 5 minutes (or on page refresh)</div>
+        <div class="ac-item">Top 3 positions have gold/silver/bronze visual treatment</div>
+      </div>
+    </div>
+
+    <div class="story-card">
+      <div class="story-role" style="color:var(--a3);">🔔 System — Notifications</div>
+      <div class="story-text">As a <strong>challenge participant</strong>, I want to <strong>receive timely notifications about my challenge status</strong>, so that <strong>I never miss a deadline or key milestone</strong>.</div>
+      <div class="story-ac"><div class="story-ac-t">Acceptance Criteria</div>
+        <div class="ac-item">Notify when: challenge starts, someone overtakes user in leaderboard, 24h remaining, challenge completed, challenge won</div>
+        <div class="ac-item">All notifications respect the user's Quiet Hours settings from the Schedule page</div>
+        <div class="ac-item">Each notification deep-links directly to the relevant challenge detail</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S5: CHALLENGE TYPES -->
+  <div class="doc-section" id="s5">
+    <div class="sec-header"><span class="sec-num">05</span><h2 class="sec-title-lg">Challenge Types & Categories</h2></div>
+    <p>Challenges are organised along two axes: <strong>scope</strong> (who participates) and <strong>metric type</strong> (what is being measured).</p>
+    <h4>By Scope</h4>
+    <table class="doc-table">
+      <thead><tr><th>Type</th><th>Description</th><th>Visibility</th><th>Creator</th><th>Max Participants</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Solo</strong></td><td>Personal goal a user sets and races against themselves</td><td>Private</td><td>User</td><td>1</td></tr>
+        <tr><td><strong>1v1 Duel</strong></td><td>Head-to-head between two specific users</td><td>Invite only</td><td>User</td><td>2</td></tr>
+        <tr><td><strong>Team</strong></td><td>Company or department-scoped challenge</td><td>Company only</td><td>Admin / User</td><td>500</td></tr>
+        <tr><td><strong>Community</strong></td><td>Open to all MicroMove users globally</td><td>Public</td><td>MicroMove (system)</td><td>Unlimited</td></tr>
+      </tbody>
+    </table>
+    <h4>By Metric (what's being tracked)</h4>
+    <table class="doc-table">
+      <thead><tr><th>Metric Type</th><th>Example Goal</th><th>Unit</th><th>Data Source</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Break Count</strong></td><td>Complete 100 breaks in 30 days</td><td>breaks</td><td>Exercise Library log</td></tr>
+        <tr><td><strong>Streak</strong></td><td>Maintain a 21-day streak without missing a day</td><td>consecutive days</td><td>Streak tracker</td></tr>
+        <tr><td><strong>Hydration</strong></td><td>Log water 5× per day for 14 days</td><td>hydration logs</td><td>Hydration reminder confirmations</td></tr>
+        <tr><td><strong>Eye Care</strong></td><td>Complete 40 eye breaks in 7 days</td><td>eye breaks</td><td>20-20-20 completion logs</td></tr>
+        <tr><td><strong>Exercise Category</strong></td><td>Complete 30 neck exercises in one week</td><td>category completions</td><td>Exercise Library filter + log</td></tr>
+        <tr><td><strong>Pain Score</strong></td><td>Reduce your pain score to below 3.0</td><td>pain score (1–10)</td><td>Weekly pain tracker survey</td></tr>
+        <tr><td><strong>Health Score</strong></td><td>Reach a health score of 80+ within the month</td><td>health score (1–100)</td><td>Health score engine</td></tr>
+        <tr><td><strong>Compound</strong></td><td>"Perfect Week": 9 breaks + 5 hydrations + 3 eye breaks every day</td><td>daily composite score</td><td>All activity logs</td></tr>
+      </tbody>
+    </table>
+    <h4>By Duration</h4>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+      <span class="tag tg">24h Flash Challenge</span>
+      <span class="tag tt">3-Day Sprint</span>
+      <span class="tag tb">7-Day Weekly</span>
+      <span class="tag to">14-Day Fortnight</span>
+      <span class="tag tv">30-Day Monthly</span>
+      <span class="tag tp">90-Day Quarterly</span>
+    </div>
+  </div>
+
+  <!-- S6: CORE FEATURES -->
+  <div class="doc-section" id="s6">
+    <div class="sec-header"><span class="sec-num">06</span><h2 class="sec-title-lg">Core Feature Requirements</h2></div>
+    <h4>F1 — Challenge Discovery & Browsing <span class="pri p-must">Must Have</span></h4>
+    <div class="feat-card" style="margin-bottom:12px;">
+      <div class="feat-list">
+        <li>Browse page with filterable grid of available challenges (category, duration, difficulty, status)</li>
+        <li>Challenge card showing: emoji icon, title, category tag, description, duration, participant count, difficulty, reward, time remaining, and CTA (Join / Joined / Full)</li>
+        <li>Featured / Trending section at top of browse view</li>
+        <li>Search challenges by keyword</li>
+        <li>"My Challenges" tab showing only active and completed challenges for the user</li>
+      </div>
+    </div>
+    <h4>F2 — Challenge Participation <span class="pri p-must">Must Have</span></h4>
+    <div class="feat-card" style="margin-bottom:12px;">
+      <div class="feat-list">
+        <li>One-click join with instant feedback (animation, toast, progress initialised to 0)</li>
+        <li>Active challenge dashboard card on the main Challenges page showing real-time progress</li>
+        <li>Progress auto-updates whenever a qualifying action is completed (break logged, hydration confirmed, etc.)</li>
+        <li>Ability to leave a challenge (with confirmation modal — leaving resets progress)</li>
+        <li>Challenge completion detection triggers reward unlock + confetti animation + badge grant</li>
+      </div>
+    </div>
+    <h4>F3 — Leaderboard <span class="pri p-must">Must Have</span></h4>
+    <div class="feat-card" style="margin-bottom:12px;">
+      <div class="feat-list">
+        <li>Per-challenge leaderboard showing rank, name, avatar, score, progress bar</li>
+        <li>User's own row always visible and highlighted</li>
+        <li>Top 3 receive medal icons (🥇🥈🥉) with accent styling</li>
+        <li>Leaderboard refreshes every 5 minutes; manual refresh button available</li>
+        <li>Pagination for community challenges with 500+ participants</li>
+      </div>
+    </div>
+    <h4>F4 — Challenge Creation (Admin + User) <span class="pri p-should">Should Have</span></h4>
+    <div class="feat-card" style="margin-bottom:12px;">
+      <div class="feat-list">
+        <li>Multi-step challenge creation wizard: Name & Description → Type & Metric → Target & Duration → Participants & Prize → Review & Publish</li>
+        <li>Users can create Solo and 1v1 challenges; Admins can create Team and Company challenges</li>
+        <li>Draft saving — incomplete challenges saved as drafts</li>
+        <li>Invite participants by email address or by department (for team challenges)</li>
+      </div>
+    </div>
+    <h4>F5 — Notifications <span class="pri p-must">Must Have</span></h4>
+    <div class="feat-card" style="margin-bottom:12px;">
+      <div class="feat-list">
+        <li>Challenge invite received, challenge starts, daily progress nudge, rank change, 24h warning, completion, win</li>
+        <li>All notifications respect Quiet Hours from Schedule settings</li>
+        <li>Notification centre badge count updated with unread challenge notifications</li>
+      </div>
+    </div>
+    <h4>F6 — Challenge History <span class="pri p-should">Should Have</span></h4>
+    <div class="feat-card" style="margin-bottom:12px;">
+      <div class="feat-list">
+        <li>Completed challenges tab shows: final rank, score achieved, completion date, reward earned</li>
+        <li>Stats summary: total challenges joined, won, completed, average rank</li>
+        <li>Failed/expired challenges shown with reason and "Try Again" CTA</li>
+      </div>
+    </div>
+  </div>
+
+  <!-- S7: GAMIFICATION -->
+  <div class="doc-section" id="s7">
+    <div class="sec-header"><span class="sec-num">07</span><h2 class="sec-title-lg">Gamification & Reward Mechanics</h2></div>
+    <div class="callout co-orange">
+      <div class="callout-ico">⚡</div>
+      <div class="callout-body"><div class="callout-t">Design Principle</div><div class="callout-s">Every challenge must have a clear reward visible before the user joins. No ambiguous "complete the challenge to see your reward." The reward is the hook.</div></div>
+    </div>
+    <table class="doc-table">
+      <thead><tr><th>Reward Type</th><th>When Triggered</th><th>Example</th><th>Where Displayed</th></tr></thead>
+      <tbody>
+        <tr><td><strong>XP Points</strong></td><td>Progress milestones (25%, 50%, 75%, 100%)</td><td>+500 XP for completing "March Madness"</td><td>Profile page, level bar</td></tr>
+        <tr><td><strong>Exclusive Badge</strong></td><td>Challenge 100% completion</td><td>🏅 "March Warrior" badge (unavailable outside challenge)</td><td>Badges page, profile</td></tr>
+        <tr><td><strong>Leaderboard Trophy</strong></td><td>Finishing rank 1, 2, or 3</td><td>🥇 Gold trophy on profile for 30 days</td><td>Profile, leaderboard</td></tr>
+        <tr><td><strong>Physical Prize</strong></td><td>Admin-set (B2B team challenges)</td><td>🎁 £50 Amazon voucher for top finisher</td><td>Challenge card, detail drawer</td></tr>
+        <tr><td><strong>Streak Boost</strong></td><td>Completing a streak-based challenge</td><td>+3 day streak protection (miss a day, streak is safe)</td><td>Dashboard streak widget</td></tr>
+        <tr><td><strong>Profile Flair</strong></td><td>Winning a community challenge</td><td>🌟 "Community Champion" title on profile</td><td>Leaderboard, profile</td></tr>
+      </tbody>
+    </table>
+    <h4>XP Level System</h4>
+    <p>Challenges feed into a global XP system that levels users up. Levels unlock cosmetic profile features and early access to new challenge types.</p>
+    <table class="doc-table">
+      <thead><tr><th>Level</th><th>XP Range</th><th>Title</th><th>Perks</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>0 – 499</td><td>🌱 Beginner</td><td>Access to Solo and Community challenges</td></tr>
+        <tr><td>2</td><td>500 – 1,499</td><td>⚡ Mover</td><td>Unlock 1v1 Duel challenges</td></tr>
+        <tr><td>3</td><td>1,500 – 3,999</td><td>🔥 Grinder</td><td>Custom challenge creation</td></tr>
+        <tr><td>4</td><td>4,000 – 9,999</td><td>💎 Elite</td><td>Early access to new challenge types</td></tr>
+        <tr><td>5</td><td>10,000+</td><td>🏆 Champion</td><td>Profile flair, exclusive badge frame</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- S8: USER FLOWS -->
+  <div class="doc-section" id="s8">
+    <div class="sec-header"><span class="sec-num">08</span><h2 class="sec-title-lg">User Flows</h2></div>
+    <h4>Flow 1 — Discovering & Joining a Challenge</h4>
+    <div class="callout co-blue">
+      <div class="callout-ico">🔵</div>
+      <div class="callout-body"><div class="callout-s"><strong>Challenges page → Browse tab → Filter (optional) → Challenge card → Click card → Detail drawer opens → Review requirements + reward → Click "Join Challenge" → Confirmation animation → Card moves to "My Challenges" tab → Daily breaks now count toward challenge progress</strong></div></div>
+    </div>
+    <h4>Flow 2 — Completing a Challenge</h4>
+    <div class="callout co-green">
+      <div class="callout-ico">🟢</div>
+      <div class="callout-body"><div class="callout-s"><strong>User completes final qualifying action → System detects 100% → Full-screen celebration overlay (confetti + badge reveal) → Badge added to Badges page → XP credited → Toast notification + push notification sent → Challenge moves to "Completed" tab with final rank</strong></div></div>
+    </div>
+    <h4>Flow 3 — Admin Creating a Team Challenge</h4>
+    <div class="callout co-orange">
+      <div class="callout-ico">🟠</div>
+      <div class="callout-body"><div class="callout-s"><strong>Team Admin page → "Create Challenge" CTA → Step 1: Name + Description → Step 2: Metric type + target value → Step 3: Duration (start/end date) → Step 4: Invite participants (department or email) + prize → Step 5: Review + Publish → Invites sent → Challenge appears in participants' "My Challenges"</strong></div></div>
+    </div>
+  </div>
+
+  <!-- S9: SUCCESS METRICS -->
+  <div class="doc-section" id="s9">
+    <div class="sec-header"><span class="sec-num">09</span><h2 class="sec-title-lg">Success Metrics & KPIs</h2></div>
+    <div class="metric-grid">
+      <div class="metric-card"><div class="metric-val">40%</div><div class="metric-lbl">Challenge Participation Rate</div><div class="metric-sub">% of DAU joining ≥1 challenge within 30 days of feature launch</div></div>
+      <div class="metric-card"><div class="metric-val">65%</div><div class="metric-lbl">Challenge Completion Rate</div><div class="metric-sub">% of joined challenges that are completed (not abandoned)</div></div>
+      <div class="metric-card"><div class="metric-val">+22%</div><div class="metric-lbl">DAU Lift (Challenge Users)</div><div class="metric-sub">Increase in daily active users among challenge participants vs. control</div></div>
+      <div class="metric-card"><div class="metric-val">−35%</div><div class="metric-lbl">Post-Streak-Loss Churn</div><div class="metric-sub">Reduction in churn rate for users who lose a streak but are in an active challenge</div></div>
+      <div class="metric-card"><div class="metric-val">3.5×</div><div class="metric-lbl">Session Length Multiplier</div><div class="metric-sub">Avg session length for challenge users vs. non-challenge users</div></div>
+      <div class="metric-card"><div class="metric-val">+18%</div><div class="metric-lbl">Team Plan Conversion</div><div class="metric-sub">Increase in free→team plan upgrades attributable to team challenges feature</div></div>
+    </div>
+    <h4>Secondary Metrics</h4>
+    <table class="doc-table">
+      <thead><tr><th>Metric</th><th>Target</th><th>Measurement Method</th></tr></thead>
+      <tbody>
+        <tr><td>Challenges page visits per DAU</td><td>≥ 2.0 per day</td><td>Page view analytics</td></tr>
+        <tr><td>Avg challenges joined per user (month 1)</td><td>≥ 2.5</td><td>Challenge join events</td></tr>
+        <tr><td>Challenge notification open rate</td><td>≥ 38%</td><td>Push notification analytics</td></tr>
+        <tr><td>Challenge-driven break completions (% of total)</td><td>≥ 30%</td><td>Break logs tagged with challenge_id</td></tr>
+        <tr><td>Admin-created challenges per company (monthly)</td><td>≥ 1.5</td><td>Challenge creation events by admin role</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- S10: OUT OF SCOPE -->
+  <div class="doc-section" id="s10">
+    <div class="sec-header"><span class="sec-num">10</span><h2 class="sec-title-lg">Out of Scope (MVP) & Future Phases</h2></div>
+    <div class="callout co-pink">
+      <div class="callout-ico">⚠️</div>
+      <div class="callout-body"><div class="callout-t">MVP Exclusions</div><div class="callout-s">The following are explicitly excluded from the MVP release to maintain focus and meet the Q3 deadline. They are planned for Phase 2 or Phase 3.</div></div>
+    </div>
+    <table class="doc-table">
+      <thead><tr><th>Feature</th><th>Phase</th><th>Rationale for Deferral</th></tr></thead>
+      <tbody>
+        <tr><td>Real cash/gift card prize fulfilment</td><td>Phase 2</td><td>Requires payment and legal infrastructure</td></tr>
+        <tr><td>AI-generated personalised challenge suggestions</td><td>Phase 2</td><td>Requires ML model training on user behaviour data</td></tr>
+        <tr><td>Mobile app challenge push notifications</td><td>Phase 2</td><td>Mobile app not yet launched at MVP date</td></tr>
+        <tr><td>Cross-company community challenges</td><td>Phase 2</td><td>Requires federation architecture and data privacy review</td></tr>
+        <tr><td>Video/GIF celebrations for challenge completion</td><td>Phase 3</td><td>Content production overhead; confetti + badge sufficient for MVP</td></tr>
+        <tr><td>Challenge commenting / social reactions</td><td>Phase 3</td><td>Moderation infrastructure not yet built</td></tr>
+        <tr><td>API for third-party challenge creation</td><td>Phase 3</td><td>Developer ecosystem not mature enough</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- S11: RISKS -->
+  <div class="doc-section" id="s11">
+    <div class="sec-header"><span class="sec-num">11</span><h2 class="sec-title-lg">Risks & Mitigations</h2></div>
+    <table class="doc-table">
+      <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td>Challenges feel gimmicky rather than genuinely motivating</td><td>Medium</td><td>High</td><td>User research with 10 participants before finalising challenge types. A/B test reward messaging.</td></tr>
+        <tr><td>Cheating — users automating break logging to game leaderboards</td><td>Low</td><td>High</td><td>Rate limiting on break log API. Anomaly detection flagging outlier completion velocities.</td></tr>
+        <tr><td>Team challenges cause negative social pressure or anxiety</td><td>Low</td><td>Medium</td><td>All team challenges opt-in. Progress is visible only to challenge participants. Add mental health caveat copy.</td></tr>
+        <tr><td>Admin challenge creation is too complex, low adoption</td><td>Medium</td><td>Medium</td><td>Provide 5 pre-made challenge templates that admins can launch in one click. Full wizard is secondary.</td></tr>
+        <tr><td>Community challenges overwhelmed by inactive participants skewing leaderboards</td><td>Medium</td><td>Low</td><td>Community leaderboards only show active participants (completed ≥1 qualifying action in last 48h).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- S12: APPENDIX -->
+  <div class="doc-section" id="s12">
+    <div class="sec-header"><span class="sec-num">12</span><h2 class="sec-title-lg">Appendix</h2></div>
+    <h4>Predefined Challenge Catalogue (MVP — 15 Challenges)</h4>
+    <table class="doc-table">
+      <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Metric</th><th>Target</th><th>Duration</th><th>Reward</th></tr></thead>
+      <tbody>
+        <tr><td>C001</td><td>First Steps</td><td>Solo</td><td>Break Count</td><td>5 breaks</td><td>3 days</td><td>+50 XP · Starter badge</td></tr>
+        <tr><td>C002</td><td>Perfect Week</td><td>Solo</td><td>Compound</td><td>9 breaks/day × 7</td><td>7 days</td><td>+300 XP · Perfect Week badge</td></tr>
+        <tr><td>C003</td><td>Neck Ninja Sprint</td><td>Solo</td><td>Category</td><td>30 neck exercises</td><td>7 days</td><td>+200 XP · Neck Ninja badge</td></tr>
+        <tr><td>C004</td><td>Hydration Hero</td><td>Solo</td><td>Hydration</td><td>5× water / day × 14</td><td>14 days</td><td>+250 XP · Hydration Hero badge</td></tr>
+        <tr><td>C005</td><td>March Madness</td><td>Community</td><td>Break Count</td><td>Most breaks in March</td><td>30 days</td><td>+500 XP · March Warrior badge · 🥇 Trophy</td></tr>
+        <tr><td>C006</td><td>Eye Guardian</td><td>Solo</td><td>Eye Care</td><td>50 eye breaks</td><td>14 days</td><td>+200 XP · Eye Guardian badge</td></tr>
+        <tr><td>C007</td><td>Fortnight Force</td><td>Solo</td><td>Streak</td><td>14-day streak</td><td>14 days</td><td>+350 XP · Fortnight badge</td></tr>
+        <tr><td>C008</td><td>Pain Crusher</td><td>Solo</td><td>Pain Score</td><td>Score ≤ 3.0</td><td>30 days</td><td>+400 XP · Pain Crusher badge</td></tr>
+        <tr><td>C009</td><td>Desk Duel</td><td>1v1</td><td>Break Count</td><td>Most breaks in 7 days</td><td>7 days</td><td>+150 XP · Rival badge</td></tr>
+        <tr><td>C010</td><td>Back to Basics</td><td>Community</td><td>Category</td><td>Most back exercises</td><td>7 days</td><td>+200 XP · Back Defender badge</td></tr>
+        <tr><td>C011</td><td>Department Clash</td><td>Team</td><td>Break Count</td><td>Highest avg/person</td><td>7 days</td><td>+300 XP/person · Team trophy</td></tr>
+        <tr><td>C012</td><td>100 Breaks Club</td><td>Community</td><td>Break Count</td><td>100 breaks total</td><td>30 days</td><td>+500 XP · Centurion badge</td></tr>
+        <tr><td>C013</td><td>Iron Month</td><td>Solo</td><td>Streak</td><td>30-day streak</td><td>30 days</td><td>+800 XP · Iron Month badge · Streak Boost</td></tr>
+        <tr><td>C014</td><td>Flash 24</td><td>Community</td><td>Compound</td><td>Most actions in 24h</td><td>1 day</td><td>+100 XP · Flash badge</td></tr>
+        <tr><td>C015</td><td>Wellness Month</td><td>Team</td><td>Health Score</td><td>Highest team avg health score</td><td>30 days</td><td>+600 XP/person · Wellness Champions badge</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="doc-footer">
+    <div>
+      <div class="df-logo">Micro<span>Move</span> — Product Team</div>
+      <div class="df-copy">PRD v1.0 · Challenges Feature · Confidential — Internal Use Only</div>
+    </div>
+    <a class="nav-btn" href="challenges_TRD.html">Read the TRD →</a>
+  </div>
+
+</div>
+</body>
+</html>

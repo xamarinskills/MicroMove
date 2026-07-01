@@ -168,8 +168,11 @@
 /* ─── MAIN AREA ─── */
 .dash-main {
   margin-left: var(--sidebar-w);
-  flex: 1;
+  width: calc(100% - var(--sidebar-w));
+  max-width: calc(100% - var(--sidebar-w));
+  min-width: 0;
   min-height: 100vh;
+  box-sizing: border-box;
 }
 
 /* ─── TOP BAR ─── */
@@ -236,7 +239,7 @@
   height: 36px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;

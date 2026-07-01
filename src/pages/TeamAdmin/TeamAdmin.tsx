@@ -129,7 +129,7 @@ export default function TeamAdmin() {
               <option>This Year</option>
             </select>
             {isCoachOrOwner && (
-              <button className="tb-btn outline-green" onClick={exportReport}>📤 Export PDF Report</button>
+              <button className="tb-btn outline-green" onClick={() => exportReport('pdf')}>📤 Export PDF Report</button>
             )}
             {isCoachOrOwner && (
               <button className="tb-btn primary" onClick={() => setShowInviteModal(true)}>+ Invite Members</button>
@@ -149,7 +149,7 @@ export default function TeamAdmin() {
               </div>
               <div className="export-actions">
                 <button className="tb-btn">Preview</button>
-                <button className="tb-btn primary" onClick={exportReport}>📥 Download JSON</button>
+                <button className="tb-btn primary" onClick={() => exportReport('json')}>📥 Download JSON</button>
               </div>
             </div>
           )}

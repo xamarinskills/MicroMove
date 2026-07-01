@@ -28,9 +28,10 @@ import Onboarding from './pages/Onboarding/Onboarding';
 import Badges from './pages/Badges/Badges';
 import Schedule from './pages/Schedule/Schedule';
 import PainConditions from './pages/PainConditions/PainConditions';
-import ExerciseLibrary from './pages/ExerciseLibrary/ExerciseLibrary';
+import ExerciseLibrary from './pages/ExerciseLibrary/ExerciseLibraryV2/ExerciseLibraryV2';
 import ProgressPage from './pages/Progress/ProgressPage';
 import Pricing from './pages/Pricing/Pricing';
+import ExercisePlayer from './pages/ExercisePlayer/ExercisePlayer';
 
 // ── Placeholder for unimplemented pages ────────────────────────────────────
 const Placeholder = ({ name }: { name: string }) => (
@@ -52,6 +53,7 @@ const EBTeamAdmin       = withErrorBoundary(TeamAdmin);
 const EBSettings        = withErrorBoundary(Settings);
 const EBNotifications   = withErrorBoundary(Notifications);
 const EBOnboarding      = withErrorBoundary(Onboarding);
+const EBExercisePlayer  = withErrorBoundary(ExercisePlayer);
 
 export default function App() {
   const { user } = useAuthStore();
@@ -84,6 +86,8 @@ export default function App() {
       {/* ── Onboarding (auth required, no AppLayout) ── */}
       <Route element={<ProtectedRoute />}>
         <Route path="/onboarding" element={<EBOnboarding />} />
+        {/* Exercise Player — full-screen immersive (no AppLayout sidebar) */}
+        <Route path="/exercise/:id/start" element={<EBExercisePlayer />} />
       </Route>
 
       {/* ── Protected + AppLayout ── */}

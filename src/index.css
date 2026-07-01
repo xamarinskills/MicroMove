@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@700;800&display=swap');
 
 :root {
+  /* ── Existing global tokens (unchanged) ── */
   --bg: #07080D;
   --surface: #0F1118;
   --card: #13161F;
@@ -12,7 +14,53 @@
   --muted: #6B7280;
   --font-display: 'Syne', sans-serif;
   --font-body: 'DM Sans', sans-serif;
+
+  /* ── Dashboard V2 design tokens (scoped additions) ── */
+  --dv2-font-display: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  --dv2-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --dv2-font-mono: 'JetBrains Mono', Consolas, monospace;
+
+  /* Surface layers */
+  --dv2-bg:           #07080D;
+  --dv2-surface:      #0D1117;
+  --dv2-card:         #13161F;
+  --dv2-card2:        #161924;
+  --dv2-glass-bg:     rgba(19, 22, 31, 0.72);
+  --dv2-glass-border: rgba(255, 255, 255, 0.06);
+  --dv2-glass-hover:  rgba(255, 255, 255, 0.09);
+
+  /* Accent colors */
+  --dv2-accent:       #C8F135;
+  --dv2-accent-teal:  #35F1C8;
+  --dv2-accent-pink:  #F1358C;
+  --dv2-accent-amber: #F1A935;
+  --dv2-accent-blue:  #358CF1;
+
+  /* Text */
+  --dv2-text:         #F0F2F8;
+  --dv2-text-sub:     #A8B2C8;
+  --dv2-muted:        #5A6478;
+
+  /* Border radius */
+  --dv2-radius-card:  20px;
+  --dv2-radius-inner: 12px;
+  --dv2-radius-pill:  100px;
+
+  /* Shadows */
+  --dv2-shadow-card:        0 4px 24px rgba(0, 0, 0, 0.5);
+  --dv2-shadow-glow-accent: 0 0 20px rgba(200, 241, 53, 0.15);
+  --dv2-shadow-glow-teal:   0 0 20px rgba(53, 241, 200, 0.15);
+  --dv2-shadow-glow-pink:   0 0 20px rgba(241, 53, 140, 0.15);
+  --dv2-shadow-lift:        0 8px 32px rgba(0, 0, 0, 0.6);
+
+  /* Animation durations */
+  --dv2-dur-fast:    120ms;
+  --dv2-dur-medium:  220ms;
+  --dv2-dur-premium: 320ms;
+  --dv2-dur-hero:    450ms;
+  --dv2-ease:        cubic-bezier(0.25, 1, 0.5, 1);
 }
+
 
 *,
 *::before,

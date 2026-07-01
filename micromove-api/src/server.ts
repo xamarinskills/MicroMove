@@ -2,6 +2,7 @@ import { env } from '@/config/env';
 import { createApp } from './app';
 import { logger } from '@/utils/logger';
 import { startCalendarSyncScheduler, stopCalendarSyncScheduler } from '@/services/calendarSync';
+import { startReminderScheduler, stopReminderScheduler } from '@/services/reminderScheduler';
 
 const app = createApp();
 
@@ -16,6 +17,8 @@ const server = app.listen(env.PORT, () => {
   
   // Start background Google Calendar synchronization
   startCalendarSyncScheduler();
+  // Start background wellness and break reminder scheduler
+  startReminderScheduler();
 });
 
 // ── Graceful Shutdown ─────────────────────────────────────────────────────────
@@ -23,6 +26,7 @@ const server = app.listen(env.PORT, () => {
 function shutdown(signal: string): void {
   logger.info(`${signal} received — shutting down gracefully...`);
   stopCalendarSyncScheduler();
+  stopReminderScheduler();
   server.close(() => {
     logger.info('HTTP server closed. Exiting process.');
     process.exit(0);

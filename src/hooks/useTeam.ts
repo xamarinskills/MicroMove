@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, ROUTES } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
+import { supabase } from '../lib/supabase';
 
 export interface TeamMember {
   user_id: string;
@@ -75,17 +76,40 @@ export function useTeam() {
     }
   });
 
-  const exportReport = async () => {
+  const exportReport = async (format: 'pdf' | 'json' = 'pdf') => {
     if (!teamId) return;
     try {
-      const data = await api.get(ROUTES.TEAM.export(teamId));
-      const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `team-wellness-report-${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers: Record<string, string> = {};
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      }
+
+      const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5001';
+      const response = await fetch(`${BASE}${ROUTES.TEAM.export(teamId)}?format=${format}`, {
+        headers
+      });
+
+      if (!response.ok) throw new Error('Download failed');
+
+      if (format === 'pdf') {
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `team-wellness-report-${new Date().toISOString().split('T')[0]}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } else {
+        const data = await response.json();
+        const blob = new Blob([JSON.stringify(data.data || data)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `team-wellness-report-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
     } catch (err) {
       showToast('Export failed');
     }

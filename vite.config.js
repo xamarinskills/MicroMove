@@ -14,6 +14,9 @@ export default defineConfig({
       '@supabase/storage-js',
       '@supabase/functions-js',
       'tslib',
+      // Dashboard V2 dependencies — force ESM pre-bundling for CJS interop
+      'lottie-react',
+      'recharts',
     ],
   },
   build: {
@@ -22,4 +25,5 @@ export default defineConfig({
     },
   },
 })
+
 

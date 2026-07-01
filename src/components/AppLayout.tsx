@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, useReducedMotion, Variants } from 'framer-motion';
 import { springToken, transitionFast } from '../lib/motionTokens';
@@ -191,15 +191,35 @@ function getRelativeTime(date: Date): string {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleCount: number }) {
+function getHourInTimezone(timezone?: string): number {
+  if (!timezone) return new Date().getHours();
+  try {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      hour12: false,
+      timeZone: timezone,
+    });
+    const parts = formatter.formatToParts(new Date());
+    const hourPart = parts.find(part => part.type === 'hour');
+    if (hourPart) {
+      return parseInt(hourPart.value, 10);
+    }
+  } catch (e) {
+    // Fallback silently to browser local hours
+  }
+  return new Date().getHours();
+}
+
+function Topbar({ displayName, scheduleCount, timezone }: { displayName: string; scheduleCount: number; timezone?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  const h = new Date().getHours();
+  const h = getHourInTimezone(timezone);
   const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   const dateStr = new Date().toLocaleDateString('en-US', {
     weekday: 'long', month: 'long', day: 'numeric',
@@ -298,54 +318,137 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
     location.pathname.startsWith(path)
   )?.[1];
 
+  const isDashboard = location.pathname === '/dashboard' || location.pathname === '/dashboard/';
+  const isExercises = location.pathname.startsWith('/exercises');
+  const searchQuery = searchParams.get('search') ?? '';
+
   return (
-    <div className="topbar">
-      <div className="topbar-left">
-        {pageHeader ? (
-          <>
-            <h1>{pageHeader.title}</h1>
-            <p>{pageHeader.sub}</p>
-          </>
+    <div className={`topbar ${isDashboard ? 'transparent-topbar' : ''}`}>
+      <div className="topbar-left" style={{ overflow: 'hidden', flex: isExercises ? '0 0 auto' : undefined }}>
+        <motion.div
+          key={location.pathname}
+          initial={shouldReduceMotion ? {} : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5 }}
+          style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
+        >
+          {pageHeader ? (
+            <>
+              <motion.h1
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 12, filter: 'blur(3px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+              >
+                {pageHeader.title}
+              </motion.h1>
+              <motion.p
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 8, filter: 'blur(2px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+              >
+                {pageHeader.sub}
+              </motion.p>
+            </>
+          ) : (
+            <>
+              <motion.h1
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 12, filter: 'blur(3px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+              >
+                {greeting}, {displayName.split(' ')[0]}! 👋
+              </motion.h1>
+              <motion.p
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 8, filter: 'blur(2px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+              >
+                {dateStr} • You've got this!
+              </motion.p>
+            </>
+          )}
+        </motion.div>
+      </div>
+
+      {isExercises && (
+        <div className="el-v2-search" style={{ marginLeft: '32px', marginRight: 'auto', flex: '1', maxWidth: '420px' }}>
+          <span style={{ fontSize: '0.85rem' }}>🔍</span>
+          <input
+            type="text"
+            placeholder="Search exercises, routines..."
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchParams(prev => {
+                if (e.target.value) {
+                  prev.set('search', e.target.value);
+                } else {
+                  prev.delete('search');
+                }
+                return prev;
+              }, { replace: true });
+            }}
+          />
+          <kbd>⌘ K</kbd>
+        </div>
+      )}
+
+      <div className="topbar-right">
+        {isExercises ? (
+          <motion.button
+            className="tb-btn primary tb-btn-premium"
+            onClick={() => window.dispatchEvent(new CustomEvent('trigger-random-break'))}
+            initial="initial"
+            whileHover="hover"
+            whileTap={{ scale: 0.94 }}
+            variants={startBreakButtonVariants}
+            custom={shouldReduceMotion}
+            transition={springToken}
+          >
+            <motion.span
+              custom={shouldReduceMotion}
+              variants={startBreakIconVariants}
+              style={{ display: 'inline-block', marginRight: '6px' }}
+            >
+              🎲
+            </motion.span>{' '}
+            Random Break
+          </motion.button>
         ) : (
           <>
-            <h1>{greeting}, {displayName} 👋</h1>
-            <p>{dateStr} · {scheduleCount} break{scheduleCount !== 1 ? 's' : ''} scheduled today</p>
+            <motion.button
+              className="tb-btn tb-btn-premium"
+              onClick={handleExport}
+              initial="initial"
+              whileHover="hover"
+              whileTap={{ scale: 0.97 }}
+              variants={exportButtonVariants}
+              custom={shouldReduceMotion}
+              transition={transitionFast}
+            >
+              <motion.span custom={shouldReduceMotion} variants={exportIconVariants} style={{ display: 'inline-block', marginRight: '6px' }}>📤</motion.span> Export Report
+            </motion.button>
+            
+            <motion.button
+              className="tb-btn primary tb-btn-premium"
+              onClick={handleStartBreak}
+              initial="initial"
+              whileHover="hover"
+              whileTap={{ scale: 0.94 }}
+              variants={startBreakButtonVariants}
+              custom={shouldReduceMotion}
+              transition={springToken}
+            >
+              <motion.span
+                custom={shouldReduceMotion}
+                variants={startBreakIconVariants}
+                style={{ display: 'inline-block', marginRight: '6px' }}
+              >
+                ▶
+              </motion.span>{' '}
+              Start Break Now
+            </motion.button>
           </>
         )}
-      </div>
-      <div className="topbar-right">
-        <motion.button
-          className="tb-btn tb-btn-premium"
-          onClick={handleExport}
-          initial="initial"
-          whileHover="hover"
-          whileTap={{ scale: 0.97 }}
-          variants={exportButtonVariants}
-          custom={shouldReduceMotion}
-          transition={transitionFast}
-        >
-          <motion.span custom={shouldReduceMotion} variants={exportIconVariants} style={{ display: 'inline-block', marginRight: '6px' }}>📤</motion.span> Export Report
-        </motion.button>
-        
-        <motion.button
-          className="tb-btn primary tb-btn-premium"
-          onClick={handleStartBreak}
-          initial="initial"
-          whileHover="hover"
-          whileTap={{ scale: 0.94 }}
-          variants={startBreakButtonVariants}
-          custom={shouldReduceMotion}
-          transition={springToken}
-        >
-          <motion.span
-            custom={shouldReduceMotion}
-            variants={startBreakIconVariants}
-            style={{ display: 'inline-block', marginRight: '6px' }}
-          >
-            ▶
-          </motion.span>{' '}
-          Start Break Now
-        </motion.button>
         
         <div className="tb-notif-container" ref={dropdownRef}>
           <motion.div
@@ -685,7 +788,7 @@ export default function AppLayout() {
       <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
       <Sidebar streakDays={streakDays} displayName={displayName} plan={plan} />
       <main className="dash-main">
-        <Topbar displayName={displayName} scheduleCount={scheduleCount} />
+        <Topbar displayName={displayName} scheduleCount={scheduleCount} timezone={settings?.profile?.timezone} />
         <div className="dash-content">
           <Outlet />
         </div>

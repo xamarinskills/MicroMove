@@ -153,6 +153,101 @@ router.post(
 );
 
 /**
+ * POST /api/schedule/sessions/:id/exercises
+ *
+ * Inserts a session_exercises row linking the session to its exercise.
+ * This is the CRITICAL fix — session_exercises table was at 0 rows because
+ * no INSERT was ever made when a session started.
+ *
+ * Must be called immediately after creating the scheduled_sessions row.
+ */
+router.post(
+  '/sessions/:id/exercises',
+  writeLimiter,
+  requireAuth,
+  [
+    body('exercise_id')
+      .isUUID()
+      .withMessage('exercise_id must be a valid UUID'),
+    body('sort_order')
+      .optional()
+      .isInt({ min: 0 })
+      .withMessage('sort_order must be a non-negative integer'),
+    body('duration_sec')
+      .optional()
+      .isInt({ min: 1 })
+      .withMessage('duration_sec must be a positive integer'),
+  ],
+  handleValidationErrors,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const sessionId = req.params.id;
+      const userId = req.user!.id;
+      const { exercise_id, sort_order = 0, duration_sec } = req.body;
+
+      const userClient = createClient(
+        process.env.SUPABASE_URL!,
+        process.env.SUPABASE_ANON_KEY!,
+        { global: { headers: { Authorization: `Bearer ${req.token}` } } },
+      );
+
+      // Verify the session belongs to this user
+      const { data: session, error: sessionErr } = await userClient
+        .from('scheduled_sessions')
+        .select('id, user_id')
+        .eq('id', sessionId)
+        .eq('user_id', userId)
+        .single();
+
+      if (sessionErr || !session) {
+        return error(res, 'Session not found', 404, ErrorCodes.NOT_FOUND);
+      }
+
+      // Fetch exercise duration if not provided
+      let exerciseDuration = duration_sec;
+      if (!exerciseDuration) {
+        const { data: ex } = await userClient
+          .from('exercises')
+          .select('duration_sec')
+          .eq('id', exercise_id)
+          .single();
+        exerciseDuration = ex?.duration_sec ?? 90;
+      }
+
+      const { data: sessionEx, error: insertErr } = await userClient
+        .from('session_exercises')
+        .insert({
+          session_id: sessionId,
+          exercise_id,
+          sort_order,
+          duration_sec: exerciseDuration,
+          completed: false,
+        })
+        .select()
+        .single();
+
+      if (insertErr) {
+        logger.error('Failed to insert session_exercises row', {
+          error: insertErr,
+          sessionId,
+          exercise_id,
+        });
+        return error(
+          res,
+          'Failed to attach exercise to session',
+          500,
+          ErrorCodes.INTERNAL_ERROR,
+        );
+      }
+
+      return success(res, sessionEx, 'Exercise attached to session', 201);
+    } catch (err) {
+      return next(err);
+    }
+  },
+);
+
+/**
  * GET /api/schedule/settings
  */
 router.get(
