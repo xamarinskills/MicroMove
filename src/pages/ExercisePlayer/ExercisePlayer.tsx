@@ -7,6 +7,7 @@ import { ReadinessPanel } from './panels/ReadinessPanel'
 import { PlayerPanel }    from './panels/PlayerPanel'
 import { CoachPanel }     from './panels/CoachPanel'
 import { useExerciseSession } from './hooks/useExerciseSession'
+import { speechEngine } from '../../services/ai/speechEngine'
 import './ExercisePlayer.css'
 
 const MOOD_EMOJIS = ['😣', '😕', '😐', '🙂', '😄']
@@ -69,20 +70,12 @@ export default function ExercisePlayer() {
 
   const [modalMood, setModalMood] = useState<number | null>(null)
   const [allPassed, setAllPassed] = useState(false)
-  const [voiceEnabled, setVoiceEnabled] = useState(() => {
-    const saved = localStorage.getItem('ep-voice-enabled')
-    return saved !== 'false' // default to true
-  })
+  const [voiceEnabled, setVoiceEnabled] = useState(() => !speechEngine.isMuted())
 
   const handleToggleVoice = () => {
-    setVoiceEnabled((prev) => {
-      const next = !prev
-      localStorage.setItem('ep-voice-enabled', String(next))
-      if (!next && typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel()
-      }
-      return next
-    })
+    const nextMuted = !speechEngine.isMuted()
+    speechEngine.setMuted(nextMuted)
+    setVoiceEnabled(!nextMuted)
   }
 
   React.useEffect(() => {
@@ -103,65 +96,28 @@ export default function ExercisePlayer() {
       )) {
         return;
       }
-
-      const cleanMsg = coachMessage
-        .replace(/[\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD00-\uDFFF]/g, '') // remove emojis
-        .replace(/[#*`_]/g, '') // remove markdown symbols
-      
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel()
-        const utterance = new SpeechSynthesisUtterance(cleanMsg)
-        utterance.rate = 1.0
-        utterance.pitch = 1.0
-
-        // Find a nice Google or standard English speech voice if available
-        const voices = window.speechSynthesis.getVoices()
-        const preferredVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google')) ||
-                               voices.find(v => v.lang.startsWith('en'))
-        if (preferredVoice) utterance.voice = preferredVoice
-
-        window.speechSynthesis.speak(utterance)
-      }
+      speechEngine.speakCoaching(coachMessage)
     }
   }, [coachMessage, voiceEnabled, phase])
 
   // Voice speech synthesis trigger for active step instructions
   React.useEffect(() => {
     if (phase === 'playing' && isRunning && steps && steps[currentStep] && voiceEnabled) {
-      const stepText = steps[currentStep].text;
-      const cleanStepText = stepText
-        .replace(/[\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD00-\uDFFF]/g, '') // remove emojis
-        .replace(/[#*`_]/g, '');
-
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-        
-        const utterance = new SpeechSynthesisUtterance(`Step ${currentStep + 1}. ${cleanStepText}`);
-        utterance.rate = 1.0;
-        utterance.pitch = 1.0;
-
-        const voices = window.speechSynthesis.getVoices();
-        const preferredVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google')) ||
-                               voices.find(v => v.lang.startsWith('en'));
-        if (preferredVoice) utterance.voice = preferredVoice;
-
-        window.speechSynthesis.speak(utterance);
-      }
+      speechEngine.speakStep(currentStep + 1, steps[currentStep].text)
     }
   }, [phase, isRunning, currentStep, steps, voiceEnabled])
 
-  // Stop voice synthesis when paused or unmounted
+  // Stop voice synthesis when paused
   React.useEffect(() => {
-    if (!isRunning && typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
+    if (!isRunning) {
+      speechEngine.cancel()
     }
   }, [isRunning])
 
+  // Stop voice synthesis on component unmount
   React.useEffect(() => {
     return () => {
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel()
-      }
+      speechEngine.cancel()
     }
   }, [])
 
