@@ -133,7 +133,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16/9;
-  background: var(--ep-panel2);
+  background: #090a0f; /* Dark background for letterbox padding */
   border-radius: 14px;
   border: 1px solid var(--ep-border);
   overflow: hidden;
