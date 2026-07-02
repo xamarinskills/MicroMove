@@ -28,29 +28,6 @@ function fmt(s: number) {
   return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
 }
 
-// SVG countdown ring
-const RADIUS = 28
-const CIRC   = 2 * Math.PI * RADIUS
-
-function CountdownRing({ pct, label }: { pct: number; label: string }) {
-  const offset = CIRC * (1 - pct)
-  return (
-    <div className="ep-coach-ring-wrap">
-      <svg width="72" height="72" viewBox="0 0 72 72">
-        <circle cx="36" cy="36" r={RADIUS} className="ep-ring-track" />
-        <circle
-          cx="36" cy="36" r={RADIUS}
-          className="ep-ring-fill"
-          strokeDasharray={CIRC}
-          strokeDashoffset={offset}
-          transform="rotate(-90 36 36)"
-        />
-      </svg>
-      <div className="ep-coach-ring-label">{label}</div>
-    </div>
-  )
-}
-
 export function CoachPanel({
   exercise,
   steps,
@@ -70,7 +47,6 @@ export function CoachPanel({
 
   const [selectedMood, setSelectedMood] = React.useState<number | null>(null)
   const [afterMood, setAfterMood]       = React.useState<number | null>(null)
-  const pct = totalSecs > 0 ? timeLeft / totalSecs : 1
 
   // ── Readiness Phase ────────────────────────────────────────────────────────
   if (phase === 'mood_before' || phase === 'readiness') {
@@ -99,26 +75,6 @@ export function CoachPanel({
           </div>
         </div>
 
-        <div className="ep-coach-divider">
-          <span>— {exercise?.name ?? 'Exercise'} —</span>
-        </div>
-
-        <div className="ep-coach-description">
-          {exercise?.description ?? 'Get ready for your exercise.'}
-        </div>
-
-        <CountdownRing pct={1} label="1:00 READY" />
-
-        <div className="ep-steps-list">
-          <div className="ep-steps-title">Steps</div>
-          {steps.map((step, i) => (
-            <div key={i} className="ep-step-row ep-step-upcoming">
-              <span className="ep-step-num">{i + 1}</span>
-              <span className="ep-step-text">{step.text}</span>
-            </div>
-          ))}
-        </div>
-
         <button
           className="ep-btn ep-btn-primary ep-start-cta"
           onClick={onStart}
@@ -139,7 +95,6 @@ export function CoachPanel({
 
   // ── Playing / Paused / Complete Phase ──────────────────────────────────────
   if (phase === 'playing' || phase === 'paused' || phase === 'complete') {
-    const step = steps[currentStep]
     return (
       <aside className="ep-right">
         <div className="ep-panel-header">
@@ -167,35 +122,6 @@ export function CoachPanel({
             <div className="ep-coach-message">{coachMessage}</div>
           </div>
         )}
-
-        <div className="ep-coach-divider">
-          <span>— Posture Reset —</span>
-        </div>
-
-        <CountdownRing pct={pct} label={fmt(timeLeft)} />
-
-        <div className="ep-coach-description">{exercise?.description}</div>
-
-        <div className="ep-steps-list">
-          <div className="ep-steps-title">Steps</div>
-          {steps.map((s, i) => (
-            <div
-              key={i}
-              className={`ep-step-row${i === currentStep ? ' ep-step-active' : i < currentStep ? ' ep-step-done' : ' ep-step-upcoming'}`}
-            >
-              <span className="ep-step-num">{i + 1}</span>
-              <span className="ep-step-text">{s.text}</span>
-              {i < currentStep && <span className="ep-step-check">✓</span>}
-            </div>
-          ))}
-        </div>
-
-        <div className="ep-step-current-label">
-          Step {currentStep + 1} of {steps.length}
-          {step && (
-            <span className="ep-step-current-text"> — {step.text}</span>
-          )}
-        </div>
       </aside>
     )
   }
