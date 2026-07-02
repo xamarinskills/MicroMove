@@ -531,6 +531,7 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
 }
 
 export default function AppLayout() {
+  const { pathname } = useLocation();
   useDashboardRealtime();
   const { user } = useAuthStore();
   const displayName = user?.display_name || '';
@@ -781,7 +782,9 @@ export default function AppLayout() {
     return () => window.removeEventListener('trigger-qa-notification', handleQaNotification);
   }, []);
 
-  const activeSession = dashboardData?.today_schedule?.find((s: any) => s.status === 'in_progress');
+  const activeSession = (pathname === '/' || pathname === '/dashboard')
+    ? dashboardData?.today_schedule?.find((s: any) => s.status === 'in_progress')
+    : null;
 
   return (
     <div className="dashboard-layout">
