@@ -341,15 +341,6 @@ export default function ExercisePlayer() {
     <>
       <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
       <div className="ep-shell" data-phase={phase}>
-        {/* Back button */}
-        <button
-          className="ep-back-btn"
-          onClick={() => navigate(-1)}
-          aria-label="Go back"
-          data-testid="player-back-btn"
-        >
-          ← Back
-        </button>
 
         {/* Left panel: Readiness check OR live form correction */}
         {phase === 'readiness' ? (

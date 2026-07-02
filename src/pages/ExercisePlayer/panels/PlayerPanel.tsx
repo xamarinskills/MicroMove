@@ -1,25 +1,26 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import { MuscleMap } from '../components/MuscleMap'
 import type { Exercise, ExerciseStep, ExerciseMedia } from '../../../hooks/useExercises'
 import type { SessionPhase } from '../hooks/useExerciseSession'
 
 interface PlayerPanelProps {
-  exercise:     Exercise | undefined
-  steps:        ExerciseStep[]
-  phase:        SessionPhase
-  currentStep:  number
-  timeLeft:     number
-  totalSecs:    number
-  isRunning:    boolean
+  exercise: Exercise | undefined
+  steps: ExerciseStep[]
+  phase: SessionPhase
+  currentStep: number
+  timeLeft: number
+  totalSecs: number
+  isRunning: boolean
   coachMessage: string
-  onPlay:       () => void
-  onPause:      () => void
-  onSkip:       () => void
-  onRewind:     () => void
+  onPlay: () => void
+  onPause: () => void
+  onSkip: () => void
+  onRewind: () => void
 }
 
 const RADIUS = 52
-const CIRC   = 2 * Math.PI * RADIUS
+const CIRC = 2 * Math.PI * RADIUS
 
 function fmt(s: number) {
   const m = Math.floor(s / 60)
@@ -35,9 +36,9 @@ function ringColor(pct: number) {
 
 function difficultyLabel(d: string | undefined) {
   const map: Record<string, string> = {
-    beginner:     '● Easy',
+    beginner: '● Easy',
     intermediate: '●● Medium',
-    advanced:     '●●● Hard',
+    advanced: '●●● Hard',
   }
   return map[d ?? ''] ?? d ?? ''
 }
@@ -56,7 +57,8 @@ export function PlayerPanel({
   onSkip,
   onRewind,
 }: PlayerPanelProps) {
-  const pct    = totalSecs > 0 ? timeLeft / totalSecs : 1
+  const navigate = useNavigate()
+  const pct = totalSecs > 0 ? timeLeft / totalSecs : 1
   const offset = CIRC * (1 - pct)
   const stroke = ringColor(pct)
 
@@ -79,6 +81,19 @@ export function PlayerPanel({
     <section className="ep-center" aria-label="Exercise player">
       {/* ── Exercise header ── */}
       <div className="ep-center-header">
+        {/* Column 1: Back Button */}
+        <div className="ep-header-col-left">
+          <button
+            className="ep-back-btn"
+            onClick={() => navigate(-1)}
+            aria-label="Go back"
+            data-testid="player-back-btn"
+          >
+            ← Back
+          </button>
+        </div>
+
+        {/* Column 2: Details */}
         <div className="ep-center-header-left">
           <div className="ep-exercise-icon">{exercise?.category?.icon ?? '💪'}</div>
           <div>
@@ -90,6 +105,37 @@ export function PlayerPanel({
               <span className="ep-meta-pill ep-difficulty">{difficultyLabel(exercise?.difficulty)}</span>
               {calories > 0 && <span className="ep-meta-pill">🔥 {calories} kcal</span>}
               {exercise?.metadata?.desk_friendly && <span className="ep-meta-pill ep-desk">🖥 Desk Friendly</span>}
+            </div>
+          </div>
+        </div>
+
+        {/* Column 3: Timer Wrap */}
+        <div className="ep-timer-wrap">
+          <div className="ep-timer-label">Timer</div>
+          <div className="ep-ring-container">
+            <svg className="ep-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle className="ep-ring-track" cx="60" cy="60" r={RADIUS} />
+              <circle
+                className="ep-ring-fill"
+                cx="60" cy="60" r={RADIUS}
+                stroke={stroke}
+                strokeDasharray={CIRC}
+                strokeDashoffset={offset}
+                style={{ filter: `drop-shadow(0 0 8px ${stroke})`, transition: 'stroke-dashoffset 1s linear, stroke 0.3s ease' }}
+                transform="rotate(-90 60 60)"
+              />
+            </svg>
+            <div className="ep-ring-center">
+              <div className="ep-ring-time">{fmt(timeLeft || totalSecs)}</div>
+              <div className="ep-ring-status">
+                {phase === 'playing'
+                  ? 'In Progress'
+                  : phase === 'paused'
+                    ? 'Paused'
+                    : phase === 'complete'
+                      ? 'Done!'
+                      : 'Ready'}
+              </div>
             </div>
           </div>
         </div>
@@ -129,6 +175,22 @@ export function PlayerPanel({
 
         {/* Center Overlay for Controls and Progress */}
         <div className="ep-overlay-center">
+          {/* Progress scrubber */}
+          {(phase === 'playing' || phase === 'paused') && (
+            <div className="ep-progress-row">
+              <span className="ep-prog-time">{fmt(totalSecs - timeLeft)}</span>
+              <div className="ep-prog-bar-wrap">
+                <div
+                  className="ep-prog-bar-fill"
+                  style={{ width: `${(1 - pct) * 100}%` }}
+                />
+              </div>
+              <span className="ep-prog-time">{fmt(totalSecs)}</span>
+              <span className="ep-prog-step-label">
+                Step {currentStep + 1} / {steps.length}
+              </span>
+            </div>
+          )}
           {/* Controls */}
           {(phase === 'playing' || phase === 'paused' || phase === 'readiness') && (
             <div className="ep-controls">
@@ -161,53 +223,7 @@ export function PlayerPanel({
             </div>
           )}
 
-          {/* Progress scrubber */}
-          {(phase === 'playing' || phase === 'paused') && (
-            <div className="ep-progress-row">
-              <span className="ep-prog-time">{fmt(totalSecs - timeLeft)}</span>
-              <div className="ep-prog-bar-wrap">
-                <div
-                  className="ep-prog-bar-fill"
-                  style={{ width: `${(1 - pct) * 100}%` }}
-                />
-              </div>
-              <span className="ep-prog-time">{fmt(totalSecs)}</span>
-              <span className="ep-prog-step-label">
-                Step {currentStep + 1} / {steps.length}
-              </span>
-            </div>
-          )}
-        </div>
 
-        {/* Timer ring */}
-        <div className="ep-timer-wrap">
-          <div className="ep-timer-label">Timer</div>
-          <div className="ep-ring-container">
-            <svg className="ep-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
-              <circle className="ep-ring-track" cx="60" cy="60" r={RADIUS} />
-              <circle
-                className="ep-ring-fill"
-                cx="60" cy="60" r={RADIUS}
-                stroke={stroke}
-                strokeDasharray={CIRC}
-                strokeDashoffset={offset}
-                style={{ filter: `drop-shadow(0 0 8px ${stroke})`, transition: 'stroke-dashoffset 1s linear, stroke 0.3s ease' }}
-                transform="rotate(-90 60 60)"
-              />
-            </svg>
-            <div className="ep-ring-center">
-              <div className="ep-ring-time">{fmt(timeLeft || totalSecs)}</div>
-              <div className="ep-ring-status">
-                {phase === 'playing'
-                  ? 'In Progress'
-                  : phase === 'paused'
-                  ? 'Paused'
-                  : phase === 'complete'
-                  ? 'Done!'
-                  : 'Ready'}
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
