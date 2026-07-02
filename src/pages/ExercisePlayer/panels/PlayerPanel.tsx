@@ -129,23 +129,6 @@ export function PlayerPanel({
 
         {/* Center Overlay for Controls and Progress */}
         <div className="ep-overlay-center">
-          {/* Progress scrubber */}
-          {(phase === 'playing' || phase === 'paused') && (
-            <div className="ep-progress-row">
-              <span className="ep-prog-time">{fmt(totalSecs - timeLeft)}</span>
-              <div className="ep-prog-bar-wrap">
-                <div
-                  className="ep-prog-bar-fill"
-                  style={{ width: `${(1 - pct) * 100}%` }}
-                />
-              </div>
-              <span className="ep-prog-time">{fmt(totalSecs)}</span>
-              <span className="ep-prog-step-label">
-                Step {currentStep + 1} / {steps.length}
-              </span>
-            </div>
-          )}
-
           {/* Controls */}
           {(phase === 'playing' || phase === 'paused' || phase === 'readiness') && (
             <div className="ep-controls">
@@ -175,6 +158,23 @@ export function PlayerPanel({
               >
                 ⏭
               </button>
+            </div>
+          )}
+
+          {/* Progress scrubber */}
+          {(phase === 'playing' || phase === 'paused') && (
+            <div className="ep-progress-row">
+              <span className="ep-prog-time">{fmt(totalSecs - timeLeft)}</span>
+              <div className="ep-prog-bar-wrap">
+                <div
+                  className="ep-prog-bar-fill"
+                  style={{ width: `${(1 - pct) * 100}%` }}
+                />
+              </div>
+              <span className="ep-prog-time">{fmt(totalSecs)}</span>
+              <span className="ep-prog-step-label">
+                Step {currentStep + 1} / {steps.length}
+              </span>
             </div>
           )}
         </div>
