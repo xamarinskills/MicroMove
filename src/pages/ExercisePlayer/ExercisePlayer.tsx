@@ -106,6 +106,20 @@ export default function ExercisePlayer() {
   }
 
   React.useEffect(() => {
+    if (settings) {
+      // Sync preferred language and volume from db settings
+      const audioVoice = settings.accessibility?.audio_voice || 'Off'
+      const audioVolume = settings.accessibility?.audio_volume ?? 60
+      const audioCues = settings.exercises?.audio_cues !== false
+
+      const isMuted = audioVoice === 'Off' || !audioCues
+      speechEngine.setVoicePreference(audioVoice, audioVolume)
+      speechEngine.setMuted(isMuted)
+      setVoiceEnabled(!isMuted)
+    }
+  }, [settings])
+
+  React.useEffect(() => {
     setModalMood(null)
     setAllPassed(false)
   }, [phase])
@@ -142,12 +156,12 @@ export default function ExercisePlayer() {
     }
   }, [phase, isRunning, currentStep, steps, voiceEnabled])
 
-  // Stop voice synthesis when paused
+  // Stop voice synthesis when paused or exercise finishes/exits playing phase
   React.useEffect(() => {
-    if (!isRunning) {
+    if (!isRunning || phase !== 'playing') {
       speechEngine.cancel()
     }
-  }, [isRunning])
+  }, [isRunning, phase])
 
   // Stop voice synthesis on component unmount
   React.useEffect(() => {
