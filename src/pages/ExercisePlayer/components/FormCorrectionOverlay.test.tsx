@@ -26,6 +26,8 @@ const makeState = (overrides: Partial<FormCorrectionState> = {}): FormCorrection
   jointBadges: [],
   sessionFormAvg: 88,
   totalCorrections: 0,
+  instructionCompliance: 100,
+  instructionGuidance: '',
   sourceCanvasRef: { current: null },
   ...overrides,
 })

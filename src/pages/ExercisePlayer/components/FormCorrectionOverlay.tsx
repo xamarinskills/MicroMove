@@ -176,12 +176,53 @@ export function FormCorrectionOverlay({
         </div>
       </div>
 
-      {/* ── Correction message ── */}
+      {/* ── Instruction compliance bar ── */}
+      {state.instructionGuidance && (
+        <div className="fco-instruction-row">
+          <div className="fco-instruction-label">
+            <span className="fco-instruction-icon">
+              {state.instructionCompliance >= 65 ? '✅' : '📋'}
+            </span>
+            <span>Step compliance</span>
+            <AnimatePresence>
+              {state.instructionCompliance < 50 && (
+                <motion.span
+                  className="fco-do-now-badge"
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.7 }}
+                >
+                  DO THIS NOW
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
+          <div className="fco-instruction-bar-track">
+            <motion.div
+              className="fco-instruction-bar-fill"
+              style={{
+                background: state.instructionCompliance >= 65
+                  ? 'linear-gradient(90deg, #22c55e, #C8F135)'
+                  : state.instructionCompliance >= 40
+                  ? 'linear-gradient(90deg, #F1A935, #fbbf24)'
+                  : 'linear-gradient(90deg, #FF6B6B, #ef4444)',
+                boxShadow: state.instructionCompliance < 65
+                  ? `0 0 8px ${state.instructionCompliance < 40 ? '#FF6B6B' : '#F1A935'}`
+                  : '0 0 8px #C8F135',
+              }}
+              animate={{ width: `${state.instructionCompliance}%` }}
+              transition={{ duration: 0.4, ease: 'easeOut' }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ── Correction / guidance message ── */}
       <AnimatePresence mode="wait">
         {state.correctionText && (
           <motion.div
             key={state.correctionText}
-            className={`fco-correction-bubble ${isGoodForm ? 'good' : 'warn'}`}
+            className={`fco-correction-bubble ${isGoodForm && state.instructionCompliance >= 65 ? 'good' : 'warn'}`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -190,7 +231,7 @@ export function FormCorrectionOverlay({
             aria-live="polite"
           >
             <span className="fco-correction-icon">
-              {isGoodForm ? '✅' : '⚠️'}
+              {isGoodForm && state.instructionCompliance >= 65 ? '✅' : '⚠️'}
             </span>
             <span className="fco-correction-text">{state.correctionText}</span>
           </motion.div>

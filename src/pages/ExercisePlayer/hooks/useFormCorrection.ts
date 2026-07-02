@@ -204,7 +204,266 @@ function evaluateForm(lm: any[], categorySlug: string): FormResult {
   return { score, correction, failedJoints }
 }
 
-// ── Skeleton canvas drawing ───────────────────────────────────────────────────
+// ── Step Instruction Validator ────────────────────────────────────────────────
+// Parses the current exercise step text and checks if the user is physically
+// performing the described action using live BlazePose landmarks.
+// Returns a compliance score (0–100) and a targeted coaching message.
+
+interface InstructionValidation {
+  compliant: boolean      // true if user appears to be doing the instruction
+  score: number           // 0-100 instruction compliance
+  guidance: string        // what to tell the user if not compliant
+  highlight: number[]     // landmark indices relevant to this check
+}
+
+function validateStepInstruction(instructionText: string, lm: any[]): InstructionValidation {
+  if (!lm || lm.length < 33) {
+    return { compliant: false, score: 0, guidance: 'Step into the camera frame to begin.', highlight: [] }
+  }
+
+  const text = instructionText.toLowerCase()
+
+  const nose      = lm[0]
+  const lEye      = lm[2]
+  const rEye      = lm[5]
+  const lEar      = lm[7]
+  const rEar      = lm[8]
+  const lShoulder = lm[11]
+  const rShoulder = lm[12]
+  const lElbow    = lm[13]
+  const rElbow    = lm[14]
+  const lWrist    = lm[15]
+  const rWrist    = lm[16]
+  const lHip      = lm[23]
+  const rHip      = lm[24]
+  const lKnee     = lm[25]
+  const rKnee     = lm[26]
+  const lAnkle    = lm[27]
+  const rAnkle    = lm[28]
+
+  const shoulderMidY = (lShoulder.y + rShoulder.y) / 2
+  const shoulderMidX = (lShoulder.x + rShoulder.x) / 2
+  const hipMidY      = (lHip.y + rHip.y) / 2
+
+  // ── Keyword-to-check mapping ────────────────────────────────────────────────
+
+  // SIT TALL / SIT UP STRAIGHT / UPRIGHT
+  if (/(sit tall|sit up|sit straight|upright|back straight|stand tall|stand up straight)/.test(text)) {
+    const headHighEnough = nose.y < shoulderMidY - 0.10
+    const shouldersLevel = Math.abs(lShoulder.y - rShoulder.y) < 0.08
+    const score = (headHighEnough ? 60 : 0) + (shouldersLevel ? 40 : 0)
+    return {
+      compliant: score >= 80,
+      score,
+      guidance: !headHighEnough
+        ? 'Sit tall — lift your head and lengthen your spine.'
+        : 'Level your shoulders — keep them relaxed and even.',
+      highlight: [0, 11, 12],
+    }
+  }
+
+  // LOOK UP / TILT HEAD BACK / CHIN UP / CEILING
+  if (/(look up|tilt.*head back|chin up|look.*ceiling|face.*ceiling|eyes.*ceiling|gaze.*up)/.test(text)) {
+    // When looking up, nose.y should decrease significantly (move up in frame)
+    const lookingUp = nose.y < shoulderMidY - 0.20
+    return {
+      compliant: lookingUp,
+      score: lookingUp ? 100 : Math.max(0, Math.round((1 - (shoulderMidY - nose.y - 0.20) / 0.20) * 100)),
+      guidance: 'Slowly tilt your head back — look up toward the ceiling.',
+      highlight: [0, 2, 5, 11, 12],
+    }
+  }
+
+  // LOOK DOWN / CHIN DOWN / CHIN TO CHEST
+  if (/(look down|chin.*down|chin.*chest|bow.*head|lower.*head|drop.*chin)/.test(text)) {
+    const lookingDown = nose.y > shoulderMidY - 0.02
+    return {
+      compliant: lookingDown,
+      score: lookingDown ? 100 : 30,
+      guidance: 'Slowly lower your chin toward your chest.',
+      highlight: [0, 11, 12],
+    }
+  }
+
+  // TILT HEAD RIGHT
+  if (/(tilt.*head.*right|ear.*right shoulder|lean.*head.*right|right.*ear.*shoulder)/.test(text)) {
+    // Nose should move right (larger x in mirrored frame = right in real life)
+    const tiltedRight = nose.x > shoulderMidX + 0.06
+    return {
+      compliant: tiltedRight,
+      score: tiltedRight ? 100 : 20,
+      guidance: 'Gently tilt your right ear toward your right shoulder.',
+      highlight: [0, 7, 8, 12],
+    }
+  }
+
+  // TILT HEAD LEFT
+  if (/(tilt.*head.*left|ear.*left shoulder|lean.*head.*left|left.*ear.*shoulder)/.test(text)) {
+    const tiltedLeft = nose.x < shoulderMidX - 0.06
+    return {
+      compliant: tiltedLeft,
+      score: tiltedLeft ? 100 : 20,
+      guidance: 'Gently tilt your left ear toward your left shoulder.',
+      highlight: [0, 7, 8, 11],
+    }
+  }
+
+  // TURN HEAD RIGHT / LOOK OVER RIGHT SHOULDER
+  if (/(turn.*head.*right|look.*right|rotate.*head.*right|look.*over.*right)/.test(text)) {
+    // When turned right, right ear moves behind/lower visibility; nose shifts right
+    const turnedRight = nose.x > shoulderMidX + 0.05
+    return {
+      compliant: turnedRight,
+      score: turnedRight ? 100 : 25,
+      guidance: 'Slowly turn your head to the right — look over your right shoulder.',
+      highlight: [0, 7, 8],
+    }
+  }
+
+  // TURN HEAD LEFT / LOOK OVER LEFT SHOULDER
+  if (/(turn.*head.*left|look.*left|rotate.*head.*left|look.*over.*left)/.test(text)) {
+    const turnedLeft = nose.x < shoulderMidX - 0.05
+    return {
+      compliant: turnedLeft,
+      score: turnedLeft ? 100 : 25,
+      guidance: 'Slowly turn your head to the left — look over your left shoulder.',
+      highlight: [0, 7, 8],
+    }
+  }
+
+  // CHIN TUCK / CHIN RETRACTION
+  if (/(chin tuck|tuck.*chin|chin retract|draw.*chin)/.test(text)) {
+    // Chin tuck: nose.y rises slightly (head moves back/up) and neck straightens
+    const chinTucked = nose.y < shoulderMidY - 0.12 && Math.abs(nose.x - shoulderMidX) < 0.08
+    return {
+      compliant: chinTucked,
+      score: chinTucked ? 100 : 35,
+      guidance: 'Gently draw your chin back — keep your gaze level, not looking down.',
+      highlight: [0, 2, 5, 11],
+    }
+  }
+
+  // RAISE ARMS / LIFT ARMS / ARMS UP / HANDS UP
+  if (/(raise.*arm|lift.*arm|arm.*up|hand.*up|hands.*overhead|overhead|reach.*up|arms.*above)/.test(text)) {
+    const lWristUp = (lWrist.visibility ?? 0) > 0.5 && lWrist.y < lShoulder.y - 0.05
+    const rWristUp = (rWrist.visibility ?? 0) > 0.5 && rWrist.y < rShoulder.y - 0.05
+    const anyUp = lWristUp || rWristUp
+    const bothUp = lWristUp && rWristUp
+    const score = bothUp ? 100 : anyUp ? 60 : 0
+    return {
+      compliant: anyUp,
+      score,
+      guidance: bothUp
+        ? '✅ Arms raised!'
+        : 'Raise your arms up — lift your hands above shoulder height.',
+      highlight: [11, 12, 13, 14, 15, 16],
+    }
+  }
+
+  // HANDS ON THIGHS / HANDS ON LAP / REST HANDS
+  if (/(hand.*thigh|hand.*lap|rest.*hand|place.*hand.*thigh|hands.*rest)/.test(text)) {
+    // Wrists should be near hip level
+    const lWristNearHip = (lWrist.visibility ?? 0) > 0.4 && Math.abs(lWrist.y - lHip.y) < 0.18
+    const rWristNearHip = (rWrist.visibility ?? 0) > 0.4 && Math.abs(rWrist.y - rHip.y) < 0.18
+    const compliant = lWristNearHip || rWristNearHip
+    return {
+      compliant,
+      score: compliant ? 100 : 30,
+      guidance: 'Rest your hands on your thighs — palms facing down.',
+      highlight: [15, 16, 23, 24],
+    }
+  }
+
+  // ROLL SHOULDERS / SHOULDER ROLL / SHOULDER CIRCLES
+  if (/(roll.*shoulder|shoulder.*roll|shoulder.*circle|circle.*shoulder|shrug.*shoulder)/.test(text)) {
+    // We can't easily detect motion, but check that shoulders are visible and relaxed
+    const shouldersVisible = (lShoulder.visibility ?? 0) > 0.6 && (rShoulder.visibility ?? 0) > 0.6
+    return {
+      compliant: shouldersVisible,
+      score: shouldersVisible ? 70 : 20,
+      guidance: 'Make sure both shoulders are visible — then roll them slowly backward.',
+      highlight: [11, 12, 13, 14],
+    }
+  }
+
+  // ROLL NECK / NECK CIRCLES
+  if (/(neck.*roll|roll.*neck|neck.*circle|circle.*neck)/.test(text)) {
+    const headVisible = (nose.visibility ?? 0) > 0.7
+    return {
+      compliant: headVisible,
+      score: headVisible ? 70 : 20,
+      guidance: 'Keep your head visible — slowly roll your neck in a full circle.',
+      highlight: [0, 2, 5, 7, 8],
+    }
+  }
+
+  // HANDS BEHIND HEAD / INTERLACE FINGERS BEHIND HEAD
+  if (/(hand.*behind.*head|fingers.*behind.*head|interlace.*behind|clasp.*behind.*head)/.test(text)) {
+    // Both wrists should be above and near the head
+    const lUp = (lWrist.visibility ?? 0) > 0.4 && lWrist.y < lShoulder.y - 0.05
+    const rUp = (rWrist.visibility ?? 0) > 0.4 && rWrist.y < rShoulder.y - 0.05
+    const bothBehind = lUp && rUp
+    return {
+      compliant: bothBehind,
+      score: bothBehind ? 100 : (lUp || rUp) ? 50 : 0,
+      guidance: 'Lift both hands behind your head — interlace your fingers at the back of your skull.',
+      highlight: [0, 11, 12, 15, 16],
+    }
+  }
+
+  // ELBOW FLARE / SPREAD ELBOWS
+  if (/(elbow.*out|spread.*elbow|flare.*elbow|elbows.*wide|elbows.*apart)/.test(text)) {
+    const lElbowWide = (lElbow.visibility ?? 0) > 0.5 && Math.abs(lElbow.x - shoulderMidX) > 0.15
+    const rElbowWide = (rElbow.visibility ?? 0) > 0.5 && Math.abs(rElbow.x - shoulderMidX) > 0.15
+    const compliant = lElbowWide || rElbowWide
+    return {
+      compliant,
+      score: compliant ? 100 : 30,
+      guidance: 'Spread your elbows out to the sides — open up your chest.',
+      highlight: [13, 14],
+    }
+  }
+
+  // BREATHE DEEP / INHALE / EXHALE / BREATH
+  if (/(breath|inhale|exhale|deep.*breath|breathing)/.test(text)) {
+    // Breathing is hard to detect visually; just check upright posture as a proxy
+    const uprightForBreath = nose.y < shoulderMidY - 0.08
+    return {
+      compliant: uprightForBreath,
+      score: uprightForBreath ? 85 : 40,
+      guidance: 'Sit tall and open your chest — breathe in slowly through your nose.',
+      highlight: [0, 11, 12],
+    }
+  }
+
+  // CLOSE EYES / EYES CLOSED
+  if (/(close.*eye|shut.*eye|eye.*closed)/.test(text)) {
+    // Cannot detect eye closure with pose model; just validate head is still
+    const headCentered = Math.abs(nose.x - shoulderMidX) < 0.10
+    return {
+      compliant: headCentered,
+      score: headCentered ? 85 : 40,
+      guidance: 'Close your eyes gently and keep your head centered.',
+      highlight: [0, 2, 5],
+    }
+  }
+
+  // STRETCH / EXTEND
+  if (/(stretch.*neck|stretch.*shoulder|extend.*arm|stretch.*wrist|wrist.*stretch)/.test(text)) {
+    // Generic: check upper body is visible and in frame
+    const visible = (lShoulder.visibility ?? 0) > 0.5 && (rShoulder.visibility ?? 0) > 0.5
+    return {
+      compliant: visible,
+      score: visible ? 70 : 30,
+      guidance: 'Make sure your full upper body is in frame for the stretch.',
+      highlight: [11, 12],
+    }
+  }
+
+  // DEFAULT — no specific instruction detected, return neutral compliance
+  return { compliant: true, score: 75, guidance: '', highlight: [] }
+}
+
 
 function drawSkeleton(
   ctx: CanvasRenderingContext2D,
@@ -296,6 +555,10 @@ export interface FormCorrectionState {
   jointBadges: JointBadge[]
   sessionFormAvg: number
   totalCorrections: number
+  /** 0-100: how well the user is following the current step instruction */
+  instructionCompliance: number
+  /** Specific guidance for the current step — takes voice priority over posture corrections */
+  instructionGuidance: string
   /** Offscreen canvas drawn each frame — pass to FormCorrectionOverlay for blitting */
   sourceCanvasRef: React.MutableRefObject<HTMLCanvasElement | null>
 }
@@ -341,6 +604,8 @@ export function useFormCorrection({
     jointBadges: [],
     sessionFormAvg: 100,
     totalCorrections: 0,
+    instructionCompliance: 100,
+    instructionGuidance: '',
   })
 
   const categorySlug = React.useMemo(
@@ -398,28 +663,45 @@ export function useFormCorrection({
 
         const { score, correction, failedJoints } = evaluateForm(lm ?? [], categorySlug)
 
+        // Validate that the user is following the current step instruction
+        const stepText = steps[currentStep]?.text ?? ''
+        const instrResult = validateStepInstruction(stepText, lm ?? [])
+
+        // Merge highlight joints (instruction-specific) into failing joints for skeleton
+        const allFailedJoints = [
+          ...failedJoints,
+          ...(!instrResult.compliant ? instrResult.highlight : []),
+        ]
+
         // Track step-level scores
         stepScores.current.push(score)
 
         const now = Date.now()
 
-        // Speak correction (throttled, only when running, only when bad form)
+        // Voice priority: instruction guidance beats posture correction
+        // Only speak when running, voice is on, and throttle allows
         if (
           isRunning &&
           voiceEnabled &&
-          score < 70 &&
-          correction &&
-          !correction.startsWith('✅') &&
           now - lastVoiceTime.current > VOICE_CORRECTION_THROTTLE_MS
         ) {
-          lastVoiceTime.current = now
-          totalCorrections.current += 1
-          speechEngine.speakCoaching(correction)
-          onCorrectionMessage(correction)
+          // Priority 1: User not following the step instruction
+          if (!instrResult.compliant && instrResult.score < 65 && instrResult.guidance && !instrResult.guidance.startsWith('✅')) {
+            lastVoiceTime.current = now
+            totalCorrections.current += 1
+            speechEngine.speakCoaching(instrResult.guidance)
+            onCorrectionMessage(instrResult.guidance)
+          // Priority 2: Bad posture form detected
+          } else if (score < 70 && correction && !correction.startsWith('✅')) {
+            lastVoiceTime.current = now
+            totalCorrections.current += 1
+            speechEngine.speakCoaching(correction)
+            onCorrectionMessage(correction)
+          }
         }
 
-        // Draw skeleton overlay
-        drawSkeleton(ctx, lm ?? [], failedJoints, canvas.width, canvas.height)
+        // Draw skeleton overlay (merged failing joints)
+        drawSkeleton(ctx, lm ?? [], allFailedJoints, canvas.width, canvas.height)
         drawFormScore(ctx, score, canvas.width)
 
         // Throttle React state updates
@@ -429,7 +711,7 @@ export function useFormCorrection({
             ? Math.round(stepScores.current.reduce((a, b) => a + b, 0) / stepScores.current.length)
             : 100
 
-          const badges: JointBadge[] = failedJoints.slice(0, 3).map(idx => ({
+          const badges: JointBadge[] = allFailedJoints.slice(0, 3).map(idx => ({
             id: `joint-${idx}`,
             label: getLandmarkName(idx),
           }))
@@ -437,10 +719,14 @@ export function useFormCorrection({
           setState(prev => ({
             ...prev,
             formScore: score,
-            correctionText: correction,
+            correctionText: !instrResult.compliant && instrResult.score < 65 && instrResult.guidance
+              ? instrResult.guidance
+              : correction,
             jointBadges: badges,
             sessionFormAvg: avg,
             totalCorrections: totalCorrections.current,
+            instructionCompliance: instrResult.score,
+            instructionGuidance: instrResult.guidance,
           }))
         }
       } catch { /* pose eval errors are silently swallowed */ }
@@ -456,7 +742,7 @@ export function useFormCorrection({
       rafRef.current = null
       video.srcObject = null
     }
-  }, [phase, isRunning, poseRef, cameraRef, categorySlug, voiceEnabled, onCorrectionMessage])
+  }, [phase, isRunning, poseRef, cameraRef, categorySlug, voiceEnabled, onCorrectionMessage, steps, currentStep])
 
   // Reset step scores when step changes
   React.useEffect(() => {
