@@ -112,7 +112,7 @@ export function useProgress() {
   // ── 2. Weekly bar chart (last 7 days) ───────────────────────────────────
   const weeklyBars = useQuery<SessionsResponse>({
     queryKey: ['progress', 'weekly-bars'],
-    queryFn: () => api.get(`${ROUTES.PROG.sessions}?group_by=day&from=7d&status=completed`),
+    queryFn: () => api.get(`${ROUTES.PROG.sessions}?group_by=day&from=7d`),
     staleTime: 5 * 60 * 1000,
   });
 

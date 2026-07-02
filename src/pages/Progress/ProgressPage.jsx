@@ -87,21 +87,46 @@ export default function ProgressPage() {
   // ── 1. Map Weekly Bar Chart ──
   const chartPoints = weeklyBars.data?.chart_data || [];
   const WEEK_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const weekData = chartPoints.map(d => {
-    // Parse YYYY-MM-DD as local date to prevent timezone shift issues
-    const parts = d.date ? d.date.split('-').map(Number) : [];
-    const dateObj = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
+  
+  // Generate the last 7 days ending today
+  const last7Days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    last7Days.push(d);
+  }
+
+  const weekData = last7Days.map(dateObj => {
+    // Format local date as YYYY-MM-DD
+    const yyyy = dateObj.getFullYear();
+    const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(dateObj.getDate()).padStart(2, '0');
+    const localDateStr = `${yyyy}-${mm}-${dd}`;
+
+    // Find matching point in backend data
+    const match = chartPoints.find(p => {
+      if (p.date === localDateStr) return true;
+      try {
+        return new Date(p.date).toDateString() === dateObj.toDateString();
+      } catch {
+        return false;
+      }
+    });
+
     const dayName = WEEK_DAYS[dateObj.getDay()];
     const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
     const isToday = dateObj.toDateString() === new Date().toDateString();
+    
     return {
       day: dayName,
-      v: d.count,
+      v: match ? (match.count || match.value || 0) : 0,
       max: 9, // target breaks
       today: isToday,
       wknd: isWeekend
     };
   });
+
+  const hasNoWeeklyData = chartPoints.length === 0 || chartPoints.every(p => (p.count || p.value || 0) === 0);
 
   // ── 2. Map Pain Improvements ──
   const painData = overviewData?.pain_improvements || [];
@@ -521,7 +546,7 @@ export default function ProgressPage() {
                       <SkeletonBox key={i} width="30px" height={`${40 + Math.random() * 100}px`} />
                     ))}
                   </div>
-                ) : weekData.length === 0 ? (
+                ) : hasNoWeeklyData ? (
                   <div className="empty-state" style={{ height: '180px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
                     <span>📊</span>
                     <div className="empty-title" style={{ marginTop: '12px' }}>No break data recorded</div>
