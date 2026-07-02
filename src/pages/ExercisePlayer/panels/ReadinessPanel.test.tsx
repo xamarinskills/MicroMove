@@ -98,7 +98,7 @@ describe('ReadinessPanel', () => {
     expect(screen.getByText('▶ Start Exercise')).toBeInTheDocument()
   })
 
-  it('triggers onReadyToStart when thumbs up gesture is held for 3 seconds', async () => {
+  it('triggers onReadyToStart when thumbs up gesture is held and 3-2-1 countdown completes', async () => {
     vi.useFakeTimers()
     const props = defaultProps()
     
@@ -125,9 +125,9 @@ describe('ReadinessPanel', () => {
       await vi.advanceTimersByTimeAsync(100)
     })
 
-    // Now run timers forward by 3.1 seconds to trigger hold threshold
+    // Now run timers forward to cover 400ms detection filter + 3000ms countdown
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(3100)
+      await vi.advanceTimersByTimeAsync(3600)
     })
 
     expect(props.onReadyToStart).toHaveBeenCalled()

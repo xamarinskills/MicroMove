@@ -118,10 +118,12 @@ export function ReadinessPanel({
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [cameraReady, setCameraReady] = useState(false)
   const [mediapipeReady, setMediapipeReady] = useState(false)
-  const [thumbsUpSeconds, setThumbsUpSeconds] = useState<number | null>(null)
+  const [countdownNumber, setCountdownNumber] = useState<number | null>(null)
+  const isCountdownActive = useRef(false)
+  const countdownIntervalRef = useRef<any>(null)
   const thumbsUpStartRef = useRef<number | null>(null)
   const lastGestureTimeRef = useRef<number | null>(null)
-  const lastSpokenSecondRef = useRef<number | null>(null)
+  const [thumbsUpSeconds, setThumbsUpSeconds] = useState<number | null>(null)
 
   const allChecksPass = (cs: CheckState[]) => cs.every((c) => c.passed === true)
 
@@ -129,6 +131,10 @@ export function ReadinessPanel({
   const stopRaf = useCallback(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
     rafRef.current = null
+    if (countdownIntervalRef.current) {
+      clearInterval(countdownIntervalRef.current)
+      countdownIntervalRef.current = null
+    }
   }, [])
 
   // ── Camera initialisation — writes stream into shared cameraRef ───────────
@@ -249,9 +255,11 @@ export function ReadinessPanel({
           if (!lm || lm.length < 33) {
             const next = initialChecks.map((c) => ({ ...c, passed: false as const }))
             setChecks(next)
-            thumbsUpStartRef.current = null
-            lastGestureTimeRef.current = null
-            setThumbsUpSeconds(null)
+            if (!isCountdownActive.current) {
+              thumbsUpStartRef.current = null
+              lastGestureTimeRef.current = null
+              setThumbsUpSeconds(null)
+            }
           } else {
             // ── 7 readiness checks ─────────────────────────────────────────
             const nose      = lm[0]
@@ -412,7 +420,7 @@ export function ReadinessPanel({
               onCoachMessageChange(getLocalCoachMessage(failedCheck, distanceInFeet))
             }
 
-            // ── Thumbs Up Gesture Detection (Robust with grace period) ──────
+            // ── Thumbs Up Gesture Detection (Robust with 3-2-1 countdown) ───
             const checkThumbsUpHand = (wrist: any, thumb: any, index: any, pinky: any) => {
               if (!wrist || !thumb) return false
               const wristVis = wrist.visibility ?? 0
@@ -439,34 +447,39 @@ export function ReadinessPanel({
               lastGestureTimeRef.current = nowTime
               if (thumbsUpStartRef.current === null) {
                 thumbsUpStartRef.current = nowTime
-                lastSpokenSecondRef.current = null
               }
               const elapsed = nowTime - thumbsUpStartRef.current
-              const remaining = Math.max(0, (3000 - elapsed) / 1000)
+              const remaining = Math.max(0, (1500 - elapsed) / 1000)
               setThumbsUpSeconds(remaining)
-
-              // Voice countdown: speak 3, 2, 1 when crossing the thresholds
-              const remainingInt = Math.ceil(remaining)
-              if (remainingInt >= 1 && remainingInt <= 3 && lastSpokenSecondRef.current !== remainingInt) {
-                lastSpokenSecondRef.current = remainingInt
-                speechEngine.speakCoaching(String(remainingInt))
-              }
-
-              if (elapsed >= 3000) {
-                onReadyToStart()
-                thumbsUpStartRef.current = null
-                lastGestureTimeRef.current = null
-                lastSpokenSecondRef.current = null
-                setThumbsUpSeconds(null)
+              
+              // If held for 400ms (to filter out glitches), start countdown immediately
+              if (elapsed >= 400 && !isCountdownActive.current) {
+                isCountdownActive.current = true
+                setCountdownNumber(3)
+                speechEngine.speakCoaching("3")
+                
+                let count = 3
+                const interval = setInterval(() => {
+                  count -= 1
+                  if (count === 0) {
+                    clearInterval(interval)
+                    countdownIntervalRef.current = null
+                    setCountdownNumber(null)
+                    onReadyToStart()
+                  } else {
+                    setCountdownNumber(count)
+                    speechEngine.speakCoaching(String(count))
+                  }
+                }, 1000)
+                countdownIntervalRef.current = interval
               }
             } else {
               // 400ms grace period to absorb MediaPipe tracking dropouts/flickers
               const hasGrace = lastGestureTimeRef.current !== null && 
                                nowTime - lastGestureTimeRef.current < 400;
-              if (!hasGrace) {
+              if (!hasGrace && !isCountdownActive.current) {
                 thumbsUpStartRef.current = null
                 lastGestureTimeRef.current = null
-                lastSpokenSecondRef.current = null
                 setThumbsUpSeconds(null)
               }
             }
@@ -538,6 +551,12 @@ export function ReadinessPanel({
     setChecks(initialChecks.map(c => ({ ...c, passed: null })))
     onAllPassedChange(false)
     onCoachMessageChange('Rechecking your posture…')
+    isCountdownActive.current = false
+    setCountdownNumber(null)
+    if (countdownIntervalRef.current) {
+      clearInterval(countdownIntervalRef.current)
+      countdownIntervalRef.current = null
+    }
   }
 
   return (
@@ -575,7 +594,41 @@ export function ReadinessPanel({
                 <span>Starting camera…</span>
               </div>
             )}
-            {thumbsUpSeconds !== null && (
+            {countdownNumber !== null && (
+              <div className="ep-thumbs-up-overlay" style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'rgba(0,0,0,0.6)',
+                color: '#FFF',
+                zIndex: 10,
+                borderRadius: '12px'
+              }}>
+                <div className="ep-thumbs-up-bubble" style={{
+                  background: '#1a1d2e',
+                  border: '2px solid #C8F135',
+                  padding: '24px 36px',
+                  borderRadius: '20px',
+                  textAlign: 'center',
+                  boxShadow: '0 8px 32px rgba(200, 241, 53, 0.3)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '12px'
+                }}>
+                  <span className="ep-thumbs-up-emoji" style={{ fontSize: '3.5rem' }}>👍</span>
+                  <span style={{ fontWeight: '800', fontSize: '3.5rem', color: '#C8F135', lineHeight: 1 }}>
+                    {countdownNumber}
+                  </span>
+                  <span className="ep-thumbs-up-text" style={{ fontWeight: '500', fontSize: '1.1rem', color: 'rgba(255,255,255,0.8)' }}>
+                    Starting exercise...
+                  </span>
+                </div>
+              </div>
+            )}
+            {thumbsUpSeconds !== null && countdownNumber === null && (
               <div className="ep-thumbs-up-overlay" style={{
                 position: 'absolute',
                 inset: 0,
