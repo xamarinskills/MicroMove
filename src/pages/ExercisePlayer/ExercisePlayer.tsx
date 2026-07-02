@@ -100,9 +100,17 @@ export default function ExercisePlayer() {
     }
   }, [coachMessage, voiceEnabled, phase])
 
+  const lastSpokenStepRef = React.useRef<number | null>(null)
+
   // Voice speech synthesis trigger for active step instructions
   React.useEffect(() => {
-    if (phase === 'playing' && isRunning && steps && steps[currentStep] && voiceEnabled) {
+    if (phase !== 'playing' || !isRunning) {
+      lastSpokenStepRef.current = null
+      return
+    }
+    if (steps && steps[currentStep] && voiceEnabled) {
+      if (lastSpokenStepRef.current === currentStep) return
+      lastSpokenStepRef.current = currentStep
       speechEngine.speakStep(currentStep + 1, steps[currentStep].text)
     }
   }, [phase, isRunning, currentStep, steps, voiceEnabled])

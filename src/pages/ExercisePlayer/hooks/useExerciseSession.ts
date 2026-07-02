@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react'
+import React, { useState, useCallback, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, ROUTES } from '../../../lib/api'
 import type { Exercise } from '../../../hooks/useExercises'
@@ -43,12 +43,14 @@ export function useExerciseSession(exerciseId: string | null) {
   const exercise = exerciseQuery.data
 
   // Derive the ordered steps array from steps_json (preferred) or legacy instructions
-  const steps = exercise?.steps_json?.length
-    ? [...exercise.steps_json].sort((a, b) => a.order - b.order)
-    : (exercise?.instructions ?? '')
-        .split('\n')
-        .filter(Boolean)
-        .map((text, i) => ({ text, order: i + 1 }))
+  const steps = React.useMemo(() => {
+    return exercise?.steps_json?.length
+      ? [...exercise.steps_json].sort((a, b) => a.order - b.order)
+      : (exercise?.instructions ?? '')
+          .split('\n')
+          .filter(Boolean)
+          .map((text, i) => ({ text, order: i + 1 }))
+  }, [exercise])
 
   const totalSecs = exercise?.duration_sec ?? 90
   const secsPerStep = steps.length > 0 ? Math.floor(totalSecs / steps.length) : totalSecs
