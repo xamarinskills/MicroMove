@@ -783,7 +783,14 @@ export default function AppLayout() {
   }, []);
 
   const activeSession = (pathname === '/' || pathname === '/dashboard')
-    ? dashboardData?.today_schedule?.find((s: any) => s.status === 'in_progress')
+    ? dashboardData?.today_schedule?.find((s: any) => {
+        if (s.status !== 'in_progress') return false
+        if (!s.time_iso) return false
+        const scheduledTime = new Date(s.time_iso).getTime()
+        const diffMinutes = (Date.now() - scheduledTime) / (1000 * 60)
+        // Only show if the session was scheduled/started within the last 20 minutes (or is upcoming)
+        return diffMinutes >= -5 && diffMinutes < 20
+      })
     : null;
 
   return (

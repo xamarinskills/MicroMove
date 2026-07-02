@@ -134,6 +134,15 @@ router.get(
         time_goal_minutes = Number(timeGoal.target_value);
       }
 
+      // Auto-expire stale in_progress sessions (older than 30 minutes) to keep DB clean and prevent popup loops
+      const thirtyMinsAgo = new Date(now.getTime() - 30 * 60 * 1000).toISOString();
+      await supabaseAdmin
+        .from('scheduled_sessions')
+        .update({ status: 'cancelled' })
+        .eq('user_id', userId)
+        .eq('status', 'in_progress')
+        .lt('scheduled_at', thirtyMinsAgo);
+
       // Fetch scheduled sessions in range [yesterday-2 days, today+2 days] to filter today/yesterday in memory safely
       const rangeStart = new Date(yesterdayDate);
       rangeStart.setDate(yesterdayDate.getDate() - 2);
