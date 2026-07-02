@@ -6,7 +6,6 @@ import { springToken, transitionFast } from '../lib/motionTokens';
 import { useAuthStore } from '../store/auth.store';
 import { api, ROUTES } from '../lib/api';
 import Cursor from './Cursor';
-import BreakModal from './dashboard/BreakModal';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
 
@@ -782,16 +781,6 @@ export default function AppLayout() {
     return () => window.removeEventListener('trigger-qa-notification', handleQaNotification);
   }, []);
 
-  const activeSession = (pathname === '/' || pathname === '/dashboard')
-    ? dashboardData?.today_schedule?.find((s: any) => {
-        if (s.status !== 'in_progress') return false
-        if (!s.time_iso) return false
-        const scheduledTime = new Date(s.time_iso).getTime()
-        const diffMinutes = (Date.now() - scheduledTime) / (1000 * 60)
-        // Only show if the session was scheduled/started within the last 20 minutes (or is upcoming)
-        return diffMinutes >= -5 && diffMinutes < 20
-      })
-    : null;
 
   return (
     <div className="dashboard-layout">
@@ -851,30 +840,7 @@ export default function AppLayout() {
         </div>
       )}
 
-      {activeSession && (
-        <BreakModal
-          session={{
-            id: activeSession.id,
-            title: activeSession.exercise,
-            description: activeSession.exercise,
-            duration_min: activeSession.duration_secs / 60,
-            scheduled_at: new Date().toISOString(),
-          } as any}
-          isOpen={true}
-          onClose={() => {
-            api.patch(ROUTES.DASH.completeSession(activeSession.id), { mood_after: null })
-              .then(() => {
-                queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-              });
-          }}
-          onNext={() => {
-            api.patch(ROUTES.DASH.completeSession(activeSession.id), { mood_after: null })
-              .then(() => {
-                queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-              });
-          }}
-        />
-      )}
+      
     </div>
   );
 }
