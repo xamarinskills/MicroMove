@@ -1,7 +1,7 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { api } from '../../lib/api'
+import { api, ROUTES } from '../../lib/api'
 import Cursor from '../../components/Cursor'
 import { ReadinessPanel } from './panels/ReadinessPanel'
 import { PlayerPanel }    from './panels/PlayerPanel'
@@ -45,6 +45,7 @@ export default function ExercisePlayer() {
     skipToComplete,
     rewind10,
 
+    sessionId,
     xpEarned,
     moodBefore,
 
@@ -57,6 +58,27 @@ export default function ExercisePlayer() {
     isStarting,
     isCompleting,
   } = useExerciseSession(id ?? null)
+
+  // ── Cleanup incomplete in-progress session on unmount/back ────────────────
+  const sessionIdRef = useRef<string | null>(null)
+  const phaseRef = useRef<string>('idle')
+
+  useEffect(() => {
+    sessionIdRef.current = sessionId
+  }, [sessionId])
+
+  useEffect(() => {
+    phaseRef.current = phase
+  }, [phase])
+
+  useEffect(() => {
+    return () => {
+      if (sessionIdRef.current && phaseRef.current !== 'summary') {
+        // Complete the session silently in the background so it doesn't stay 'in_progress'
+        api.patch(ROUTES.DASH.completeSession(sessionIdRef.current), { mood_after: null }).catch(() => {})
+      }
+    }
+  }, [])
 
   const imageUrl = React.useMemo(() => {
     if (!exercise?.slug) return primaryMedia?.url || '';
@@ -249,7 +271,14 @@ export default function ExercisePlayer() {
         {/* Back button */}
         <button
           className="ep-back-btn"
-          onClick={() => navigate(-1)}
+          onClick={async () => {
+            if (sessionId) {
+              try {
+                await api.patch(ROUTES.DASH.completeSession(sessionId), { mood_after: null })
+              } catch (e) { /* ignore */ }
+            }
+            navigate(-1)
+          }}
           aria-label="Go back"
           data-testid="player-back-btn"
         >
