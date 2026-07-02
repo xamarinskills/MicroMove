@@ -145,8 +145,10 @@ export function useExerciseSession(exerciseId: string | null) {
     onSuccess: (data) => {
       setXpEarned(data?.xp_earned ?? 25)
       setPhase('summary')
-      // Invalidate dashboard and progress caches
+      // Invalidate dashboard, progress, badges, and favourites caches
       qc.invalidateQueries({ queryKey: ['dashboard'] })
+      qc.invalidateQueries({ queryKey: ['progress'] })
+      qc.invalidateQueries({ queryKey: ['badges'] })
       qc.invalidateQueries({ queryKey: ['exercise-favourites'] })
     },
   })
