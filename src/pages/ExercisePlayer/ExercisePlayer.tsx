@@ -90,9 +90,20 @@ export default function ExercisePlayer() {
     setAllPassed(false)
   }, [phase])
 
-  // Voice speech synthesis trigger
+  // Voice speech synthesis trigger for coach messages
   React.useEffect(() => {
     if (voiceEnabled && coachMessage) {
+      // Don't read the obsolete readiness messages once we've started playing
+      if (phase === 'playing' && (
+        coachMessage.includes('Perfect posture') || 
+        coachMessage.includes('Starting') || 
+        coachMessage.includes('ready') || 
+        coachMessage.includes('Rechecking') ||
+        coachMessage.includes('Camera ready')
+      )) {
+        return;
+      }
+
       const cleanMsg = coachMessage
         .replace(/[\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD00-\uDFFF]/g, '') // remove emojis
         .replace(/[#*`_]/g, '') // remove markdown symbols
@@ -112,9 +123,40 @@ export default function ExercisePlayer() {
         window.speechSynthesis.speak(utterance)
       }
     }
-  }, [coachMessage, voiceEnabled])
+  }, [coachMessage, voiceEnabled, phase])
 
-  // Stop voice synthesis on component unmount
+  // Voice speech synthesis trigger for active step instructions
+  React.useEffect(() => {
+    if (phase === 'playing' && isRunning && steps && steps[currentStep] && voiceEnabled) {
+      const stepText = steps[currentStep].text;
+      const cleanStepText = stepText
+        .replace(/[\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD00-\uDFFF]/g, '') // remove emojis
+        .replace(/[#*`_]/g, '');
+
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        
+        const utterance = new SpeechSynthesisUtterance(`Step ${currentStep + 1}. ${cleanStepText}`);
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const preferredVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google')) ||
+                               voices.find(v => v.lang.startsWith('en'));
+        if (preferredVoice) utterance.voice = preferredVoice;
+
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+  }, [phase, isRunning, currentStep, steps, voiceEnabled])
+
+  // Stop voice synthesis when paused or unmounted
+  React.useEffect(() => {
+    if (!isRunning && typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+  }, [isRunning])
+
   React.useEffect(() => {
     return () => {
       if (typeof window !== 'undefined' && window.speechSynthesis) {
