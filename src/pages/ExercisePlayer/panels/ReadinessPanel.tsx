@@ -117,6 +117,8 @@ export function ReadinessPanel({
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [cameraReady, setCameraReady] = useState(false)
   const [mediapipeReady, setMediapipeReady] = useState(false)
+  const [thumbsUpSeconds, setThumbsUpSeconds] = useState<number | null>(null)
+  const thumbsUpStartRef = useRef<number | null>(null)
 
   const allChecksPass = (cs: CheckState[]) => cs.every((c) => c.passed === true)
 
@@ -225,7 +227,7 @@ export function ReadinessPanel({
       const canvas = canvasRef.current
       if (!video || !canvas || cancelled) return
 
-      const ctx = canvas.getContext('2d')!
+      const ctx = canvas.getContext('2d')
       canvas.width  = video.videoWidth  || 640
       canvas.height = video.videoHeight || 480
 
@@ -233,7 +235,9 @@ export function ReadinessPanel({
         if (cancelled) return
         if (video.readyState < 2) { rafRef.current = requestAnimationFrame(tick); return }
 
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+        }
 
         try {
           const result = pose.detectForVideo(video, performance.now())
@@ -242,6 +246,8 @@ export function ReadinessPanel({
           if (!lm || lm.length < 33) {
             const next = initialChecks.map((c) => ({ ...c, passed: false as const }))
             setChecks(next)
+            thumbsUpStartRef.current = null
+            setThumbsUpSeconds(null)
           } else {
             // ── 7 readiness checks ─────────────────────────────────────────
             const nose      = lm[0]
@@ -257,15 +263,24 @@ export function ReadinessPanel({
             const rAnkle    = lm[28]
             const lWrist    = lm[15]
             const rWrist    = lm[16]
+            const lPinky    = lm[17]
+            const rPinky    = lm[18]
+            const lIndex    = lm[19]
+            const rIndex    = lm[20]
+            const lThumb    = lm[21]
+            const rThumb    = lm[22]
 
             const avgShoulderY = (lShoulder.y + rShoulder.y) / 2
 
             // Brightness heuristic
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-            let brightnessSum = 0
-            for (let i = 0; i < imgData.length; i += 4)
-              brightnessSum += (imgData[i] + imgData[i + 1] + imgData[i + 2]) / 3
-            const avgBrightness = brightnessSum / (imgData.length / 4)
+            let avgBrightness = 100
+            if (ctx) {
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+              let brightnessSum = 0
+              for (let i = 0; i < imgData.length; i += 4)
+                brightnessSum += (imgData[i] + imgData[i + 1] + imgData[i + 2]) / 3
+              avgBrightness = brightnessSum / (imgData.length / 4)
+            }
 
             // Calculate distance in feet based on shoulder or eye span
             const shoulderDist = Math.sqrt(
@@ -392,6 +407,37 @@ export function ReadinessPanel({
               const failedCheck = next.find((c) => !c.passed)?.label ?? failedCheckFallback(exercise?.category?.slug ?? '')
               onCoachMessageChange(getLocalCoachMessage(failedCheck, distanceInFeet))
             }
+
+            // ── Thumbs Up Gesture Detection ─────────────────────────────────
+            const hasThumbsUp = (
+              // Left Hand thumbs-up check
+              (((lWrist?.visibility ?? 0) > 0.5 && (lThumb?.visibility ?? 0) > 0.5) &&
+               lThumb.y < lWrist.y - 0.05 &&
+               ((lIndex?.visibility ?? 0) < 0.3 || lThumb.y < lIndex.y - 0.02) &&
+               ((lPinky?.visibility ?? 0) < 0.3 || lThumb.y < lPinky.y - 0.02)) ||
+              // Right Hand thumbs-up check
+              (((rWrist?.visibility ?? 0) > 0.5 && (rThumb?.visibility ?? 0) > 0.5) &&
+               rThumb.y < rWrist.y - 0.05 &&
+               ((rIndex?.visibility ?? 0) < 0.3 || rThumb.y < rIndex.y - 0.02) &&
+               ((rPinky?.visibility ?? 0) < 0.3 || rThumb.y < rPinky.y - 0.02))
+            );
+
+            if (hasThumbsUp) {
+              if (thumbsUpStartRef.current === null) {
+                thumbsUpStartRef.current = Date.now()
+              }
+              const elapsed = Date.now() - thumbsUpStartRef.current
+              const remaining = Math.max(0, (1500 - elapsed) / 1000)
+              setThumbsUpSeconds(remaining)
+              if (elapsed >= 1500) {
+                onReadyToStart()
+                thumbsUpStartRef.current = null
+                setThumbsUpSeconds(null)
+              }
+            } else {
+              thumbsUpStartRef.current = null
+              setThumbsUpSeconds(null)
+            }
           }
         } catch { /* pose eval silently swallowed */ }
 
@@ -495,6 +541,37 @@ export function ReadinessPanel({
               <div className="ep-camera-loading">
                 <div className="ep-spinner" />
                 <span>Starting camera…</span>
+              </div>
+            )}
+            {thumbsUpSeconds !== null && (
+              <div className="ep-thumbs-up-overlay" style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'rgba(0,0,0,0.5)',
+                color: '#FFF',
+                zIndex: 10,
+                borderRadius: '12px'
+              }}>
+                <div className="ep-thumbs-up-bubble" style={{
+                  background: '#1a1d2e',
+                  border: '2px solid #C8F135',
+                  padding: '16px 24px',
+                  borderRadius: '16px',
+                  textAlign: 'center',
+                  boxShadow: '0 8px 32px rgba(200, 241, 53, 0.2)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  <span className="ep-thumbs-up-emoji" style={{ fontSize: '2.5rem' }}>👍</span>
+                  <span className="ep-thumbs-up-text" style={{ fontWeight: 'bold', fontSize: '1.1rem', color: '#FFF' }}>
+                    Thumbs up! Starting in {thumbsUpSeconds.toFixed(1)}s
+                  </span>
+                </div>
               </div>
             )}
           </>
