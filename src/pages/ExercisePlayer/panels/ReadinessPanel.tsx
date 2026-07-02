@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import { api, ROUTES } from '../../../lib/api'
 import type { Exercise } from '../../../hooks/useExercises'
+import { speechEngine } from '../../../services/ai/speechEngine'
 
 interface ReadinessPanelProps {
   exercise: Exercise | undefined
@@ -120,6 +121,7 @@ export function ReadinessPanel({
   const [thumbsUpSeconds, setThumbsUpSeconds] = useState<number | null>(null)
   const thumbsUpStartRef = useRef<number | null>(null)
   const lastGestureTimeRef = useRef<number | null>(null)
+  const lastSpokenSecondRef = useRef<number | null>(null)
 
   const allChecksPass = (cs: CheckState[]) => cs.every((c) => c.passed === true)
 
@@ -437,14 +439,24 @@ export function ReadinessPanel({
               lastGestureTimeRef.current = nowTime
               if (thumbsUpStartRef.current === null) {
                 thumbsUpStartRef.current = nowTime
+                lastSpokenSecondRef.current = null
               }
               const elapsed = nowTime - thumbsUpStartRef.current
-              const remaining = Math.max(0, (1500 - elapsed) / 1000)
+              const remaining = Math.max(0, (3000 - elapsed) / 1000)
               setThumbsUpSeconds(remaining)
-              if (elapsed >= 1500) {
+
+              // Voice countdown: speak 3, 2, 1 when crossing the thresholds
+              const remainingInt = Math.ceil(remaining)
+              if (remainingInt >= 1 && remainingInt <= 3 && lastSpokenSecondRef.current !== remainingInt) {
+                lastSpokenSecondRef.current = remainingInt
+                speechEngine.speakCoaching(String(remainingInt))
+              }
+
+              if (elapsed >= 3000) {
                 onReadyToStart()
                 thumbsUpStartRef.current = null
                 lastGestureTimeRef.current = null
+                lastSpokenSecondRef.current = null
                 setThumbsUpSeconds(null)
               }
             } else {
@@ -454,6 +466,7 @@ export function ReadinessPanel({
               if (!hasGrace) {
                 thumbsUpStartRef.current = null
                 lastGestureTimeRef.current = null
+                lastSpokenSecondRef.current = null
                 setThumbsUpSeconds(null)
               }
             }
