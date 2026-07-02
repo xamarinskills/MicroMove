@@ -1,7 +1,7 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react'
+import React, { useState, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { api, ROUTES } from '../../lib/api'
+import { api } from '../../lib/api'
 import Cursor from '../../components/Cursor'
 import { ReadinessPanel } from './panels/ReadinessPanel'
 import { PlayerPanel }    from './panels/PlayerPanel'
@@ -45,7 +45,6 @@ export default function ExercisePlayer() {
     skipToComplete,
     rewind10,
 
-    sessionId,
     xpEarned,
     moodBefore,
 
@@ -59,27 +58,6 @@ export default function ExercisePlayer() {
     isCompleting,
   } = useExerciseSession(id ?? null)
 
-  // ── Cleanup incomplete in-progress session on unmount/back ────────────────
-  const sessionIdRef = useRef<string | null>(null)
-  const phaseRef = useRef<string>('idle')
-
-  useEffect(() => {
-    sessionIdRef.current = sessionId
-  }, [sessionId])
-
-  useEffect(() => {
-    phaseRef.current = phase
-  }, [phase])
-
-  useEffect(() => {
-    return () => {
-      if (sessionIdRef.current && phaseRef.current !== 'summary') {
-        // Complete the session silently in the background so it doesn't stay 'in_progress'
-        api.patch(ROUTES.DASH.completeSession(sessionIdRef.current), { mood_after: null }).catch(() => {})
-      }
-    }
-  }, [])
-
   const imageUrl = React.useMemo(() => {
     if (!exercise?.slug) return primaryMedia?.url || '';
     try {
@@ -91,11 +69,59 @@ export default function ExercisePlayer() {
 
   const [modalMood, setModalMood] = useState<number | null>(null)
   const [allPassed, setAllPassed] = useState(false)
+  const [voiceEnabled, setVoiceEnabled] = useState(() => {
+    const saved = localStorage.getItem('ep-voice-enabled')
+    return saved !== 'false' // default to true
+  })
+
+  const handleToggleVoice = () => {
+    setVoiceEnabled((prev) => {
+      const next = !prev
+      localStorage.setItem('ep-voice-enabled', String(next))
+      if (!next && typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel()
+      }
+      return next
+    })
+  }
 
   React.useEffect(() => {
     setModalMood(null)
     setAllPassed(false)
   }, [phase])
+
+  // Voice speech synthesis trigger
+  React.useEffect(() => {
+    if (voiceEnabled && coachMessage) {
+      const cleanMsg = coachMessage
+        .replace(/[\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD00-\uDFFF]/g, '') // remove emojis
+        .replace(/[#*`_]/g, '') // remove markdown symbols
+      
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel()
+        const utterance = new SpeechSynthesisUtterance(cleanMsg)
+        utterance.rate = 1.0
+        utterance.pitch = 1.0
+
+        // Find a nice Google or standard English speech voice if available
+        const voices = window.speechSynthesis.getVoices()
+        const preferredVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google')) ||
+                               voices.find(v => v.lang.startsWith('en'))
+        if (preferredVoice) utterance.voice = preferredVoice
+
+        window.speechSynthesis.speak(utterance)
+      }
+    }
+  }, [coachMessage, voiceEnabled])
+
+  // Stop voice synthesis on component unmount
+  React.useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel()
+      }
+    }
+  }, [])
 
   // ── Loading & Error states ─────────────────────────────────────────────────
   if (isLoading) {
@@ -271,14 +297,7 @@ export default function ExercisePlayer() {
         {/* Back button */}
         <button
           className="ep-back-btn"
-          onClick={async () => {
-            if (sessionId) {
-              try {
-                await api.patch(ROUTES.DASH.completeSession(sessionId), { mood_after: null })
-              } catch (e) { /* ignore */ }
-            }
-            navigate(-1)
-          }}
+          onClick={() => navigate(-1)}
           aria-label="Go back"
           data-testid="player-back-btn"
         >
@@ -333,6 +352,8 @@ export default function ExercisePlayer() {
           onMoodSubmit={submitMoodBefore}
           onMoodAfter={finishExercise}
           allPassed={allPassed}
+          voiceEnabled={voiceEnabled}
+          onToggleVoice={handleToggleVoice}
         />
       </div>
 

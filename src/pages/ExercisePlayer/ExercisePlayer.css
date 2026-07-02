@@ -1507,3 +1507,31 @@
   width: 100%;
   padding: 12px;
 }
+
+/* ── AI Voice Toggle Button ───────────────────────────────────────────────── */
+.ep-voice-toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.ep-voice-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.ep-voice-toggle-btn.active {
+  color: var(--ep-lime);
+  background: rgba(200, 241, 53, 0.1);
+  border-color: rgba(200, 241, 53, 0.2);
+}

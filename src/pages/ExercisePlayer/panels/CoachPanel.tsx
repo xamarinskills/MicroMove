@@ -15,6 +15,8 @@ interface CoachPanelProps {
   onMoodSubmit:   (mood: number | null) => void
   onMoodAfter:    (mood: number | null) => void
   allPassed:      boolean
+  voiceEnabled:   boolean
+  onToggleVoice:  () => void
 }
 
 const MOOD_EMOJIS = ['😣', '😕', '😐', '🙂', '😄']
@@ -62,6 +64,8 @@ export function CoachPanel({
   onMoodSubmit,
   onMoodAfter,
   allPassed,
+  voiceEnabled,
+  onToggleVoice,
 }: CoachPanelProps) {
 
   const [selectedMood, setSelectedMood] = React.useState<number | null>(null)
@@ -74,10 +78,18 @@ export function CoachPanel({
       <aside className="ep-right">
         <div className="ep-panel-header">
           <div className="ep-panel-icon">✨</div>
-          <div>
+          <div style={{ flexGrow: 1 }}>
             <div className="ep-panel-title">AI Coach</div>
             <div className="ep-panel-sub">Ready to guide you</div>
           </div>
+          <button
+            className={`ep-voice-toggle-btn${voiceEnabled ? ' active' : ''}`}
+            onClick={onToggleVoice}
+            title={voiceEnabled ? "Mute Voice Coach" : "Unmute Voice Coach"}
+            aria-label="Toggle Voice Coach"
+          >
+            {voiceEnabled ? '🔊' : '🔇'}
+          </button>
         </div>
 
         <div className="ep-coach-bubble-lg">
@@ -132,12 +144,20 @@ export function CoachPanel({
       <aside className="ep-right">
         <div className="ep-panel-header">
           <div className="ep-panel-icon">✨</div>
-          <div>
+          <div style={{ flexGrow: 1 }}>
             <div className="ep-panel-title">AI Coach</div>
             <div className="ep-panel-sub">
               {phase === 'paused' ? '⏸ Paused' : '● Live'}
             </div>
           </div>
+          <button
+            className={`ep-voice-toggle-btn${voiceEnabled ? ' active' : ''}`}
+            onClick={onToggleVoice}
+            title={voiceEnabled ? "Mute Voice Coach" : "Unmute Voice Coach"}
+            aria-label="Toggle Voice Coach"
+          >
+            {voiceEnabled ? '🔊' : '🔇'}
+          </button>
         </div>
 
         {/* Gemini coaching message */}
