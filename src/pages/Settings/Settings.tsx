@@ -962,7 +962,7 @@ const AccessibilitySection = ({ local, updateField }: any) => (
           color: '#ff8c3a',
           lineHeight: '1.4'
         }}>
-          🦁 <strong>Brave Browser User:</strong> Voice coaching relies on the Web Speech API. If you don't hear anything, click the <strong>Brave Shield (Lion icon)</strong> in the address bar and disable <strong>Fingerprinting blocking</strong> for this site.
+          🦁 <strong>Brave Browser User:</strong> Voice coaching relies on the Web Speech API. If you don't hear anything, click the <strong>Brave Shield (Lion icon)</strong> in the address bar and turn <strong>Shields up for this site</strong> to <strong>OFF</strong>.
         </div>
       )}
       <SettingRow title="Alert volume" subtitle="Volume of notification chimes and UI sounds">
