@@ -127,6 +127,58 @@ export function PlayerPanel({
           </div>
         </div>
 
+        {/* Center Overlay for Controls and Progress */}
+        <div className="ep-overlay-center">
+          {/* Progress scrubber */}
+          {(phase === 'playing' || phase === 'paused') && (
+            <div className="ep-progress-row">
+              <span className="ep-prog-time">{fmt(totalSecs - timeLeft)}</span>
+              <div className="ep-prog-bar-wrap">
+                <div
+                  className="ep-prog-bar-fill"
+                  style={{ width: `${(1 - pct) * 100}%` }}
+                />
+              </div>
+              <span className="ep-prog-time">{fmt(totalSecs)}</span>
+              <span className="ep-prog-step-label">
+                Step {currentStep + 1} / {steps.length}
+              </span>
+            </div>
+          )}
+
+          {/* Controls */}
+          {(phase === 'playing' || phase === 'paused' || phase === 'readiness') && (
+            <div className="ep-controls">
+              <button
+                className="ep-ctrl-btn ep-ctrl-rewind"
+                onClick={onRewind}
+                aria-label="Rewind 10 seconds"
+                title="Rewind 10s"
+              >
+                ↩ 10
+              </button>
+
+              <button
+                className={`ep-ctrl-btn ep-ctrl-main${isRunning ? ' ep-ctrl-pause' : ' ep-ctrl-play'}`}
+                onClick={isRunning ? onPause : onPlay}
+                aria-label={isRunning ? 'Pause exercise' : 'Play exercise'}
+                data-testid="player-play-pause-btn"
+              >
+                {isRunning ? '⏸' : '▶'}
+              </button>
+
+              <button
+                className="ep-ctrl-btn ep-ctrl-skip"
+                onClick={onSkip}
+                aria-label="Skip to complete"
+                data-testid="player-skip-btn"
+              >
+                ⏭
+              </button>
+            </div>
+          )}
+        </div>
+
         {/* Timer ring */}
         <div className="ep-timer-wrap">
           <div className="ep-timer-label">Timer</div>
@@ -158,55 +210,6 @@ export function PlayerPanel({
           </div>
         </div>
       </div>
-
-      {/* ── Progress scrubber ── */}
-      {(phase === 'playing' || phase === 'paused') && (
-        <div className="ep-progress-row">
-          <span className="ep-prog-time">{fmt(totalSecs - timeLeft)}</span>
-          <div className="ep-prog-bar-wrap">
-            <div
-              className="ep-prog-bar-fill"
-              style={{ width: `${(1 - pct) * 100}%` }}
-            />
-          </div>
-          <span className="ep-prog-time">{fmt(totalSecs)}</span>
-          <span className="ep-prog-step-label">
-            Step {currentStep + 1} / {steps.length}
-          </span>
-        </div>
-      )}
-
-      {/* ── Controls ── */}
-      {(phase === 'playing' || phase === 'paused' || phase === 'readiness') && (
-        <div className="ep-controls">
-          <button
-            className="ep-ctrl-btn ep-ctrl-rewind"
-            onClick={onRewind}
-            aria-label="Rewind 10 seconds"
-            title="Rewind 10s"
-          >
-            ↩ 10
-          </button>
-
-          <button
-            className={`ep-ctrl-btn ep-ctrl-main${isRunning ? ' ep-ctrl-pause' : ' ep-ctrl-play'}`}
-            onClick={isRunning ? onPause : onPlay}
-            aria-label={isRunning ? 'Pause exercise' : 'Play exercise'}
-            data-testid="player-play-pause-btn"
-          >
-            {isRunning ? '⏸' : '▶'}
-          </button>
-
-          <button
-            className="ep-ctrl-btn ep-ctrl-skip"
-            onClick={onSkip}
-            aria-label="Skip to complete"
-            data-testid="player-skip-btn"
-          >
-            ⏭
-          </button>
-        </div>
-      )}
 
       {/* ── Step cards strip ── */}
       {steps.length > 0 && (phase === 'playing' || phase === 'paused' || phase === 'readiness') && (
