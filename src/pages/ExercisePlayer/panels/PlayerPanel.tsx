@@ -1,6 +1,5 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MuscleMap } from '../components/MuscleMap'
 import type { Exercise, ExerciseStep, ExerciseMedia } from '../../../hooks/useExercises'
 import type { SessionPhase } from '../hooks/useExerciseSession'
 
@@ -143,12 +142,6 @@ export function PlayerPanel({
 
       {/* ── Media + Muscle Map row ── */}
       <div className="ep-media-row">
-        {/* Muscle map */}
-        <div className="ep-muscle-wrap">
-          <div className="ep-muscle-label">Muscles Targeted</div>
-          <MuscleMap muscleGroups={exercise?.muscle_groups ?? []} />
-        </div>
-
         {/* Main illustration */}
         <div className="ep-illustration-wrap">
           {imageUrl ? (

@@ -1,4 +1,5 @@
 import React from 'react'
+import { MuscleMap } from '../components/MuscleMap'
 import type { Exercise, ExerciseStep } from '../../../hooks/useExercises'
 import type { SessionPhase } from '../hooks/useExerciseSession'
 
@@ -75,6 +76,12 @@ export function CoachPanel({
           </div>
         </div>
 
+        {/* Muscle map */}
+        <div className="ep-muscle-wrap">
+          <div className="ep-muscle-label">Muscles Targeted</div>
+          <MuscleMap muscleGroups={exercise?.muscle_groups ?? []} />
+        </div>
+
         <button
           className="ep-btn ep-btn-primary ep-start-cta"
           onClick={onStart}
@@ -122,6 +129,12 @@ export function CoachPanel({
             <div className="ep-coach-message">{coachMessage}</div>
           </div>
         )}
+
+        {/* Muscle map */}
+        <div className="ep-muscle-wrap">
+          <div className="ep-muscle-label">Muscles Targeted</div>
+          <MuscleMap muscleGroups={exercise?.muscle_groups ?? []} />
+        </div>
       </aside>
     )
   }
