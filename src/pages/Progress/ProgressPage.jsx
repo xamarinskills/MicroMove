@@ -88,10 +88,12 @@ export default function ProgressPage() {
   const chartPoints = weeklyBars.data?.chart_data || [];
   const WEEK_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const weekData = chartPoints.map(d => {
-    const dateObj = new Date(d.date);
+    // Parse YYYY-MM-DD as local date to prevent timezone shift issues
+    const parts = d.date ? d.date.split('-').map(Number) : [];
+    const dateObj = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
     const dayName = WEEK_DAYS[dateObj.getDay()];
     const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
-    const isToday = new Date(d.date).toDateString() === new Date().toDateString();
+    const isToday = dateObj.toDateString() === new Date().toDateString();
     return {
       day: dayName,
       v: d.count,
