@@ -119,6 +119,7 @@ export function ReadinessPanel({
   const [mediapipeReady, setMediapipeReady] = useState(false)
   const [thumbsUpSeconds, setThumbsUpSeconds] = useState<number | null>(null)
   const thumbsUpStartRef = useRef<number | null>(null)
+  const lastGestureTimeRef = useRef<number | null>(null)
 
   const allChecksPass = (cs: CheckState[]) => cs.every((c) => c.passed === true)
 
@@ -247,6 +248,7 @@ export function ReadinessPanel({
             const next = initialChecks.map((c) => ({ ...c, passed: false as const }))
             setChecks(next)
             thumbsUpStartRef.current = null
+            lastGestureTimeRef.current = null
             setThumbsUpSeconds(null)
           } else {
             // ── 7 readiness checks ─────────────────────────────────────────
@@ -408,35 +410,52 @@ export function ReadinessPanel({
               onCoachMessageChange(getLocalCoachMessage(failedCheck, distanceInFeet))
             }
 
-            // ── Thumbs Up Gesture Detection ─────────────────────────────────
-            const hasThumbsUp = (
-              // Left Hand thumbs-up check
-              (((lWrist?.visibility ?? 0) > 0.5 && (lThumb?.visibility ?? 0) > 0.5) &&
-               lThumb.y < lWrist.y - 0.05 &&
-               ((lIndex?.visibility ?? 0) < 0.3 || lThumb.y < lIndex.y - 0.02) &&
-               ((lPinky?.visibility ?? 0) < 0.3 || lThumb.y < lPinky.y - 0.02)) ||
-              // Right Hand thumbs-up check
-              (((rWrist?.visibility ?? 0) > 0.5 && (rThumb?.visibility ?? 0) > 0.5) &&
-               rThumb.y < rWrist.y - 0.05 &&
-               ((rIndex?.visibility ?? 0) < 0.3 || rThumb.y < rIndex.y - 0.02) &&
-               ((rPinky?.visibility ?? 0) < 0.3 || rThumb.y < rPinky.y - 0.02))
-            );
+            // ── Thumbs Up Gesture Detection (Robust with grace period) ──────
+            const checkThumbsUpHand = (wrist: any, thumb: any, index: any, pinky: any) => {
+              if (!wrist || !thumb) return false
+              const wristVis = wrist.visibility ?? 0
+              const thumbVis = thumb.visibility ?? 0
+              if (wristVis < 0.35 || thumbVis < 0.35) return false
 
+              // 1. Thumb is pointing UP (smaller y is higher in screen space)
+              const isThumbAboveWrist = thumb.y < wrist.y - 0.02
+
+              // 2. Thumb is above other fingers (if their visibilities are reasonable)
+              const indexVis = index?.visibility ?? 0
+              const pinkyVis = pinky?.visibility ?? 0
+              const isIndexBelow = indexVis < 0.3 || thumb.y < index.y
+              const isPinkyBelow = pinkyVis < 0.3 || thumb.y < pinky.y
+
+              return isThumbAboveWrist && isIndexBelow && isPinkyBelow
+            }
+
+            const hasThumbsUp = checkThumbsUpHand(lWrist, lThumb, lIndex, lPinky) || 
+                               checkThumbsUpHand(rWrist, rThumb, rIndex, rPinky)
+
+            const nowTime = Date.now()
             if (hasThumbsUp) {
+              lastGestureTimeRef.current = nowTime
               if (thumbsUpStartRef.current === null) {
-                thumbsUpStartRef.current = Date.now()
+                thumbsUpStartRef.current = nowTime
               }
-              const elapsed = Date.now() - thumbsUpStartRef.current
+              const elapsed = nowTime - thumbsUpStartRef.current
               const remaining = Math.max(0, (1500 - elapsed) / 1000)
               setThumbsUpSeconds(remaining)
               if (elapsed >= 1500) {
                 onReadyToStart()
                 thumbsUpStartRef.current = null
+                lastGestureTimeRef.current = null
                 setThumbsUpSeconds(null)
               }
             } else {
-              thumbsUpStartRef.current = null
-              setThumbsUpSeconds(null)
+              // 400ms grace period to absorb MediaPipe tracking dropouts/flickers
+              const hasGrace = lastGestureTimeRef.current !== null && 
+                               nowTime - lastGestureTimeRef.current < 400;
+              if (!hasGrace) {
+                thumbsUpStartRef.current = null
+                lastGestureTimeRef.current = null
+                setThumbsUpSeconds(null)
+              }
             }
           }
         } catch { /* pose eval silently swallowed */ }
