@@ -13,6 +13,9 @@ interface ReadinessPanelProps {
   onCoachMessageChange: (msg: string) => void
   allPassed: boolean
   onAllPassedChange: (passed: boolean) => void
+  /** Shared refs owned by ExercisePlayer — camera stream survives phase changes */
+  cameraRef: React.MutableRefObject<MediaStream | null>
+  poseRef:   React.MutableRefObject<any>
 }
 
 interface CheckState {
@@ -101,12 +104,12 @@ export function ReadinessPanel({
   onCoachMessageChange,
   allPassed,
   onAllPassedChange,
+  cameraRef,
+  poseRef,
 }: ReadinessPanelProps) {
   const videoRef   = useRef<HTMLVideoElement>(null)
   const canvasRef  = useRef<HTMLCanvasElement>(null)
-  const streamRef  = useRef<MediaStream | null>(null)
   const rafRef     = useRef<number | null>(null)
-  const poseRef    = useRef<any>(null)
   const lastAICall = useRef<number>(0)
 
   const initialChecks = React.useMemo(() => getExerciseReadinessChecks(exercise), [exercise])
@@ -117,21 +120,27 @@ export function ReadinessPanel({
 
   const allChecksPass = (cs: CheckState[]) => cs.every((c) => c.passed === true)
 
-  // ── Cleanup ────────────────────────────────────────────────────────────────
-  const stopCamera = useCallback(() => {
+  // ── Cleanup — stops the readiness rAF loop only (stream owned by parent) ──
+  const stopRaf = useCallback(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop())
-      streamRef.current = null
-    }
-    setCameraReady(false)
+    rafRef.current = null
   }, [])
 
-  // ── Camera initialisation ──────────────────────────────────────────────────
+  // ── Camera initialisation — writes stream into shared cameraRef ───────────
   useEffect(() => {
     let cancelled = false
 
     async function startCamera() {
+      // Reuse existing stream if parent already has one (e.g., after skip+restart)
+      if (cameraRef.current) {
+        if (videoRef.current) {
+          videoRef.current.srcObject = cameraRef.current
+          await videoRef.current.play().catch(() => {})
+          setCameraReady(true)
+          onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
+        }
+        return
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
@@ -142,7 +151,8 @@ export function ReadinessPanel({
           audio: false,
         })
         if (cancelled) { stream.getTracks().forEach(t => t.stop()); return }
-        streamRef.current = stream
+        // Store in shared ref owned by parent
+        cameraRef.current = stream
         if (videoRef.current) {
           videoRef.current.srcObject = stream
           await videoRef.current.play()
@@ -158,8 +168,9 @@ export function ReadinessPanel({
     }
 
     startCamera()
-    return () => { cancelled = true; stopCamera() }
-  }, [stopCamera, onCoachMessageChange])
+    // Only stop the rAF loop — parent owns stream teardown
+    return () => { cancelled = true; stopRaf() }
+  }, [cameraRef, stopRaf, onCoachMessageChange])
 
   // ── MediaPipe lazy-load + evaluation loop ─────────────────────────────────
   useEffect(() => {
@@ -168,6 +179,14 @@ export function ReadinessPanel({
 
     async function loadMediaPipe() {
       try {
+        // Reuse existing landmarker if parent already has it loaded
+        if (poseRef.current) {
+          setMediapipeReady(true)
+          onCoachMessageChange('Analysing your posture…')
+          runEvalLoop(poseRef.current)
+          return
+        }
+
         // Dynamic import of the locally installed package
         // @ts-ignore
         const { PoseLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision')
@@ -185,6 +204,7 @@ export function ReadinessPanel({
           numPoses: 1,
         })
         if (cancelled) return
+        // Store in shared ref so form correction can reuse it
         poseRef.current = poseLandmarker
         setMediapipeReady(true)
         onCoachMessageChange('Analysing your posture…')
@@ -353,7 +373,7 @@ export function ReadinessPanel({
                       if (isReady) {
                         onCoachMessageChange("✅ AI Coach approved! Perfect posture. Press Start Exercise.")
                         onAllPassedChange(true)
-                        stopCamera()
+                        // Note: do NOT stop the camera — parent keeps stream alive for form correction
                       } else {
                         onCoachMessageChange(text)
                         onAllPassedChange(false)
@@ -382,8 +402,8 @@ export function ReadinessPanel({
     }
 
     loadMediaPipe()
-    return () => { cancelled = true }
-  }, [cameraReady, exercise, stopCamera, initialChecks, onCoachMessageChange, onAllPassedChange, steps, currentStep, phase])
+    return () => { cancelled = true; stopRaf() }
+  }, [cameraReady, exercise, poseRef, stopRaf, initialChecks, onCoachMessageChange, onAllPassedChange, steps, currentStep, phase])
 
   function failedCheckFallback(categorySlug: string): string {
     if (categorySlug === 'wrists-forearms') return 'Hands Visible'

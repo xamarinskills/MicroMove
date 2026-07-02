@@ -1,7 +1,6 @@
 import React from 'react'
 import type { Exercise, ExerciseStep } from '../../../hooks/useExercises'
 import type { SessionPhase } from '../hooks/useExerciseSession'
-import { speechEngine } from '../../../services/ai/speechEngine'
 
 interface CoachPanelProps {
   exercise:       Exercise | undefined
@@ -73,62 +72,6 @@ export function CoachPanel({
   const [afterMood, setAfterMood]       = React.useState<number | null>(null)
   const pct = totalSecs > 0 ? timeLeft / totalSecs : 1
 
-  const [diagStatus, setDiagStatus] = React.useState<string | null>(null)
-
-  const runAudioTest = () => {
-    if (typeof window === 'undefined' || !window.speechSynthesis) {
-      setDiagStatus("❌ Web Speech API is not supported in this browser.")
-      return
-    }
-
-    setDiagStatus("🔊 Testing... Please listen.")
-    window.speechSynthesis.cancel()
-
-    setTimeout(() => {
-      try {
-        const utterance = new SpeechSynthesisUtterance("Audio test successful.")
-        
-        const voices = window.speechSynthesis.getVoices()
-        const enVoices = voices.filter(v => v.lang.startsWith('en') && !v.name.toLowerCase().includes('siri'))
-        const premiumKeywords = ['neural', 'natural', 'google', 'premium', 'samantha', 'daniel', 'david', 'hazel', 'zira']
-        
-        let selectedVoice = null
-        for (const kw of premiumKeywords) {
-          const match = enVoices.find(v => v.name.toLowerCase().includes(kw))
-          if (match) {
-            selectedVoice = match
-            break
-          }
-        }
-        if (!selectedVoice && enVoices.length > 0) {
-          selectedVoice = enVoices[0]
-        }
-        if (selectedVoice) {
-          utterance.voice = selectedVoice
-        }
-
-        utterance.onstart = () => {
-          setDiagStatus("✅ Audio output detected! If you still don't hear sound, check your system volume or output device.")
-        }
-
-        utterance.onerror = (e: any) => {
-          console.error("Audio test error:", e)
-          if (e.error === 'not-allowed') {
-            setDiagStatus("❌ Blocked: Autoplay or Sound permission is denied. Please click the site settings icon in the URL bar (lock or sliders) and allow 'Sound' and 'Autoplay'.")
-          } else if (e.error === 'synthesis-unavailable') {
-            setDiagStatus("❌ Blocked: Speech synthesis is currently unavailable or disabled by Brave Shields.")
-          } else {
-            setDiagStatus(`❌ Error: ${e.error || 'Unknown error occurred'}. Check your browser settings.`)
-          }
-        }
-
-        window.speechSynthesis.speak(utterance)
-      } catch (err: any) {
-        setDiagStatus(`❌ Exception: ${err.message || err}`)
-      }
-    }, 150)
-  }
-
   // ── Readiness Phase ────────────────────────────────────────────────────────
   if (phase === 'mood_before' || phase === 'readiness') {
     return (
@@ -148,45 +91,6 @@ export function CoachPanel({
             {voiceEnabled ? '🔊' : '🔇'}
           </button>
         </div>
-
-        {speechEngine.isBrave() && voiceEnabled && (
-          <div className="ep-brave-notice" style={{
-            margin: '12px 16px 0',
-            padding: '12px 14px',
-            background: 'rgba(255, 107, 0, 0.08)',
-            border: '1px solid rgba(255, 107, 0, 0.25)',
-            borderRadius: '8px',
-            fontSize: '0.8rem',
-            color: '#ff8c3a',
-            lineHeight: '1.4'
-          }}>
-            <div style={{ marginBottom: '8px' }}>
-              🦁 <strong>Brave Browser User:</strong> If voice coaching is silent, click the <strong>Brave Shield (Lion icon)</strong> in the address bar and toggle the main <strong>Shields up for this site</strong> switch to <strong>OFF</strong>.
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                onClick={runAudioTest}
-                style={{
-                  background: '#ff8c3a',
-                  color: '#1a1a24',
-                  border: 'none',
-                  padding: '4px 8px',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontWeight: '600',
-                  fontSize: '0.75rem'
-                }}
-              >
-                🔊 Test Voice
-              </button>
-              {diagStatus && (
-                <span style={{ fontSize: '0.75rem', color: '#ffb580' }}>
-                  {diagStatus}
-                </span>
-              )}
-            </div>
-          </div>
-        )}
 
         <div className="ep-coach-bubble-lg">
           <div className="ep-coach-avatar-lg">🤖</div>
@@ -255,45 +159,6 @@ export function CoachPanel({
             {voiceEnabled ? '🔊' : '🔇'}
           </button>
         </div>
-
-        {speechEngine.isBrave() && voiceEnabled && (
-          <div className="ep-brave-notice" style={{
-            margin: '12px 16px 0',
-            padding: '12px 14px',
-            background: 'rgba(255, 107, 0, 0.08)',
-            border: '1px solid rgba(255, 107, 0, 0.25)',
-            borderRadius: '8px',
-            fontSize: '0.8rem',
-            color: '#ff8c3a',
-            lineHeight: '1.4'
-          }}>
-            <div style={{ marginBottom: '8px' }}>
-              🦁 <strong>Brave Browser User:</strong> If voice coaching is silent, click the <strong>Brave Shield (Lion icon)</strong> in the address bar and toggle the main <strong>Shields up for this site</strong> switch to <strong>OFF</strong>.
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                onClick={runAudioTest}
-                style={{
-                  background: '#ff8c3a',
-                  color: '#1a1a24',
-                  border: 'none',
-                  padding: '4px 8px',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontWeight: '600',
-                  fontSize: '0.75rem'
-                }}
-              >
-                🔊 Test Voice
-              </button>
-              {diagStatus && (
-                <span style={{ fontSize: '0.75rem', color: '#ffb580' }}>
-                  {diagStatus}
-                </span>
-              )}
-            </div>
-          </div>
-        )}
 
         {/* Gemini coaching message */}
         {coachMessage && (

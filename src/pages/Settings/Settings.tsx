@@ -3,7 +3,6 @@ import { useSettings } from '../../hooks/useSettings';
 import { useAuthStore } from '../../store/auth.store';
 import { supabase } from '../../lib/supabase';
 import { api } from '../../lib/api';
-import { speechEngine } from '../../services/ai/speechEngine';
 import './Settings.css';
 
 /* ── Shared UI Components ── */
@@ -951,20 +950,6 @@ const AccessibilitySection = ({ local, updateField }: any) => (
           <option>Voice (EN-AU)</option>
         </select>
       </SettingRow>
-      {speechEngine.isBrave() && local?.accessibility?.audio_voice !== 'Off' && (
-        <div className="brave-notice-settings" style={{
-          margin: '-8px 16px 12px',
-          padding: '8px 12px',
-          background: 'rgba(255, 107, 0, 0.08)',
-          border: '1px solid rgba(255, 107, 0, 0.2)',
-          borderRadius: '6px',
-          fontSize: '0.8rem',
-          color: '#ff8c3a',
-          lineHeight: '1.4'
-        }}>
-          🦁 <strong>Brave Browser User:</strong> Voice coaching relies on the Web Speech API. If you don't hear anything, click the <strong>Brave Shield (Lion icon)</strong> in the address bar and turn <strong>Shields up for this site</strong> to <strong>OFF</strong>.
-        </div>
-      )}
       <SettingRow title="Alert volume" subtitle="Volume of notification chimes and UI sounds">
         <div className="slider-wrap" style={{ width: '160px' }}>
           <input type="range" min="0" max="100" value={local?.preferences?.volume || 60} onChange={(e) => updateField('accessibility', 'preferences.volume', parseInt(e.target.value, 10))} aria-label="Alert volume" />

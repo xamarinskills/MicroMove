@@ -6,7 +6,9 @@ import Cursor from '../../components/Cursor'
 import { ReadinessPanel } from './panels/ReadinessPanel'
 import { PlayerPanel }    from './panels/PlayerPanel'
 import { CoachPanel }     from './panels/CoachPanel'
+import { FormCorrectionOverlay } from './components/FormCorrectionOverlay'
 import { useExerciseSession } from './hooks/useExerciseSession'
+import { useFormCorrection }   from './hooks/useFormCorrection'
 import { speechEngine } from '../../services/ai/speechEngine'
 import './ExercisePlayer.css'
 
@@ -59,6 +61,18 @@ export default function ExercisePlayer() {
     isCompleting,
   } = useExerciseSession(id ?? null)
 
+  // ── Shared camera + MediaPipe refs (survive phase changes) ─────────────────
+  const sharedCameraRef = React.useRef<MediaStream | null>(null)
+  const sharedPoseRef   = React.useRef<any>(null)
+
+  // Stop the shared stream on page unmount
+  React.useEffect(() => {
+    return () => {
+      sharedCameraRef.current?.getTracks().forEach(t => t.stop())
+      sharedCameraRef.current = null
+    }
+  }, [])
+
   const imageUrl = React.useMemo(() => {
     if (!exercise?.slug) return primaryMedia?.url || '';
     try {
@@ -71,6 +85,19 @@ export default function ExercisePlayer() {
   const [modalMood, setModalMood] = useState<number | null>(null)
   const [allPassed, setAllPassed] = useState(false)
   const [voiceEnabled, setVoiceEnabled] = useState(() => !speechEngine.isMuted())
+
+  // ── Real-time form correction (active only during 'playing' phase) ─────────
+  const formState = useFormCorrection({
+    cameraRef:   sharedCameraRef,
+    poseRef:     sharedPoseRef,
+    phase,
+    isRunning,
+    currentStep,
+    steps,
+    exercise,
+    voiceEnabled,
+    onCorrectionMessage: setCoachMessage,
+  })
 
   const handleToggleVoice = () => {
     const nextMuted = !speechEngine.isMuted()
@@ -310,8 +337,8 @@ export default function ExercisePlayer() {
           ← Back
         </button>
 
-        {/* Left: AI Readiness */}
-        {(phase === 'readiness' || phase === 'playing' || phase === 'paused') ? (
+        {/* Left panel: Readiness check OR live form correction */}
+        {phase === 'readiness' ? (
           <ReadinessPanel
             exercise={exercise}
             onReadyToStart={startExercise}
@@ -323,6 +350,18 @@ export default function ExercisePlayer() {
             onCoachMessageChange={setCoachMessage}
             allPassed={allPassed}
             onAllPassedChange={setAllPassed}
+            cameraRef={sharedCameraRef}
+            poseRef={sharedPoseRef}
+          />
+        ) : (phase === 'playing' || phase === 'paused') ? (
+          <FormCorrectionOverlay
+            sourceCanvasRef={formState.sourceCanvasRef}
+            state={formState}
+            phase={phase}
+            isRunning={isRunning}
+            voiceEnabled={voiceEnabled}
+            currentStep={currentStep}
+            totalSteps={steps.length}
           />
         ) : (
           <div className="ep-left-placeholder" />

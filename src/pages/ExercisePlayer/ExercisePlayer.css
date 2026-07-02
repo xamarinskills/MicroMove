@@ -1535,3 +1535,174 @@
   background: rgba(200, 241, 53, 0.1);
   border-color: rgba(200, 241, 53, 0.2);
 }
+/* ═══════════════════════════════════════════════════════════════════════════════
+   FORM CORRECTION OVERLAY  (fco-*)
+   Left panel during phase === 'playing' | 'paused'
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── LIVE badge ── */
+.fco-live-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(255, 80, 80, 0.15);
+  border: 1px solid rgba(255, 80, 80, 0.4);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #FF6B6B;
+  text-transform: uppercase;
+}
+
+.fco-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FF6B6B;
+  box-shadow: 0 0 6px #FF6B6B;
+  animation: fco-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes fco-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* ── Camera / canvas container ── */
+.fco-camera-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0a0a0a;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.fco-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 12px;
+}
+
+.fco-paused-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: rgba(255,255,255,0.8);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 12px;
+}
+
+/* ── Score row (ring + text) ── */
+.fco-score-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.fco-ring-wrap {
+  flex-shrink: 0;
+}
+
+.fco-ring-svg {
+  width: 64px;
+  height: 64px;
+}
+
+.fco-score-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fco-score-label {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.fco-score-sub {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.5);
+}
+
+.fco-step-indicator {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ── Correction bubble ── */
+.fco-correction-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.fco-correction-bubble.good {
+  background: rgba(200, 241, 53, 0.08);
+  border: 1px solid rgba(200, 241, 53, 0.2);
+  color: #C8F135;
+}
+
+.fco-correction-bubble.warn {
+  background: rgba(255, 107, 107, 0.08);
+  border: 1px solid rgba(255, 107, 107, 0.25);
+  color: #FFB3B3;
+}
+
+.fco-correction-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.fco-correction-text {
+  font-weight: 500;
+}
+
+/* ── Failing joint badges ── */
+.fco-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.fco-badge {
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #FF9999;
+  letter-spacing: 0.02em;
+}
+
+/* ── Voice muted indicator ── */
+.fco-voice-muted {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.35);
+  text-align: center;
+  margin-top: auto;
+  padding-top: 6px;
+}

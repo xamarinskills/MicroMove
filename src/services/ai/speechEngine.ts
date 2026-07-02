@@ -4,26 +4,13 @@ class SpeechEngine {
   private muted: boolean = false;
   private currentUtterance: SpeechSynthesisUtterance | null = null;
   private pauseTimeout: any = null;
-  private speakTimeout: any = null;
   private isSpeakingStep: boolean = false;
 
   constructor() {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('ep-voice-enabled');
       this.muted = saved === 'false';
-
-      // Warm up the voices list on load for Chromium-based browsers
-      if (window.speechSynthesis) {
-        window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => {
-          window.speechSynthesis.getVoices();
-        };
-      }
     }
-  }
-
-  isBrave(): boolean {
-    return typeof navigator !== 'undefined' && (navigator as any).brave !== undefined;
   }
 
   setMuted(muted: boolean) {
@@ -43,10 +30,6 @@ class SpeechEngine {
       clearTimeout(this.pauseTimeout);
       this.pauseTimeout = null;
     }
-    if (this.speakTimeout) {
-      clearTimeout(this.speakTimeout);
-      this.speakTimeout = null;
-    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
@@ -59,11 +42,8 @@ class SpeechEngine {
     if (typeof window === 'undefined' || !window.speechSynthesis) return null;
     const voices = window.speechSynthesis.getVoices();
     
-    // Sort / filter for high quality English voices, avoiding Siri voices which are restricted on macOS for 3rd-party browsers
-    const enVoices = voices.filter(v => 
-      v.lang.startsWith('en') && 
-      !v.name.toLowerCase().includes('siri')
-    );
+    // Sort / filter for high quality English voices
+    const enVoices = voices.filter(v => v.lang.startsWith('en'));
     
     // Look for Google Neural, Apple Premium, Microsoft Natural, or premium/neural voices
     const premiumKeywords = ['neural', 'natural', 'google', 'premium', 'samantha', 'daniel', 'david', 'hazel', 'zira'];
@@ -145,12 +125,7 @@ class SpeechEngine {
     };
 
     this.currentUtterance = stepLabelUtterance;
-
-    // Crucial: Wait 150ms after cancel() before speaking to avoid the Chromium engine hang bug
-    this.speakTimeout = setTimeout(() => {
-      if (this.muted || !this.isSpeakingStep) return;
-      window.speechSynthesis.speak(stepLabelUtterance);
-    }, 150);
+    window.speechSynthesis.speak(stepLabelUtterance);
   }
 
   /**
@@ -165,11 +140,6 @@ class SpeechEngine {
 
     const cleanMsg = this.cleanText(message);
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
-
-    if (this.speakTimeout) {
-      clearTimeout(this.speakTimeout);
-      this.speakTimeout = null;
-    }
 
     // Cancel past coaching messages
     if (window.speechSynthesis.speaking) {
@@ -186,12 +156,7 @@ class SpeechEngine {
     }
 
     this.currentUtterance = utterance;
-
-    // Crucial: Wait 150ms after cancel() to avoid the Chromium engine hang bug
-    this.speakTimeout = setTimeout(() => {
-      if (this.muted || this.isSpeakingStep) return;
-      window.speechSynthesis.speak(utterance);
-    }, 150);
+    window.speechSynthesis.speak(utterance);
   }
 }
 
