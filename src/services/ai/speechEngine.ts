@@ -46,6 +46,12 @@ class SpeechEngine {
       // Resume first to ensure cancel succeeds in all browsers
       try { window.speechSynthesis.resume(); } catch {}
       try { window.speechSynthesis.cancel(); } catch {}
+
+      // Retry cancel 50ms later to clear any race condition queued items in browser
+      setTimeout(() => {
+        try { window.speechSynthesis.resume(); } catch {}
+        try { window.speechSynthesis.cancel(); } catch {}
+      }, 50);
     }
     this.currentUtterance = null;
     this.isSpeakingStep = false;

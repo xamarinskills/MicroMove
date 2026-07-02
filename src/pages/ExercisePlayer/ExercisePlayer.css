@@ -17,8 +17,8 @@
   --ep-danger: #FF6B6B;
   --ep-warn: #F1A935;
   --ep-teal: #35F1C8;
-  --ep-panel-w: 300px;
-  --ep-coach-w: 340px;
+  --ep-panel-w: 320px;
+  --ep-coach-w: 300px;
 }
 
 /* ── Shell ─────────────────────────────────────────────────────────────── */
@@ -68,7 +68,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 24px 20px;
+  padding: 24px 12px;
   overflow-y: auto;
   height: 100vh;
 }

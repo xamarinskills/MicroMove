@@ -156,9 +156,9 @@ export default function ExercisePlayer() {
     }
   }, [phase, isRunning, currentStep, steps, voiceEnabled])
 
-  // Stop voice synthesis when paused or exercise finishes/exits playing phase
+  // Stop voice synthesis when paused, completed, or exercise finishes/exits playing phase
   React.useEffect(() => {
-    if (!isRunning || phase !== 'playing') {
+    if (!isRunning || phase === 'complete' || phase === 'summary' || phase !== 'playing') {
       speechEngine.cancel()
     }
   }, [isRunning, phase])
