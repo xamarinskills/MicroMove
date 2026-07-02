@@ -133,7 +133,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16/9;
-  background: #090a0f; /* Dark background for letterbox padding */
+  background: #090a0f;
+  /* Dark background for letterbox padding */
   border-radius: 14px;
   border: 1px solid var(--ep-border);
   overflow: hidden;
@@ -466,17 +467,27 @@
   display: grid;
   grid-template-columns: 130px 1fr 140px;
   gap: 16px;
-  align-items: start;
+  align-items: center;
   flex: 1;
-  min-height: 0;
+  min-height: 250px;
+  position: relative;
+  overflow: hidden;
+  background: var(--ep-panel2);
+  border: 1px solid var(--ep-border);
+  border-radius: 24px;
+  padding: 16px;
 }
 
 .ep-muscle-wrap {
+  position: relative;
+  z-index: 2;
+  grid-column: 1;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: var(--ep-panel2);
-  border: 1px solid var(--ep-border);
+  background: rgba(20, 22, 37, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px;
   padding: 14px 12px;
 }
@@ -490,23 +501,32 @@
 }
 
 .ep-illustration-wrap {
-  position: relative;
-  background: var(--ep-panel2);
-  border: 1px solid var(--ep-border);
-  border-radius: 20px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  background: none;
+  border: none;
+  border-radius: 0;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 220px;
+  min-height: 0;
 }
 
 .ep-illustration-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  max-height: 280px;
-  padding: 12px;
+  object-fit: cover;
+  object-position: center;
+  max-height: none;
+  padding: 0;
+  opacity: 0.18;
+  mix-blend-mode: luminosity;
+  transition: opacity 0.3s ease;
 }
 
 .ep-illustration-placeholder {
@@ -515,6 +535,7 @@
   align-items: center;
   gap: 8px;
   padding: 40px;
+  opacity: 0.2;
 }
 
 .ep-illus-loading {
@@ -560,12 +581,16 @@
 /* ── Timer ring (center) ─────────────────────────────────────────────── */
 
 .ep-timer-wrap {
+  position: relative;
+  z-index: 2;
+  grid-column: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  background: var(--ep-panel2);
-  border: 1px solid var(--ep-border);
+  background: rgba(20, 22, 37, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px;
   padding: 14px 12px;
 }
@@ -1156,7 +1181,8 @@
 .ep-idle-desc {
   font-size: 14px;
   color: var(--ep-muted);
-  line-height: 1.6;
+  line-height: 1.3;
+  line-clamp: 2;
   max-width: 400px;
   margin: 0;
 }
@@ -1383,6 +1409,10 @@
     grid-template-rows: auto auto;
   }
 
+  .ep-muscle-wrap {
+    grid-column: 1;
+  }
+
   .ep-timer-wrap {
     grid-column: 1 / -1;
     flex-direction: row;
@@ -1410,8 +1440,13 @@
 }
 
 @keyframes ep-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .ep-modal-card {
@@ -1427,8 +1462,15 @@
 }
 
 @keyframes ep-pop-in {
-  from { transform: scale(0.9) translateY(12px); opacity: 0; }
-  to   { transform: scale(1) translateY(0); opacity: 1; }
+  from {
+    transform: scale(0.9) translateY(12px);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
 }
 
 .ep-modal-icon {
@@ -1535,6 +1577,7 @@
   background: rgba(200, 241, 53, 0.1);
   border-color: rgba(200, 241, 53, 0.2);
 }
+
 /* ═══════════════════════════════════════════════════════════════════════════════
    FORM CORRECTION OVERLAY  (fco-*)
    Left panel during phase === 'playing' | 'paused'
@@ -1567,8 +1610,17 @@
 }
 
 @keyframes fco-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.5; transform: scale(0.8); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
 }
 
 /* ── Camera / canvas container ── */
@@ -1600,7 +1652,7 @@
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.55);
-  color: rgba(255,255,255,0.8);
+  color: rgba(255, 255, 255, 0.8);
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -1638,12 +1690,12 @@
 
 .fco-score-sub {
   font-size: 0.72rem;
-  color: rgba(255,255,255,0.5);
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .fco-step-indicator {
   font-size: 0.72rem;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255, 255, 255, 0.4);
 }
 
 /* ── Correction bubble ── */
@@ -1702,7 +1754,7 @@
 /* ── Voice muted indicator ── */
 .fco-voice-muted {
   font-size: 0.72rem;
-  color: rgba(255,255,255,0.35);
+  color: rgba(255, 255, 255, 0.35);
   text-align: center;
   margin-top: auto;
   padding-top: 6px;
@@ -1718,7 +1770,7 @@
   align-items: center;
   gap: 6px;
   font-size: 0.72rem;
-  color: rgba(255,255,255,0.55);
+  color: rgba(255, 255, 255, 0.55);
   font-weight: 500;
   margin-bottom: 5px;
   text-transform: uppercase;
@@ -1733,7 +1785,7 @@
   position: relative;
   height: 6px;
   border-radius: 99px;
-  background: rgba(255,255,255,0.08);
+  background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 
@@ -1761,6 +1813,13 @@
 }
 
 @keyframes fco-pulse-badge {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.55; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
 }
