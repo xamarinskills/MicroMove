@@ -425,18 +425,21 @@ export function ReadinessPanel({
               if (!wrist || !thumb) return false
               const wristVis = wrist.visibility ?? 0
               const thumbVis = thumb.visibility ?? 0
-              if (wristVis < 0.35 || thumbVis < 0.35) return false
+              
+              // Low visibility threshold to handle far distance or dim lighting
+              if (wristVis < 0.2 || thumbVis < 0.2) return false
 
-              // 1. Thumb is pointing UP (smaller y is higher in screen space)
+              // 1. Thumb is pointing UP (smaller y is higher in screen space) relative to wrist
               const isThumbAboveWrist = thumb.y < wrist.y - 0.02
 
-              // 2. Thumb is above other fingers (if their visibilities are reasonable)
-              const indexVis = index?.visibility ?? 0
-              const pinkyVis = pinky?.visibility ?? 0
-              const isIndexBelow = indexVis < 0.3 || thumb.y < index.y
-              const isPinkyBelow = pinkyVis < 0.3 || thumb.y < pinky.y
+              // 2. Thumb is higher than or level with other fingers (averaging to reduce noise)
+              const indexY = index ? index.y : wrist.y
+              const pinkyY = pinky ? pinky.y : wrist.y
+              const avgFingersY = (indexY + pinkyY) / 2
+              
+              const isThumbAboveFingers = thumb.y < avgFingersY + 0.03
 
-              return isThumbAboveWrist && isIndexBelow && isPinkyBelow
+              return isThumbAboveWrist && isThumbAboveFingers
             }
 
             const hasThumbsUp = checkThumbsUpHand(lWrist, lThumb, lIndex, lPinky) || 
