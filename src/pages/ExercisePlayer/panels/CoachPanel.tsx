@@ -1,6 +1,7 @@
 import React from 'react'
 import type { Exercise, ExerciseStep } from '../../../hooks/useExercises'
 import type { SessionPhase } from '../hooks/useExerciseSession'
+import { speechEngine } from '../../../services/ai/speechEngine'
 
 interface CoachPanelProps {
   exercise:       Exercise | undefined
@@ -92,6 +93,21 @@ export function CoachPanel({
           </button>
         </div>
 
+        {speechEngine.isBrave() && voiceEnabled && (
+          <div className="ep-brave-notice" style={{
+            margin: '12px 16px 0',
+            padding: '10px 12px',
+            background: 'rgba(255, 107, 0, 0.08)',
+            border: '1px solid rgba(255, 107, 0, 0.25)',
+            borderRadius: '8px',
+            fontSize: '0.8rem',
+            color: '#ff8c3a',
+            lineHeight: '1.4'
+          }}>
+            🦁 <strong>Brave Browser User:</strong> If voice coaching is silent, click the <strong>Brave Shield (Lion icon)</strong> in the address bar and disable <strong>Fingerprinting blocking</strong> for this site.
+          </div>
+        )}
+
         <div className="ep-coach-bubble-lg">
           <div className="ep-coach-avatar-lg">🤖</div>
           <div className="ep-coach-message">
@@ -159,6 +175,21 @@ export function CoachPanel({
             {voiceEnabled ? '🔊' : '🔇'}
           </button>
         </div>
+
+        {speechEngine.isBrave() && voiceEnabled && (
+          <div className="ep-brave-notice" style={{
+            margin: '12px 16px 0',
+            padding: '10px 12px',
+            background: 'rgba(255, 107, 0, 0.08)',
+            border: '1px solid rgba(255, 107, 0, 0.25)',
+            borderRadius: '8px',
+            fontSize: '0.8rem',
+            color: '#ff8c3a',
+            lineHeight: '1.4'
+          }}>
+            🦁 <strong>Brave Browser User:</strong> If voice coaching is silent, click the <strong>Brave Shield (Lion icon)</strong> in the address bar and disable <strong>Fingerprinting blocking</strong> for this site.
+          </div>
+        )}
 
         {/* Gemini coaching message */}
         {coachMessage && (

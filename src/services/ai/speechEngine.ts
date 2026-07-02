@@ -10,7 +10,19 @@ class SpeechEngine {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('ep-voice-enabled');
       this.muted = saved === 'false';
+
+      // Warm up the voices list on load for Chromium-based browsers
+      if (window.speechSynthesis) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
     }
+  }
+
+  isBrave(): boolean {
+    return typeof navigator !== 'undefined' && (navigator as any).brave !== undefined;
   }
 
   setMuted(muted: boolean) {
