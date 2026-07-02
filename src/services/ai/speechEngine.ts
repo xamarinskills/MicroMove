@@ -4,6 +4,7 @@ class SpeechEngine {
   private muted: boolean = false;
   private currentUtterance: SpeechSynthesisUtterance | null = null;
   private pauseTimeout: any = null;
+  private speakTimeout: any = null;
   private isSpeakingStep: boolean = false;
 
   constructor() {
@@ -42,6 +43,10 @@ class SpeechEngine {
       clearTimeout(this.pauseTimeout);
       this.pauseTimeout = null;
     }
+    if (this.speakTimeout) {
+      clearTimeout(this.speakTimeout);
+      this.speakTimeout = null;
+    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
@@ -54,8 +59,11 @@ class SpeechEngine {
     if (typeof window === 'undefined' || !window.speechSynthesis) return null;
     const voices = window.speechSynthesis.getVoices();
     
-    // Sort / filter for high quality English voices
-    const enVoices = voices.filter(v => v.lang.startsWith('en'));
+    // Sort / filter for high quality English voices, avoiding Siri voices which are restricted on macOS for 3rd-party browsers
+    const enVoices = voices.filter(v => 
+      v.lang.startsWith('en') && 
+      !v.name.toLowerCase().includes('siri')
+    );
     
     // Look for Google Neural, Apple Premium, Microsoft Natural, or premium/neural voices
     const premiumKeywords = ['neural', 'natural', 'google', 'premium', 'samantha', 'daniel', 'david', 'hazel', 'zira'];
@@ -137,7 +145,12 @@ class SpeechEngine {
     };
 
     this.currentUtterance = stepLabelUtterance;
-    window.speechSynthesis.speak(stepLabelUtterance);
+
+    // Crucial: Wait 150ms after cancel() before speaking to avoid the Chromium engine hang bug
+    this.speakTimeout = setTimeout(() => {
+      if (this.muted || !this.isSpeakingStep) return;
+      window.speechSynthesis.speak(stepLabelUtterance);
+    }, 150);
   }
 
   /**
@@ -152,6 +165,11 @@ class SpeechEngine {
 
     const cleanMsg = this.cleanText(message);
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
+
+    if (this.speakTimeout) {
+      clearTimeout(this.speakTimeout);
+      this.speakTimeout = null;
+    }
 
     // Cancel past coaching messages
     if (window.speechSynthesis.speaking) {
@@ -168,7 +186,12 @@ class SpeechEngine {
     }
 
     this.currentUtterance = utterance;
-    window.speechSynthesis.speak(utterance);
+
+    // Crucial: Wait 150ms after cancel() to avoid the Chromium engine hang bug
+    this.speakTimeout = setTimeout(() => {
+      if (this.muted || this.isSpeakingStep) return;
+      window.speechSynthesis.speak(utterance);
+    }, 150);
   }
 }
 
