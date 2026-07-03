@@ -35,10 +35,22 @@ export function useDashboard() {
     staleTime: 15_000,
   })
 
-  // ── Streak calendar (month view, updated once a minute is fine) ──────────
+  const now = new Date()
+  const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const lastMonthStr = `${lastMonthDate.getFullYear()}-${String(lastMonthDate.getMonth() + 1).padStart(2, '0')}`
+
+  // ── Streak calendar (current month) ──────────────────────────────────────
   const cal = useQuery<StreakCalendarData>({
-    queryKey: ['streak-calendar'],
-    queryFn:  () => api.get<StreakCalendarData>(ROUTES.DASH.calendar),
+    queryKey: ['streak-calendar', currentMonthStr],
+    queryFn:  () => api.get<StreakCalendarData>(`${ROUTES.DASH.calendar}?month=${currentMonthStr}`),
+    staleTime: 60_000,
+  })
+
+  // ── Streak calendar (last month) ─────────────────────────────────────────
+  const calLast = useQuery<StreakCalendarData>({
+    queryKey: ['streak-calendar', lastMonthStr],
+    queryFn:  () => api.get<StreakCalendarData>(`${ROUTES.DASH.calendar}?month=${lastMonthStr}`),
     staleTime: 60_000,
   })
 
@@ -100,13 +112,18 @@ export function useDashboard() {
 
   // ── Streak calendar flattened for StreakCalendar component ───────────────
   const currentMonth   = cal.data?.current_month   ?? ''
-  const completedDates = cal.data?.completed_dates ?? []
+  const completedDates = Array.from(
+    new Set([
+      ...(cal.data?.completed_dates ?? []),
+      ...(calLast.data?.completed_dates ?? []),
+    ])
+  )
   const streakData     = cal.data ?? null
 
   return {
     // Raw query state
     data,
-    isLoading:    main.isLoading || hydration.isLoading || missions.isLoading || aiInsight.isLoading || focusToday.isLoading,
+    isLoading:    main.isLoading || hydration.isLoading || missions.isLoading || aiInsight.isLoading || focusToday.isLoading || cal.isLoading || calLast.isLoading,
     isError:      main.isError,
     error:        main.error,
     refetch:      main.refetch,
