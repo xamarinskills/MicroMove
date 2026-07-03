@@ -42,7 +42,7 @@
 .exp-s { font-size: .73rem; color: var(--muted); }
 
 /* ── Bar chart ── */
-.bar-chart-wrap { display: flex; align-items: flex-end; gap: 8px; height: 160px; margin-bottom: 16px; }
+.bar-chart-wrap { display: flex; align-items: stretch; gap: 8px; height: 160px; margin-bottom: 16px; }
 .bc-col { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; }
 .bc-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
 .bc-bar { width: 100%; border-radius: 6px 6px 0 0; cursor: none; transition: opacity .2s; position: relative; animation: barGrow 1.1s cubic-bezier(.34,1.2,.64,1) both; }

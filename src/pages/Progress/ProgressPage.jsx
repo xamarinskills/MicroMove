@@ -559,7 +559,7 @@ export default function ProgressPage() {
                         <div className="bc-wrap">
                           <motion.div
                             className={`bc-bar ${d.today ? 'bc-bt' : d.v >= d.max ? 'bc-bac' : 'bc-bd'}`}
-                            style={{ height: `${Math.max(4, (d.v / d.max) * 100)}%`, animationDelay: `${i * 0.06}s`, opacity: d.wknd ? 0.4 : 1 }}
+                            style={{ height: `${Math.min(100, Math.max(4, (d.v / d.max) * 100))}%`, animationDelay: `${i * 0.06}s`, opacity: d.wknd ? 0.4 : 1 }}
                             data-v={`${d.v} breaks${d.today ? ' (so far)' : ''}`}
                             whileHover={{ scaleX: 1.08, filter: 'brightness(1.15)', transition: { duration: 0.1 } }}
                           />
