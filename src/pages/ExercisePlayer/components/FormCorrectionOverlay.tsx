@@ -20,6 +20,9 @@ interface FormCorrectionOverlayProps {
   voiceEnabled: boolean
   currentStep: number
   totalSteps: number
+  // S8: Camera Privacy
+  postureCheckEnabled: boolean
+  onTogglePostureCheck: () => void
 }
 
 function scoreColor(score: number): string {
@@ -46,6 +49,8 @@ export function FormCorrectionOverlay({
   voiceEnabled,
   currentStep,
   totalSteps,
+  postureCheckEnabled,
+  onTogglePostureCheck,
 }: FormCorrectionOverlayProps) {
   const displayCanvasRef = useRef<HTMLCanvasElement>(null)
   const rafRef = useRef<number | null>(null)
@@ -94,7 +99,7 @@ export function FormCorrectionOverlay({
         </div>
         {/* LIVE indicator */}
         <AnimatePresence>
-          {isRunning && (
+          {isRunning && postureCheckEnabled && (
             <motion.div
               className="fco-live-badge"
               initial={{ opacity: 0, scale: 0.8 }}
@@ -109,17 +114,52 @@ export function FormCorrectionOverlay({
         </AnimatePresence>
       </div>
 
+      {/* S8: Privacy Pill Row & Camera Toggle Button */}
+      <div className="fco-privacy-pill-row">
+        {postureCheckEnabled ? (
+          <div className="fco-camera-pill fco-camera-pill--on" data-testid="camera-status-pill">
+            <span className="fco-camera-dot pulsing" />
+            <span>Camera on — check active</span>
+          </div>
+        ) : (
+          <div className="fco-camera-pill fco-camera-pill--off" data-testid="camera-status-pill">
+            <span className="fco-camera-dot" />
+            <span>Camera off — check paused</span>
+          </div>
+        )}
+        <button
+          className={`fco-camera-toggle-btn${postureCheckEnabled ? ' active' : ''}`}
+          onClick={onTogglePostureCheck}
+          data-testid="camera-toggle-btn"
+          aria-label={postureCheckEnabled ? "Turn off camera" : "Turn on camera"}
+        >
+          {postureCheckEnabled ? '📷 Disable' : '📷 Enable'}
+        </button>
+      </div>
+
       {/* ── Camera + skeleton canvas ── */}
       <div className="fco-camera-wrap">
-        <canvas
-          ref={displayCanvasRef}
-          className="fco-canvas"
-          aria-label="Skeleton overlay showing your real-time posture"
-        />
-        {!isRunning && phase === 'paused' && (
-          <div className="fco-paused-overlay">
-            <span>⏸ Paused</span>
+        {!postureCheckEnabled ? (
+          <div className="fco-camera-off-overlay" data-testid="camera-paused-overlay">
+            <span style={{ fontSize: '2.2rem', marginBottom: '4px' }}>📷</span>
+            <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>Camera Paused</span>
+            <span style={{ fontSize: '0.72rem', opacity: 0.6, marginTop: '2px', textAlign: 'center', padding: '0 16px' }}>
+              Real-time form tracking is disabled. Focus on step instructions.
+            </span>
           </div>
+        ) : (
+          <>
+            <canvas
+              ref={displayCanvasRef}
+              className="fco-canvas"
+              aria-label="Skeleton overlay showing your real-time posture"
+            />
+            {!isRunning && phase === 'paused' && (
+              <div className="fco-paused-overlay">
+                <span>⏸ Paused</span>
+              </div>
+            )}
+          </>
         )}
       </div>
 

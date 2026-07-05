@@ -32,7 +32,7 @@ import headZoneImg from '../../assets/head-zone.png'
 const getRegionImage = (regionName: string) => {
   if (!regionName) return bodyDiagramBackNeon;
   const norm = regionName.toLowerCase().replace(/_/g, '-');
-  
+
   if (norm.includes('pelvi') || norm.includes('hip')) return pelvicAndHipImg;
   if (norm.includes('wrist') || norm.includes('forearm')) return wristsAndForearmsImg;
   if (norm.includes('leg') || norm.includes('knee') || norm.includes('foot') || norm.includes('ankle')) return upperAndLowerLegsImg;
@@ -41,7 +41,7 @@ const getRegionImage = (regionName: string) => {
   if (norm.includes('lumbar') || norm.includes('lower-back') || norm.includes('lumbar-spine')) return lumbarSpineAndLowerBackImg;
   if (norm.includes('shoulder')) return bothShoulderJointsImg;
   if (norm.includes('head')) return headZoneImg;
-  
+
   return bodyDiagramBackNeon;
 }
 
@@ -55,7 +55,7 @@ const getExerciseRegionImage = (exerciseName: string, painTracker: any[]) => {
     }
     return bodyDiagramBackNeon;
   }
-  
+
   const name = exerciseName.toLowerCase();
   if (name.includes('shoulder') || name.includes('scapular') || name.includes('wall-angel')) return bothShoulderJointsImg;
   if (name.includes('neck') || name.includes('chin') || name.includes('cervical')) return neckZoneImg;
@@ -72,7 +72,7 @@ const getExerciseRegionImage = (exerciseName: string, painTracker: any[]) => {
       return getRegionImage(sortedPain[0].region);
     }
   }
-  
+
   return bodyDiagramBackNeon;
 }
 
@@ -112,13 +112,13 @@ function HealthOrb({ score }: { score: number | null }) {
 
   const color =
     safe >= 80 ? '#C8F135' :
-    safe >= 60 ? '#35F1C8' :
-    safe >= 40 ? '#F1A935' : '#F1358C'
+      safe >= 60 ? '#35F1C8' :
+        safe >= 40 ? '#F1A935' : '#F1358C'
 
   const label =
     safe >= 80 ? 'Great Job!' :
-    safe >= 60 ? 'Good Work!' :
-    safe >= 40 ? 'Keep Going' : 'Needs Work'
+      safe >= 60 ? 'Good Work!' :
+        safe >= 40 ? 'Keep Going' : 'Needs Work'
 
   useEffect(() => {
     if (reduceMotion) { setDisp(safe); return }
@@ -276,8 +276,8 @@ function HeroSection({ data }: { data: any }) {
   // 2. Entrance Variants
   const textVariants = {
     hidden: { opacity: 0, y: 15 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       y: 0,
       transition: { duration: 0.6, ease: 'easeOut' as any, delay: 0.1 }
     }
@@ -285,9 +285,9 @@ function HeroSection({ data }: { data: any }) {
 
   const charVariants = {
     hidden: { opacity: 0, y: 25, scale: 0.98 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
+    visible: {
+      opacity: 1,
+      y: 0,
       scale: 1,
       transition: { duration: 0.8, ease: 'easeOut' as any, delay: 0.3 }
     }
@@ -295,8 +295,8 @@ function HeroSection({ data }: { data: any }) {
 
   const auraVariants = {
     hidden: { opacity: 0, scale: 0.8 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       scale: 1,
       transition: { duration: 0.8, ease: 'easeOut' as any, delay: 0.5 }
     }
@@ -304,8 +304,8 @@ function HeroSection({ data }: { data: any }) {
 
   const groundVariants = {
     hidden: { opacity: 0, scale: 0.7 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       scale: 1,
       transition: { duration: 0.6, ease: 'easeOut' as any, delay: 0.6 }
     }
@@ -322,8 +322,8 @@ function HeroSection({ data }: { data: any }) {
 
   const statusCardVariants = {
     hidden: { opacity: 0, x: 20 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       x: 0,
       transition: { duration: 0.6, ease: 'easeOut' as any, delay: 1.1 }
     }
@@ -340,7 +340,7 @@ function HeroSection({ data }: { data: any }) {
   ]
 
   return (
-    <motion.section 
+    <motion.section
       ref={containerRef}
       className="hero dv2-hero"
       onMouseMove={handleMouseMove}
@@ -365,7 +365,7 @@ function HeroSection({ data }: { data: any }) {
       {/* Background & Aura & Ambient Particles */}
       <div className="hero-bg">
         {/* Cinematic Aura behind character */}
-        <motion.div 
+        <motion.div
           className="hero-aura-cinematic"
           style={{
             x: auraX,
@@ -375,14 +375,14 @@ function HeroSection({ data }: { data: any }) {
         />
 
         {/* Character Image with idle sway + mouse rotate */}
-        <motion.div 
+        <motion.div
           className="char-idle-container"
           variants={charVariants}
         >
-          <motion.img 
-            src={heroCharacter} 
-            alt="" 
-            className="hero-bg-img" 
+          <motion.img
+            src={heroCharacter}
+            alt=""
+            className="hero-bg-img"
             style={{
               x: charX,
               y: charY,
@@ -392,7 +392,7 @@ function HeroSection({ data }: { data: any }) {
             }}
           />
         </motion.div>
-        
+
         <div className="hero-bg-glow" />
 
         {/* Ambient Particles - floated over background layers */}
@@ -438,7 +438,7 @@ function HeroSection({ data }: { data: any }) {
         <motion.p variants={textVariants}>
           Complete one 90-second movement break every hour and build a healthier workday.
         </motion.p>
-        
+
         <div className="hero-stats">
           <motion.div className="hstat" custom={0} variants={statCardVariants}>
             <div className="ico-circle">🏃</div>
@@ -468,14 +468,14 @@ function HeroSection({ data }: { data: any }) {
       </div>
 
       {/* CENTER: health score orb */}
-      <motion.div 
+      <motion.div
         className="hero-orb-zone"
         style={{
           x: orbX,
           y: orbY,
         }}
       >
-        <motion.div 
+        <motion.div
           className="hscore-overlay"
           animate={{
             scale: [1, 1.025, 1],
@@ -488,19 +488,19 @@ function HeroSection({ data }: { data: any }) {
         >
           <svg width="140" height="140" viewBox="0 0 140 140">
             <circle cx="70" cy="70" r="54" stroke="rgba(255,255,255,0.08)" strokeWidth="7" fill="none" />
-            <motion.circle 
-              cx="70" 
-              cy="70" 
-              r="54" 
-              stroke="url(#orbGrad)" 
-              strokeWidth="7" 
+            <motion.circle
+              cx="70"
+              cy="70"
+              r="54"
+              stroke="url(#orbGrad)"
+              strokeWidth="7"
               fill="none"
               strokeLinecap="round"
               strokeDasharray={circumference}
               initial={{ strokeDashoffset: circumference }}
               animate={{ strokeDashoffset: dashOffset }}
               transition={{ duration: 1.2, ease: 'easeOut', delay: 0.8 }}
-              transform="rotate(-90 70 70)" 
+              transform="rotate(-90 70 70)"
             />
             <defs>
               <linearGradient id="orbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -515,10 +515,10 @@ function HeroSection({ data }: { data: any }) {
             <div className="sub">Great Job!</div>
           </div>
         </motion.div>
-        
+
         {/* Animated Ground Light */}
-        <motion.div 
-          className="stage-ring" 
+        <motion.div
+          className="stage-ring"
           variants={groundVariants}
           animate={{
             scale: [1, 1.05, 1],
@@ -533,7 +533,7 @@ function HeroSection({ data }: { data: any }) {
       </motion.div>
 
       {/* RIGHT: status panel transformed into a premium 3D tilt glass card */}
-      <motion.div 
+      <motion.div
         className="premium-status-card"
         ref={cardRef}
         onMouseMove={handleCardMouseMove}
@@ -615,8 +615,8 @@ function MissionCard({ missions, onComplete }: {
           const pct = task.total > 0 ? (task.done / task.total) * 100 : 0
           return (
             <div key={task.id} style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'flex-start' }}>
-              <div 
-                className={`dv2-mission-checkbox ${task.completed ? 'done' : ''}`} 
+              <div
+                className={`dv2-mission-checkbox ${task.completed ? 'done' : ''}`}
                 style={{ marginTop: 2, cursor: !task.completed && onComplete ? 'pointer' : 'default' }}
                 onClick={() => {
                   if (!task.completed && onComplete) {
@@ -699,19 +699,19 @@ function NextBreakCard({ session, painTracker = [], onStartBreak, onSnooze }: { 
       // Normalize space to T for cross-browser parsing (e.g. Safari)
       const dateStr = String(session.scheduled_at).replace(' ', 'T');
       const targetTime = new Date(dateStr).getTime();
-      
+
       if (isNaN(targetTime)) {
         setTimeStr('--:--');
         return;
       }
-      
+
       const diff = targetTime - Date.now();
       if (diff <= 0) { setTimeStr('Now!'); return }
-      
+
       const h = Math.floor(diff / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
       const s = Math.floor((diff % 60000) / 1000);
-      
+
       if (h > 0) {
         setTimeStr(`${h}h ${m}m ${s}s`);
       } else {
@@ -811,7 +811,7 @@ function KpiCard({
         <div className="dv2-kpi-name">{name}</div>
         {tag && <div className="dv2-kpi-tag today">{tag}</div>}
       </div>
-      
+
       {/* Circular Progress Ring in the center */}
       <MiniProgressRing
         value={rawValue ?? fillPct}
@@ -844,7 +844,7 @@ function StreakWeekCard({ streakDays, completedDates }: { streakDays: number; co
     const year = d.getFullYear()
     const month = d.getMonth()
     const numDays = new Date(year, month + 1, 0).getDate()
-    
+
     return Array.from({ length: numDays }, (_, i) => {
       const dayNum = i + 1
       const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`
@@ -998,8 +998,8 @@ function TimelineNodeItem({ node, index }: { node: any; index: number }) {
           offset.x !== 0 || offset.y !== 0
             ? { x: offset.x, y: offset.y, scale: 1.12 }
             : reduceMotion
-            ? {}
-            : { y: [0, -6, 0], scale: 1 }
+              ? {}
+              : { y: [0, -6, 0], scale: 1 }
         }
         transition={
           offset.x !== 0 || offset.y !== 0
@@ -1246,7 +1246,7 @@ function AIInsightCard({
   const regions = aiInsight?.filter((item: any) => item.region !== 'general') || []
 
   // All recommended exercises combined
-  const allRecommendations = regions.flatMap((r: any) => 
+  const allRecommendations = regions.flatMap((r: any) =>
     (r.recommendations || []).map((rec: any) => ({ ...rec, region: r.region }))
   )
 
@@ -1254,7 +1254,7 @@ function AIInsightCard({
   const sortedRegions = [...regions].sort((a: any, b: any) => (b.risk_pct || 0) - (a.risk_pct || 0));
   const defaultRegion = sortedRegions[0]?.region || (regions.length === 0 ? 'neck' : '');
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
-  
+
   const activeRegion = hoveredRegion || defaultRegion;
   const imageToShow = activeRegion ? getRegionImage(activeRegion) : bodyDiagramBackNeon;
 
@@ -1303,12 +1303,12 @@ function AIInsightCard({
               if (!reg || !reg.region) return null;
               const capRegion = reg.region.charAt(0).toUpperCase() + reg.region.slice(1);
               const riskColor = reg.risk_level === 'High' ? 'var(--dv2-accent-pink)' : 'var(--dv2-accent-amber)';
-              const barGradient = reg.risk_level === 'High' 
-                ? 'linear-gradient(90deg, #F1A935, #F1358C)' 
+              const barGradient = reg.risk_level === 'High'
+                ? 'linear-gradient(90deg, #F1A935, #F1358C)'
                 : 'linear-gradient(90deg, #F1A935, #F1C835)';
               return (
-                <div 
-                  key={reg.region} 
+                <div
+                  key={reg.region}
                   onMouseEnter={() => setHoveredRegion(reg.region)}
                   onMouseLeave={() => setHoveredRegion(null)}
                   style={{ display: 'flex', flexDirection: 'column', gap: 4, cursor: 'pointer' }}
@@ -1330,7 +1330,7 @@ function AIInsightCard({
             })
           ) : (
             <>
-              <div 
+              <div
                 onMouseEnter={() => setHoveredRegion('neck')}
                 onMouseLeave={() => setHoveredRegion(null)}
                 style={{ display: 'flex', flexDirection: 'column', gap: 4, cursor: 'pointer' }}
@@ -1349,7 +1349,7 @@ function AIInsightCard({
                 </div>
               </div>
 
-              <div 
+              <div
                 onMouseEnter={() => setHoveredRegion('shoulders')}
                 onMouseLeave={() => setHoveredRegion(null)}
                 style={{ display: 'flex', flexDirection: 'column', gap: 4, cursor: 'pointer' }}
@@ -1625,18 +1625,18 @@ function RecentBadges() {
   // Combine earned badges with catalogue data
   const badgesToDisplay = earnedList.length > 0
     ? earnedList.slice(0, 3).map((eb) => {
-        const cat = catalogueList.find((c) => c.id === eb.badge_id || c.name === eb.name)
-        return {
-          title: eb.name || cat?.name || 'Achievement',
-          desc: cat?.description || `${eb.points ?? cat?.points ?? 50} XP earned`,
-          emoji: cat?.emoji || '🏆',
-        }
-      })
+      const cat = catalogueList.find((c) => c.id === eb.badge_id || c.name === eb.name)
+      return {
+        title: eb.name || cat?.name || 'Achievement',
+        desc: cat?.description || `${eb.points ?? cat?.points ?? 50} XP earned`,
+        emoji: cat?.emoji || '🏆',
+      }
+    })
     : [
-        { title: 'On Track', desc: '5 sessions this week', lottie: lottieOnTrack },
-        { title: 'Hydration Pro', desc: 'Logged 6/6 glasses', lottie: lottieHydration },
-        { title: 'Streak Master', desc: '6 days active', lottie: lottieStreak },
-      ]
+      { title: 'On Track', desc: '5 sessions this week', lottie: lottieOnTrack },
+      { title: 'Hydration Pro', desc: 'Logged 6/6 glasses', lottie: lottieHydration },
+      { title: 'Streak Master', desc: '6 days active', lottie: lottieStreak },
+    ]
 
   const displayCount = totalEarned > 0 ? totalEarned : 3
 
@@ -1693,7 +1693,7 @@ function DashboardSkeleton() {
         <SkeletonBox width="100%" height="200px" style={{ borderRadius: 16 }} />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr 1.4fr', gap: 14 }}>
-        {[0,1,2,3,4].map(i => <SkeletonBox key={i} width="100%" height="120px" style={{ borderRadius: 16 }} />)}
+        {[0, 1, 2, 3, 4].map(i => <SkeletonBox key={i} width="100%" height="120px" style={{ borderRadius: 16 }} />)}
       </div>
     </div>
   )
@@ -1787,16 +1787,16 @@ export default function Dashboard() {
 
   if (isLoading) return <DashboardSkeleton />
 
-  const stats      = data?.stats
-  const nextSess   = data?.next_session ?? null
+  const stats = data?.stats
+  const nextSess = data?.next_session ?? null
   const todaySched = data?.today_schedule ?? []
   const activities = data?.recent_activity ?? []
-  const weekly     = data?.weekly_progress ?? []
-  const painTrack  = data?.pain_tracker ?? []
-  const hScore     = data?.health_score?.score ?? null
+  const weekly = data?.weekly_progress ?? []
+  const painTrack = data?.pain_tracker ?? []
+  const hScore = data?.health_score?.score ?? null
 
-  const monthly    = (data as any)?.monthly_progress ?? []
-  const sixMonth   = (data as any)?.six_month_progress ?? []
+  const monthly = (data as any)?.monthly_progress ?? []
+  const sixMonth = (data as any)?.six_month_progress ?? []
 
   return (
     <div className="dv2-dashboard" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -1856,7 +1856,7 @@ export default function Dashboard() {
                         </button>
                       }
                     />
-                     <KpiCard
+                    <KpiCard
                       name="Focus Score"
                       value={focusData?.focus_score != null ? `${focusData.focus_score}%` : (hScore != null ? `${Math.min(99, Math.round(hScore * 0.9))}%` : '60%')}
                       sub={focusData?.breaks_scheduled != null ? `${focusData.breaks_completed}/${focusData.breaks_scheduled} breaks` : "↑ Improving"}

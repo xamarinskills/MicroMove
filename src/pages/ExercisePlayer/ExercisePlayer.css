@@ -532,6 +532,53 @@
   transition: opacity 0.3s ease;
 }
 
+/* ── Sprint 3: Step Video Player Styles ────────────────────────────────── */
+.ep-step-video-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ep-step-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  background: #000;
+}
+
+.ep-step-video--fallback {
+  object-fit: contain;
+  padding: 8px;
+  background: none;
+}
+
+.ep-step-video-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(7, 8, 13, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--ep-lime);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
 .ep-illustration-placeholder {
   display: flex;
   flex-direction: column;
@@ -702,6 +749,29 @@
   color: var(--ep-text);
 }
 
+/* S6: per-step nav buttons — same size as rewind/skip */
+.ep-ctrl-step {
+  width: 54px;
+  height: 44px;
+  background: var(--ep-panel2);
+  border: 1px solid var(--ep-border);
+  color: var(--ep-muted);
+  font-size: 12px;
+  border-radius: 12px;
+  letter-spacing: 0.02em;
+}
+
+.ep-ctrl-step:hover:not(:disabled) {
+  background: var(--ep-panel);
+  color: var(--ep-text);
+  border-color: var(--ep-lime);
+}
+
+.ep-ctrl-step:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
 .ep-ctrl-main {
   width: 64px;
   height: 64px;
@@ -837,6 +907,54 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* S6: clickable step cards during playback */
+.ep-step-card.clickable {
+  cursor: pointer;
+}
+
+.ep-step-card.clickable:hover {
+  border-color: rgba(200, 241, 53, 0.5);
+  background: rgba(200, 241, 53, 0.06);
+  transform: translateY(-1px);
+}
+
+/* S7: compact time chip during playback (replaces animated ring) */
+.ep-time-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--ep-panel2);
+  border: 1px solid var(--ep-border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  min-width: 76px;
+}
+
+.ep-time-chip-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ep-lime);
+  letter-spacing: 0.04em;
+  font-family: var(--ep-font-mono, monospace);
+}
+
+.ep-time-chip-label {
+  font-size: 0.62rem;
+  color: var(--ep-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+[data-phase="paused"].ep-time-chip .ep-time-chip-label {
+  color: #f1a935;
+}
+
+[data-phase="paused"].ep-time-chip .ep-time-chip-val {
+  color: #f1a935;
 }
 
 /* ── AI coaching bar ─────────────────────────────────────────────────── */
@@ -1065,6 +1183,92 @@
   font-size: 15px;
   flex-shrink: 0;
 }
+
+/* ── S5: Inline mood row (readiness panel) ──────────────────────────────── */
+.ep-inline-mood {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ep-border);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.ep-inline-mood-label {
+  font-size: 0.72rem;
+  color: var(--ep-muted);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ep-inline-mood-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.ep-inline-mood-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1;
+}
+
+.ep-inline-mood-btn:hover {
+  border-color: var(--ep-border);
+  background: rgba(255, 255, 255, 0.05);
+  transform: scale(1.15);
+}
+
+.ep-inline-mood-btn.selected {
+  border-color: var(--ep-lime);
+  background: var(--ep-lime-dim, rgba(200, 241, 53, 0.12));
+  transform: scale(1.15);
+}
+
+/* ── S5: Auto-start countdown overlay ───────────────────────────────────── */
+.ep-countdown-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid rgba(200, 241, 53, 0.4);
+  border-radius: 14px;
+  background: rgba(200, 241, 53, 0.06);
+  flex-shrink: 0;
+  animation: ep-pulse-glow 1s ease-in-out infinite alternate;
+}
+
+.ep-countdown-num {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--ep-lime);
+  line-height: 1;
+  font-family: var(--ep-font-mono, monospace);
+}
+
+.ep-countdown-label {
+  font-size: 0.78rem;
+  color: var(--ep-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+@keyframes ep-pulse-glow {
+  from { box-shadow: 0 0 8px rgba(200, 241, 53, 0.15); }
+  to   { box-shadow: 0 0 20px rgba(200, 241, 53, 0.35); }
+}
+
+
 
 /* ── Mood picker ─────────────────────────────────────────────────────── */
 
@@ -1573,6 +1777,67 @@
   padding: 12px;
 }
 
+/* ── S2: Modal error (save failure) ──────────────────────────────────────── */
+.ep-modal-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  border-radius: 10px;
+  font-size: 0.78rem;
+  color: #ff8080;
+  text-align: center;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.ep-modal-error-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.ep-btn-sm {
+  padding: 6px 14px !important;
+  font-size: 0.75rem !important;
+}
+
+/* ── S2: Non-blocking toast (session-start failure) ──────────────────────── */
+.ep-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-family: var(--ep-font-body, sans-serif);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  max-width: 420px;
+  text-align: center;
+  animation: ep-toast-in 0.3s ease;
+}
+
+.ep-toast-warn {
+  background: rgba(241, 169, 53, 0.15);
+  border: 1px solid rgba(241, 169, 53, 0.4);
+  color: #f1c35a;
+}
+
+@keyframes ep-toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+
+
 /* ── AI Voice Toggle Button ───────────────────────────────────────────────── */
 .ep-voice-toggle-btn {
   background: rgba(255, 255, 255, 0.05);
@@ -1658,6 +1923,103 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 14px;
   flex-shrink: 0;
+}
+
+/* S8: Privacy status pill row & toggle button */
+.fco-privacy-pill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  width: 100%;
+}
+
+.fco-camera-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.fco-camera-pill--on {
+  background: rgba(200, 241, 53, 0.08);
+  color: var(--ep-lime);
+  border: 1px solid rgba(200, 241, 53, 0.15);
+}
+
+.fco-camera-pill--off {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ep-muted);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.fco-camera-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ep-muted);
+}
+
+.fco-camera-pill--on .fco-camera-dot {
+  background: var(--ep-lime);
+}
+
+.fco-camera-dot.pulsing {
+  animation: fco-dot-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes fco-dot-pulse {
+  from { opacity: 0.4; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1.2); }
+}
+
+.fco-camera-toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--ep-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fco-camera-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.fco-camera-toggle-btn.active {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #ff6b6b;
+}
+
+.fco-camera-toggle-btn.active:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+/* S8: Camera paused placeholder overlay */
+.fco-camera-off-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #07080d;
+  color: var(--ep-text);
+  border-radius: 12px;
 }
 
 .fco-canvas {

@@ -573,6 +573,8 @@ interface UseFormCorrectionOptions {
   exercise:    Exercise | undefined
   voiceEnabled: boolean
   onCorrectionMessage: (msg: string) => void
+  // S8: Privacy check
+  postureCheckEnabled: boolean
 }
 
 const VOICE_CORRECTION_THROTTLE_MS = 8_000
@@ -588,6 +590,7 @@ export function useFormCorrection({
   exercise,
   voiceEnabled,
   onCorrectionMessage,
+  postureCheckEnabled,
 }: UseFormCorrectionOptions): FormCorrectionState {
   const videoRef  = React.useRef<HTMLVideoElement | null>(null)
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
@@ -615,7 +618,7 @@ export function useFormCorrection({
 
   // ── Main rAF loop ───────────────────────────────────────────────────────────
   React.useEffect(() => {
-    const active = phase === 'playing'
+    const active = phase === 'playing' && postureCheckEnabled
     if (!active || !poseRef.current || !cameraRef.current) return
 
     let cancelled = false
@@ -742,7 +745,7 @@ export function useFormCorrection({
       rafRef.current = null
       video.srcObject = null
     }
-  }, [phase, isRunning, poseRef, cameraRef, categorySlug, voiceEnabled, onCorrectionMessage, steps, currentStep])
+  }, [phase, isRunning, poseRef, cameraRef, categorySlug, voiceEnabled, onCorrectionMessage, steps, currentStep, postureCheckEnabled])
 
   // Reset step scores when step changes
   React.useEffect(() => {

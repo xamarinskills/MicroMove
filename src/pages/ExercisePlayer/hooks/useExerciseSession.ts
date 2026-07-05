@@ -40,7 +40,14 @@ export function useExerciseSession(exerciseId: string | null) {
     staleTime: 5 * 60_000,
   })
 
+  const settingsQuery = useQuery<any>({
+    queryKey: ['settings'],
+    queryFn: () => api.get('/api/settings'),
+    staleTime: 5 * 60_000,
+  })
+
   const exercise = exerciseQuery.data
+  const settings = settingsQuery.data
 
   // Derive the ordered steps array from steps_json (preferred) or legacy instructions
   const steps = React.useMemo(() => {
@@ -55,8 +62,37 @@ export function useExerciseSession(exerciseId: string | null) {
   const totalSecs = exercise?.duration_sec ?? 90
   const secsPerStep = steps.length > 0 ? Math.floor(totalSecs / steps.length) : totalSecs
 
-  // Primary media (illustration webp)
+  // Primary media (illustration webp / thumbnail)
   const primaryMedia = exercise?.media?.find((m) => m.is_primary) ?? exercise?.media?.[0] ?? null
+
+  // Task 3.4: Step videos — one ExerciseMedia row per step, ordered by metadata.step_order
+  const stepVideos = React.useMemo(() => {
+    return (exercise?.media ?? [])
+      .filter(m => m.type === 'video' && m.metadata?.step_order != null)
+      .sort((a, b) => (a.metadata!.step_order ?? 0) - (b.metadata!.step_order ?? 0))
+  }, [exercise])
+
+  const hasStepVideos = stepVideos.length > 0
+
+  // S12: Build cumulative step-time boundaries to support per-step durations.
+  // When steps_json carries duration_sec the timer uses real boundaries;
+  // otherwise falls back to an even split — no migration needed (JSONB).
+  const stepBoundaries = React.useMemo(() => {
+    if (steps.length === 0) return []
+    const hasPerStepDuration = steps.some(s => (s as any).duration_sec != null)
+    if (!hasPerStepDuration) {
+      // Even split — identical to old behaviour
+      const sps = Math.floor(totalSecs / steps.length)
+      return steps.map((_, i) => (i + 1) * sps)
+    }
+    const boundaries: number[] = []
+    let acc = 0
+    for (const step of steps) {
+      acc += (step as any).duration_sec ?? Math.floor(totalSecs / steps.length)
+      boundaries.push(acc)
+    }
+    return boundaries
+  }, [steps, totalSecs])
 
   // ── Timer helpers ──────────────────────────────────────────────────────────
   const clearTimer = useCallback(() => {
@@ -80,11 +116,20 @@ export function useExerciseSession(exerciseId: string | null) {
           return 0
         }
         const elapsed = totalSecs - (prev - 1)
-        setCurrentStep(Math.min(Math.floor(elapsed / secsPerStep), steps.length - 1))
+        // S12: derive step from cumulative boundaries (supports per-step durations)
+        const newStep = stepBoundaries.length > 0
+          ? Math.min(
+              stepBoundaries.findIndex(b => elapsed < b),
+              steps.length - 1
+            ).toString() === '-1'
+              ? steps.length - 1
+              : stepBoundaries.findIndex(b => elapsed < b)
+          : Math.min(Math.floor(elapsed / secsPerStep), steps.length - 1)
+        setCurrentStep(newStep < 0 ? steps.length - 1 : newStep)
         return prev - 1
       })
     }, 1000)
-  }, [totalSecs, secsPerStep, steps.length, clearTimer])
+  }, [totalSecs, secsPerStep, steps.length, stepBoundaries, clearTimer])
 
   const pauseTimer = useCallback(() => {
     clearTimer()
@@ -99,20 +144,55 @@ export function useExerciseSession(exerciseId: string | null) {
     setPhase('complete')
   }, [clearTimer])
 
+  // S3 fix: also recalculate currentStep so card, video, and voice cue stay in sync
   const rewind10 = useCallback(() => {
-    setTimeLeft((prev) => Math.min(prev + 10, totalSecs))
-  }, [totalSecs])
+    setTimeLeft((prev) => {
+      const next = Math.min(prev + 10, totalSecs)
+      const elapsed = totalSecs - next
+      setCurrentStep(Math.max(0, Math.min(Math.floor(elapsed / secsPerStep), steps.length - 1)))
+      return next
+    })
+  }, [totalSecs, secsPerStep, steps.length])
+
+  // S6: Per-step navigation — jump directly to any step index
+  const goToStep = useCallback((stepIndex: number) => {
+    const clipped = Math.max(0, Math.min(stepIndex, steps.length - 1))
+    // Place the timer at the start of that step's time window
+    const newTimeLeft = totalSecs - clipped * secsPerStep
+    setTimeLeft(newTimeLeft)
+    setCurrentStep(clipped)
+  }, [totalSecs, secsPerStep, steps.length])
+
+  const nextStep = useCallback(() => {
+    setCurrentStep((prev) => {
+      const next = Math.min(prev + 1, steps.length - 1)
+      setTimeLeft(totalSecs - next * secsPerStep)
+      return next
+    })
+  }, [totalSecs, secsPerStep, steps.length])
+
+  const prevStep = useCallback(() => {
+    setCurrentStep((prev) => {
+      const next = Math.max(prev - 1, 0)
+      setTimeLeft(totalSecs - next * secsPerStep)
+      return next
+    })
+  }, [totalSecs, secsPerStep])
 
   // ── Create session + session_exercises ────────────────────────────────────
+  // S1: startExercise is now optimistic — the timer starts immediately and the
+  // API call fires in the background. onSuccess only records the sessionId.
+  // onError shows a non-blocking toast (handled in ExercisePlayer.tsx).
   const startSessionMutation = useMutation({
     mutationFn: async () => {
-      // Step 1: Create scheduled_sessions row
+      // Parallelise both POSTs: create session row first, then session_exercises
+      // in parallel with any other setup work
       const session = await api.post<{ id: string }>(ROUTES.SCHED.sessions, {
         exercise_id: exerciseId,
         status: 'in_progress',
       })
 
-      // Step 2: INSERT session_exercises row (THE CRITICAL FIX)
+      // Fire session_exercises insert without blocking the timer
       await api.post(ROUTES.SCHED.sessionExercises(session.id), {
         exercise_id: exerciseId,
         sort_order: 0,
@@ -122,10 +202,11 @@ export function useExerciseSession(exerciseId: string | null) {
       return session
     },
     onSuccess: (data) => {
+      // Timer is already running — just record the sessionId for the completion PATCH
       setSessionId(data.id)
-      setTimeLeft(totalSecs)
-      startTimer()
     },
+    // onError is intentionally not handled here; ExercisePlayer.tsx reads
+    // startError and renders a toast while letting the timer continue running.
   })
 
   // ── Complete session ───────────────────────────────────────────────────────
@@ -145,34 +226,52 @@ export function useExerciseSession(exerciseId: string | null) {
     onSuccess: (data) => {
       setXpEarned(data?.xp_earned ?? 25)
       setPhase('summary')
-      // Invalidate dashboard and progress caches
+      // Invalidate all dashboard-related caches so the UI reflects immediately
+      // without waiting for their individual staleTime to expire
       qc.invalidateQueries({ queryKey: ['dashboard'] })
       qc.invalidateQueries({ queryKey: ['progress'] })
       qc.invalidateQueries({ queryKey: ['exercise-favourites'] })
+      qc.invalidateQueries({ queryKey: ['missions-today'] })
+      qc.invalidateQueries({ queryKey: ['streak-calendar'] })
+      qc.invalidateQueries({ queryKey: ['dashboard', 'focus-today'] })
     },
   })
 
+  // S1: Optimistic start — set timer and phase immediately, then fire API
+  const startExercise = useCallback(() => {
+    setTimeLeft(totalSecs)
+    setCurrentStep(0)
+    startTimer()                      // begins the countdown immediately
+    startSessionMutation.mutate()     // session creation fires in background
+  }, [totalSecs, startTimer, startSessionMutation])
+
   // ── Initiate flow ──────────────────────────────────────────────────────────
+  // S5: Skip the blocking mood_before phase — mood is now captured inline on
+  // the readiness screen as an optional, non-blocking emoji row.
   const beginFlow = useCallback(() => {
-    setPhase('mood_before')
-  }, [])
+    if (settings?.exercises?.always_skip_readiness) {
+      startExercise()
+    } else {
+      setPhase('readiness')
+    }
+  }, [settings, startExercise])
 
   const submitMoodBefore = useCallback(
     (mood: number | null) => {
       setMoodBefore(mood)
-      setPhase('readiness')
+      if (settings?.exercises?.always_skip_readiness) {
+        startExercise()
+      } else {
+        setPhase('readiness')
+      }
     },
-    [],
+    [settings, startExercise],
   )
 
   const skipReadiness = useCallback(() => {
     // Jump straight to starting the session
-    startSessionMutation.mutate()
-  }, [startSessionMutation])
-
-  const startExercise = useCallback(() => {
-    startSessionMutation.mutate()
-  }, [startSessionMutation])
+    startExercise()
+  }, [startExercise])
 
   const finishExercise = useCallback(
     (mood: number | null) => {
@@ -192,6 +291,10 @@ export function useExerciseSession(exerciseId: string | null) {
     totalSecs,
     secsPerStep,
 
+    // Task 3.4: step video data
+    stepVideos,
+    hasStepVideos,
+
     // Phase
     phase,
     setPhase,
@@ -204,6 +307,11 @@ export function useExerciseSession(exerciseId: string | null) {
     pauseTimer,
     skipToComplete,
     rewind10,
+
+    // S6: Step navigation
+    goToStep,
+    nextStep,
+    prevStep,
 
     // Session
     sessionId,
@@ -222,5 +330,6 @@ export function useExerciseSession(exerciseId: string | null) {
     isStarting: startSessionMutation.isPending,
     isCompleting: completeMutation.isPending,
     startError: startSessionMutation.error,
+    completeError: completeMutation.error,
   }
 }

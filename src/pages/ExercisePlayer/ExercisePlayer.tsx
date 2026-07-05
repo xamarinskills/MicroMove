@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import Cursor from '../../components/Cursor'
 import { ReadinessPanel } from './panels/ReadinessPanel'
@@ -10,6 +10,7 @@ import { FormCorrectionOverlay } from './components/FormCorrectionOverlay'
 import { useExerciseSession } from './hooks/useExerciseSession'
 import { useFormCorrection }   from './hooks/useFormCorrection'
 import { speechEngine } from '../../services/ai/speechEngine'
+import { resolveExerciseImage } from './lib/media'
 import './ExercisePlayer.css'
 
 const MOOD_EMOJIS = ['😣', '😕', '😐', '🙂', '😄']
@@ -48,8 +49,18 @@ export default function ExercisePlayer() {
     skipToComplete,
     rewind10,
 
+    // S6: step navigation
+    goToStep,
+    nextStep,
+    prevStep,
+
+    // Task 3.4: step videos
+    stepVideos,
+    hasStepVideos,
+
     xpEarned,
     moodBefore,
+    moodAfter,
 
     beginFlow,
     submitMoodBefore,
@@ -59,6 +70,8 @@ export default function ExercisePlayer() {
 
     isStarting,
     isCompleting,
+    startError,
+    completeError,
   } = useExerciseSession(id ?? null)
 
   // ── Shared camera + MediaPipe refs (survive phase changes) ─────────────────
@@ -74,17 +87,103 @@ export default function ExercisePlayer() {
   }, [])
 
   const imageUrl = React.useMemo(() => {
-    if (!exercise?.slug) return primaryMedia?.url || '';
-    try {
-      return new URL(`../../assets/exercise-${exercise.slug}.png`, import.meta.url).href
-    } catch {
-      return primaryMedia?.url || '';
-    }
-  }, [exercise?.slug, primaryMedia?.url])
+    return resolveExerciseImage(exercise)
+  }, [exercise])
 
   const [modalMood, setModalMood] = useState<number | null>(null)
   const [allPassed, setAllPassed] = useState(false)
   const [voiceEnabled, setVoiceEnabled] = useState(() => !speechEngine.isMuted())
+
+  // S5: inline mood captured on the readiness screen (non-blocking)
+  const [inlineMood, setInlineMood] = useState<number | null>(null)
+  // S5: 3-2-1 auto-start countdown when all readiness checks pass
+  const [countdown, setCountdown] = useState<number | null>(null)
+  const countdownRef = React.useRef<ReturnType<typeof setInterval> | null>(null)
+
+  // S5: Kick off countdown when allPassed transitions to true during readiness
+  React.useEffect(() => {
+    if (phase !== 'readiness' || !allPassed) {
+      // Cancel any running countdown when checks un-pass or phase changes
+      if (countdownRef.current) {
+        clearInterval(countdownRef.current)
+        countdownRef.current = null
+      }
+      setCountdown(null)
+      return
+    }
+    setCountdown(3)
+    countdownRef.current = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev === null || prev <= 1) {
+          clearInterval(countdownRef.current!)
+          countdownRef.current = null
+          // Record inline mood then start the exercise
+          localStorage.setItem('consecutive_skips', '0')
+          submitMoodBefore(inlineMood)
+          startExercise()
+          return null
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => {
+      if (countdownRef.current) clearInterval(countdownRef.current)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allPassed, phase])
+
+  const cancelCountdown = useCallback(() => {
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current)
+      countdownRef.current = null
+    }
+    setCountdown(null)
+    setAllPassed(false)
+  }, [])
+
+  // S2: localStorage queue for offline/failed completions
+  const queueCompletion = useCallback((sessionId: string, mood: number | null) => {
+    try {
+      const queue = JSON.parse(localStorage.getItem('mm_completion_queue') ?? '[]')
+      queue.push({ sessionId, mood, completedAt: new Date().toISOString() })
+      localStorage.setItem('mm_completion_queue', JSON.stringify(queue))
+    } catch {
+      // localStorage unavailable — safe to ignore
+    }
+  }, [])
+
+  // S4: Pre-warm MediaPipe WASM and request camera permission when readiness phase begins.
+  // Since mood_before is gone (S5), readiness is now the first phase after idle.
+  React.useEffect(() => {
+    if (phase !== 'readiness') return
+    // Dynamic import warms the WASM module cache
+    import('@mediapipe/pose').catch(() => {})
+    // Request camera permission early; stream is stored in sharedCameraRef
+    // so ReadinessPanel can attach to it immediately without a new getUserMedia call
+    if (!sharedCameraRef.current) {
+      navigator.mediaDevices?.getUserMedia({ video: true })
+        .then((stream) => { sharedCameraRef.current = stream })
+        .catch(() => {}) // permission denied — ReadinessPanel handles its own error state
+    }
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const qc = useQueryClient()
+  const [postureCheckEnabled, setPostureCheckEnabled] = useState(true)
+
+  // Sync posture check preference from user settings on load
+  React.useEffect(() => {
+    if (settings?.exercises) {
+      const pce = settings.exercises.posture_check_enabled !== false
+      setPostureCheckEnabled(pce)
+    }
+  }, [settings])
+
+  const updateSettingsMutation = useMutation({
+    mutationFn: (payload: any) => api.patch('/api/settings/exercise-preferences', payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['settings'] })
+    }
+  })
 
   // ── Real-time form correction (active only during 'playing' phase) ─────────
   const formState = useFormCorrection({
@@ -97,7 +196,34 @@ export default function ExercisePlayer() {
     exercise,
     voiceEnabled,
     onCorrectionMessage: setCoachMessage,
+    postureCheckEnabled,
   })
+
+  const handleTogglePostureCheck = () => {
+    const nextVal = !postureCheckEnabled
+    setPostureCheckEnabled(nextVal)
+    
+    // Stop camera tracks immediately if disabling
+    if (!nextVal) {
+      sharedCameraRef.current?.getTracks().forEach(t => t.stop())
+      sharedCameraRef.current = null
+    }
+
+    updateSettingsMutation.mutate({ posture_check_enabled: nextVal })
+  }
+
+  const handleSkipReadiness = () => {
+    const skips = parseInt(localStorage.getItem('consecutive_skips') || '0', 10) + 1
+    localStorage.setItem('consecutive_skips', String(skips))
+    
+    if (skips >= 2 && !settings?.exercises?.always_skip_readiness) {
+      if (window.confirm("Always skip the posture camera check in the future?")) {
+        updateSettingsMutation.mutate({ always_skip_readiness: true })
+      }
+    }
+    
+    skipReadiness()
+  }
 
   const handleToggleVoice = () => {
     const nextMuted = !speechEngine.isMuted()
@@ -118,6 +244,13 @@ export default function ExercisePlayer() {
       setVoiceEnabled(!isMuted)
     }
   }, [settings])
+
+  // S8: Override coachMessage with generic step cue if camera check is disabled
+  React.useEffect(() => {
+    if ((phase === 'playing' || phase === 'paused') && !postureCheckEnabled && steps && steps[currentStep]) {
+      setCoachMessage(`Focus on: ${steps[currentStep].text}`)
+    }
+  }, [phase, postureCheckEnabled, currentStep, steps])
 
   React.useEffect(() => {
     setModalMood(null)
@@ -296,7 +429,10 @@ export default function ExercisePlayer() {
                 <div className="ep-mood-compare-arrow">→</div>
                 <div className="ep-mood-compare-item">
                   <span className="ep-mood-compare-label">After</span>
-                  <span className="ep-mood-compare-val">😄</span>
+                  {/* S14: render actual post-exercise mood instead of hardcoded 😄 */}
+                  <span className="ep-mood-compare-val">
+                    {moodAfter ? MOOD_EMOJIS[moodAfter - 1] : '😄'}
+                  </span>
                 </div>
               </div>
             )}
@@ -347,7 +483,7 @@ export default function ExercisePlayer() {
           <ReadinessPanel
             exercise={exercise}
             onReadyToStart={startExercise}
-            onSkip={skipReadiness}
+            onSkip={handleSkipReadiness}
             phase={phase}
             currentStep={currentStep}
             steps={steps}
@@ -367,6 +503,8 @@ export default function ExercisePlayer() {
             voiceEnabled={voiceEnabled}
             currentStep={currentStep}
             totalSteps={steps.length}
+            postureCheckEnabled={postureCheckEnabled}
+            onTogglePostureCheck={handleTogglePostureCheck}
           />
         ) : (
           <div className="ep-left-placeholder" />
@@ -386,6 +524,11 @@ export default function ExercisePlayer() {
           onPause={pauseTimer}
           onSkip={skipToComplete}
           onRewind={rewind10}
+          onNextStep={nextStep}
+          onPrevStep={prevStep}
+          onGoToStep={goToStep}
+          stepVideos={stepVideos}
+          hasStepVideos={hasStepVideos}
         />
 
         {/* Right: Coach Panel */}
@@ -404,24 +547,21 @@ export default function ExercisePlayer() {
           allPassed={allPassed}
           voiceEnabled={voiceEnabled}
           onToggleVoice={handleToggleVoice}
+          // S5: inline mood + countdown for readiness screen
+          inlineMood={inlineMood}
+          onInlineMood={setInlineMood}
+          countdown={countdown}
+          onCancelCountdown={cancelCountdown}
         />
       </div>
 
-      {/* ── Mood Picker Centered Popup Modal Overlay ── */}
-      {(phase === 'mood_before' || phase === 'complete') && (
+      {/* ── Mood Picker — ONLY shown after exercise complete (mood-after capture) ── */}
+      {phase === 'complete' && (
         <div className="ep-modal-backdrop" data-testid="mood-modal-backdrop">
           <div className="ep-modal-card">
-            <div className="ep-modal-icon">
-              {phase === 'mood_before' ? '😊' : '🎉'}
-            </div>
-            <h2 className="ep-modal-title">
-              {phase === 'mood_before' ? 'How are you feeling?' : 'Awesome job!'}
-            </h2>
-            <p className="ep-modal-question">
-              {phase === 'mood_before'
-                ? "How's your body feeling right now?"
-                : 'How does your body feel now?'}
-            </p>
+            <div className="ep-modal-icon">🎉</div>
+            <h2 className="ep-modal-title">Awesome job!</h2>
+            <p className="ep-modal-question">How does your body feel now?</p>
 
             <div className="ep-modal-mood-row" role="group" aria-label="Mood selection">
               {MOOD_EMOJIS.map((emoji, i) => (
@@ -430,7 +570,7 @@ export default function ExercisePlayer() {
                   className={`ep-modal-mood-btn${modalMood === i + 1 ? ' selected' : ''}`}
                   onClick={() => setModalMood(i + 1)}
                   aria-label={MOOD_LABELS[i]}
-                  data-testid={phase === 'mood_before' ? `mood-btn-${i + 1}` : `mood-after-btn-${i + 1}`}
+                  data-testid={`mood-after-btn-${i + 1}`}
                 >
                   <span className="ep-modal-mood-emoji">{emoji}</span>
                   <span className="ep-modal-mood-label">{MOOD_LABELS[i]}</span>
@@ -438,36 +578,61 @@ export default function ExercisePlayer() {
               ))}
             </div>
 
+            {/* S2: show complete-error with Retry / Save Later actions */}
+            {completeError && (
+              <div className="ep-modal-error" role="alert">
+                <span>⚠️ Couldn't save your session.</span>
+                <div className="ep-modal-error-actions">
+                  <button
+                    className="ep-btn ep-btn-secondary ep-btn-sm"
+                    onClick={() => finishExercise(modalMood)}
+                  >
+                    Retry
+                  </button>
+                  <button
+                    className="ep-btn-text-skip"
+                    onClick={() => {
+                      if (id) queueCompletion(id, modalMood)
+                      setPhase('summary')
+                    }}
+                  >
+                    Save Later
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="ep-modal-actions">
               <button
                 className="ep-btn ep-btn-primary"
-                onClick={() => {
-                  if (phase === 'mood_before') {
-                    submitMoodBefore(modalMood)
-                  } else {
-                    finishExercise(modalMood)
-                  }
-                }}
-                disabled={!modalMood}
-                data-testid={phase === 'mood_before' ? 'mood-submit-btn' : 'mood-after-submit-btn'}
+                onClick={() => finishExercise(modalMood)}
+                // S2: disable while saving to prevent double-submit
+                disabled={!modalMood || isCompleting}
+                data-testid="mood-after-submit-btn"
               >
-                {phase === 'mood_before' ? 'Continue →' : 'Save & See Results →'}
+                {isCompleting
+                  ? <><div className="ep-spinner-sm" /> Saving…</>
+                  : 'Save & See Results →'
+                }
               </button>
               <button
                 className="ep-btn-text-skip"
-                onClick={() => {
-                  if (phase === 'mood_before') {
-                    submitMoodBefore(null)
-                  } else {
-                    finishExercise(null)
-                  }
-                }}
-                data-testid={phase === 'mood_before' ? 'mood-skip-btn' : 'mood-after-skip-btn'}
+                onClick={() => finishExercise(null)}
+                data-testid="mood-after-skip-btn"
               >
                 Skip
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+
+      {/* S2: non-blocking toast for session-start failure (startError)
+           Timer keeps running; this is purely informational. */}
+      {startError && phase === 'playing' && (
+        <div className="ep-toast ep-toast-warn" role="status" aria-live="polite" data-testid="start-error-toast">
+          <span>⚠️ Session tracking unavailable — exercise continuing. XP may not be recorded.</span>
         </div>
       )}
     </>

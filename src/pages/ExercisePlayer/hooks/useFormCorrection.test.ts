@@ -89,6 +89,7 @@ const defaultArgs = (overrides: Record<string, any> = {}) => ({
   } as any,
   voiceEnabled: true,
   onCorrectionMessage: vi.fn(),
+  postureCheckEnabled: true,
   ...overrides,
 })
 

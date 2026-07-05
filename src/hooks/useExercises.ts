@@ -22,9 +22,16 @@ export interface ExerciseStep {
 export interface ExerciseMedia {
   id:         string
   url:        string
-  type:       'thumbnail' | 'gif' | 'video'
+  type:       'thumbnail' | 'gif' | 'video' | 'image'
   is_primary: boolean
   sort_order: number
+  // Video-specific metadata stored as JSONB on exercise_media rows
+  metadata?:  {
+    step_order?: number      // 1-based step index this video belongs to
+    duration_sec?: number    // actual video duration (populated on first play if needed)
+    source?: 'gdrive' | 'supabase' | 'local'
+    [key: string]: unknown
+  }
 }
 
 export interface ExerciseMetadata {

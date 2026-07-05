@@ -99,6 +99,8 @@ export function useSettings() {
         exercise_position: ex.position ?? [],
         exercise_randomise: ex.randomise ?? true,
         pain_areas: ex.pain_areas ?? [],
+        posture_check_enabled: ex.posture_check_enabled ?? true,
+        always_skip_readiness: ex.always_skip_readiness ?? false,
       };
     } else if (section === 'accessibility') {
       payload = {

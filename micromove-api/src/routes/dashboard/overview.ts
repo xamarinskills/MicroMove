@@ -102,7 +102,7 @@ router.get(
       // Determine local day dates
       const now = new Date();
       const todayStr = getLocalDateString(now, normalizedTz);
-      
+
       const todayDate = new Date(todayStr + 'T00:00:00');
       const yesterdayDate = new Date(todayDate);
       yesterdayDate.setDate(todayDate.getDate() - 1);
@@ -222,12 +222,12 @@ router.get(
       ]);
 
       const allRangeSessions = sessionsRes.data || [];
-      
-      const todaySessions = allRangeSessions.filter(sess => 
+
+      const todaySessions = allRangeSessions.filter(sess =>
         getLocalDateString(new Date(sess.scheduled_at), normalizedTz) === todayStr
       );
-      
-      const yesterdaySessions = allRangeSessions.filter(sess => 
+
+      const yesterdaySessions = allRangeSessions.filter(sess =>
         getLocalDateString(new Date(sess.scheduled_at), normalizedTz) === yesterdayStr
       );
 
@@ -282,7 +282,7 @@ router.get(
         const loopDate = new Date(mondayDate);
         loopDate.setDate(mondayDate.getDate() + i);
         const loopDateStr = getLocalDateString(loopDate, normalizedTz);
-        
+
         const breaks = weekCompletedCounts[loopDateStr] || 0;
         const val = breaks_target > 0 ? Math.min(100, Math.round((breaks / breaks_target) * 100)) : 0;
         const is_today = loopDateStr === todayStr;
@@ -301,28 +301,28 @@ router.get(
       // 3b. Monthly progress (last 4 weeks)
       const monthly_progress = [];
       const mondayThisWeek = new Date(mondayDate);
-      
+
       for (let w = 3; w >= 0; w--) {
         const startOfLoopWeek = new Date(mondayThisWeek);
         startOfLoopWeek.setDate(mondayThisWeek.getDate() - w * 7);
         const endOfLoopWeek = new Date(startOfLoopWeek);
         endOfLoopWeek.setDate(startOfLoopWeek.getDate() + 7);
-        
+
         const weekCompleted = (historySessionsRes.data || []).filter(sess => {
           if (!sess.completed_at) return false;
           const completedDate = new Date(sess.completed_at);
           return completedDate >= startOfLoopWeek && completedDate < endOfLoopWeek;
         }).length;
-        
+
         const targetForWeek = breaks_target * 7;
         const pct = targetForWeek > 0 ? Math.min(100, Math.round((weekCompleted / targetForWeek) * 100)) : 0;
-        
+
         let label = '';
         if (w === 3) label = '3 Wks Ago';
         else if (w === 2) label = '2 Wks Ago';
         else if (w === 1) label = 'Last Week';
         else label = 'This Week';
-        
+
         monthly_progress.push({
           day: label,
           value: pct,
@@ -339,19 +339,19 @@ router.get(
         const loopMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth() - m, 1);
         const startOfLoopMonth = new Date(loopMonthDate.getFullYear(), loopMonthDate.getMonth(), 1);
         const endOfLoopMonth = new Date(loopMonthDate.getFullYear(), loopMonthDate.getMonth() + 1, 1);
-        
+
         const label = startOfLoopMonth.toLocaleString('en-US', { month: 'short', timeZone: normalizedTz });
-        
+
         const monthCompleted = (historySessionsRes.data || []).filter(sess => {
           if (!sess.completed_at) return false;
           const completedDate = new Date(sess.completed_at);
           return completedDate >= startOfLoopMonth && completedDate < endOfLoopMonth;
         }).length;
-        
+
         const daysInMonth = new Date(loopMonthDate.getFullYear(), loopMonthDate.getMonth() + 1, 0).getDate();
         const targetForMonth = breaks_target * daysInMonth;
         const pct = targetForMonth > 0 ? Math.min(100, Math.round((monthCompleted / targetForMonth) * 100)) : 0;
-        
+
         six_month_progress.push({
           day: label,
           value: pct,
@@ -367,7 +367,7 @@ router.get(
       // 4. Health Score formula (consistency, pain average, streak contribution)
       const sevenDaysAgo = new Date(todayDate);
       sevenDaysAgo.setDate(todayDate.getDate() - 7);
-      
+
       const last7DaysSessions = (historySessionsRes.data || []).filter(sess => {
         if (!sess.completed_at) return false;
         return new Date(sess.completed_at) >= sevenDaysAgo;
@@ -445,21 +445,21 @@ router.get(
       const pain_tracker = isBasicPlus ? (
         uConditions.length > 0 && firstPainVal !== null && latestPainVal !== null
           ? uConditions.map((uc: any) => {
-              const cond = Array.isArray(uc.conditions) ? uc.conditions[0] : uc.conditions;
-              return {
-                id: uc.id,
-                name: cond.name,
-                icon: cond.icon || '💆',
-                score_before: firstPainVal,
-                score_now: latestPainVal,
-                reduction_pct,
-                trend
-              };
-            })
+            const cond = Array.isArray(uc.conditions) ? uc.conditions[0] : uc.conditions;
+            return {
+              id: uc.id,
+              name: cond.name,
+              icon: cond.icon || '💆',
+              score_before: firstPainVal,
+              score_now: latestPainVal,
+              reduction_pct,
+              trend
+            };
+          })
           : [
-              // Safe premium default fallback if no pain score logged yet
-              { id: '1', name: 'Neck & Shoulders', icon: '💆', score_before: 5, score_now: 2, reduction_pct: 60, trend: 'improving' }
-            ]
+            // Safe premium default fallback if no pain score logged yet
+            { id: '1', name: 'Neck & Shoulders', icon: '💆', score_before: 5, score_now: 2, reduction_pct: 60, trend: 'improving' }
+          ]
       ) : [];
 
       const recentCompletedSessions = recentCompletedRes.data || [];

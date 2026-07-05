@@ -40,6 +40,8 @@ const defaultProps = (overrides: Record<string, any> = {}) => ({
   voiceEnabled: true,
   currentStep: 0,
   totalSteps: 5,
+  postureCheckEnabled: true,
+  onTogglePostureCheck: vi.fn(),
   ...overrides,
 })
 

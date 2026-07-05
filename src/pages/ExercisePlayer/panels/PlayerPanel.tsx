@@ -2,6 +2,8 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Exercise, ExerciseStep, ExerciseMedia } from '../../../hooks/useExercises'
 import type { SessionPhase } from '../hooks/useExerciseSession'
+import { StepVideoPlayer } from '../components/StepVideoPlayer'
+import { resolveExerciseImage } from '../lib/media'
 
 interface PlayerPanelProps {
   exercise: Exercise | undefined
@@ -16,6 +18,13 @@ interface PlayerPanelProps {
   onPause: () => void
   onSkip: () => void
   onRewind: () => void
+  // S6: per-step navigation
+  onNextStep: () => void
+  onPrevStep: () => void
+  onGoToStep: (i: number) => void
+  // Sprint 3: Step Videos
+  stepVideos: ExerciseMedia[]
+  hasStepVideos: boolean
 }
 
 const RADIUS = 52
@@ -55,6 +64,11 @@ export function PlayerPanel({
   onPause,
   onSkip,
   onRewind,
+  onNextStep,
+  onPrevStep,
+  onGoToStep,
+  stepVideos,
+  hasStepVideos,
 }: PlayerPanelProps) {
   const navigate = useNavigate()
   const pct = totalSecs > 0 ? timeLeft / totalSecs : 1
@@ -65,13 +79,20 @@ export function PlayerPanel({
     exercise?.media?.find((m) => m.is_primary) ?? exercise?.media?.[0] ?? null
 
   const imageUrl = React.useMemo(() => {
-    if (!exercise?.slug) return primaryMedia?.url || '';
-    try {
-      return new URL(`../../../assets/exercise-${exercise.slug}.png`, import.meta.url).href
-    } catch {
-      return primaryMedia?.url || '';
-    }
-  }, [exercise?.slug, primaryMedia?.url])
+    return resolveExerciseImage(exercise)
+  }, [exercise])
+
+  const stepImages = React.useMemo(() => {
+    const imgs = exercise?.media?.filter((m) => m.type === 'image') || []
+    return [...imgs].sort((a, b) => (a.metadata?.step_order ?? 0) - (b.metadata?.step_order ?? 0))
+  }, [exercise])
+
+  const activeFallbackSrc = React.useMemo(() => {
+    const stepImg = stepImages.find(img => img.metadata?.step_order === currentStep + 1)
+    return stepImg?.url || imageUrl
+  }, [stepImages, currentStep, imageUrl])
+
+  const hasMedia = hasStepVideos || stepImages.length > 0
 
   const calories = exercise?.metadata?.calories ?? 0
   const durationMin = exercise ? Math.ceil(exercise.duration_sec / 60) : 0
@@ -108,43 +129,74 @@ export function PlayerPanel({
           </div>
         </div>
 
-        {/* Column 3: Timer Wrap */}
+        {/* Column 3: Timer Wrap — S7: ring only shown when not actively playing */}
         <div className="ep-timer-wrap">
-          <div className="ep-timer-label">Timer</div>
-          <div className="ep-ring-container">
-            <svg className="ep-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
-              <circle className="ep-ring-track" cx="60" cy="60" r={RADIUS} />
-              <circle
-                className="ep-ring-fill"
-                cx="60" cy="60" r={RADIUS}
-                stroke={stroke}
-                strokeDasharray={CIRC}
-                strokeDashoffset={offset}
-                style={{ filter: `drop-shadow(0 0 8px ${stroke})`, transition: 'stroke-dashoffset 1s linear, stroke 0.3s ease' }}
-                transform="rotate(-90 60 60)"
-              />
-            </svg>
-            <div className="ep-ring-center">
-              <div className="ep-ring-time">{fmt(timeLeft || totalSecs)}</div>
-              <div className="ep-ring-status">
-                {phase === 'playing'
-                  ? 'In Progress'
-                  : phase === 'paused'
-                    ? 'Paused'
-                    : phase === 'complete'
-                      ? 'Done!'
-                      : 'Ready'}
+          {(phase === 'playing' || phase === 'paused') ? (
+            // S7: compact chip replaces the animated ring during playback
+            <div className="ep-time-chip" data-phase={phase}>
+              <div className="ep-time-chip-val">{fmt(timeLeft || totalSecs)}</div>
+              <div className="ep-time-chip-label">
+                {phase === 'paused' ? '⏸ Paused' : '● Live'}
               </div>
             </div>
-          </div>
+          ) : (
+            // Full animated ring during readiness / idle preview
+            <>
+              <div className="ep-timer-label">Timer</div>
+              <div className="ep-ring-container">
+                <svg className="ep-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle className="ep-ring-track" cx="60" cy="60" r={RADIUS} />
+                  <circle
+                    className="ep-ring-fill"
+                    cx="60" cy="60" r={RADIUS}
+                    stroke={stroke}
+                    strokeDasharray={CIRC}
+                    strokeDashoffset={offset}
+                    style={{ filter: `drop-shadow(0 0 8px ${stroke})`, transition: 'stroke-dashoffset 1s linear, stroke 0.3s ease' }}
+                    transform="rotate(-90 60 60)"
+                  />
+                </svg>
+                <div className="ep-ring-center">
+                  <div className="ep-ring-time">{fmt(timeLeft || totalSecs)}</div>
+                  <div className="ep-ring-status">
+                    {phase === 'complete' ? 'Done!' : 'Ready'}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* ── Media + Muscle Map row ── */}
       <div className="ep-media-row">
-        {/* Main illustration */}
+        {/* Main illustration or step video */}
         <div className="ep-illustration-wrap">
-          {imageUrl ? (
+          {(phase === 'idle' || phase === 'readiness') ? (
+            imageUrl ? (
+              <img
+                src={imageUrl}
+                alt={exercise?.name ?? 'Exercise illustration'}
+                className="ep-illustration-img"
+                loading="lazy"
+              />
+            ) : (
+              <div className="ep-illustration-placeholder">
+                <span style={{ fontSize: '4rem' }}>{exercise?.category?.icon ?? '💪'}</span>
+                <span className="ep-illus-loading">
+                  {exercise ? 'Illustration loading…' : '…'}
+                </span>
+              </div>
+            )
+          ) : hasMedia ? (
+            <StepVideoPlayer
+              stepVideos={stepVideos}
+              currentStep={currentStep}
+              isRunning={isRunning}
+              fallbackSrc={activeFallbackSrc}
+              className="ep-illustration-img"
+            />
+          ) : imageUrl ? (
             <img
               src={imageUrl}
               alt={exercise?.name ?? 'Exercise illustration'}
@@ -184,17 +236,31 @@ export function PlayerPanel({
               </span>
             </div>
           )}
-          {/* Controls */}
+          {/* Controls — S6: ‹ prev | play/pause | next › replaces old rewind/skip layout */}
           {(phase === 'playing' || phase === 'paused' || phase === 'readiness') && (
             <div className="ep-controls">
-              <button
-                className="ep-ctrl-btn ep-ctrl-rewind"
-                onClick={onRewind}
-                aria-label="Rewind 10 seconds"
-                title="Rewind 10s"
-              >
-                ↩ 10
-              </button>
+              {/* Rewind 10s only during readiness; step-prev during playback */}
+              {phase === 'readiness' ? (
+                <button
+                  className="ep-ctrl-btn ep-ctrl-rewind"
+                  onClick={onRewind}
+                  aria-label="Rewind 10 seconds"
+                  title="Rewind 10s"
+                >
+                  ↩ 10
+                </button>
+              ) : (
+                <button
+                  className="ep-ctrl-btn ep-ctrl-step"
+                  onClick={onPrevStep}
+                  disabled={currentStep === 0}
+                  aria-label="Previous step"
+                  title="Previous step"
+                  data-testid="player-prev-step-btn"
+                >
+                  ‹ step
+                </button>
+              )}
 
               <button
                 className={`ep-ctrl-btn ep-ctrl-main${isRunning ? ' ep-ctrl-pause' : ' ep-ctrl-play'}`}
@@ -205,14 +271,28 @@ export function PlayerPanel({
                 {isRunning ? '⏸' : '▶'}
               </button>
 
-              <button
-                className="ep-ctrl-btn ep-ctrl-skip"
-                onClick={onSkip}
-                aria-label="Skip to complete"
-                data-testid="player-skip-btn"
-              >
-                ⏭
-              </button>
+              {/* Skip-to-end during readiness; step-next during playback */}
+              {phase === 'readiness' ? (
+                <button
+                  className="ep-ctrl-btn ep-ctrl-skip"
+                  onClick={onSkip}
+                  aria-label="Skip to complete"
+                  data-testid="player-skip-btn"
+                >
+                  ⏭
+                </button>
+              ) : (
+                <button
+                  className="ep-ctrl-btn ep-ctrl-step"
+                  onClick={onNextStep}
+                  disabled={currentStep === steps.length - 1}
+                  aria-label="Next step"
+                  title="Next step"
+                  data-testid="player-next-step-btn"
+                >
+                  step ›
+                </button>
+              )}
             </div>
           )}
 
@@ -220,15 +300,17 @@ export function PlayerPanel({
         </div>
       </div>
 
-      {/* ── Step cards strip ── */}
+      {/* ── Step cards strip — S6: cards are now clickable ── */}
       {steps.length > 0 && (phase === 'playing' || phase === 'paused' || phase === 'readiness') && (
         <div className="ep-steps-strip" role="list" aria-label="Exercise steps">
           {steps.map((step, i) => (
             <div
               key={i}
-              className={`ep-step-card${i === currentStep ? ' active' : i < currentStep ? ' done' : ''}`}
+              className={`ep-step-card${i === currentStep ? ' active' : i < currentStep ? ' done' : ''}${(phase === 'playing' || phase === 'paused') ? ' clickable' : ''}`}
               role="listitem"
               aria-current={i === currentStep ? 'true' : undefined}
+              onClick={() => (phase === 'playing' || phase === 'paused') && onGoToStep(i)}
+              data-testid={`step-card-${i}`}
             >
               <div className="ep-step-card-num">
                 {i < currentStep ? '✓' : i + 1}
