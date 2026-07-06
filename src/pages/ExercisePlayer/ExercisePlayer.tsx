@@ -61,6 +61,7 @@ export default function ExercisePlayer() {
     xpEarned,
     moodBefore,
     moodAfter,
+    sessionId,
 
     beginFlow,
     submitMoodBefore,
@@ -225,6 +226,11 @@ export default function ExercisePlayer() {
     skipReadiness()
   }
 
+  const handleStartExercise = useCallback(() => {
+    submitMoodBefore(inlineMood)
+    startExercise()
+  }, [submitMoodBefore, inlineMood, startExercise])
+
   const handleToggleVoice = () => {
     const nextMuted = !speechEngine.isMuted()
     speechEngine.setMuted(nextMuted)
@@ -259,6 +265,9 @@ export default function ExercisePlayer() {
 
   // Voice speech synthesis trigger for coach messages
   React.useEffect(() => {
+    if (phase !== 'readiness' && phase !== 'playing' && phase !== 'paused') {
+      return
+    }
     if (voiceEnabled && coachMessage) {
       // Don't read the obsolete readiness messages once we've started playing
       if (phase === 'playing' && (
@@ -371,9 +380,9 @@ export default function ExercisePlayer() {
 
             <button
               className="ep-btn-text-skip"
-              onClick={() => navigate(-1)}
+              onClick={() => navigate('/exercises')}
             >
-              ← Go Back
+              ← Back to Library
             </button>
           </div>
         </div>
@@ -482,7 +491,7 @@ export default function ExercisePlayer() {
         {phase === 'readiness' ? (
           <ReadinessPanel
             exercise={exercise}
-            onReadyToStart={startExercise}
+            onReadyToStart={handleStartExercise}
             onSkip={handleSkipReadiness}
             phase={phase}
             currentStep={currentStep}
@@ -541,7 +550,7 @@ export default function ExercisePlayer() {
           totalSecs={totalSecs}
           coachMessage={coachMessage}
           isStarting={isStarting}
-          onStart={startExercise}
+          onStart={handleStartExercise}
           onMoodSubmit={submitMoodBefore}
           onMoodAfter={finishExercise}
           allPassed={allPassed}
@@ -592,7 +601,7 @@ export default function ExercisePlayer() {
                   <button
                     className="ep-btn-text-skip"
                     onClick={() => {
-                      if (id) queueCompletion(id, modalMood)
+                      if (sessionId) queueCompletion(sessionId, modalMood)
                       setPhase('summary')
                     }}
                   >

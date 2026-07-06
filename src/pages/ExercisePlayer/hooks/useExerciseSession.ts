@@ -212,7 +212,9 @@ export function useExerciseSession(exerciseId: string | null) {
   // ── Complete session ───────────────────────────────────────────────────────
   const completeMutation = useMutation({
     mutationFn: async ({ mood }: { mood: number | null }) => {
-      if (!sessionId) return null
+      if (!sessionId) {
+        throw new Error('No active sessionId found. Cannot complete session.')
+      }
 
       const result = await api.patch<{ xp_earned?: number }>(
         ROUTES.DASH.completeSession(sessionId),
