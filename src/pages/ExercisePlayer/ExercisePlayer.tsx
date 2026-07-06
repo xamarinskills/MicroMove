@@ -348,6 +348,15 @@ export default function ExercisePlayer() {
         <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
         <div className="ep-idle-screen">
           <div className="ep-idle-card">
+            <button
+              className={`ep-voice-toggle-btn${voiceEnabled ? ' active' : ''} ep-idle-voice-btn`}
+              onClick={handleToggleVoice}
+              title={voiceEnabled ? "Mute Voice Coach" : "Unmute Voice Coach"}
+              aria-label="Toggle Voice Coach"
+            >
+              {voiceEnabled ? '🔊' : '🔇'}
+            </button>
+
             <div className="ep-idle-icon">{exercise.category?.icon ?? '💪'}</div>
             <div className="ep-idle-category">{exercise.category?.name}</div>
             <h1 className="ep-idle-name">{exercise.name}</h1>

@@ -1379,6 +1379,7 @@
 }
 
 .ep-idle-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1391,6 +1392,12 @@
   border: 1px solid var(--ep-border);
   border-radius: 24px;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.ep-idle-voice-btn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
 }
 
 .ep-idle-icon {
