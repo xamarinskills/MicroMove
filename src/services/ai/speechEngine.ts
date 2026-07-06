@@ -96,62 +96,36 @@ class SpeechEngine {
 
     this.isSpeakingStep = true;
     const cleanInstruction = this.cleanText(instruction);
+    const combinedText = `Step ${stepNum}. ${cleanInstruction}`;
 
     if (typeof window === 'undefined' || !window.speechSynthesis) {
       if (onEnd) onEnd();
       return;
     }
 
-    // Step number speech utterance
-    const stepLabelUtterance = new SpeechSynthesisUtterance(`Step ${stepNum}`);
-    stepLabelUtterance.rate = 0.90; // Balanced, natural pacing
-    stepLabelUtterance.pitch = 1.0;
-    stepLabelUtterance.volume = this.volumeScale;
+    const utterance = new SpeechSynthesisUtterance(combinedText);
+    utterance.rate = 0.95; // Encouraging wellness coach pacing
+    utterance.pitch = 1.0;
+    utterance.volume = this.volumeScale;
     
     const voice = this.getBestVoice();
     if (voice) {
-      stepLabelUtterance.voice = voice;
+      utterance.voice = voice;
     }
 
-    stepLabelUtterance.onend = () => {
-      if (this.muted || !this.isSpeakingStep) return;
-
-      // 0.5 second pause between step number and instruction
-      this.pauseTimeout = setTimeout(() => {
-        if (this.muted || !this.isSpeakingStep) return;
-
-        const instructionUtterance = new SpeechSynthesisUtterance(cleanInstruction);
-        instructionUtterance.rate = 0.95; // encouraging wellness coach pacing
-        instructionUtterance.pitch = 1.0;
-        instructionUtterance.volume = this.volumeScale;
-        if (voice) {
-          instructionUtterance.voice = voice;
-        }
-
-        instructionUtterance.onend = () => {
-          this.isSpeakingStep = false;
-          if (onEnd) onEnd();
-        };
-
-        instructionUtterance.onerror = () => {
-          this.isSpeakingStep = false;
-          if (onEnd) onEnd();
-        };
-
-        this.currentUtterance = instructionUtterance;
-        try { window.speechSynthesis.resume(); } catch {}
-        window.speechSynthesis.speak(instructionUtterance);
-      }, 500);
-    };
-
-    stepLabelUtterance.onerror = () => {
+    utterance.onend = () => {
       this.isSpeakingStep = false;
       if (onEnd) onEnd();
     };
 
-    this.currentUtterance = stepLabelUtterance;
+    utterance.onerror = () => {
+      this.isSpeakingStep = false;
+      if (onEnd) onEnd();
+    };
+
+    this.currentUtterance = utterance;
     try { window.speechSynthesis.resume(); } catch {}
-    window.speechSynthesis.speak(stepLabelUtterance);
+    window.speechSynthesis.speak(utterance);
   }
 
   /**
