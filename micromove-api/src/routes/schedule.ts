@@ -414,6 +414,22 @@ router.patch(
         return error(res, 'Failed to update schedule settings', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
+      // ── Sync timezone to profiles.timezone so DB triggers use the correct locale ──
+      // DB triggers (hydration, streaks, badges) read from profiles.timezone,
+      // not from the preferences JSONB. We keep them in sync here on every save.
+      const incomingTimezone = mergedPrefs.timezone;
+      if (incomingTimezone && typeof incomingTimezone === 'string') {
+        const { error: tzErr } = await userClient
+          .from('profiles')
+          .update({ timezone: incomingTimezone })
+          .eq('id', userId);
+
+        if (tzErr) {
+          // Non-fatal: log but don't fail the request — settings were saved successfully
+          logger.warn('Failed to sync timezone to profiles', { error: tzErr.message, userId, timezone: incomingTimezone });
+        }
+      }
+
       // Return matching payload
       const returnPayload = {
         id: userId,
@@ -439,3 +455,4 @@ router.patch(
 );
 
 export default router;
+

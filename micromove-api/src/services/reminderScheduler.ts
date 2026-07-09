@@ -32,30 +32,44 @@ export async function processReminders(): Promise<void> {
     const now = new Date();
 
     for (const userId of userIds) {
-      // ── 2. Break Reminders ──
-      // Check for pending scheduled breaks around the current time (within ±5 minutes window)
+      // Check for scheduled breaks around the current time (within ±5 minutes window)
       const tenMinsAgo = new Date(now.getTime() - 5 * 60 * 1000).toISOString();
       const tenMinsLater = new Date(now.getTime() + 5 * 60 * 1000).toISOString();
 
       const { data: pendingBreaks } = await supabaseAdmin
         .from('scheduled_sessions')
-        .select('id, exercise_name, scheduled_at')
+        .select('id, title, scheduled_at, metadata')
         .eq('user_id', userId)
-        .eq('status', 'pending')
+        .eq('status', 'scheduled')
         .gte('scheduled_at', tenMinsAgo)
-        .lte('scheduled_at', tenMinsLater)
-        .limit(1);
+        .lte('scheduled_at', tenMinsLater);
 
-      if (pendingBreaks && pendingBreaks.length > 0) {
-        const breakItem = pendingBreaks[0];
+      const dueBreaks = (pendingBreaks || []).filter(
+        (b: any) => !b.metadata?.notified
+      );
+
+      if (dueBreaks.length > 0) {
+        const breakItem = dueBreaks[0];
         logger.info(`Sending break reminder to user`, { userId, breakId: breakItem.id });
         await sendPushNotification(
           userId,
           'Time for a MicroMove! 🧘‍♂️',
-          `Your scheduled break "${breakItem.exercise_name || 'Wellness Stretch'}" is starting now. Let's do it!`,
+          `Your scheduled break "${breakItem.title || 'Wellness Stretch'}" is starting now. Let's do it!`,
           '/dashboard',
           'break'
         );
+
+        // Mark as notified in metadata to prevent repeat triggers
+        const updatedMetadata = {
+          ...(breakItem.metadata || {}),
+          notified: true,
+          notified_at: new Date().toISOString()
+        };
+
+        await supabaseAdmin
+          .from('scheduled_sessions')
+          .update({ metadata: updatedMetadata })
+          .eq('id', breakItem.id);
       }
 
       // ── 3. Hydration Reminders ──

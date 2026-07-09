@@ -1356,3 +1356,9 @@
 .tb-btn-premium:active {
   transform: translateY(0.5px);
 }
+
+.tb-btn.tb-btn-premium.danger {
+  color: var(--a3);
+  background: #f1358c14;
+  border-color: #f1358c33;
+}

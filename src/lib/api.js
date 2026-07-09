@@ -251,6 +251,18 @@ export const ROUTES = {
     paymentMethods: '/api/billing/payment-methods',
   },
 
+  NOTIF: {
+    list:        '/api/notifications',
+    readAll:     '/api/notifications/read-all',
+    preferences: '/api/notifications/preferences',
+    /** @param {string} id */
+    markRead:   (id) => `/api/notifications/${id}/read`,
+  },
+
+  DEVICES: {
+    register: '/api/devices',
+  },
+
   AI: {
     postureCheck: '/api/ai/posture-check',
   },
