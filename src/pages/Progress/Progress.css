@@ -17,7 +17,8 @@
 .progress-container {
   padding: 8px;
   min-height: 100vh;
-  /* background: var(--bg) !important; */
+  background-color: #050805 !important;
+  background-image: radial-gradient(circle at 50% 30%, rgba(74, 222, 128, 0.08) 0%, transparent 65%) !important;
 }
 
 /* ── Global HUD elements ── */
