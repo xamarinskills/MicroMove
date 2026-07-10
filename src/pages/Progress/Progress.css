@@ -2392,6 +2392,7 @@
   flex-direction: column;
   gap: 10px;
   min-width: 750px;
+  min-height: 438px;
 }
 
 .session-glass-row {
