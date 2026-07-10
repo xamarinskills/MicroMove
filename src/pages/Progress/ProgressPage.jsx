@@ -125,6 +125,9 @@ export default function ProgressPage() {
 
   return (
     <div className="progress-container cinematic-theme">
+      {/* Subtle scanline texture overlay */}
+      <div className="progress-scanlines" />
+
       {/* Cinematic WebGL drift layer */}
       <CinematicAtmosphere />
 
