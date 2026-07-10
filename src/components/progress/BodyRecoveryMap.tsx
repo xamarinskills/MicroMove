@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import recoveryPanelCard from '../../assets/progress/recovery-panel-card.png';
+import bodyDiagramBackNeon from '../../assets/body-diagram-back-neon.png';
 
 interface PainImprovement {
   name: string;
@@ -24,7 +24,7 @@ interface RecoveryPart {
 export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps) {
   const [hoveredPart, setHoveredPart] = useState<string | null>(null);
 
-  // 5 target body parts with default values requested in prompt
+  // 5 target body parts with correct coordinates mapped to the full body diagram
   const parts: RecoveryPart[] = [
     {
       key: 'neck',
@@ -32,7 +32,7 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       defaultVal: 78,
       color: '#a855f7',
       matchNames: ['neck'],
-      nodes: [{ top: '16%', left: '50%' }]
+      nodes: [{ top: '12%', left: '50%' }]
     },
     {
       key: 'shoulders',
@@ -41,8 +41,8 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       color: '#c8ff00',
       matchNames: ['shoulder'],
       nodes: [
-        { top: '22%', left: '42%' },
-        { top: '22%', left: '58%' }
+        { top: '18%', left: '38%' },
+        { top: '18%', left: '62%' }
       ]
     },
     {
@@ -51,7 +51,7 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       defaultVal: 82,
       color: '#00ff88',
       matchNames: ['back', 'core'],
-      nodes: [{ top: '38%', left: '50%' }]
+      nodes: [{ top: '30%', left: '50%' }]
     },
     {
       key: 'wrists',
@@ -60,8 +60,8 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       color: '#00ff88',
       matchNames: ['wrist', 'hand'],
       nodes: [
-        { top: '48%', left: '33%' },
-        { top: '48%', left: '67%' }
+        { top: '46%', left: '28%' },
+        { top: '46%', left: '72%' }
       ]
     },
     {
@@ -71,8 +71,8 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       color: '#00ff88',
       matchNames: ['leg', 'circulation'],
       nodes: [
-        { top: '70%', left: '44%' },
-        { top: '70%', left: '56%' }
+        { top: '68%', left: '40%' },
+        { top: '68%', left: '60%' }
       ]
     }
   ];
@@ -125,16 +125,16 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
 
       {/* Body & Data Columns Layout */}
       <div className="body-recovery-layout">
-
+        
         {/* Left Side: Body Silhouette overlayed with joint nodes */}
         <div className="recovery-visual-side">
           <div className="recovery-image-wrap">
-            <img
-              src={recoveryPanelCard}
-              alt="Body recovery scanning illustration"
-              className="recovery-diagram-img"
+            <img 
+              src={bodyDiagramBackNeon} 
+              alt="Body recovery scanning illustration" 
+              className="recovery-diagram-img" 
             />
-
+            
             {/* Render HUD Nodes */}
             {mappedParts.map(part => {
               const isHovered = hoveredPart === part.key;
@@ -173,9 +173,9 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
                 >
                   {/* Label */}
                   <div className="rec-row-label">
-                    <span
-                      className="rec-dot-accent"
-                      style={{ backgroundColor: part.color, boxShadow: `0 0 10px ${part.color}` }}
+                    <span 
+                      className="rec-dot-accent" 
+                      style={{ backgroundColor: part.color, boxShadow: `0 0 10px ${part.color}` }} 
                     />
                     <span className="rec-part-name">{part.name}</span>
                   </div>
