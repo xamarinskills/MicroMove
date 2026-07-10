@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MicroMove — Achievement Hall</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- Style Sheet -->
+  <style>
+    :root {
+      --bg-void: #0a0a0f;
+      --card-surface: #111118;
+      --border-color: rgba(255, 255, 255, 0.06);
+      --accent-lime: #c8ff00;
+      --accent-cyan: #00f0ff;
+      --accent-orange: #ff6b35;
+      --accent-purple: #a855f7;
+      
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.5);
+      --text-muted: rgba(255, 255, 255, 0.25);
+      
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      cursor: none; /* Hide default cursor for custom cinematic cursor */
+    }
+
+    /* Custom Cursor */
+    #custom-cursor {
+      width: 8px;
+      height: 8px;
+      background: var(--text-primary);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      mix-blend-mode: difference;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background-color 0.2s;
+    }
+
+    #custom-cursor-ring {
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, border-color 0.2s;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-void);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-lime);
+    }
+
+    /* Cinematic Layout Utilities */
+    .section-container {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 4%;
+      overflow: hidden;
+    }
+
+    .glass-card {
+      background: rgba(17, 17, 24, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 3D Tilt perspective wrapper */
+    .tilt-wrapper {
+      perspective: 1000px;
+    }
+
+    /* Section 1: Hero */
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .hero-stat-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      margin-bottom: 40px;
+      width: 100%;
+    }
+
+    .hero-stat-circle {
+      position: relative;
+      width: 160px;
+      height: 160px;
+    }
+
+    .hero-stat-circle svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .hero-stat-circle circle {
+      fill: none;
+      stroke-width: 6;
+    }
+
+    .hero-stat-circle .bg-circle {
+      stroke: rgba(255, 255, 255, 0.05);
+    }
+
+    .hero-stat-circle .progress-circle {
+      stroke: var(--accent-lime);
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 2s ease-in-out;
+    }
+
+    .hero-stat-circle-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-stat-num {
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent-lime);
+    }
+
+    .hero-stat-lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+
+    .hero-number-wrapper {
+      position: relative;
+    }
+
+    .hero-giant-num {
+      font-family: var(--font-display);
+      font-size: clamp(8rem, 15vw, 12rem);
+      font-weight: 700;
+      line-height: 0.9;
+      color: var(--text-primary);
+      text-shadow: 0 0 40px rgba(255, 255, 255, 0.15);
+      position: relative;
+    }
+
+    .hero-sub {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: var(--accent-lime);
+      margin-top: 16px;
+      text-shadow: 0 0 20px rgba(200, 255, 0, 0.3);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      margin-top: 40px;
+      color: var(--text-primary);
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+
+    .scroll-indicator svg {
+      animation: bounce 2s infinite;
+      color: var(--accent-lime);
+    }
+
+    /* Section 2: Recently Unlocked Horizontal Scroll */
+    .spotlight-header {
+      width: 100%;
+      max-width: 1400px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 48px;
+    }
+
+    .spotlight-title-group h2 {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+
+    .spotlight-title-group p {
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .horizontal-scroll-container {
+      display: flex;
+      gap: 40px;
+      padding: 24px 0;
+      width: 100%;
+      max-width: 1400px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .horizontal-scroll-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .spotlight-card {
+      flex: 0 0 600px;
+      height: 480px;
+      scroll-snap-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .spotlight-card.border-lime:hover {
+      border-color: var(--accent-lime);
+      box-shadow: 0 0 30px rgba(200, 255, 0, 0.08), inset 0 0 15px rgba(200, 255, 0, 0.03);
+    }
+
+    .spotlight-card.border-cyan:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.08), inset 0 0 15px rgba(0, 240, 255, 0.03);
+    }
+
+    .spotlight-card.border-gray:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .spotlight-card-badge-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .spotlight-hexagon {
+      width: 180px;
+      height: 180px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.4));
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .spotlight-hexagon svg.hex-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      fill: rgba(17, 17, 24, 0.6);
+      stroke: var(--border-color);
+      stroke-width: 2px;
+      transition: stroke 0.3s;
+    }
+
+    .spotlight-card:hover .spotlight-hexagon svg.hex-bg {
+      stroke: currentColor;
+    }
+
+    .spotlight-badge-icon {
+      font-size: 3.5rem;
+      z-index: 2;
+      position: relative;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+    }
+
+    .spotlight-card-info-area {
+      z-index: 2;
+      border-top: 1px solid var(--border-color);
+      padding-top: 24px;
+    }
+
+    .spotlight-badge-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .spotlight-badge-category {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .spotlight-badge-status-pill {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+
+    .spotlight-badge-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .spotlight-badge-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .spotlight-progress-wrapper {
+      margin-top: 16px;
+      width: 100%;
+    }
+
+    .spotlight-progress-bar {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 100px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .spotlight-progress-fill {
+      height: 100%;
+      background: var(--accent-lime);
+      border-radius: 100px;
+      width: 0%; /* Animates on scroll into view */
+      position: relative;
+    }
+
+    .spotlight-progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    .spotlight-progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* Section 3: Badge Collection Grid */
+    .grid-header {
+      width: 100%;
+      max-width: 1400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 48px;
+      gap: 32px;
+    }
+
+    .grid-filter-tabs {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .filter-tab-btn {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 10px 22px;
+      border-radius: 100px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.3s;
+    }
+
+    .filter-tab-btn:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      color: var(--text-primary);
+    }
+
+    .filter-tab-btn.active {
+      background: var(--accent-lime);
+      border-color: var(--accent-lime);
+      color: var(--bg-void);
+    }
+
+    .masonry-badge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      width: 100%;
+      max-width: 1400px;
+    }
+
+    /* Grid layout configurations (masonry effect) */
+    .grid-badge-card {
+      height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      border-radius: 20px;
+      padding: 24px;
+      position: relative;
+    }
+
+    /* Cards sizes */
+    .grid-badge-card.sz-1x1 {
+      grid-column: span 1;
+    }
+
+    .grid-badge-card.sz-2x1 {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .grid-badge-card.sz-1x2 {
+      grid-row: span 2;
+      height: 524px;
+    }
+
+    /* Custom CSS card glare reflection */
+    .grid-badge-card::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.03) 100%);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.3s;
+      border-radius: 20px;
+    }
+
+    .grid-badge-card:hover::after {
+      opacity: 1;
+    }
+
+    .grid-badge-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .grid-badge-card.unlocked-lime:hover {
+      border-color: var(--accent-lime);
+      box-shadow: 0 12px 32px rgba(200, 255, 0, 0.05);
+    }
+
+    .grid-badge-card.unlocked-orange:hover {
+      border-color: var(--accent-orange);
+      box-shadow: 0 12px 32px rgba(255, 107, 53, 0.05);
+    }
+
+    .grid-badge-card.in-progress-cyan:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 12px 32px rgba(0, 240, 255, 0.05);
+    }
+
+    .grid-badge-icon-box {
+      width: 70px;
+      height: 70px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grid-badge-icon-box svg.card-hex-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      fill: rgba(255, 255, 255, 0.01);
+      stroke: var(--border-color);
+      stroke-width: 1.5px;
+      transition: fill 0.3s, stroke 0.3s;
+    }
+
+    .grid-badge-card:hover .grid-badge-icon-box svg.card-hex-bg {
+      fill: rgba(255, 255, 255, 0.03);
+    }
+
+    .grid-badge-card.unlocked-lime .grid-badge-icon-box svg.card-hex-bg {
+      stroke: var(--accent-lime);
+    }
+
+    .grid-badge-card.unlocked-orange .grid-badge-icon-box svg.card-hex-bg {
+      stroke: var(--accent-orange);
+    }
+
+    .grid-badge-card.in-progress-cyan .grid-badge-icon-box svg.card-hex-bg {
+      stroke: var(--accent-cyan);
+    }
+
+    .grid-badge-icon {
+      font-size: 1.5rem;
+      z-index: 2;
+    }
+
+    /* Lock Overlay */
+    .grid-badge-card.locked {
+      background: rgba(26, 26, 36, 0.4);
+    }
+
+    .grid-badge-card.locked .grid-badge-icon-box {
+      opacity: 0.3;
+      filter: grayscale(100%);
+    }
+
+    .grid-badge-card.locked .badge-lock-overlay {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      color: var(--text-muted);
+    }
+
+    .grid-badge-info {
+      z-index: 2;
+    }
+
+    .grid-badge-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 12px;
+    }
+
+    .grid-badge-card.sz-2x1 .grid-badge-title {
+      margin-top: 0;
+    }
+
+    .grid-badge-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .grid-badge-date-completed {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--accent-orange);
+      margin-top: 8px;
+    }
+
+    /* Section 4: Category Realm Showcase */
+    .realm-container {
+      width: 100%;
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 4%;
+    }
+
+    .realm-bg-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .realm-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1400px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .realm-title-group h2 {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .realm-title-group p {
+      color: var(--text-secondary);
+      margin-top: 16px;
+      font-size: 1.1rem;
+      line-height: 1.5;
+    }
+
+    .realm-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+
+    /* 3D Flip Card */
+    .flip-card {
+      background: transparent;
+      perspective: 1000px;
+      height: 280px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 24px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .flip-card-front {
+      background: rgba(17, 17, 24, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+    }
+
+    .flip-card:hover .flip-card-front {
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.03);
+    }
+
+    /* Holographic sheen border on flip-card border hover */
+    .holographic-card {
+      position: relative;
+    }
+
+    .holographic-card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 24px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, transparent, rgba(200, 255, 0, 0.15), transparent, rgba(0, 240, 255, 0.15), transparent);
+      background-size: 400% 400%;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s;
+      z-index: 10;
+    }
+
+    .holographic-card:hover::before {
+      opacity: 1;
+      animation: holoSheen 4s linear infinite;
+    }
+
+    @keyframes holoSheen {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .flip-card-back {
+      background: rgba(10, 10, 15, 0.95);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-requirement-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .flip-card-req-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+
+    .flip-card-req-desc {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-lime);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .flip-card-back-hint {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Section 5: Summary & Legacy */
+    .summary-content {
+      width: 100%;
+      max-width: 1400px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .aurora-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 10% 20%, rgba(200, 255, 0, 0.04) 0%, transparent 40%),
+                  radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.04) 0%, transparent 40%),
+                  radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.03) 0%, transparent 50%);
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .summary-charts-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Big Animated circular chart */
+    .legacy-circular-chart {
+      width: 320px;
+      height: 320px;
+      position: relative;
+    }
+
+    .legacy-circular-chart svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .legacy-circular-chart circle {
+      fill: none;
+      stroke-width: 12;
+      stroke-linecap: round;
+      transform-origin: center;
+      transition: stroke-dashoffset 2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .legacy-circular-chart .bg-ring {
+      stroke: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Multi Segment concentric donut */
+    .legacy-circular-chart .ring-earned {
+      stroke: var(--accent-orange);
+      stroke-dasharray: 880;
+      stroke-dashoffset: 880; /* Animates to earned percent */
+    }
+
+    .legacy-circular-chart .ring-progress {
+      stroke: var(--accent-cyan);
+      stroke-dasharray: 800;
+      stroke-dashoffset: 800; /* Animates to progress percent */
+    }
+
+    .legacy-circular-chart .ring-locked {
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-dasharray: 720;
+      stroke-dashoffset: 720; /* Animates to locked percent */
+    }
+
+    .legacy-chart-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .legacy-chart-total {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      font-weight: 700;
+    }
+
+    .legacy-chart-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .legacy-stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .legacy-hud-stats {
+      display: flex;
+      gap: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 32px;
+    }
+
+    .hud-stat-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-stat-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+
+    .hud-stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .hud-stat-val.color-orange { color: var(--accent-orange); }
+    .hud-stat-val.color-cyan { color: var(--accent-cyan); }
+    .hud-stat-val.color-muted { color: var(--text-muted); }
+
+    .legacy-buttons-group {
+      display: flex;
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    /* Magnetic Buttons */
+    .magnetic-btn-wrap {
+      display: inline-block;
+      position: relative;
+    }
+
+    .magnetic-btn {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 16px 36px;
+      border-radius: 100px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.3s, border-color 0.3s, color 0.3s;
+      position: relative;
+      z-index: 1;
+    }
+
+    .magnetic-btn.btn-primary {
+      background: var(--accent-lime);
+      border-color: var(--accent-lime);
+      color: var(--bg-void);
+    }
+
+    .magnetic-btn.btn-primary:hover {
+      background: transparent;
+      color: var(--accent-lime);
+    }
+
+    .magnetic-btn.btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Badge Unlock Animation Overlay */
+    .unlock-overlay-dim {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.95);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      z-index: 99990;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    .unlock-card-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 500px;
+      width: 90%;
+      z-index: 99991;
+    }
+
+    .unlock-hexagon-box {
+      width: 220px;
+      height: 220px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 40px;
+      transform: scale(0) rotate(-180deg);
+    }
+
+    .unlock-hexagon-box svg.unlock-hex-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      fill: rgba(200, 255, 0, 0.05);
+      stroke: var(--accent-lime);
+      stroke-width: 3px;
+    }
+
+    .unlock-shockwave-ring {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border: 3px solid var(--accent-lime);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: scale(1);
+    }
+
+    .unlock-badge-icon {
+      font-size: 5rem;
+      z-index: 2;
+    }
+
+    .unlock-badge-title {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+      opacity: 0;
+    }
+
+    .unlock-badge-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 40px;
+      opacity: 0;
+    }
+
+    .unlock-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 99992;
+      pointer-events: none;
+    }
+
+    /* Float Trigger Simulator Button */
+    .simulate-float-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--accent-orange);
+      border: 1px solid var(--accent-orange);
+      color: var(--text-primary);
+      padding: 14px 24px;
+      border-radius: 100px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      z-index: 990;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 30px rgba(255, 107, 53, 0.25);
+      transition: all 0.3s;
+    }
+
+    .simulate-float-btn:hover {
+      box-shadow: 0 12px 35px rgba(255, 107, 53, 0.4);
+      transform: translateY(-2px);
+    }
+
+    /* Page Wipe transition */
+    .page-wipe {
+      position: fixed;
+      inset: 0;
+      background: var(--accent-lime);
+      z-index: 100000;
+      transform: translateY(100%);
+      pointer-events: none;
+    }
+
+    /* Keyframe Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes shimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 992px) {
+      .masonry-badge-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-badge-card.sz-1x2 {
+        height: 250px;
+        grid-row: span 1;
+      }
+      .realm-content {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .summary-content {
+        grid-template-columns: 1fr;
+        gap: 60px;
+      }
+      .spotlight-card {
+        flex: 0 0 85vw;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .masonry-badge-grid {
+        grid-template-columns: 1fr;
+      }
+      .grid-badge-card.sz-2x1 {
+        grid-column: span 1;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .realm-cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-stat-display {
+        flex-direction: column;
+        gap: 24px;
+      }
+      .legacy-circular-chart {
+        width: 260px;
+        height: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="custom-cursor"></div>
+  <div id="custom-cursor-ring"></div>
+
+  <!-- Page Reveal Wipe -->
+  <div class="page-wipe"></div>
+
+  <!-- Float Sim Trigger -->
+  <button class="simulate-float-btn" onclick="triggerUnlockAnimation()">
+    <i data-lucide="sparkles"></i> Unlock Simulator
+  </button>
+
+  <!-- Canvas for Unlock Particles -->
+  <canvas id="unlock-particle-canvas" class="unlock-canvas"></canvas>
+
+  <!-- UNLOCK OVERLAY BLOCK -->
+  <div class="unlock-overlay-dim" id="unlockOverlay">
+    <div class="unlock-card-container">
+      <div class="unlock-hexagon-box" id="unlockHex">
+        <!-- SVG Hexagon border -->
+        <svg class="unlock-hex-bg" viewBox="0 0 100 100">
+          <polygon points="50,1 95,25 95,75 50,99 5,75 5,25" />
+        </svg>
+        <span class="unlock-badge-icon" id="unlockIcon">🔥</span>
+        <div class="unlock-shockwave-ring" id="unlockShockwave"></div>
+      </div>
+      
+      <h2 class="unlock-badge-title" id="unlockTitle">Habit Locked</h2>
+      <p class="unlock-badge-desc" id="unlockDesc">Earned: Jul 10. Complete 10 exercise breaks in a row without a single slip-up!</p>
+      
+      <button class="magnetic-btn btn-primary" onclick="closeUnlockOverlay()">
+        Acknowledge Legacy
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN SCROLL CONTAINER -->
+  <div id="scroll-wrapper">
+
+    <!-- SECTION 1: HERO -->
+    <section class="section-container" id="hero-section">
+      <canvas id="hero-canvas"></canvas>
+      <div class="hero-content">
+        
+        <!-- Top Stats row -->
+        <div class="hero-stat-display">
+          <div class="hero-stat-circle">
+            <svg viewBox="0 0 160 160">
+              <circle class="bg-circle" cx="80" cy="80" r="70"></circle>
+              <circle class="progress-circle" id="heroProgressCircle" cx="80" cy="80" r="70" style="stroke-dashoffset: 440;"></circle>
+            </svg>
+            <div class="hero-stat-circle-text">
+              <span class="hero-stat-num">3/6</span>
+              <span class="hero-stat-lbl">Categories</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Giant Counter display -->
+        <div class="hero-number-wrapper">
+          <div class="hero-giant-num" id="heroBadgeCounter">7</div>
+          <div class="hero-sub">BADGES EARNED</div>
+        </div>
+
+        <h1 class="hero-title">Your MicroMove Legacy</h1>
+      </div>
+
+      <div class="scroll-indicator">
+        <span>Scroll to explore</span>
+        <i data-lucide="chevron-down"></i>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SPOTLIGHT RECENTLY UNLOCKED -->
+    <section class="section-container" id="spotlight-section" style="justify-content: flex-start;">
+      <div class="spotlight-header">
+        <div class="spotlight-title-group">
+          <h2>Featured Spotlight</h2>
+          <p>Highlights of your active and newly earned achievements</p>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Cards List -->
+      <div class="horizontal-scroll-container" id="spotlightScroll">
+        
+        <!-- Card 1: First Step (Earned) -->
+        <div class="glass-card spotlight-card border-lime tilt-element" data-status="earned">
+          <div class="spotlight-card-badge-area">
+            <div class="spotlight-hexagon">
+              <svg class="hex-bg" viewBox="0 0 100 100">
+                <polygon points="50,1 95,25 95,75 50,99 5,75 5,25" />
+              </svg>
+              <span class="spotlight-badge-icon">🌱</span>
+            </div>
+          </div>
+          <div class="spotlight-card-info-area">
+            <div class="spotlight-badge-meta">
+              <span class="spotlight-badge-category">Consistency</span>
+              <span class="spotlight-badge-status-pill" style="background: rgba(200, 255, 0, 0.1); color: var(--accent-lime);">Earned</span>
+            </div>
+            <h3 class="spotlight-badge-title">First Step</h3>
+            <p class="spotlight-badge-desc">Complete your very first exercise break successfully.</p>
+            <div class="spotlight-progress-wrapper">
+              <div class="spotlight-progress-bar">
+                <div class="spotlight-progress-fill" style="width: 100%;"></div>
+              </div>
+              <div class="spotlight-progress-labels">
+                <span>Completed</span>
+                <span>100%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Habit Locked (In Progress) -->
+        <div class="glass-card spotlight-card border-cyan tilt-element" data-status="in-progress">
+          <div class="spotlight-card-badge-area">
+            <div class="spotlight-hexagon">
+              <svg class="hex-bg" viewBox="0 0 100 100">
+                <polygon points="50,1 95,25 95,75 50,99 5,75 5,25" />
+              </svg>
+              <span class="spotlight-badge-icon">🔒</span>
+            </div>
+          </div>
+          <div class="spotlight-card-info-area">
+            <div class="spotlight-badge-meta">
+              <span class="spotlight-badge-category">Consistency</span>
+              <span class="spotlight-badge-status-pill" style="background: rgba(0, 240, 255, 0.1); color: var(--accent-cyan);">In Progress</span>
+            </div>
+            <h3 class="spotlight-badge-title">Habit Locked</h3>
+            <p class="spotlight-badge-desc">Complete 10 exercise breaks in a row without a single slip-up.</p>
+            <div class="spotlight-progress-wrapper">
+              <div class="spotlight-progress-bar">
+                <div class="spotlight-progress-fill" style="width: 60%; background: var(--accent-cyan);"></div>
+              </div>
+              <div class="spotlight-progress-labels">
+                <span>6 / 10 days</span>
+                <span>60%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Early Bird (Locked) -->
+        <div class="glass-card spotlight-card border-gray tilt-element" data-status="locked">
+          <div class="spotlight-card-badge-area" style="opacity: 0.35;">
+            <div class="spotlight-hexagon">
+              <svg class="hex-bg" viewBox="0 0 100 100">
+                <polygon points="50,1 95,25 95,75 50,99 5,75 5,25" />
+              </svg>
+              <span class="spotlight-badge-icon">🌅</span>
+            </div>
+          </div>
+          <div class="spotlight-card-info-area">
+            <div class="spotlight-badge-meta">
+              <span class="spotlight-badge-category">Exercises</span>
+              <span class="spotlight-badge-status-pill" style="background: rgba(255,255,255,0.05); color: var(--text-secondary);">Locked</span>
+            </div>
+            <h3 class="spotlight-badge-title">Early Bird</h3>
+            <p class="spotlight-badge-desc">Complete an stretch break before 8:00 AM.</p>
+            <div class="spotlight-progress-wrapper">
+              <div class="spotlight-progress-bar">
+                <div class="spotlight-progress-fill" style="width: 0%; background: var(--text-muted);"></div>
+              </div>
+              <div class="spotlight-progress-labels">
+                <span>Not Started</span>
+                <span>0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Century Club (Earned) -->
+        <div class="glass-card spotlight-card border-lime tilt-element" data-status="earned">
+          <div class="spotlight-card-badge-area">
+            <div class="spotlight-hexagon">
+              <svg class="hex-bg" viewBox="0 0 100 100">
+                <polygon points="50,1 95,25 95,75 50,99 5,75 5,25" />
+              </svg>
+              <span class="spotlight-badge-icon">🏆</span>
+            </div>
+          </div>
+          <div class="spotlight-card-info-area">
+            <div class="spotlight-badge-meta">
+              <span class="spotlight-badge-category">Milestones</span>
+              <span class="spotlight-badge-status-pill" style="background: rgba(200, 255, 0, 0.1); color: var(--accent-lime);">Earned</span>
+            </div>
+            <h3 class="spotlight-badge-title">Century Club</h3>
+            <p class="spotlight-badge-desc">Complete 100 total exercise breaks in your active history.</p>
+            <div class="spotlight-progress-wrapper">
+              <div class="spotlight-progress-bar">
+                <div class="spotlight-progress-fill" style="width: 100%;"></div>
+              </div>
+              <div class="spotlight-progress-labels">
+                <span>Completed</span>
+                <span>100%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3: THE COLLECTION GRID -->
+    <section class="section-container" id="grid-section">
+      <div class="grid-header">
+        <div style="text-align: center;">
+          <h2 style="font-family: var(--font-display); font-size: 2.2rem; text-transform: uppercase;">The Legacy Vault</h2>
+          <p style="color: var(--text-secondary); margin-top: 8px;">Explore and inspect your comprehensive badges archive</p>
+        </div>
+        
+        <!-- Filters list -->
+        <div class="grid-filter-tabs">
+          <button class="filter-tab-btn active" onclick="filterGrid('all', this)">All</button>
+          <button class="filter-tab-btn" onclick="filterGrid('consistency', this)">Consistency</button>
+          <button class="filter-tab-btn" onclick="filterGrid('hydration', this)">Hydration</button>
+          <button class="filter-tab-btn" onclick="filterGrid('eyecare', this)">Eye Care</button>
+          <button class="filter-tab-btn" onclick="filterGrid('exercises', this)">Exercises</button>
+          <button class="filter-tab-btn" onclick="filterGrid('streaks', this)">Streaks</button>
+          <button class="filter-tab-btn" onclick="filterGrid('milestones', this)">Milestones</button>
+        </div>
+      </div>
+
+      <!-- Masonry Grid List -->
+      <div class="masonry-badge-grid" id="badgeGrid">
+        <!-- Rendered dynamically by script.js -->
+      </div>
+    </section>
+
+    <!-- SECTION 4: REALM SHOWCASE -->
+    <section class="realm-container" id="realm-section">
+      <canvas class="realm-bg-canvas" id="realm-canvas"></canvas>
+      <div class="realm-content">
+        <div class="realm-title-group">
+          <h2>The Category Realms</h2>
+          <p>Each milestone category holds a unique cosmic environment. Click a badge card below to flip it and view detailed unlock criteria.</p>
+        </div>
+
+        <div class="realm-cards-grid">
+          <!-- Cube / Consistency -->
+          <div class="flip-card holographic-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span style="font-size: 3rem;">⚡</span>
+                <div>
+                  <h4 style="font-family: var(--font-display); font-size: 1.1rem; text-transform: uppercase;">Consistency Realm</h4>
+                  <p style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Dynamic rotating structures</p>
+                </div>
+              </div>
+              <div class="flip-card-back">
+                <div class="flip-card-requirement-box">
+                  <span class="flip-card-req-title">Unlock Target</span>
+                  <span class="flip-card-req-desc">getting started</span>
+                  <p style="font-size: 11px; color: var(--text-secondary); text-align: center; margin-top: 8px;">Maintain a 3-day active streak of movement sessions.</p>
+                </div>
+                <span class="flip-card-back-hint">Click to return</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Liquid / Hydration -->
+          <div class="flip-card holographic-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span style="font-size: 3rem;">💧</span>
+                <div>
+                  <h4 style="font-family: var(--font-display); font-size: 1.1rem; text-transform: uppercase;">Hydration Realm</h4>
+                  <p style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Interactive canvas fluid waves</p>
+                </div>
+              </div>
+              <div class="flip-card-back">
+                <div class="flip-card-requirement-box">
+                  <span class="flip-card-req-title">Unlock Target</span>
+                  <span class="flip-card-req-desc">Hydrated</span>
+                  <p style="font-size: 11px; color: var(--text-secondary); text-align: center; margin-top: 8px;">Log your standard daily water target 5 days in a row.</p>
+                </div>
+                <span class="flip-card-back-hint">Click to return</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- God Rays / Milestones -->
+          <div class="flip-card holographic-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span style="font-size: 3rem;">🥇</span>
+                <div>
+                  <h4 style="font-family: var(--font-display); font-size: 1.1rem; text-transform: uppercase;">Milestones Realm</h4>
+                  <p style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Beaming golden volumetric rays</p>
+                </div>
+              </div>
+              <div class="flip-card-back">
+                <div class="flip-card-requirement-box">
+                  <span class="flip-card-req-title">Unlock Target</span>
+                  <span class="flip-card-req-desc">Desk Breaker</span>
+                  <p style="font-size: 11px; color: var(--text-secondary); text-align: center; margin-top: 8px;">Reach a milestone cumulative total of 25 exercise breaks.</p>
+                </div>
+                <span class="flip-card-back-hint">Click to return</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fire trails / Streaks -->
+          <div class="flip-card holographic-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <span style="font-size: 3rem;">🔥</span>
+                <div>
+                  <h4 style="font-family: var(--font-display); font-size: 1.1rem; text-transform: uppercase;">Streaks Realm</h4>
+                  <p style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Pulsing thermal sparks trails</p>
+                </div>
+              </div>
+              <div class="flip-card-back">
+                <div class="flip-card-requirement-box">
+                  <span class="flip-card-req-title">Unlock Target</span>
+                  <span class="flip-card-req-desc">On a Roll</span>
+                  <p style="font-size: 11px; color: var(--text-secondary); text-align: center; margin-top: 8px;">Establish a continuous 7-day streak on breaks.</p>
+                </div>
+                <span class="flip-card-back-hint">Click to return</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SUMMARY & LEGACY -->
+    <section class="section-container" id="summary-section">
+      <div class="aurora-bg"></div>
+      <div class="summary-content">
+        
+        <!-- Left: Big donut chart -->
+        <div class="summary-charts-area">
+          <div class="legacy-circular-chart">
+            <svg viewBox="0 0 320 320">
+              <circle class="bg-ring" cx="160" cy="160" r="140"></circle>
+              <!-- Ring segments concentric -->
+              <circle class="ring-earned" id="donutEarnedRing" cx="160" cy="160" r="140" style="stroke-width: 14;"></circle>
+              <circle class="ring-progress" id="donutProgressRing" cx="160" cy="160" r="120" style="stroke-width: 10;"></circle>
+              <circle class="ring-locked" id="donutLockedRing" cx="160" cy="160" r="100" style="stroke-width: 8;"></circle>
+            </svg>
+            <div class="legacy-chart-center">
+              <span class="legacy-chart-total" id="legacyTotalCount">69</span>
+              <span class="legacy-chart-lbl">Total Badges</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Stats list & Magnetic actions -->
+        <div class="legacy-stats-list">
+          <div class="legacy-hud-stats">
+            <div class="hud-stat-item">
+              <span class="hud-stat-lbl">Earned</span>
+              <span class="hud-stat-val color-orange">7</span>
+            </div>
+            <div class="hud-stat-item">
+              <span class="hud-stat-lbl">In Progress</span>
+              <span class="hud-stat-val color-cyan">16</span>
+            </div>
+            <div class="hud-stat-item">
+              <span class="hud-stat-lbl">Locked</span>
+              <span class="hud-stat-val color-muted">46</span>
+            </div>
+          </div>
+
+          <div class="legacy-buttons-group">
+            <div class="magnetic-btn-wrap">
+              <button class="magnetic-btn btn-primary" onclick="alert('Exporting Legacy Report PDF...')">
+                <i data-lucide="download"></i> Export Report
+              </button>
+            </div>
+            <div class="magnetic-btn-wrap">
+              <button class="magnetic-btn btn-secondary" onclick="alert('Preparing Achievement Share Card...')">
+                <i data-lucide="share-2"></i> Share Legacy
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Lucide Script CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  
+  <!-- Lenis for smooth scrolling -->
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.27/dist/lenis.min.js"></script>
+  
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Javascript Logic -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Lenis Smooth Scroll
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 2,
+      infinite: false,
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // Sync GSAP with Lenis ScrollTrigger
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time)=>{
+      lenis.raf(time * 1000);
+    });
+
+    // Custom Cursor tracking
+    const cursor = document.getElementById('custom-cursor');
+    const ring = document.getElementById('custom-cursor-ring');
+    let mouseX = 0, mouseY = 0;
+    let ringX = 0, ringY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursor.style.left = `${mouseX}px`;
+      cursor.style.top = `${mouseY}px`;
+    });
+
+    // Smooth follow for the outer cursor ring
+    function updateRing() {
+      ringX += (mouseX - ringX) * 0.15;
+      ringY += (mouseY - ringY) * 0.15;
+      ring.style.left = `${ringX}px`;
+      ring.style.top = `${ringY}px`;
+      requestAnimationFrame(updateRing);
+    }
+    updateRing();
+
+    // Magnify cursor ring on hover of interactive elements
+    const interactives = document.querySelectorAll('button, .glass-card, .flip-card, .filter-tab-btn');
+    interactives.forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform = 'translate(-50%, -50%) scale(2.5)';
+        ring.style.width = '60px';
+        ring.style.height = '60px';
+        ring.style.borderColor = 'var(--accent-lime)';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+        ring.style.width = '40px';
+        ring.style.height = '40px';
+        ring.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+      });
+    });
+
+    // 3D Tilt Card effect
+    document.querySelectorAll('.tilt-element').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const xc = rect.width / 2;
+        const yc = rect.height / 2;
+        const angleX = (yc - y) / 15;
+        const angleY = (x - xc) / 15;
+        card.style.transform = `rotateX(${angleX}deg) rotateY(${angleY}deg) scale(1.02)`;
+        
+        // CSS mouse custom properties for highlight sweeps
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      });
+    });
+
+    // Badge Data Array Setup (Exact 69 items)
+    const badgesData = [
+      // EARNED (7)
+      { id: 1, title: "First Step", desc: "Complete your very first exercise break", cat: "consistency", status: "earned", val: "1/1", date: "June 21", size: "sz-1x1", icon: "🌱" },
+      { id: 2, title: "Getting Started", desc: "Complete 3 days of exercise breaks in a row", cat: "consistency", status: "earned", val: "3/3", date: "June 21", size: "sz-2x1", icon: "⚡" },
+      { id: 3, title: "On a Roll", desc: "Maintain a 7-day streak", cat: "consistency", status: "earned", val: "7/7", date: "Jul 2", size: "sz-1x1", icon: "🔥" },
+      { id: 4, title: "Desk Breaker", desc: "Complete 25 exercise breaks", cat: "milestones", status: "earned", val: "25/25", date: "Jul 8", size: "sz-1x2", icon: "🏋️" },
+      { id: 5, title: "Movement Maker", desc: "Complete 25 exercise sessions", cat: "milestones", status: "earned", val: "25/25", date: "Jul 8", size: "sz-1x1", icon: "💪" },
+      { id: 6, title: "Fifty Sessions", desc: "Hit the 50-session mark", cat: "milestones", status: "earned", val: "50/50", date: "Jul 9", size: "sz-1x1", icon: "🏅" },
+      { id: 7, title: "Century Club", desc: "100 sessions completed", cat: "milestones", status: "earned", val: "100/100", date: "Jul 10", size: "sz-2x1", icon: "🏆" },
+
+      // IN PROGRESS (16)
+      { id: 8, title: "Two Week Warrior", desc: "Maintain a 14-day exercise break streak", cat: "consistency", status: "in-progress", val: "8/14", pct: 57, size: "sz-1x1", icon: "⚔️" },
+      { id: 9, title: "Monthly Mover", desc: "Log active breaks for 30 days total", cat: "consistency", status: "in-progress", val: "16/30", pct: 53, size: "sz-1x1", icon: "📅" },
+      { id: 10, title: "Quarter Strong", desc: "Complete exercise sessions for 90 days total", cat: "milestones", status: "in-progress", val: "45/90", pct: 50, size: "sz-1x1", icon: "🛡️" },
+      { id: 11, title: "Half Year Hero", desc: "Log sessions for 180 days total", cat: "milestones", status: "in-progress", val: "80/180", pct: 44, size: "sz-1x1", icon: "🌟" },
+      { id: 12, title: "Year of Movement", desc: "Complete 365 days of active stretch breaks", cat: "milestones", status: "in-progress", val: "100/365", pct: 27, size: "sz-2x1", icon: "🌎" },
+      { id: 13, title: "Early Bird", desc: "Successfully complete a stretch break before 8:00 AM", cat: "exercises", status: "in-progress", val: "0/1", pct: 0, size: "sz-1x1", icon: "🌅" },
+      { id: 14, title: "Luncheon Lifter", desc: "Log an exercise session during lunch hours", cat: "exercises", status: "in-progress", val: "0/1", pct: 0, size: "sz-1x1", icon: "🥗" },
+      { id: 15, title: "Perfect Timing", desc: "Hit all your hourly movement notifications in one shift", cat: "consistency", status: "in-progress", val: "4/8", pct: 50, size: "sz-1x1", icon: "⏱️" },
+      { id: 16, title: "Habit Locked", desc: "Maintain your schedule cleanly for 21 days straight", cat: "consistency", status: "in-progress", val: "12/21", pct: 57, size: "sz-1x2", icon: "🔒" },
+      { id: 17, title: "Hydrated", desc: "Log your daily water goal", cat: "hydration", status: "in-progress", val: "4/5", pct: 80, size: "sz-1x1", icon: "🥤" },
+      { id: 18, title: "Hydration Pro", desc: "Keep water intake logged for 15 days total", cat: "hydration", status: "in-progress", val: "8/15", pct: 53, size: "sz-1x1", icon: "🍹" },
+      { id: 19, title: "Hydration Hero", desc: "Keep water intake logged for 30 days total", cat: "hydration", status: "in-progress", val: "10/30", pct: 33, size: "sz-2x1", icon: "🌊" },
+      { id: 20, title: "Wrist Master", desc: "Complete 15 wrist and finger strain relief breaks", cat: "exercises", status: "in-progress", val: "6/15", pct: 40, size: "sz-1x1", icon: "👐" },
+      { id: 21, title: "Eye Restored", desc: "Perform 10 desk eye relief breaks successfully", cat: "eyecare", status: "in-progress", val: "8/10", pct: 80, size: "sz-1x1", icon: "👁️" },
+      { id: 22, title: "Eye Master", desc: "Perform 25 eye relief breaks successfully", cat: "eyecare", status: "in-progress", val: "12/25", pct: 48, size: "sz-1x1", icon: "👓" },
+      { id: 23, title: "Eye Guardian", desc: "Complete eye focus shift sequences for 5 days in a row", cat: "eyecare", status: "in-progress", val: "3/5", pct: 60, size: "sz-1x1", icon: "🛡️" },
+
+      // LOCKED (46) - Generates remaining with creative names
+      { id: 24, title: "Eye Soother", desc: "Perform 50 eye blinking breaks", cat: "eyecare", status: "locked", size: "sz-1x1", icon: "💤" },
+      { id: 25, title: "Breath Master", desc: "Complete 30 guided deep breathing recovery sessions", cat: "exercises", status: "locked", size: "sz-1x1", icon: "💨" },
+      { id: 26, title: "Stretch Master", desc: "Complete 100 total full body stretching routines", cat: "exercises", status: "locked", size: "sz-2x1", icon: "🙆" },
+      { id: 27, title: "Neck Ninja", desc: "Log 30 neck relief rotations", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🧘" },
+      { id: 28, title: "Back Defender", desc: "Complete 40 spine alignment stretch breaks", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🛡️" },
+      { id: 29, title: "Centurion", desc: "Achieve a streak of 100 days of active breaks", cat: "streaks", status: "locked", size: "sz-1x1", icon: "💯" },
+      { id: 30, title: "Wrist Whisperer", desc: "Perform 50 wrist flexion relief exercises", cat: "exercises", status: "locked", size: "sz-1x1", icon: "✍️" },
+      { id: 31, title: "Core Crusher", desc: "Complete 20 abdominal activation breaks", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🏋️" },
+      { id: 32, title: "Shoulder Opener", desc: "Complete 25 shoulder roll stretches", cat: "exercises", status: "locked", size: "sz-1x1", icon: "👐" },
+      { id: 33, title: "Hip Liberator", desc: "Log 30 hip flexor standing stretches", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🦵" },
+      { id: 34, title: "Full Body Fanatic", desc: "Log 15 full body posture check intervals", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🤸" },
+      { id: 35, title: "Neck Relief", desc: "Complete 10 cervical spine stretching breaks", cat: "exercises", status: "locked", size: "sz-1x1", icon: "💆" },
+      { id: 36, title: "Back to Life", desc: "Complete 15 lumbar spine decompression breaks", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🚶" },
+      { id: 37, title: "Wrist Relief", desc: "Complete 10 carpal tunnel prevention breaks", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🖐️" },
+      { id: 38, title: "Week Warrior", desc: "Log at least 5 breaks per day for 7 days in a row", cat: "streaks", status: "locked", size: "sz-1x1", icon: "⚔️" },
+      { id: 39, title: "Fortnight Force", desc: "Log at least 5 breaks per day for 14 days in a row", cat: "streaks", status: "locked", size: "sz-1x1", icon: "🛡️" },
+      { id: 40, title: "Unstoppable", desc: "Reach an active streak of 50 consecutive calendar days", cat: "streaks", status: "locked", size: "sz-1x1", icon: "🚀" },
+      { id: 41, title: "Pain Crusher", desc: "Log a pain assessment score drop over 2 consecutive weeks", cat: "milestones", status: "locked", size: "sz-1x1", icon: "💥" },
+      { id: 42, title: "Health Champion", desc: "Increase your overall journey health score to 95 or above", cat: "milestones", status: "locked", size: "sz-2x1", icon: "👑" },
+      { id: 43, title: "Pain Warrior", desc: "Achieve 30 pain-free active desk days", cat: "milestones", status: "locked", size: "sz-1x1", icon: "🦁" },
+      { id: 44, title: "Team Player", desc: "Participate in your very first team challenge session", cat: "milestones", status: "locked", size: "sz-1x1", icon: "👥" },
+      { id: 45, title: "Team Motivator", desc: "Invite 3 active team members to complete a session with you", cat: "milestones", status: "locked", size: "sz-1x1", icon: "📣" },
+      { id: 46, title: "Team Champion", desc: "Rank 1st on your team leaderboard for any active week", cat: "milestones", status: "locked", size: "sz-1x1", icon: "🥇" },
+      { id: 47, title: "Posture Champion", desc: "Keep posture reminder activated for 30 consecutive workdays", cat: "consistency", status: "locked", size: "sz-1x1", icon: "📏" },
+      { id: 50, title: "Flow Master", desc: "Execute 10 fluid range-of-motion movements in 5 hours", cat: "consistency", status: "locked", size: "sz-1x1", icon: "🌊" },
+      { id: 51, title: "Active Pause", desc: "Log a break exactly at the recommended ergonomics prompt", cat: "consistency", status: "locked", size: "sz-1x1", icon: "⏸️" },
+      { id: 52, title: "Recovery Expert", desc: "Resolve 3 distinct custom target joint tensions", cat: "milestones", status: "locked", size: "sz-1x1", icon: "🏥" },
+      { id: 53, title: "Balance Master", desc: "Log standing intervals on 5 consecutive shifts", cat: "consistency", status: "locked", size: "sz-1x1", icon: "⚖️" },
+      { id: 54, title: "Stretching Legend", desc: "Perform 250 stretch routines in your total legacy", cat: "milestones", status: "locked", size: "sz-2x1", icon: "🏅" },
+      { id: 55, title: "Hydration Legend", desc: "Complete your water target on 100 total days", cat: "hydration", status: "locked", size: "sz-1x1", icon: "⛲" },
+      { id: 56, title: "Ergonomics Scholar", desc: "Read all onboarding ergonomics setup instructions", cat: "consistency", status: "locked", size: "sz-1x1", icon: "📚" },
+      { id: 57, title: "Ergonomics Champion", desc: "Maintain perfect workstation setup configurations for 20 days", cat: "consistency", status: "locked", size: "sz-1x1", icon: "📐" },
+      { id: 58, title: "Core Guard", desc: "Perform core support contractions on 10 separate days", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🛡️" },
+      { id: 59, title: "Spine Alignment Pro", desc: "Maintain a neutral spine orientation for 15 break stretches", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🦴" },
+      { id: 60, title: "Desk Yoga Practitioner", desc: "Complete 15 light desk yoga stretching intervals", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🕉️" },
+      { id: 61, title: "Calm & Centered", desc: "Complete a deep breathing set directly after a high-strain work window", cat: "exercises", status: "locked", size: "sz-1x1", icon: "🕊️" },
+      { id: 62, title: "Endurance Champ", desc: "Stand and stretch at least once an hour for 10 hours straight", cat: "consistency", status: "locked", size: "sz-1x1", icon: "🏃" },
+      { id: 63, title: "Consistent Break Maker", desc: "Log active breaks on 10 consecutive working shifts", cat: "consistency", status: "locked", size: "sz-1x1", icon: "🏢" },
+      { id: 64, title: "Habit Locksmith", desc: "Log breaks on 45 total unique working shifts", cat: "milestones", status: "locked", size: "sz-1x1", icon: "🔑" },
+      { id: 65, title: "Peak Wellness", desc: "Reach a health score of 98 on any single tracking day", cat: "milestones", status: "locked", size: "sz-1x1", icon: "⛰️" },
+      { id: 66, title: "Mindfulness Guardian", desc: "Resolve 10 consecutive stretch prompts directly upon arrival", cat: "consistency", status: "locked", size: "sz-1x1", icon: "🧘" },
+      { id: 67, title: "Daily Recharger", desc: "Unlock 5 active break milestones in a single workday", cat: "streaks", status: "locked", size: "sz-1x1", icon: "⚡" },
+      { id: 68, title: "Break Architect", desc: "Complete 150 total stretch sessions in your lifetime stats", cat: "milestones", status: "locked", size: "sz-2x1", icon: "🏛️" },
+      { id: 69, title: "Infinite Streak", desc: "Maintain your stretch routine for 365 consecutive days", cat: "streaks", status: "locked", size: "sz-1x1", icon: "♾️" }
+    ];
+
+    // Render Grid Badges based on active category filter
+    function renderBadgeGrid(category = 'all') {
+      const grid = document.getElementById('badgeGrid');
+      grid.innerHTML = ''; // Clear
+
+      const filtered = category === 'all' 
+        ? badgesData 
+        : badgesData.filter(b => b.cat.toLowerCase() === category.toLowerCase());
+
+      filtered.forEach(badge => {
+        const card = document.createElement('div');
+        
+        let statusClass = '';
+        if (badge.status === 'earned') {
+          statusClass = badge.id % 2 === 0 ? 'unlocked-orange' : 'unlocked-lime';
+        } else if (badge.status === 'in-progress') {
+          statusClass = 'in-progress-cyan';
+        } else {
+          statusClass = 'locked';
+        }
+
+        card.className = `glass-card grid-badge-card ${badge.size} ${statusClass} filter-item`;
+        card.setAttribute('data-category', badge.cat);
+        card.setAttribute('data-status', badge.status);
+        
+        // Tilt interactive settings
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const xc = rect.width / 2;
+          const yc = rect.height / 2;
+          const angleX = (yc - y) / 10;
+          const angleY = (x - xc) / 10;
+          card.style.transform = `rotateX(${angleX}deg) rotateY(${angleY}deg) scale(1.025)`;
+          card.style.setProperty('--mouse-x', `${x}px`);
+          card.style.setProperty('--mouse-y', `${y}px`);
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+        });
+
+        // Trigger simulator on click
+        card.addEventListener('click', () => {
+          triggerUnlockAnimation(badge);
+        });
+
+        // Inner HTML Template
+        let content = '';
+        
+        if (badge.status === 'locked') {
+          content += `<div class="badge-lock-overlay"><i data-lucide="lock" style="width: 14px; height: 14px;"></i></div>`;
+        }
+
+        content += `
+          <div class="grid-badge-icon-box">
+            <svg class="card-hex-bg" viewBox="0 0 100 100">
+              <polygon points="50,1 95,25 95,75 50,99 5,75 5,25" />
+            </svg>
+            <span class="grid-badge-icon">${badge.icon}</span>
+          </div>
+          <div class="grid-badge-info">
+            <span style="font-size: 8px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary);">${badge.cat}</span>
+            <h4 class="grid-badge-title">${badge.title}</h4>
+            <p class="grid-badge-desc">${badge.desc}</p>
+        `;
+
+        if (badge.status === 'earned') {
+          content += `<div class="grid-badge-date-completed">Earned ${badge.date}</div>`;
+        } else if (badge.status === 'in-progress') {
+          content += `
+            <div style="margin-top: 10px; width: 100%;">
+              <div class="spotlight-progress-bar" style="height: 3px;">
+                <div class="spotlight-progress-fill" style="width: ${badge.pct}%; background: var(--accent-cyan);"></div>
+              </div>
+              <div class="spotlight-progress-labels" style="font-size: 8px; margin-top: 3px;">
+                <span>${badge.val}</span>
+                <span>${badge.pct}%</span>
+              </div>
+            </div>
+          `;
+        } else {
+          content += `<div style="font-size: 9px; color: var(--text-muted); margin-top: 8px; text-transform: uppercase; letter-spacing: 0.05em;">Locked</div>`;
+        }
+
+        content += `</div>`;
+        card.innerHTML = content;
+        grid.appendChild(card);
+      });
+
+      // Recalculate lucide icons in the grid
+      lucide.createIcons();
+      
+      // Cursor hovering attach
+      const cards = grid.querySelectorAll('.grid-badge-card');
+      cards.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          cursor.style.transform = 'translate(-50%, -50%) scale(2.5)';
+          ring.style.width = '60px';
+          ring.style.height = '60px';
+          ring.style.borderColor = 'var(--accent-lime)';
+        });
+        el.addEventListener('mouseleave', () => {
+          cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+          ring.style.width = '40px';
+          ring.style.height = '40px';
+          ring.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+        });
+      });
+    }
+
+    // Filter Badges Grid Action
+    function filterGrid(category, element) {
+      document.querySelectorAll('.filter-tab-btn').forEach(btn => btn.classList.remove('active'));
+      element.classList.add('active');
+
+      // Animate transition using GSAP
+      gsap.to('#badgeGrid', {
+        opacity: 0,
+        y: 10,
+        duration: 0.25,
+        onComplete: () => {
+          renderBadgeGrid(category);
+          gsap.to('#badgeGrid', {
+            opacity: 1,
+            y: 0,
+            duration: 0.35,
+            ease: 'power3.out'
+          });
+        }
+      });
+    }
+
+    // Initial render of all 69 badges in the grid
+    renderBadgeGrid('all');
+
+    // Canvas 2D Particle Backdrop (Section 1 Starfield)
+    const heroCanvas = document.getElementById('hero-canvas');
+    const heroCtx = heroCanvas.getContext('2d');
+    
+    let stars = [];
+    const starCount = 350;
+
+    function resizeHeroCanvas() {
+      heroCanvas.width = window.innerWidth;
+      heroCanvas.height = window.innerHeight;
+    }
+    resizeHeroCanvas();
+    window.addEventListener('resize', resizeHeroCanvas);
+
+    class Star {
+      constructor() {
+        this.x = Math.random() * heroCanvas.width;
+        this.y = Math.random() * heroCanvas.height;
+        this.z = Math.random() * 2; // Depth layer representation
+        this.size = Math.random() * 2.2 + 0.3;
+        this.speed = (Math.random() * 0.08 + 0.02) * (this.z + 0.5);
+        this.color = Math.random() < 0.65 ? '#c8ff00' : '#00f0ff';
+        this.opacity = Math.random() * 0.4 + 0.15;
+      }
+
+      update() {
+        this.y -= this.speed * 1.5; // Drift upwards slowly
+        if (this.y < 0) {
+          this.y = heroCanvas.height;
+          this.x = Math.random() * heroCanvas.width;
+        }
+
+        // Parallax cursor offset shifts
+        const targetOffsetX = (mouseX - window.innerWidth / 2) * 0.015 * (this.z + 0.2);
+        const targetOffsetY = (mouseY - window.innerHeight / 2) * 0.015 * (this.z + 0.2);
+        this.xOffset = (targetOffsetX - (this.xOffset || 0)) * 0.1 + (this.xOffset || 0);
+        this.yOffset = (targetOffsetY - (this.yOffset || 0)) * 0.1 + (this.yOffset || 0);
+      }
+
+      draw() {
+        heroCtx.beginPath();
+        heroCtx.arc(this.x + this.xOffset, this.y + this.yOffset, this.size, 0, Math.PI * 2);
+        heroCtx.fillStyle = this.color;
+        heroCtx.globalAlpha = this.opacity;
+        heroCtx.fill();
+      }
+    }
+
+    // Populate initial stars list
+    for (let i = 0; i < starCount; i++) {
+      stars.push(new Star());
+    }
+
+    function animateStars() {
+      heroCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+      heroCtx.fillStyle = '#0a0a0f';
+      heroCtx.fillRect(0, 0, heroCanvas.width, heroCanvas.height);
+      
+      stars.forEach(star => {
+        star.update();
+        star.draw();
+      });
+      requestAnimationFrame(animateStars);
+    }
+    requestAnimationFrame(animateStars);
+
+    // Section 4 Canvas Custom Ambient Backgrounds (Three/Canvas 2D effects)
+    const realmCanvas = document.getElementById('realm-canvas');
+    const realmCtx = realmCanvas.getContext('2d');
+    let realmParticles = [];
+
+    function resizeRealmCanvas() {
+      realmCanvas.width = window.innerWidth;
+      realmCanvas.height = window.innerHeight;
+    }
+    resizeRealmCanvas();
+    window.addEventListener('resize', resizeRealmCanvas);
+
+    class RealmParticle {
+      constructor() {
+        this.x = Math.random() * realmCanvas.width;
+        this.y = Math.random() * realmCanvas.height;
+        this.size = Math.random() * 5 + 2;
+        this.vx = Math.random() * 0.8 - 0.4;
+        this.vy = Math.random() * 0.8 - 0.4;
+        this.color = Math.random() < 0.5 ? 'rgba(200, 255, 0, 0.15)' : 'rgba(0, 240, 255, 0.15)';
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > realmCanvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > realmCanvas.height) this.vy *= -1;
+      }
+      draw() {
+        realmCtx.beginPath();
+        realmCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        realmCtx.fillStyle = this.color;
+        realmCtx.shadowBlur = 10;
+        realmCtx.shadowColor = this.color;
+        realmCtx.fill();
+        realmCtx.shadowBlur = 0; // Reset
+      }
+    }
+
+    for (let i = 0; i < 40; i++) {
+      realmParticles.push(new RealmParticle());
+    }
+
+    function animateRealmBackground() {
+      realmCtx.clearRect(0, 0, realmCanvas.width, realmCanvas.height);
+      realmParticles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateRealmBackground);
+    }
+    requestAnimationFrame(animateRealmBackground);
+
+    // Unlock Screen Overlay logic
+    const unlockOverlay = document.getElementById('unlockOverlay');
+    const unlockHex = document.getElementById('unlockHex');
+    const unlockIcon = document.getElementById('unlockIcon');
+    const unlockTitle = document.getElementById('unlockTitle');
+    const unlockDesc = document.getElementById('unlockDesc');
+    const unlockShockwave = document.getElementById('unlockShockwave');
+    
+    // Unlock Particles Canvas Setup
+    const unlockCanvas = document.getElementById('unlock-particle-canvas');
+    const unlockCtx = unlockCanvas.getContext('2d');
+    let explosionParticles = [];
+
+    function resizeUnlockCanvas() {
+      unlockCanvas.width = window.innerWidth;
+      unlockCanvas.height = window.innerHeight;
+    }
+    resizeUnlockCanvas();
+    window.addEventListener('resize', resizeUnlockCanvas);
+
+    class ExplosionParticle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 4;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.radius = Math.random() * 4 + 2;
+        this.color = Math.random() < 0.65 ? '#c8ff00' : '#00f0ff';
+        this.opacity = 1.0;
+        this.decay = Math.random() * 0.02 + 0.015;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.12; // Gravity effect
+        this.opacity -= this.decay;
+      }
+      draw() {
+        unlockCtx.beginPath();
+        unlockCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        unlockCtx.fillStyle = this.color;
+        unlockCtx.globalAlpha = this.opacity;
+        unlockCtx.fill();
+      }
+    }
+
+    function animateExplosion() {
+      if (explosionParticles.length === 0) return;
+      unlockCtx.clearRect(0, 0, unlockCanvas.width, unlockCanvas.height);
+      explosionParticles = explosionParticles.filter(p => p.opacity > 0);
+      explosionParticles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateExplosion);
+    }
+
+    // Trigger complete cinematic unlock sequence
+    function triggerUnlockAnimation(badge = null) {
+      // Determine badge content to simulate
+      const targetBadge = badge || {
+        title: "Habit Locked",
+        desc: "Complete 10 exercise breaks in a row without a single slip-up!",
+        icon: "🔥"
+      };
+
+      unlockIcon.textContent = targetBadge.icon;
+      unlockTitle.textContent = targetBadge.title;
+      unlockDesc.textContent = targetBadge.desc;
+
+      // Lock scroll interaction
+      lenis.stop();
+
+      // Show overlay panel
+      unlockOverlay.style.display = 'flex';
+      gsap.to(unlockOverlay, { opacity: 1, duration: 0.35 });
+
+      // Clean particle array
+      explosionParticles = [];
+
+      // 1. Zoom in & Rotate hexagon badge badge
+      gsap.fromTo(unlockHex, {
+        scale: 0,
+        rotate: -270
+      }, {
+        scale: 1.2,
+        rotate: 0,
+        duration: 1.0,
+        ease: 'power3.out',
+        onComplete: () => {
+          // Fall back to scale 1
+          gsap.to(unlockHex, { scale: 1.0, duration: 0.3, ease: 'back.out' });
+          
+          // 2. Shockwave explosion
+          gsap.fromTo(unlockShockwave, {
+            scale: 0.9,
+            opacity: 1
+          }, {
+            scale: 2.2,
+            opacity: 0,
+            duration: 0.8,
+            ease: 'power2.out'
+          });
+
+          // 3. Populate 60+ explosion particles from center of hexagon
+          const rect = unlockHex.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+
+          for (let i = 0; i < 65; i++) {
+            explosionParticles.push(new ExplosionParticle(centerX, centerY));
+          }
+          animateExplosion();
+
+          // 4. Confetti trigger
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#c8ff00', '#00f0ff', '#ff6b35', '#ffffff']
+          });
+
+          // 5. Fade-in Title & Description text
+          gsap.to(unlockTitle, { opacity: 1, y: 0, duration: 0.5 });
+          gsap.to(unlockDesc, { opacity: 1, y: 0, duration: 0.5, delay: 0.15 });
+        }
+      });
+    }
+
+    function closeUnlockOverlay() {
+      gsap.to(unlockOverlay, {
+        opacity: 0,
+        duration: 0.35,
+        onComplete: () => {
+          unlockOverlay.style.display = 'none';
+          
+          // Reset elements states
+          gsap.set(unlockHex, { scale: 0, rotate: -270 });
+          gsap.set(unlockTitle, { opacity: 0 });
+          gsap.set(unlockDesc, { opacity: 0 });
+          
+          // Restore scroll interaction
+          lenis.start();
+        }
+      });
+    }
+
+    // Magnetic buttons logic
+    const magneticBtns = document.querySelectorAll('.magnetic-btn');
+    magneticBtns.forEach(btn => {
+      const parent = btn.parentElement;
+      parent.addEventListener('mousemove', (e) => {
+        const rect = parent.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left - rect.width / 2;
+        const mouseY = e.clientY - rect.top - rect.height / 2;
+        
+        // Translate button within 15px bounding box
+        gsap.to(btn, {
+          x: mouseX * 0.35,
+          y: mouseY * 0.35,
+          duration: 0.35,
+          ease: 'power2.out'
+        });
+      });
+
+      parent.addEventListener('mouseleave', () => {
+        gsap.to(btn, {
+          x: 0,
+          y: 0,
+          duration: 0.45,
+          ease: 'power3.out'
+        });
+      });
+    });
+
+    // GSAP ScrollTrigger Animations
+    
+    // Page Entrance Reveal Sequence
+    window.addEventListener('load', () => {
+      // 1. Initial wipe transition page reveal
+      gsap.to('.page-wipe', {
+        y: '-100%',
+        duration: 0.75,
+        ease: 'power4.inOut',
+        delay: 0.2
+      });
+
+      // 2. Count-up 0 to 7 on hero counters
+      let countObj = { val: 0 };
+      gsap.to(countObj, {
+        val: 7,
+        duration: 1.5,
+        ease: 'power3.out',
+        delay: 0.5,
+        onUpdate: () => {
+          document.getElementById('heroBadgeCounter').textContent = Math.round(countObj.val);
+        }
+      });
+
+      // 3. SVG progress ring drawing
+      const strokeVal = 440 - (440 * (3 / 6));
+      setTimeout(() => {
+        document.getElementById('heroProgressCircle').style.strokeDashoffset = strokeVal;
+      }, 700);
+      
+      // 4. Hero text reveal slides
+      gsap.from('.hero-title', {
+        opacity: 0,
+        y: 30,
+        duration: 1.0,
+        ease: 'power3.out',
+        delay: 0.8
+      });
+    });
+
+    // Section 2 scroll progress width reveal on entering screen viewport
+    ScrollTrigger.batch('.spotlight-card', {
+      onEnter: (elements) => {
+        gsap.fromTo(elements, {
+          opacity: 0,
+          y: 60,
+          scale: 0.9
+        }, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.8,
+          stagger: 0.15,
+          ease: 'power3.out',
+          overwrite: 'auto'
+        });
+
+        // Trigger progress bars width fills animation within these cards
+        elements.forEach(el => {
+          const fill = el.querySelector('.spotlight-progress-fill');
+          if (fill) {
+            const targetWidth = fill.style.width;
+            fill.style.width = '0%';
+            gsap.to(fill, {
+              width: targetWidth,
+              duration: 1.5,
+              ease: 'power3.out',
+              delay: 0.3
+            });
+          }
+        });
+      }
+    });
+
+    // Section 3 Grid elements reveal trigger
+    ScrollTrigger.batch('.grid-badge-card', {
+      interval: 0.1,
+      batchMax: 4,
+      onEnter: (batch) => {
+        gsap.fromTo(batch, {
+          opacity: 0,
+          y: 40
+        }, {
+          opacity: 1,
+          y: 0,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: 'power3.out',
+          overwrite: 'auto'
+        });
+      }
+    });
+
+    // Section 5 Donut legacy rings drawing on scroll trigger
+    ScrollTrigger.create({
+      trigger: '#summary-section',
+      start: 'top 70%',
+      onEnter: () => {
+        // Rings calculations
+        // 7 earned = 10%, 16 in progress = 23%, 46 locked = 67%
+        document.getElementById('donutEarnedRing').style.strokeDashoffset = 880 - (880 * 0.10);
+        document.getElementById('donutProgressRing').style.strokeDashoffset = 800 - (800 * 0.23);
+        document.getElementById('donutLockedRing').style.strokeDashoffset = 720 - (720 * 0.67);
+        
+        // Count up legacy total count 0 to 69
+        let statObj = { val: 0 };
+        gsap.to(statObj, {
+          val: 69,
+          duration: 1.8,
+          ease: 'power3.out',
+          onUpdate: () => {
+            document.getElementById('legacyTotalCount').textContent = Math.round(statObj.val);
+          }
+        });
+      }
+    });
+
+  </script>
+</body>
+</html>
