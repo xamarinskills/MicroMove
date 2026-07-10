@@ -32,7 +32,7 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       defaultVal: 78,
       color: '#a855f7',
       matchNames: ['neck'],
-      nodes: [{ top: '25%', left: '50%' }]
+      nodes: [{ top: '16%', left: '50%' }]
     },
     {
       key: 'shoulders',
@@ -41,8 +41,8 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       color: '#c8ff00',
       matchNames: ['shoulder'],
       nodes: [
-        { top: '29%', left: '44%' },
-        { top: '29%', left: '56%' }
+        { top: '22%', left: '42%' },
+        { top: '22%', left: '58%' }
       ]
     },
     {
@@ -51,7 +51,7 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       defaultVal: 82,
       color: '#00ff88',
       matchNames: ['back', 'core'],
-      nodes: [{ top: '48%', left: '50%' }]
+      nodes: [{ top: '38%', left: '50%' }]
     },
     {
       key: 'wrists',
@@ -60,8 +60,8 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       color: '#00ff88',
       matchNames: ['wrist', 'hand'],
       nodes: [
-        { top: '58%', left: '39%' },
-        { top: '58%', left: '61%' }
+        { top: '48%', left: '33%' },
+        { top: '48%', left: '67%' }
       ]
     },
     {
@@ -71,8 +71,8 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
       color: '#00ff88',
       matchNames: ['leg', 'circulation'],
       nodes: [
-        { top: '72%', left: '46%' },
-        { top: '72%', left: '54%' }
+        { top: '70%', left: '44%' },
+        { top: '70%', left: '56%' }
       ]
     }
   ];

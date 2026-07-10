@@ -258,7 +258,6 @@ export default function ProgressPage() {
           {/* Body Recovery Layout (Interactive HUD Silhouette + Joint Recovery list) */}
           <motion.div
             className="pg-card premium-card grid-span-3"
-            style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '32px' }}
             onMouseMove={handleMouseMove}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
