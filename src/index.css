@@ -2,8 +2,23 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@700;800&display=swap');
 
 :root {
+  /* ── Cinematic Redesign Color System ── */
+  --void-black: #050508;
+  --surface-glass: rgba(255, 255, 255, 0.03);
+  --surface-glass-hover: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-glow: rgba(200, 255, 0, 0.15);
+  --accent-lime: #c8ff00;
+  --accent-teal: #00ff88;
+  --accent-ember: #ff6b35;
+  --accent-purple: #a855f7;
+  --accent-blue: #3b82f6;
+  --text-primary: #f0f0f5;
+  --text-secondary: #6b7280;
+  --text-muted: rgba(255, 255, 255, 0.35);
+
   /* ── Existing global tokens (unchanged) ── */
-  --bg: #07080D;
+  --bg: #080909;
   --surface: #0F1118;
   --card: #13161F;
   --border: rgba(255, 255, 255, 0.07);
@@ -21,7 +36,7 @@
   --dv2-font-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* Surface layers */
-  --dv2-bg:           #07080D;
+  --dv2-bg:           #080909;
   --dv2-surface:      #0D1117;
   --dv2-card:         #13161F;
   --dv2-card2:        #161924;

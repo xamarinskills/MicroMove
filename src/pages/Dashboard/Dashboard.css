@@ -15,8 +15,10 @@
 .sidebar {
   width: var(--sidebar-w);
   min-height: 100vh;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  background: rgba(5, 5, 8, 0.95) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
@@ -92,28 +94,31 @@
   border-radius: 10px;
   text-decoration: none;
   font-size: 0.84rem;
-  font-weight: 400;
-  color: var(--muted);
+  font-weight: 450;
+  color: rgba(255, 255, 255, 0.4) !important;
   cursor: none;
-  transition: background 0.2s, color 0.2s;
+  transition: all 0.2s ease;
   position: relative;
 }
-.sb-nav a:hover,
-.sb-nav a.active {
-  background: rgba(200,241,53,0.07);
-  color: var(--text);
+.sb-nav a:hover {
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
 }
 .sb-nav a.active {
-  color: var(--accent);
-  font-weight: 500;
+  background: linear-gradient(90deg, rgba(200, 255, 0, 0.08), transparent) !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 8px rgba(200, 255, 0, 0.4);
+}
+.sb-nav a.active .nav-icon {
+  filter: drop-shadow(0 0 2px #c8ff00);
 }
 .active-sidebar-line {
   position: absolute;
   left: 0;
-  top: 20%;
-  bottom: 20%;
-  width: 2.5px;
-  background: var(--accent);
+  top: 15%;
+  bottom: 15%;
+  width: 3px;
+  background: #c8ff00;
   border-radius: 0 2px 2px 0;
 }
 .sb-nav .nav-icon {
@@ -1362,3 +1367,227 @@
   background: #f1358c14;
   border-color: #f1358c33;
 }
+
+/* Redesigned Progress Top Bar floating styles */
+.progress-topbar-flat {
+  background: rgba(10, 14, 23, 0.92) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+}
+
+/* ── Progress page topbar dark-pill buttons ── */
+.tb-pill-dark {
+  background: #1A1F2E !important;
+  border: 1px solid #2A3042 !important;
+  color: #ffffff !important;
+  padding: 9px 16px !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 150ms ease, background 150ms ease !important;
+  white-space: nowrap;
+}
+
+.tb-pill-dark:hover {
+  border-color: #3A4055 !important;
+}
+
+/* ── Progress page lime CTA button ── */
+.tb-cta-lime {
+  background: #C8F042 !important;
+  color: #0A0E17 !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  padding: 9px 20px !important;
+  border-radius: 8px !important;
+  border: none !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: background 150ms ease !important;
+  white-space: nowrap;
+}
+
+.tb-cta-lime:hover {
+  background: #D4F55A !important;
+}
+
+/* Glass buttons hover glow */
+.glass-glow-btn {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  color: var(--text-secondary) !important;
+  padding: 8px 16px !important;
+  border-radius: 100px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+.glass-glow-btn:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(200, 255, 0, 0.2) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 15px rgba(200, 255, 0, 0.15) !important;
+}
+
+/* Date Picker Glass Wrap */
+.tb-date-picker-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 100px;
+  padding: 6px 14px;
+  gap: 6px;
+}
+
+.tb-date-picker-icon {
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.tb-date-picker-input {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.tb-date-picker-input::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(0.5);
+  cursor: pointer;
+}
+
+/* CTA Start Break Now Gradient Button */
+.cta-break-gradient {
+  background: linear-gradient(90deg, #c8ff00, #a3e635) !important;
+  color: #000000 !important;
+  font-weight: 800 !important;
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 20px !important;
+  border-radius: 100px !important;
+  border: none !important;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+.cta-break-gradient:hover {
+  transform: scale(1.05) translateY(-1px) !important;
+  box-shadow: 0 0 30px rgba(200, 255, 0, 0.3) !important;
+}
+
+/* Notification Bell Red Dot + Ping Animation */
+.tb-bell-ping-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+}
+
+.bell-ping-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background-color: #ff3b30;
+  border-radius: 50%;
+  display: block;
+}
+
+.bell-ping-ring {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #ff3b30;
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: pingBadgeRing 1.6s infinite ease-out;
+}
+
+@keyframes pingBadgeRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+/* Fire Streak Particle Embers */
+.sb-streak-fire-container {
+  position: relative;
+  display: inline-block;
+}
+
+.fire-ember {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ff6b35;
+  bottom: 8px;
+  left: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ember-1 { animation: emberRise 2s infinite ease-out; }
+.ember-2 { animation: emberRise 2s infinite ease-out 0.5s; }
+.ember-3 { animation: emberRise 2s infinite ease-out 1s; }
+.ember-4 { animation: emberRise 2s infinite ease-out 1.5s; }
+
+@keyframes emberRise {
+  0% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 0;
+    background: #ff4500;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + (random() * 12px - 6px)), -35px) scale(0.4);
+    opacity: 0;
+    background: #ffcc00;
+  }
+}
+
+/* For browsers that don't support random() in CSS, drift slightly right */
+@keyframes emberRise {
+  0% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 0;
+    background: #ff4500;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + 8px), -35px) scale(0.4);
+    opacity: 0;
+    background: #ffcc00;
+  }
+}
+
