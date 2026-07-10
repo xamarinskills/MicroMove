@@ -32,23 +32,23 @@ function Particles() {
     const color2 = new THREE.Color('#00ff88'); // Layer 2 color
 
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-      // Spreading particles in a 3D box
+      // Spreading particles in a 3D box, pushing depth far back behind camera
       pos[i * 3] = (Math.random() - 0.5) * 12;
       pos[i * 3 + 1] = (Math.random() - 0.5) * 12;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 8;
+      pos[i * 3 + 2] = -4.0 - Math.random() * 8.0;
 
       // Classifying layers
       if (Math.random() < 0.6) {
         // Layer 1 (60%): soft lime glowing orbs
-        op[i] = 0.15 + Math.random() * 0.10; // 15-25% opacity
-        sz[i] = 2.0 + Math.random() * 4.0;   // 2-6px size
+        op[i] = 0.04 + Math.random() * 0.04; // 4-8% opacity
+        sz[i] = 1.0 + Math.random() * 2.0;   // 1-3px size
         col[i * 3] = color1.r;
         col[i * 3 + 1] = color1.g;
         col[i * 3 + 2] = color1.b;
       } else {
         // Layer 2 (40%): soft teal glowing orbs
-        op[i] = 0.08 + Math.random() * 0.07; // 8-15% opacity
-        sz[i] = 1.0 + Math.random() * 3.0;   // 1-4px size
+        op[i] = 0.02 + Math.random() * 0.03; // 2-5% opacity
+        sz[i] = 0.5 + Math.random() * 1.5;   // 0.5-2px size
         col[i * 3] = color2.r;
         col[i * 3 + 1] = color2.g;
         col[i * 3 + 2] = color2.b;
@@ -102,7 +102,7 @@ function Particles() {
       gl_Position = projectionMatrix * mvPosition;
       
       // Attenuate sizing based on depth
-      gl_PointSize = aSize * (300.0 / -mvPosition.z);
+      gl_PointSize = aSize * (120.0 / -mvPosition.z);
       
       vColor = aColor;
       vOpacity = aOpacity;
@@ -235,8 +235,8 @@ function Nebula() {
       float d = length(p);
       float mask = smoothstep(1.5, 0.0, d);
       
-      // Final composite with a low visibility of 0.03 opacity
-      gl_FragColor = vec4(finalColor * (n2 * 2.0 + 0.4), mask * 0.03);
+      // Final composite with a low visibility of 0.008 opacity
+      gl_FragColor = vec4(finalColor * (n2 * 2.0 + 0.4), mask * 0.008);
     }
   `;
 
