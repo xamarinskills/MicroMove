@@ -125,16 +125,16 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
 
       {/* Body & Data Columns Layout */}
       <div className="body-recovery-layout">
-        
+
         {/* Left Side: Body Silhouette overlayed with joint nodes */}
         <div className="recovery-visual-side">
           <div className="recovery-image-wrap">
-            <img 
-              src={recoveryPanelCard} 
-              alt="Body recovery scanning illustration" 
-              className="recovery-diagram-img" 
+            <img
+              src={recoveryPanelCard}
+              alt="Body recovery scanning illustration"
+              className="recovery-diagram-img"
             />
-            
+
             {/* Render HUD Nodes */}
             {mappedParts.map(part => {
               const isHovered = hoveredPart === part.key;
@@ -173,9 +173,9 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
                 >
                   {/* Label */}
                   <div className="rec-row-label">
-                    <span 
-                      className="rec-dot-accent" 
-                      style={{ backgroundColor: part.color, boxShadow: `0 0 10px ${part.color}` }} 
+                    <span
+                      className="rec-dot-accent"
+                      style={{ backgroundColor: part.color, boxShadow: `0 0 10px ${part.color}` }}
                     />
                     <span className="rec-part-name">{part.name}</span>
                   </div>
