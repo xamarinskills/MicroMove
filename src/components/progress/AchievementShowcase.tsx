@@ -18,28 +18,14 @@ export default function AchievementShowcase() {
   const badges: BadgeItem[] = [
     { name: "Desk Breaker", desc: "Log your first active desktop desk break", earned: true, date: "1 Jul", icon: "🔨", accent: "lime" },
     { name: "First Step", desc: "Complete 1 micro-break session successfully", earned: true, date: "21 Jun", icon: "🌱", accent: "teal" },
-    { name: "7 Day Streak", desc: "Maintain streak for 7 consecutive days", earned: false, icon: "🔥", accent: "ember", prog: 40 },
-    { name: "30 Day Streak", desc: "Maintain streak for 30 consecutive days", earned: false, icon: "👑", accent: "purple", prog: 15 },
+    { name: "7-Day Streak", desc: "Maintain streak for 7 consecutive days", earned: false, icon: "🔥", accent: "ember", prog: 40 },
+    { name: "30-Day Streak", desc: "Maintain streak for 30 consecutive days", earned: false, icon: "👑", accent: "purple", prog: 15 },
     { name: "Perfect Day", desc: "Hit all daily target break requirements", earned: false, icon: "⭐", accent: "blue", prog: 85 },
-    // 18 locked placeholder badges to complete the "2 earned · 21 in progress" grid
     { name: "Posture Pro", desc: "Maintain perfect posture for 30 consecutive minutes", earned: false, icon: "🧘", accent: "blue", prog: 60 },
     { name: "Stretch Master", desc: "Complete 50 stretching exercises", earned: false, icon: "🤸", accent: "purple", prog: 45 },
     { name: "Hydration Hero", desc: "Log water intake during 10 micro-breaks", earned: false, icon: "💧", accent: "teal", prog: 20 },
     { name: "Early Bird", desc: "Complete an exercise session before 9:00 AM", earned: false, icon: "🌅", accent: "ember", prog: 0 },
-    { name: "Night Owl", desc: "Complete an exercise session after 8:00 PM", earned: false, icon: "🌃", accent: "purple", prog: 10 },
-    { name: "Consistent Breather", desc: "Complete 10 box breathing sessions", earned: false, icon: "🌬️", accent: "lime", prog: 50 },
-    { name: "Shoulder Saver", desc: "Focus shoulders exercises 5 days in a row", earned: false, icon: "💪", accent: "ember", prog: 75 },
-    { name: "Leg Champion", desc: "Complete 20 leg mobility exercises", earned: false, icon: "🦵", accent: "blue", prog: 30 },
-    { name: "Workspace Guru", desc: "Perfect workspace ergonomics calibration", earned: false, icon: "🖥️", accent: "teal", prog: 90 },
-    { name: "Mindfulness Initiate", desc: "Do 5 mindful body scans", earned: false, icon: "🧠", accent: "purple", prog: 80 },
-    { name: "Eye Protector", desc: "Do 15 focus resets in a week", earned: false, icon: "👁️", accent: "blue", prog: 35 },
-    { name: "Wrist Shield", desc: "Do 10 wrist stretches during breaks", earned: false, icon: "✍️", accent: "lime", prog: 70 },
-    { name: "Break Fanatic", desc: "Do 100 breaks total", earned: false, icon: "🚨", accent: "ember", prog: 15 },
-    { name: "Weekly Warrior", desc: "Hit all targets in a single week", earned: false, icon: "⚔️", accent: "purple", prog: 5 },
-    { name: "Monthly Champion", desc: "Hit all targets in a single month", earned: false, icon: "🏆", accent: "lime", prog: 2 },
-    { name: "Ergonomic Sage", desc: "Correct posture immediately 10 times", earned: false, icon: "📜", accent: "teal", prog: 40 },
-    { name: "Active Professional", desc: "Work standing up for 5 hours", earned: false, icon: "🚶", accent: "blue", prog: 8 },
-    { name: "Posture Perfectionist", desc: "Get a 100% daily health score", earned: false, icon: "💯", accent: "ember", prog: 50 }
+    { name: "Night Owl", desc: "Complete an exercise session after 8:00 PM", earned: false, icon: "🌃", accent: "purple", prog: 10 }
   ];
 
   // Helper to render SVGs for 3D metallic hexagons
@@ -148,26 +134,33 @@ export default function AchievementShowcase() {
   };
 
   return (
-    <div className="achievement-showcase-panel premium-card" ref={containerRef}>
+    <div className="achievement-showcase-panel premium-card" ref={containerRef} style={{ width: '100%' }}>
       {/* Header */}
-      <div className="showcase-header">
-        <div>
-          <h3 className="showcase-title">Milestone Badges</h3>
-          <p className="showcase-subtitle">Earned and upcoming achievements</p>
-        </div>
-        <div className="showcase-stats-badge">
-          <span className="stats-earned-count">2 earned</span>
-          <span className="stats-divider">·</span>
-          <span className="stats-progress-count">21 in progress</span>
+      <div className="showcase-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <h3 className="showcase-title" style={{ margin: 0 }}>Milestone Badges</h3>
+          <div className="showcase-stats-badge" style={{ display: 'inline-flex', alignItems: 'center', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '100px', padding: '4px 12px', fontSize: '11px' }}>
+            <span className="stats-earned-count" style={{ color: '#facc15', fontWeight: 600 }}>2 earned</span>
+            <span className="stats-divider" style={{ margin: '0 6px', opacity: 0.4 }}>·</span>
+            <span className="stats-progress-count" style={{ color: '#86efac' }}>21 in progress</span>
+          </div>
         </div>
       </div>
 
-      {/* Grid */}
+      {/* Horizontal Flex Row */}
       <motion.div
-        className="badge-showcase-grid"
+        className="badge-horizontal-row"
         variants={gridContainer}
         initial="hidden"
         animate={isInView ? "visible" : "hidden"}
+        style={{
+          display: 'flex',
+          alignItems: 'stretch',
+          gap: '16px',
+          overflowX: 'auto',
+          padding: '8px 4px 16px 4px',
+          width: '100%',
+        }}
       >
         {badges.map((badge, idx) => {
           return (
@@ -224,6 +217,41 @@ export default function AchievementShowcase() {
             </motion.div>
           );
         })}
+
+        {/* View All Badges pill button on far right */}
+        <button
+          className="view-all-badges-btn"
+          style={{
+            flexShrink: 0,
+            alignSelf: 'center',
+            marginLeft: '12px',
+            padding: '12px 24px',
+            borderRadius: '100px',
+            border: '1px solid rgba(74, 222, 128, 0.4)',
+            background: 'rgba(74, 222, 128, 0.05)',
+            color: '#4ade80',
+            fontFamily: 'Inter, sans-serif',
+            fontSize: '13px',
+            fontWeight: 600,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            transition: 'all 0.25s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'rgba(74, 222, 128, 0.15)';
+            e.currentTarget.style.boxShadow = '0 0 15px rgba(74, 222, 128, 0.3)';
+            e.currentTarget.style.transform = 'scale(1.05)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'rgba(74, 222, 128, 0.05)';
+            e.currentTarget.style.boxShadow = 'none';
+            e.currentTarget.style.transform = 'scale(1)';
+          }}
+        >
+          View All Badges <span style={{ transition: 'transform 0.2s' }} className="arrow">→</span>
+        </button>
       </motion.div>
     </div>
   );

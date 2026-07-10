@@ -289,41 +289,40 @@ export default function ProgressPage() {
           />
         </div>
 
-        {/* ── 6. Bottom Row: AI Insights + Donut (stacked) | Achievement Badges ── */}
-        <div className="pg-grid-bottom">
-          {/* Left column: AI Insights stacked above Break Category Breakdown */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            {/* AI Progress Chat Insights */}
-            <div style={{ position: 'relative' }}>
-              <div style={{ filter: !hasAi ? 'blur(6px)' : 'none', pointerEvents: !hasAi ? 'none' : 'auto', transition: 'filter 0.3s' }}>
-                {aiInsights.isLoading ? (
-                  <div className="ai-chat-insights-panel premium-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '32px' }}>
-                    <SkeletonBox width="40%" height="24px" />
-                    <SkeletonBox width="60%" height="16px" style={{ marginBottom: '16px' }} />
-                    <SkeletonBox width="100%" height="60px" />
-                    <SkeletonBox width="100%" height="60px" />
-                  </div>
-                ) : (
-                  <AIChatInsights insightsList={insightsList} />
-                )}
-              </div>
-              {!hasAi && <UpgradeBanner featureName="AI Insights" requiredPlan="pro" />}
-            </div>
+        {/* Row 1: Milestone Badges (Full Width) */}
+        <div style={{ width: '100%', marginBottom: '24px' }}>
+          <AchievementShowcase />
+        </div>
 
-            {/* Break Category Breakdown (moved from insights row) */}
-            {sessions.isLoading ? (
-              <div className="holographic-donut-panel premium-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '32px' }}>
-                <SkeletonBox width="40%" height="24px" />
-                <SkeletonBox width="60%" height="16px" style={{ marginBottom: '16px' }} />
-                <SkeletonBox width="160px" height="160px" borderRadius="50%" style={{ margin: '0 auto' }} />
-              </div>
-            ) : (
-              <HolographicDonut sessionsList={sessionsList} />
-            )}
+        {/* Row 2: AI Progress Insights & Break Category Breakdown side-by-side */}
+        <div className="pg-grid-bottom">
+          {/* AI Progress Chat Insights */}
+          <div style={{ position: 'relative' }}>
+            <div style={{ filter: !hasAi ? 'blur(6px)' : 'none', pointerEvents: !hasAi ? 'none' : 'auto', transition: 'filter 0.3s' }}>
+              {aiInsights.isLoading ? (
+                <div className="ai-chat-insights-panel premium-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '32px' }}>
+                  <SkeletonBox width="40%" height="24px" />
+                  <SkeletonBox width="60%" height="16px" style={{ marginBottom: '16px' }} />
+                  <SkeletonBox width="100%" height="60px" />
+                  <SkeletonBox width="100%" height="60px" />
+                </div>
+              ) : (
+                <AIChatInsights insightsList={insightsList} />
+              )}
+            </div>
+            {!hasAi && <UpgradeBanner featureName="AI Insights" requiredPlan="pro" />}
           </div>
 
-          {/* Right column: Milestone / Achievement Gallery */}
-          <AchievementShowcase />
+          {/* Break Category Breakdown */}
+          {sessions.isLoading ? (
+            <div className="holographic-donut-panel premium-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '32px' }}>
+              <SkeletonBox width="40%" height="24px" />
+              <SkeletonBox width="60%" height="16px" style={{ marginBottom: '16px' }} />
+              <SkeletonBox width="160px" height="160px" borderRadius="50%" style={{ margin: '0 auto' }} />
+            </div>
+          ) : (
+            <HolographicDonut sessionsList={sessionsList} />
+          )}
         </div>
 
         {/* ── 7. Sleek Cinematic Recent Sessions List ── */}

@@ -39,11 +39,11 @@ export default function HolographicDonut({ sessionsList }: HolographicDonutProps
 
     if (isDemo) {
       return [
-        { name: 'Breathing', count: 32, pct: 25, color: '#c8ff00' },
-        { name: 'Neck & Shoulders', count: 26, pct: 20, color: '#00ff88' },
-        { name: 'Back & Core', count: 38, pct: 30, color: '#a855f7' },
-        { name: 'Legs & Circulation', count: 19, pct: 15, color: '#ff6b35' },
-        { name: 'Mobility & Joints', count: 13, pct: 10, color: '#3b82f6' }
+        { name: 'Breathing', count: 6, pct: 35, color: '#c8ff00' },
+        { name: 'Neck & Shoulders', count: 1, pct: 6, color: '#00ff88' },
+        { name: 'Back & Core', count: 2, pct: 12, color: '#a855f7' },
+        { name: 'Legs & Circulation', count: 1, pct: 6, color: '#ff6b35' },
+        { name: 'Mobility & Joints', count: 7, pct: 41, color: '#3b82f6' }
       ];
     }
 
@@ -58,13 +58,13 @@ export default function HolographicDonut({ sessionsList }: HolographicDonutProps
   };
 
   const rawSegments = aggregateData();
-  const totalBreaks = sessionsList.length || 128;
+  const totalBreaks = sessionsList.length === 0 ? 17 : sessionsList.length;
 
   // 2. Count-up center value
   const [countVal, setCountVal] = useState(0);
 
   useEffect(() => {
-    let startTimestamp = null;
+    let startTimestamp: number | null = null;
     const duration = 1500;
     const step = (timestamp: number) => {
       if (!startTimestamp) startTimestamp = timestamp;
@@ -159,9 +159,9 @@ export default function HolographicDonut({ sessionsList }: HolographicDonutProps
           </svg>
 
           {/* Center Text */}
-          <div className="donut-center-info">
+          <div className="donut-center-info" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <span className="donut-center-count">{countVal}</span>
-            <span className="donut-center-label">Total</span>
+            <span className="donut-center-label" style={{ fontSize: '10px', textTransform: 'uppercase', opacity: 0.6, letterSpacing: '0.05em' }}>TOTAL</span>
           </div>
         </div>
 

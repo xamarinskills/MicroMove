@@ -2035,10 +2035,18 @@
   color: var(--text-secondary);
 }
 
-.badge-showcase-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+.badge-horizontal-row {
+  display: flex;
+  align-items: stretch;
   gap: 16px;
+  overflow-x: auto;
+  padding: 8px 4px 16px 4px;
+  width: 100%;
+  scrollbar-width: none; /* Hide scrollbar Firefox */
+}
+
+.badge-horizontal-row::-webkit-scrollbar {
+  display: none; /* Hide scrollbar Chrome/Safari */
 }
 
 .badge-card-box {
@@ -2053,6 +2061,8 @@
   background: rgba(255, 255, 255, 0.01);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   overflow: visible;
+  flex-shrink: 0;
+  width: 140px;
 }
 
 .badge-card-box:nth-child(2n).badge-earned {
