@@ -2645,8 +2645,6 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 32px;
-  box-sizing: border-box;
 }
 
 .view-details-link-lime {
