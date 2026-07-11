@@ -176,6 +176,7 @@ export const ROUTES = {
     /** @param {string} badgeId */
     notify:     (badgeId) => `/api/badges/user/${badgeId}/notify`,
     leaderboard:'/api/badges/leaderboard',
+    leaderboardMe: '/api/badges/leaderboard/me',
   },
 
   CHAL: {

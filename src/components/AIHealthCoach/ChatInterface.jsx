@@ -29,8 +29,8 @@ function formatMessage(text) {
 
   lines.forEach((line, lineIdx) => {
     // Dash list items
-    if (/^[\-\*]\s+/.test(line.trim())) {
-      listItems.push(formatInline(line.trim().replace(/^[\-\*]\s+/, ''), keyIdx++));
+    if (/^[-*]\s+/.test(line.trim())) {
+      listItems.push(formatInline(line.trim().replace(/^[-*]\s+/, ''), keyIdx++));
       return;
     }
 
