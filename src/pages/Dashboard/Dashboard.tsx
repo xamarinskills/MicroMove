@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { motion, useReducedMotion, AnimatePresence, useMotionValue, useTransform, useSpring, Reorder } from 'framer-motion'
+import { motion, useReducedMotion, AnimatePresence, useMotionValue, useTransform, useSpring } from 'framer-motion'
 import LottieRaw from 'lottie-react'
 const Lottie = (LottieRaw as any).default || LottieRaw
 import {
@@ -177,11 +177,39 @@ function HealthOrb({ score }: { score: number | null }) {
 }
 
 // ── Hero Section ──────────────────────────────────────────────────────────────
-function HeroSection({ data }: { data: any }) {
+function HeroSection({ data, hydrationData }: { data: any; hydrationData: any }) {
   const stats = data?.stats
-  const healthScore = data?.health_score?.score ?? 86
+  const healthScore = data?.health_score?.score ?? null
+  // Use real health score for circumference — only fallback if truly null (new user)
+  const healthScoreForOrb = healthScore ?? 0
   const circumference = 2 * Math.PI * 54 // r=54
-  const dashOffset = circumference - (circumference * healthScore) / 100
+  const dashOffset = circumference - (circumference * healthScoreForOrb) / 100
+
+  // Derive status values from real data instead of hardcoded strings
+  const postureStatus = (() => {
+    if (healthScore === null) return 'Not Yet Scored'
+    if (healthScore >= 80) return 'Great'
+    if (healthScore >= 60) return 'Good'
+    if (healthScore >= 40) return 'Fair'
+    return 'Needs Work'
+  })()
+
+  const activityStatus = (() => {
+    const today = stats?.breaks_today ?? 0
+    const target = stats?.breaks_target ?? 5
+    if (target === 0) return 'Not Set'
+    if (today >= target) return 'On Track'
+    if (today >= target * 0.5) return 'Good'
+    return 'Behind'
+  })()
+
+  const hydrationStatus = (() => {
+    if (!hydrationData) return 'Not Logged'
+    const { total_ml, goal_ml } = hydrationData
+    if (!goal_ml || goal_ml === 0) return 'Not Logged'
+    return total_ml >= goal_ml ? 'On Track' : 'Below Goal'
+  })()
+
 
   // 1. Mouse & Spotlight values
   const containerRef = useRef<HTMLDivElement>(null)
@@ -551,28 +579,28 @@ function HeroSection({ data }: { data: any }) {
             <span className="sf-icon">🧍</span>
             <div className="sf-info">
               <span className="sf-title">Posture</span>
-              <span className="sf-status">Good</span>
+              <span className="sf-status">{postureStatus}</span>
             </div>
           </div>
           <div className="sf-row">
             <span className="sf-icon">🏃</span>
             <div className="sf-info">
               <span className="sf-title">Activity</span>
-              <span className="sf-status">On Track</span>
+              <span className="sf-status">{activityStatus}</span>
             </div>
           </div>
           <div className="sf-row">
             <span className="sf-icon">💧</span>
             <div className="sf-info">
               <span className="sf-title">Hydration</span>
-              <span className="sf-status">Good</span>
+              <span className="sf-status">{hydrationStatus}</span>
             </div>
           </div>
           <div className="sf-row">
-            <span className="sf-icon">🌙</span>
+            <span className="sf-icon">🏆</span>
             <div className="sf-info">
-              <span className="sf-title">Sleep</span>
-              <span className="sf-status">7h 20m</span>
+              <span className="sf-title">Streak</span>
+              <span className="sf-status">{stats?.streak_days ?? 0} Days</span>
             </div>
           </div>
           <div className="sf-progress-container">
@@ -676,7 +704,7 @@ function MissionCard({ missions, onComplete }: {
 }
 
 // ── Next Break Countdown ──────────────────────────────────────────────────────
-function NextBreakCard({ session, painTracker = [], onStartBreak, onSnooze }: { session: any; painTracker?: any[]; onStartBreak?: () => void; onSnooze?: () => void }) {
+function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBreak, onSnooze }: { session: any; painTracker?: any[]; breaksToday?: number; onStartBreak?: () => void; onSnooze?: () => void }) {
   const [timeStr, setTimeStr] = useState('--:--')
   const [isSnoozing, setIsSnoozing] = useState(false)
 
@@ -748,9 +776,19 @@ function NextBreakCard({ session, painTracker = [], onStartBreak, onSnooze }: { 
             </div>
           )}
 
-          <button className="dv2-start-break-btn" onClick={onStartBreak}>
-            ▶ Start Break Now
-          </button>
+          {!session && breaksToday === 0 ? (
+            <Link
+              to="/schedule"
+              className="live-btn"
+              style={{ textDecoration: 'none', marginTop: 8, display: 'block', textAlign: 'center' }}
+            >
+              + Schedule a Break Now
+            </Link>
+          ) : (
+            <button className="dv2-start-break-btn" onClick={onStartBreak}>
+              ▶ Start Break Now
+            </button>
+          )}
         </div>
 
         <div className="dv2-body-silhouette">
@@ -1700,46 +1738,6 @@ function DashboardSkeleton() {
 }
 
 // ══ MAIN DASHBOARD ═══════════════════════════════════════════════════════════
-// ── Draggable Wrapper Component for Customizable Dashboard Layout ────────────
-function DraggableItem({ children, id, className, style }: { children: React.ReactNode; id: string; className?: string; style?: React.CSSProperties }) {
-  return (
-    <Reorder.Item
-      value={id}
-      id={id}
-      whileDrag={{
-        scale: 1.01,
-        boxShadow: '0 20px 40px rgba(0,0,0,0.6), 0 0 20px rgba(200,241,53,0.3)',
-      }}
-      className={className}
-      style={{ position: 'relative', touchAction: 'none', listStyleType: 'none', ...style }}
-    >
-      <div
-        style={{
-          position: 'absolute',
-          top: 6,
-          right: 10,
-          zIndex: 20,
-          opacity: 0.35,
-          cursor: 'grab',
-          fontSize: '0.62rem',
-          color: 'var(--dv2-text-sub)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 3,
-          background: 'rgba(0,0,0,0.4)',
-          padding: '2px 7px',
-          borderRadius: 100,
-          userSelect: 'none'
-        }}
-      >
-        <span>⠿ Drag</span>
-      </div>
-      {children}
-    </Reorder.Item>
-  )
-}
-
-// ══ MAIN DASHBOARD ═══════════════════════════════════════════════════════════
 export default function Dashboard() {
   const navigate = useNavigate()
   const {
@@ -1757,7 +1755,6 @@ export default function Dashboard() {
 
   const defaultLayout = ['mission-row', 'kpi-row', 'timeline-row', 'exercise-row', 'progress-row']
   const [layout, setLayout] = useState<string[]>(defaultLayout)
-  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     if (data?.widget_layout && data.widget_layout.length > 0) {
@@ -1766,24 +1763,6 @@ export default function Dashboard() {
       setLayout(defaultLayout)
     }
   }, [data?.widget_layout])
-
-  const handleReorder = (newLayout: string[]) => {
-    setLayout(newLayout)
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current)
-    saveTimeoutRef.current = setTimeout(async () => {
-      try {
-        await api.patch(ROUTES.SET.layout, { layout: newLayout })
-      } catch (err) {
-        console.error('Failed to save layout:', err)
-      }
-    }, 1000)
-  }
-
-  useEffect(() => {
-    return () => {
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current)
-    }
-  }, [])
 
   if (isLoading) return <DashboardSkeleton />
 
@@ -1801,24 +1780,26 @@ export default function Dashboard() {
   return (
     <div className="dv2-dashboard" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* HERO HEADER */}
-      <HeroSection data={data} />
+      <HeroSection data={data} hydrationData={hydrationData} />
 
-      <Reorder.Group axis="y" values={layout} onReorder={handleReorder} style={{ display: 'flex', flexDirection: 'column', gap: 24, paddingLeft: 0, margin: 0 }}>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24, paddingLeft: 0, margin: 0 }}>
         {layout.map((rowId) => {
           switch (rowId) {
             case 'mission-row':
               return (
-                <DraggableItem key="mission-row" id="mission-row">
+                <div key="mission-row">
                   <div className="dv2-row-mission">
                     <MissionCard missions={missionsData} onComplete={(type) => completeMission.mutate(type)} />
-                    <NextBreakCard session={nextSess} painTracker={painTrack} onSnooze={() => refetch()} onStartBreak={() => navigate('/schedule')} />
+                    <NextBreakCard session={nextSess} painTracker={painTrack} breaksToday={stats?.breaks_today ?? 0} onSnooze={() => refetch()} onStartBreak={() => navigate('/schedule')} />
+
                   </div>
-                </DraggableItem>
+                </div>
               )
             case 'kpi-row':
               const hData = hydrationData ?? { total_ml: 0, glasses_count: 0, goal_ml: 2000, glass_size: 250, goal_glasses: 8, pct: 0, goal_met: false }
               return (
-                <DraggableItem key="kpi-row" id="kpi-row">
+                <div key="kpi-row">
                   <div className="dv2-row-kpi">
                     <KpiCard name="Breaks Completed" value={`${stats?.breaks_today ?? 3}/${stats?.breaks_target ?? 5}`} sub={`${Math.round(((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100)}% of goal`} fillColor="var(--dv2-accent)" fillPct={((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100} rawValue={stats?.breaks_today ?? 3} maxVal={stats?.breaks_target ?? 5} tag="Today" />
                     <KpiCard name="Pain Reduction" value={stats?.pain_score != null ? `-${Math.max(0, Math.round(28 - stats.pain_score * 2))}%` : '-28%'} sub="↓ vs yesterday" subClass="pos" fillColor="var(--dv2-accent-pink)" fillPct={28} rawValue={28} maxVal={100} tag="Today" />
@@ -1869,11 +1850,11 @@ export default function Dashboard() {
                     />
                     <StreakWeekCard streakDays={stats?.streak_days ?? 6} completedDates={completedDates ?? []} />
                   </div>
-                </DraggableItem>
+                </div>
               )
             case 'timeline-row':
               return (
-                <DraggableItem key="timeline-row" id="timeline-row">
+                <div key="timeline-row">
                   <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                     <div style={{ flex: 1.1, minWidth: 300 }}>
                       <ActivityTimeline activities={activities} nextSession={nextSess} todaySchedule={todaySched} />
@@ -1885,11 +1866,11 @@ export default function Dashboard() {
                       {!isBasicPlus && <UpgradeBanner featureName="AI Health Insight" requiredPlan="basic_plus" />}
                     </div>
                   </div>
-                </DraggableItem>
+                </div>
               )
             case 'exercise-row':
               return (
-                <DraggableItem key="exercise-row" id="exercise-row">
+                <div key="exercise-row">
                   <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                     <div style={{ flex: 1, minWidth: 280 }}>
                       <FeaturedExercise />
@@ -1898,11 +1879,11 @@ export default function Dashboard() {
                       <RecentActivitySection activities={activities} isLoading={isLoading} isError={isError} refetch={refetch} />
                     </div>
                   </div>
-                </DraggableItem>
+                </div>
               )
             case 'progress-row':
               return (
-                <DraggableItem key="progress-row" id="progress-row">
+                <div key="progress-row">
                   <div>
                     <div className="dv2-section-label">Progress & Achievements</div>
                     <div className="dv2-row-bottom" style={{ marginTop: 10 }}>
@@ -1915,13 +1896,14 @@ export default function Dashboard() {
                       <RecentBadges />
                     </div>
                   </div>
-                </DraggableItem>
+                </div>
               )
             default:
               return null
           }
         })}
-      </Reorder.Group>
+      </div>
+
 
       {/* SECTION 6: MOTTO BANNER */}
       <div className="dv2-motto-banner">

@@ -9,11 +9,23 @@ import { GlassCard } from '../ui/GlassCard';
 import { MagneticButton } from '../ui/MagneticButton';
 import { transitionPremium } from '../../lib/motionTokens';
 
-// ── Helper: get exercise image from assets ───────────────────────────────────
-// Falls back to a generated gradient if slug doesn't match any image
-function getExerciseImage(slug: string): string {
-  // All exercise slugs from assets — derived from filenames
-  return `/src/assets/exercise-${slug}.png`;
+// ── Static asset imports — processed by Vite for correct hashed paths in prod ─
+import imgMorningActivation from '../../assets/exercise-shoulder-blade-squeeze.png';
+import imgPostureReset from '../../assets/exercise-cervical-rotation.png';
+import imgBoxBreathing from '../../assets/exercise-physiological-sigh.png';
+import imgNeckStretch from '../../assets/exercise-neck-side-stretch.png';
+
+// ── Slug → static import map ─────────────────────────────────────────────────
+const EXERCISE_IMAGES: Record<string, string> = {
+  'morning-activation':    imgMorningActivation,
+  'seated-posture-check':  imgPostureReset,
+  'box-breathing':         imgBoxBreathing,
+  'neck-side-stretch':     imgNeckStretch,
+};
+
+// Returns the correct hashed asset URL or null if the slug is not mapped
+function getExerciseImage(slug: string): string | null {
+  return EXERCISE_IMAGES[slug] ?? null;
 }
 
 // ── Time-based exercise recommendation ───────────────────────────────────────
@@ -84,22 +96,29 @@ export const FeaturedExerciseCard = React.memo(function FeaturedExerciseCard({ o
     >
       {/* Image header with parallax feel */}
       <div style={{ position: 'relative', height: 160, overflow: 'hidden', flexShrink: 0 }}>
-        <motion.img
-          src={imgSrc}
-          alt={exercise.name}
-          loading="lazy"
-          style={{
+        {imgSrc ? (
+          <motion.img
+            src={imgSrc}
+            alt={exercise.name}
+            loading="lazy"
+            style={{
+              width: '100%', height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center top',
+            }}
+            whileHover={!reduceMotion ? { scale: 1.04 } : undefined}
+            transition={transitionPremium}
+          />
+        ) : (
+          <div style={{
             width: '100%', height: '100%',
-            objectFit: 'cover',
-            objectPosition: 'center top',
-          }}
-          whileHover={!reduceMotion ? { scale: 1.04 } : undefined}
-          transition={transitionPremium}
-          onError={(e) => {
-            // Fallback to a gradient if image not found
-            (e.currentTarget as HTMLImageElement).style.display = 'none';
-          }}
-        />
+            background: `linear-gradient(135deg, ${catColor}33, rgba(7,8,13,0.9))`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: '3rem',
+          }}>
+            🧘
+          </div>
+        )}
         {/* Gradient overlay */}
         <div style={{
           position: 'absolute', bottom: 0, left: 0, right: 0, height: 80,

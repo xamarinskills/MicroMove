@@ -74,7 +74,7 @@ export default function StreakTimeline({
     visible: {
       scale: 1,
       opacity: 1,
-      transition: { type: 'spring', stiffness: 260, damping: 20 }
+      transition: { type: 'spring' as const, stiffness: 260, damping: 20 }
     }
   };
 
@@ -94,9 +94,10 @@ export default function StreakTimeline({
     visible: {
       y: 0,
       opacity: 1,
-      transition: { type: 'spring', stiffness: 100, damping: 15 }
+      transition: { type: 'spring' as const, stiffness: 100, damping: 15 }
     }
   };
+
 
   // Build character-by-character typewriter chunks
   const motivationalPrefix = "Your longest streak is ";

@@ -62,9 +62,10 @@ export default function KineticStatCard({
     hidden: { pathLength: 0 },
     visible: {
       pathLength: 1,
-      transition: { duration: 1.2, ease: 'easeOut' }
+      transition: { duration: 1.2, ease: 'easeOut' as const }
     }
   };
+
 
   return (
     <motion.div

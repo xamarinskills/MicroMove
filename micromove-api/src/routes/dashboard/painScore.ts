@@ -102,12 +102,14 @@ router.post(
       }
 
       // 2. Upsert latest snapshot into user_metrics (fire-and-forget style, but we still log failures)
+      // NOTE: column is `metric` (not `metric_name`) per user_metrics schema
       const { error: upsertErr } = await userClient
         .from('user_metrics')
         .upsert(
-          { user_id: userId, metric_name: SNAPSHOT_METRIC, value, last_updated: timestamp },
-          { onConflict: 'user_id,metric_name' }
+          { user_id: userId, metric: SNAPSHOT_METRIC, value, recorded_at: timestamp },
+          { onConflict: 'user_id,metric' }
         );
+
 
       if (upsertErr) {
         logger.warn('Pain score logged but user_metrics snapshot upsert failed', {

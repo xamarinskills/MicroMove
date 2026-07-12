@@ -408,7 +408,7 @@ export default function ExercisePlayer() {
           <div className="ep-summary-card">
             {/* Header */}
             <div className="ep-summary-confetti" aria-hidden="true">🎊</div>
-            <h1 className="ep-summary-title">Session Complete!</h1>
+            <h2 className="ep-summary-title">Session Complete!</h2>
             <p className="ep-summary-subtitle">
               You finished <strong>{exercise.name}</strong>
             </p>

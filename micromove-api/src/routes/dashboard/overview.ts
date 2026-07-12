@@ -66,6 +66,19 @@ router.get(
         }
       };
 
+      // Helper: choose activity icon based on exercise title keywords
+      const getActivityIcon = (title: string): string => {
+        const t = (title || '').toLowerCase();
+        if (t.includes('eye') || t.includes('20-20') || t.includes('blink') || t.includes('palming') || t.includes('focus')) return '\ud83d\udc41\ufe0f';
+        if (t.includes('breath') || t.includes('sigh') || t.includes('box breath')) return '\ud83e\uab01';
+        if (t.includes('stretch') || t.includes('shoulder') || t.includes('neck') || t.includes('scapular') || t.includes('chest')) return '\ud83e\udd38';
+        if (t.includes('yoga') || t.includes('meditation') || t.includes('mindful') || t.includes('body scan')) return '\ud83e\uddd8';
+        if (t.includes('hydration') || t.includes('water') || t.includes('drink')) return '\ud83d\udca7';
+        if (t.includes('hip') || t.includes('glute') || t.includes('lumbar') || t.includes('lower back')) return '\ud83d\udc86';
+        if (t.includes('wrist') || t.includes('finger') || t.includes('forearm')) return '\ud83d\udc4b';
+        return '\ud83c\udfc3';
+      };
+
       // 1. Fetch profile, user streak, and user settings
       const [profileRes, streakRes, settingsRes] = await Promise.all([
         supabaseAdmin.from('profiles').select('*').eq('id', userId).single(),
@@ -235,8 +248,27 @@ router.get(
       const breaks_yesterday = yesterdaySessions.filter(s => s.status === 'completed').length;
       const breaks_delta = breaks_today - breaks_yesterday;
 
-      const pain_score = painScoreRes.data ? Number(painScoreRes.data.value) : 0;
+      // Pain score: prefer user_metrics snapshot, fall back to latest progress_logs entry
+      // user_metrics may be empty for existing users who haven't triggered the upsert path yet
+      let pain_score = painScoreRes.data ? Number(painScoreRes.data.value) : 0;
+
+      if (!painScoreRes.data) {
+        // Fallback: read latest pain score from progress_logs directly
+        const fallbackPainRes = await supabaseAdmin
+          .from('progress_logs')
+          .select('value')
+          .eq('user_id', userId)
+          .eq('metric', 'pain_score')
+          .order('recorded_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (fallbackPainRes.data) {
+          pain_score = Number(fallbackPainRes.data.value);
+        }
+      }
+
       const pain_from = painFromRes.data?.[0] ? Number(painFromRes.data[0].value) : 0;
+
 
       // 2. Format today's schedule
       const today_schedule = todaySessions.map(sess => ({
@@ -494,7 +526,7 @@ router.get(
         today_schedule,
         recent_activity: recentCompletedSessions.map(sess => ({
           id: sess.id,
-          icon: '🏃',
+          icon: getActivityIcon(sess.title || ''),
           icon_color: 'green',
           title: sess.title,
           meta: `${sess.duration_min} min`,

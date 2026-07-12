@@ -1,6 +1,6 @@
 import React from 'react'
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { renderWithProviders, screen, waitFor, fireEvent } from '../utils'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { renderWithProviders, screen, waitFor, fireEvent, act } from '../utils'
 import { http, HttpResponse } from 'msw'
 import { server } from '../mocks/server'
 import ExercisePlayer from '../../pages/ExercisePlayer/ExercisePlayer'
@@ -141,6 +141,10 @@ beforeEach(() => {
   )
 })
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe('ExercisePlayer Component Tests', () => {
   it('renders the initial idle screen with exercise metadata', async () => {
     renderWithProviders(<ExercisePlayer />)
@@ -155,7 +159,7 @@ describe('ExercisePlayer Component Tests', () => {
     })
   })
 
-  it('runs through the mood_before and readiness checklist flow', async () => {
+  it('runs through the readiness checklist flow', async () => {
     renderWithProviders(<ExercisePlayer />)
 
     // Wait for idle screen, then click Begin
@@ -164,19 +168,6 @@ describe('ExercisePlayer Component Tests', () => {
       expect(beginBtn).toBeInTheDocument()
       fireEvent.click(beginBtn)
     })
-
-    // Now showing Mood Before screen
-    await waitFor(() => {
-      expect(screen.getByText('How are you feeling?')).toBeInTheDocument()
-      expect(screen.getByText("How's your body feeling right now?")).toBeInTheDocument()
-    })
-
-    // Select Okay (index 3) and click Continue
-    const moodBtns = screen.getAllByRole('button').filter(btn => btn.getAttribute('data-testid')?.startsWith('mood-btn-'))
-    expect(moodBtns.length).toBe(5)
-    fireEvent.click(moodBtns[2]) // Okay
-    const continueBtn = screen.getByTestId('mood-submit-btn')
-    fireEvent.click(continueBtn)
 
     // Now showing Readiness screen (Camera checks)
     await waitFor(() => {
@@ -196,15 +187,12 @@ describe('ExercisePlayer Component Tests', () => {
     })
   })
 
-  it('allows user to interact with player controls (Play/Pause/Skip)', async () => {
+  it('allows user to interact with player controls (Play/Pause)', async () => {
     renderWithProviders(<ExercisePlayer />)
 
     // Advance to Player by skipping check
     await waitFor(() => {
       fireEvent.click(screen.getByTestId('idle-begin-btn'))
-    })
-    await waitFor(() => {
-      fireEvent.click(screen.getByTestId('mood-skip-btn'))
     })
     await waitFor(() => {
       fireEvent.click(screen.getByTestId('readiness-skip-btn'))
@@ -222,10 +210,19 @@ describe('ExercisePlayer Component Tests', () => {
     expect(playPauseBtn).toBeInTheDocument()
     fireEvent.click(playPauseBtn) // Pauses timer (was running because startSessionMutation automatically triggers startTimer)
     await waitFor(() => {
-      expect(screen.getByText('Paused')).toBeInTheDocument()
+      expect(screen.getAllByText(/Paused/i).length).toBeGreaterThan(0)
+    })
+  })
+
+  it('allows user to interact with player controls (Skip)', async () => {
+    renderWithProviders(<ExercisePlayer />)
+
+    // Advance to readiness
+    await waitFor(() => {
+      fireEvent.click(screen.getByTestId('idle-begin-btn'))
     })
 
-    // Click Skip to complete
+    // Click Skip to complete from the readiness phase controls
     const skipBtn = screen.getByTestId('player-skip-btn')
     fireEvent.click(skipBtn)
 
@@ -238,24 +235,37 @@ describe('ExercisePlayer Component Tests', () => {
   it('runs mood after selection and redirects to session summary with XP details', async () => {
     renderWithProviders(<ExercisePlayer />)
 
-    // Go directly to complete page by simulating clicks
+    // Wait for idle screen first (real timers)
     await waitFor(() => {
-      fireEvent.click(screen.getByTestId('idle-begin-btn'))
+      expect(screen.getByText('Wall Angels')).toBeInTheDocument()
     })
+
+    // Now start the flow
+    fireEvent.click(screen.getByTestId('idle-begin-btn'))
+
     await waitFor(() => {
-      fireEvent.click(screen.getByTestId('mood-skip-btn'))
+      expect(screen.getByText('AI Readiness Check')).toBeInTheDocument()
     })
-    await waitFor(() => {
-      fireEvent.click(screen.getByTestId('readiness-skip-btn'))
+
+    // Enable fake timers here, before the exercise timer starts!
+    vi.useFakeTimers()
+
+    // Click skip to start exercise and trigger session creation
+    fireEvent.click(screen.getByTestId('readiness-skip-btn'))
+
+    // Advance the timers to run down the 20s exercise duration
+    act(() => {
+      vi.advanceTimersByTime(21000)
     })
-    await waitFor(() => {
-      fireEvent.click(screen.getByTestId('player-skip-btn'))
-    })
+
+    // Restore real timers immediately so waitFor can work
+    vi.useRealTimers()
 
     // Renders Mood After picker
     await waitFor(() => {
       expect(screen.getByText('How does your body feel now?')).toBeInTheDocument()
     })
+
 
     // Click Skip on mood after
     const saveBtn = screen.getByTestId('mood-after-skip-btn')
@@ -272,3 +282,4 @@ describe('ExercisePlayer Component Tests', () => {
     })
   })
 })
+

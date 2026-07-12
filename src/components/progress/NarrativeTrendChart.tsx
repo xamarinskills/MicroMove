@@ -297,8 +297,9 @@ export default function NarrativeTrendChart({
                 x={crossoverPoint.x}
                 y={crossoverPoint.y}
                 shape={<CelebratoryDot />}
-                isFront={true}
+                {...({ isFront: true } as any)}
               />
+
             )}
           </AreaChart>
         </ResponsiveContainer>

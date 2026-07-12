@@ -129,9 +129,10 @@ export default function AchievementShowcase() {
     visible: {
       scale: 1,
       opacity: 1,
-      transition: { type: 'spring', stiffness: 150, damping: 15 }
+      transition: { type: 'spring' as const, stiffness: 150, damping: 15 }
     }
   };
+
 
   return (
     <div className="achievement-showcase-panel premium-card" ref={containerRef} style={{ width: '100%' }}>

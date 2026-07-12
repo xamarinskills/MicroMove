@@ -32,7 +32,8 @@ export default function LeaderboardTab({ leaderboard, loading, error, myRankData
   const [anticipatingRank, setAnticipatingRank] = useState<number | null>(null);
   const hoveredRankRef = useRef<number | null>(null);
   hoveredRankRef.current = hoveredRank;
-  const anticipationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const anticipationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
 
   const isAnyPodiumHovered = hoveredRank !== null || anticipatingRank !== null;
 
