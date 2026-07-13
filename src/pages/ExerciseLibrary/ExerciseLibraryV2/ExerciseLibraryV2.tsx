@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useExercises, type Exercise, type DifficultyFilter } from '../../../hooks/useExercises'
 import { api, ROUTES } from '../../../lib/api'
 import { inv } from '../../../lib/queryClient'
@@ -10,6 +11,11 @@ import { useFocusTrap } from '../../../hooks/useFocusTrap'
 import { useAuth } from '../../../hooks/useAuth'
 import { useConditions } from '../../../hooks/useConditions'
 import { staggerContainer, staggerItem, buttonHover, clickActive } from '../../../lib/motionTokens'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+
+gsap.registerPlugin(ScrollTrigger)
 
 // Child components
 import RightSidebar from './components/RightSidebar'
@@ -17,6 +23,7 @@ import RecommendationHero from './components/RecommendationHero'
 import CategoryGrid from './components/CategoryGrid'
 import ExerciseListRow from './components/ExerciseListRow'
 import ProgressRing from './components/ProgressRing'
+import CinematicExCard from './components/CinematicExCard'
 
 import './ExerciseLibraryV2.css'
 
@@ -354,7 +361,68 @@ export default function ExerciseLibraryV2() {
 
   // Derive all active exercises
   const allExercises = exercises.data?.exercises ?? []
-  
+
+  const lenisRef = useRef<Lenis | null>(null)
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (!prefersReduced) {
+      const lenis = new Lenis({
+        duration: 1.5,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      })
+      lenisRef.current = lenis
+      gsap.ticker.add((time: number) => lenis.raf(time * 1000))
+      lenis.on('scroll', ScrollTrigger.update)
+    }
+
+    return () => {
+      ScrollTrigger.getAll().forEach((t) => t.kill())
+      if (lenisRef.current) {
+        lenisRef.current.destroy()
+        lenisRef.current = null
+      }
+    }
+  }, [])
+
+
+
+  const recRowRef = useRef<HTMLDivElement>(null)
+  const [centerIndex, setCenterIndex] = useState<number>(0)
+
+  const handleRecScroll = useCallback(() => {
+    const row = recRowRef.current
+    if (!row) return
+    const cards = row.querySelectorAll('.el-v2-ex-card')
+    if (!cards || cards.length === 0) return
+
+    const rowRect = row.getBoundingClientRect()
+    const rowCenter = rowRect.left + rowRect.width / 2
+
+    let minDiff = Infinity
+    let closestIdx = 0
+
+    cards.forEach((card, idx) => {
+      const rect = card.getBoundingClientRect()
+      const cardCenter = rect.left + rect.width / 2
+      const diff = Math.abs(cardCenter - rowCenter)
+      if (diff < minDiff) {
+        minDiff = diff
+        closestIdx = idx
+      }
+    })
+
+    if (closestIdx !== centerIndex) {
+      setCenterIndex(closestIdx)
+    }
+  }, [centerIndex])
+
+  useEffect(() => {
+    const timer = setTimeout(handleRecScroll, 250)
+    return () => clearTimeout(timer)
+  }, [handleRecScroll])
+
   // ── Today's Recommendation (Personalized Daily 5 sequence rotation) ──
   const userId = user?.id ?? ''
   const userSeed = userId ? userId.split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0) : 0
@@ -561,102 +629,31 @@ export default function ExerciseLibraryV2() {
           </div>
         </div>
 
-        <motion.div 
-          className="el-v2-rec-row"
-          variants={staggerContainer}
-          initial="hidden"
-          animate="show"
+        <div 
+          ref={recRowRef}
+          onScroll={handleRecScroll}
+          className="el-v2-rec-row" 
+          style={{ position: 'relative' }}
         >
+          {/* Ambient drifting orb behind cards */}
+          <div className="el-v2-ex-ambient-orb" />
+          
           {recommendedList.slice(0, 5).map((ex, idx) => {
-            const completionPct = (ex.name.length * 9) % 31 + 60
             const isFav = isFavourite(ex.id)
-            const themeColor = ex.category.theme_color ?? '#C8F135'
             return (
-              <motion.div 
-                key={ex.id} 
-                variants={staggerItem}
-                className="el-v2-ex-card"
-                whileHover={{
-                  y: -8,
-                  scale: 1.02,
-                  borderColor: themeColor,
-                  boxShadow: `0 12px 30px ${themeColor}1a, 0 4px 10px ${themeColor}08`
-                }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: 'spring', stiffness: 350, damping: 22 }}
-              >
-                <div className="el-v2-ex-card-top">
-                  {idx === 0 ? <span className="el-v2-now-tag">NOW PLAYING</span> : <span></span>}
-                  <span
-                    className={`el-v2-fav-ic${isFav ? ' active' : ''}`}
-                    onClick={() => toggleFavourite(ex.id)}
-                  >
-                    {isFav ? '★' : '☆'}
-                  </span>
-                </div>
-
-                {/* Exercise Cover Image with Category Fallback */}
-                <div 
-                  className="el-v2-ex-image"
-                  style={{
-                    width: '100%',
-                    height: '110px',
-                    borderRadius: '10px',
-                    overflow: 'hidden',
-                    background: `linear-gradient(135deg, ${themeColor}15, ${themeColor}05)`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    position: 'relative'
-                  }}
-                >
-                  <span style={{ fontSize: '2.5rem', opacity: 0.6, position: 'absolute' }}>{ex.category.icon}</span>
-                  <img
-                    src={new URL(`../../../../assets/exercise-${ex.slug}.png`, import.meta.url).href}
-                    alt={ex.name}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', zIndex: 1, position: 'relative' }}
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = 'none';
-                    }}
-                  />
-                </div>
-
-                <div>
-                  <h4>{ex.name}</h4>
-                  <p
-                    style={{
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      minHeight: '33.6px',
-                      maxHeight: '33.6px',
-                      lineHeight: '1.4'
-                    }}
-                  >
-                    {ex.description}
-                  </p>
-                </div>
-                <div className="el-v2-ex-ring">
-                  <div className="ex-ring-wrap">
-                    <ProgressRing pct={completionPct} radius={26} strokeWidth={6} color="#C8F135" />
-                    <b style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
-                      {completionPct}%
-                    </b>
-                  </div>
-                </div>
-                <div className="el-v2-ex-meta">
-                  <span className="dot">⏱ {fmt(ex.duration_sec)}</span>
-                  <span className="dot">📶 {ex.difficulty}</span>
-                </div>
-                <button className="el-v2-ex-btn" onClick={() => openExercise(ex.id)}>
-                  ▶ Start
-                </button>
-              </motion.div>
+              <CinematicExCard
+                key={ex.id}
+                exercise={ex}
+                isFav={isFav}
+                onFavToggle={toggleFavourite}
+                onStart={openExercise}
+                index={idx}
+                nowPlaying={idx === 0}
+                className={idx === centerIndex ? 'center-focus' : 'side-focus'}
+              />
             )
           })}
-        </motion.div>
+        </div>
       </div>
 
       {/* Completed Recently Section */}
@@ -784,51 +781,81 @@ export default function ExerciseLibraryV2() {
           </select>
         </div>
 
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          animate="show"
-          id="exerciseListRows"
-        >
-          {allExercises.map((ex, idx) => {
-            const globalIdx = (page - 1) * 50 + idx
-            return (
-              <motion.div key={ex.id} variants={staggerItem}>
-                <ExerciseListRow
-                  exercise={ex}
-                  index={globalIdx}
-                  isFav={isFavourite(ex.id)}
-                  isPremiumLocked={globalIdx >= 15 && !isPremium}
-                  onFav={toggleFavourite}
-                  onStart={() => openExercise(ex.id)}
-                  onLocked={() => navigate('/settings?tab=billing')}
-                />
-              </motion.div>
-            )
-          })}
-        </motion.div>
+        <div id="exerciseListRows" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {allExercises.map((ex, idx) => {
+              const globalIdx = (page - 1) * 10 + idx
+              return (
+                <motion.div
+                  key={ex.id}
+                  layoutId={ex.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 140,
+                    damping: 15,
+                    delay: idx * 0.04
+                  }}
+                >
+                  <ExerciseListRow
+                    exercise={ex}
+                    index={globalIdx}
+                    isFav={isFavourite(ex.id)}
+                    isPremiumLocked={globalIdx >= 15 && !isPremium}
+                    onFav={toggleFavourite}
+                    onStart={() => openExercise(ex.id)}
+                    onLocked={() => navigate('/settings?tab=billing')}
+                  />
+                </motion.div>
+              )
+            })}
+          </AnimatePresence>
+        </div>
 
         {/* Dynamic Pagination Controls */}
         {(() => {
           const totalExercises = exercises.data?.total ?? 0
-          const totalPages = Math.ceil(totalExercises / 50)
+          const totalPages = Math.ceil(totalExercises / 10)
           if (totalPages <= 1) return null
+
+          const pageNumbers = []
+          for (let i = 1; i <= totalPages; i++) {
+            pageNumbers.push(i)
+          }
+
           return (
             <div className="el-v2-pagination">
               <button 
-                className="btn btn-ghost" 
+                className="pagination-btn arrow-btn" 
                 onClick={() => setPage((p: number) => Math.max(1, p - 1))}
                 disabled={page === 1}
+                aria-label="Previous page"
               >
-                ← Previous
+                <ChevronLeft size={16} />
               </button>
-              <span className="el-v2-page-info">Page {page} of {totalPages}</span>
+              
+              <div className="pagination-numbers">
+                {pageNumbers.map((num) => (
+                  <button
+                    key={num}
+                    className={`pagination-btn number-btn ${page === num ? 'active' : ''}`}
+                    onClick={() => setPage(num)}
+                    aria-label={`Go to page ${num}`}
+                  >
+                    {num}
+                  </button>
+                ))}
+              </div>
+
               <button 
-                className="btn btn-ghost" 
+                className="pagination-btn arrow-btn" 
                 onClick={() => setPage((p: number) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
+                aria-label="Next page"
               >
-                Next →
+                <ChevronRight size={16} />
               </button>
             </div>
           )

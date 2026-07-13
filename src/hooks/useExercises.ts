@@ -84,7 +84,7 @@ function useDebounce<T>(value: T, delay: number): T {
 
 // ── Main hook ─────────────────────────────────────────────────────────────────
 
-export function useExercises() {
+export function useExercises(initialLimit = 10) {
   const qc = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -127,9 +127,9 @@ export function useExercises() {
 
   // ── Exercise list ───────────────────────────────────────────────────────────
   const exercisesQuery = useQuery<ExerciseListResponse>({
-    queryKey: ['exercises', debouncedSearch, category, difficulty, page, sortBy, sortOrder],
+    queryKey: ['exercises', debouncedSearch, category, difficulty, page, sortBy, sortOrder, initialLimit],
     queryFn: () => {
-      const params = new URLSearchParams({ page: String(page), limit: '50' })
+      const params = new URLSearchParams({ page: String(page), limit: String(initialLimit) })
       if (debouncedSearch)          params.set('search',     debouncedSearch)
       if (categoryId)               params.set('category',   categoryId)      // UUID required
       if (difficulty !== 'all')     params.set('difficulty', difficulty)
