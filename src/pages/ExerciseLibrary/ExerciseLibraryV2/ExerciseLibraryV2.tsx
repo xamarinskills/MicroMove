@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useExercises, type Exercise, type DifficultyFilter } from '../../../hooks/useExercises'
 import { api, ROUTES } from '../../../lib/api'
 import { inv } from '../../../lib/queryClient'
@@ -24,6 +23,9 @@ import CategoryGrid from './components/CategoryGrid'
 import ExerciseListRow from './components/ExerciseListRow'
 import ProgressRing from './components/ProgressRing'
 import CinematicExCard from './components/CinematicExCard'
+import BentoExerciseCard from './components/BentoExerciseCard'
+import BentoAmbientParticles from './components/BentoAmbientParticles'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 
 import './ExerciseLibraryV2.css'
 
@@ -181,9 +183,9 @@ function ExerciseModal({ exerciseId, isOpen, onClose, onNext }: ExerciseModalPro
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="ex-modal">
-        <button 
-          className="modal-close" 
-          onClick={isDone ? () => complete() : onClose} 
+        <button
+          className="modal-close"
+          onClick={isDone ? () => complete() : onClose}
           style={{ zIndex: 10 }}
           disabled={completePending}
         >
@@ -197,16 +199,16 @@ function ExerciseModal({ exerciseId, isOpen, onClose, onNext }: ExerciseModalPro
               <span className="modal-badge">{ex?.category?.name ?? '…'}</span>
             </div>
 
-            <div style={{ 
-              background: 'rgba(255,255,255,0.03)', 
-              borderRadius: '20px', 
-              padding: '16px', 
-              width: '80px', 
-              height: '80px', 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center', 
-              marginBottom: '24px', 
+            <div style={{
+              background: 'rgba(255,255,255,0.03)',
+              borderRadius: '20px',
+              padding: '16px',
+              width: '80px',
+              height: '80px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: '24px',
               border: '1px solid var(--border)',
               boxShadow: '0 8px 30px rgba(0,0,0,0.3)'
             }}>
@@ -259,10 +261,10 @@ function ExerciseModal({ exerciseId, isOpen, onClose, onNext }: ExerciseModalPro
                 {startSessionMutation.isPending
                   ? 'Loading...'
                   : isRunning
-                  ? '⏸ Pause'
-                  : timeLeft === totalSecs
-                  ? '▶ Start'
-                  : '▶ Resume'}
+                    ? '⏸ Pause'
+                    : timeLeft === totalSecs
+                      ? '▶ Start'
+                      : '▶ Resume'}
               </button>
               <button
                 className="ctrl-btn ctrl-skip"
@@ -275,7 +277,7 @@ function ExerciseModal({ exerciseId, isOpen, onClose, onNext }: ExerciseModalPro
                 aria-label="Skip exercise"
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ display: 'block' }}>
-                  <path d="M5 4l10 8-10 8V4zM19 5v14" fill="currentColor"/>
+                  <path d="M5 4l10 8-10 8V4zM19 5v14" fill="currentColor" />
                 </svg>
               </button>
             </div>
@@ -288,15 +290,15 @@ function ExerciseModal({ exerciseId, isOpen, onClose, onNext }: ExerciseModalPro
             <h2 className="done-title">Nailed it!</h2>
             <p className="done-msg">{ex?.name ?? 'Exercise'} complete! +1 break · Streak safe 🔥</p>
             <div className="done-actions">
-              <button 
-                className="done-btn done-btn-primary" 
+              <button
+                className="done-btn done-btn-primary"
                 onClick={() => { complete(); onNext() }}
                 disabled={completePending}
               >
                 Next Exercise →
               </button>
-              <button 
-                className="done-btn done-btn-secondary" 
+              <button
+                className="done-btn done-btn-secondary"
                 onClick={() => complete()}
                 disabled={completePending}
               >
@@ -334,7 +336,7 @@ export default function ExerciseLibraryV2() {
     favourites,
     isFavourite,
     toggleFavourite,
-  } = useExercises()
+  } = useExercises(12)
 
 
 
@@ -386,7 +388,122 @@ export default function ExerciseLibraryV2() {
     }
   }, [])
 
+  const bentoGridRef = useRef<HTMLDivElement>(null)
 
+  const sortOptions = [
+    { value: 'default-asc', label: 'Sort: Recommended', sortBy: 'display_order', sortOrder: 'asc' },
+    { value: 'name-asc', label: 'Sort: Name (A-Z)', sortBy: 'name', sortOrder: 'asc' },
+    { value: 'name-desc', label: 'Sort: Name (Z-A)', sortBy: 'name', sortOrder: 'desc' },
+    { value: 'duration_sec-asc', label: 'Sort: Duration (Shortest)', sortBy: 'duration_sec', sortOrder: 'asc' },
+    { value: 'duration_sec-desc', label: 'Sort: Duration (Longest)', sortBy: 'duration_sec', sortOrder: 'desc' },
+    { value: 'difficulty-asc', label: 'Sort: Difficulty (Beginner First)', sortBy: 'difficulty', sortOrder: 'asc' },
+    { value: 'difficulty-desc', label: 'Sort: Difficulty (Advanced First)', sortBy: 'difficulty', sortOrder: 'desc' },
+  ]
+  const currentOption = sortOptions.find(o => 
+    o.sortBy === sortBy && o.sortOrder === sortOrder
+  ) || sortOptions[0]
+
+  const [sortDropdownOpen, setSortDropdownOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setSortDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [])
+
+  // Scattered grid assembly animation on mount / page change (NetEase DHXY Style)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+
+    const cards = bentoGridRef.current?.querySelectorAll('.bento-card')
+    if (!cards || cards.length === 0) return
+
+    // Fade in grid container scale up
+    gsap.fromTo(bentoGridRef.current,
+      { opacity: 0, scale: 0.95 },
+      { opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out' }
+    )
+
+    // Assembly stagger from center outwards
+    const centerIdx = Math.floor(cards.length / 2)
+    cards.forEach((card, idx) => {
+      const dist = Math.abs(idx - centerIdx)
+      const staggerDelay = dist * 0.08
+
+      const scatteredX = (Math.random() - 0.5) * 200 // ±100px
+      const scatteredY = (Math.random() - 0.5) * 200 // ±100px
+      const scatteredRot = (Math.random() - 0.5) * 10 // ±5deg
+
+      gsap.fromTo(card,
+        {
+          opacity: 0,
+          x: scatteredX,
+          y: scatteredY,
+          rotate: scatteredRot
+        },
+        {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          rotate: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          delay: staggerDelay,
+          clearProps: 'transform,rotate'
+        }
+      )
+    })
+  }, [allExercises, page])
+
+  // Scroll-triggered layout morphing (Digitalists Inspired)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+
+    const cards = bentoGridRef.current?.querySelectorAll('.bento-card')
+    if (!cards || cards.length === 0) return
+
+    const triggers: ScrollTrigger[] = []
+
+    cards.forEach((card) => {
+      const trigger = ScrollTrigger.create({
+        trigger: card,
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true,
+        onUpdate: (self) => {
+          const rect = card.getBoundingClientRect()
+          const viewportHeight = window.innerHeight
+          const cardCenter = rect.top + rect.height / 2
+          const distanceToViewportCenter = Math.abs(cardCenter - viewportHeight / 2)
+          
+          const maxDistance = viewportHeight / 2 + rect.height / 2
+          const factor = Math.min(1, distanceToViewportCenter / maxDistance)
+
+          const scale = 1.01 - factor * 0.03
+          const brightness = 1.05 - factor * 0.15
+          
+          gsap.to(card, {
+            scale: scale,
+            filter: `brightness(${brightness})`,
+            duration: 0.1,
+            overwrite: 'auto'
+          })
+        }
+      })
+      triggers.push(trigger)
+    })
+
+    return () => {
+      triggers.forEach(t => t.kill())
+    }
+  }, [allExercises, page])
 
   const recRowRef = useRef<HTMLDivElement>(null)
   const [centerIndex, setCenterIndex] = useState<number>(0)
@@ -434,12 +551,12 @@ export default function ExerciseLibraryV2() {
   const oneDay = 1000 * 60 * 60 * 24
   const dayOfYear = Math.floor(diff / oneDay)
 
-  const pool = userSafeList.length > 0 
+  const pool = userSafeList.length > 0
     ? userSafeList.filter((e) => e.is_featured)
     : allExercises.filter((e) => e.is_featured)
-    
-  const finalPool = pool.length > 0 
-    ? pool 
+
+  const finalPool = pool.length > 0
+    ? pool
     : (userSafeList.length > 0 ? userSafeList : allExercises)
 
   // 2. Select a stable set of 5 exercises for the day
@@ -561,7 +678,7 @@ export default function ExerciseLibraryV2() {
 
       {/* ─── Main Two Column Content (Hero and Progress Sidebar) ─── */}
       <div className="el-v2-grid" style={{ marginBottom: '32px' }}>
-        
+
         {/* Left Column (Hero Card) */}
         <div className="el-v2-main-col" style={{ display: 'flex', flexDirection: 'column' }}>
           <RecommendationHero
@@ -581,7 +698,7 @@ export default function ExerciseLibraryV2() {
       </div>
 
       {/* ─── Full Width Sections Below Top Grid ─── */}
-      
+
       {/* Explore by Category */}
       <div style={{ marginBottom: '32px' }}>
         <div className="el-v2-section-head">
@@ -629,15 +746,15 @@ export default function ExerciseLibraryV2() {
           </div>
         </div>
 
-        <div 
+        <div
           ref={recRowRef}
           onScroll={handleRecScroll}
-          className="el-v2-rec-row" 
+          className="el-v2-rec-row"
           style={{ position: 'relative' }}
         >
           {/* Ambient drifting orb behind cards */}
           <div className="el-v2-ex-ambient-orb" />
-          
+
           {recommendedList.slice(0, 5).map((ex, idx) => {
             const isFav = isFavourite(ex.id)
             return (
@@ -660,23 +777,23 @@ export default function ExerciseLibraryV2() {
       <div style={{ marginBottom: '32px' }}>
         <div className="el-v2-section-head">
           <h3>Completed Recently</h3>
-          <span 
-            onClick={() => navigate('/progress')} 
-            className="view-all" 
+          <span
+            onClick={() => navigate('/progress')}
+            className="view-all"
             style={{ cursor: 'pointer' }}
           >
             View all
           </span>
         </div>
-        <motion.div 
+        <motion.div
           className="el-v2-done-row"
           variants={staggerContainer}
           initial="hidden"
           animate="show"
         >
           {completedRecently.map((c, idx) => (
-            <motion.div 
-              key={`${c.id}-${idx}`} 
+            <motion.div
+              key={`${c.id}-${idx}`}
               variants={staggerItem}
               className="el-v2-done-card"
               whileHover={{
@@ -706,9 +823,9 @@ export default function ExerciseLibraryV2() {
                   (e.target as HTMLElement).style.display = 'none';
                 }}
               />
-              
+
               {/* Fallback Icon behind text */}
-              <span 
+              <span
                 style={{
                   position: 'absolute',
                   top: '40%',
@@ -740,84 +857,96 @@ export default function ExerciseLibraryV2() {
           <h3>All Exercises</h3>
         </div>
         <div className="el-v2-filter-row">
-          <button
+          <motion.button
             className={`el-v2-chip${category === 'all' ? ' active' : ''}`}
             onClick={() => setCategory('all')}
+            whileTap={{ scale: 0.95 }}
+            transition={{ duration: 0.15 }}
           >
             All
-          </button>
+          </motion.button>
           {(categories.data ?? []).map((cat) => (
-            <button
+            <motion.button
               key={cat.id}
               className={`el-v2-chip${category === cat.slug ? ' active' : ''}`}
               onClick={() => setCategory(cat.slug)}
+              whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.15 }}
             >
               {cat.name}
-            </button>
+            </motion.button>
           ))}
-          <select 
-            className="el-v2-sort-select"
-            value={sortBy === 'display_order' ? 'default-asc' : `${sortBy}-${sortOrder}`}
-            onChange={(e) => {
-              const value = e.target.value
-              if (value === 'default-asc') {
-                setSortBy('display_order')
-                setSortOrder('asc')
-              } else {
-                const [field, order] = value.split('-')
-                setSortBy(field)
-                setSortOrder(order as 'asc' | 'desc')
-              }
-            }}
-            aria-label="Sort exercises"
-          >
-            <option value="default-asc" style={{ background: 'var(--panel)', color: 'var(--text)' }}>Sort: Recommended</option>
-            <option value="name-asc" style={{ background: 'var(--panel)', color: 'var(--text)' }}>Sort: Name (A-Z)</option>
-            <option value="name-desc" style={{ background: 'var(--panel)', color: 'var(--text)' }}>Sort: Name (Z-A)</option>
-            <option value="duration_sec-asc" style={{ background: 'var(--panel)', color: 'var(--text)' }}>Sort: Duration (Shortest)</option>
-            <option value="duration_sec-desc" style={{ background: 'var(--panel)', color: 'var(--text)' }}>Sort: Duration (Longest)</option>
-            <option value="difficulty-asc" style={{ background: 'var(--panel)', color: 'var(--text)' }}>Sort: Difficulty (Beginner First)</option>
-            <option value="difficulty-desc" style={{ background: 'var(--panel)', color: 'var(--text)' }}>Sort: Difficulty (Advanced First)</option>
-          </select>
+
+          {/* Custom Sort Dropdown */}
+          <div className="custom-dropdown" ref={dropdownRef}>
+            <button 
+              className="dropdown-trigger" 
+              onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
+              aria-haspopup="listbox"
+              aria-expanded={sortDropdownOpen}
+            >
+              <span>{currentOption.label}</span>
+              <ChevronDown className={`chevron-icon ${sortDropdownOpen ? 'open' : ''}`} size={16} />
+            </button>
+            <AnimatePresence>
+              {sortDropdownOpen && (
+                <motion.ul 
+                  className="dropdown-options"
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {sortOptions.map((opt, i) => (
+                    <motion.li
+                      key={opt.value}
+                      initial={{ opacity: 0, x: -5 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.03 }}
+                      className={`dropdown-opt ${currentOption.value === opt.value ? 'selected' : ''}`}
+                      onClick={() => {
+                        setSortBy(opt.sortBy)
+                        setSortOrder(opt.sortOrder as 'asc' | 'desc')
+                        setSortDropdownOpen(false)
+                      }}
+                    >
+                      {opt.label}
+                    </motion.li>
+                  ))}
+                </motion.ul>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
 
-        <div id="exerciseListRows" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {/* Cinematic Bento Grid */}
+        <div className="bento-grid" ref={bentoGridRef} style={{ position: 'relative' }}>
+          <BentoAmbientParticles />
           <AnimatePresence mode="popLayout" initial={false}>
             {allExercises.map((ex, idx) => {
-              const globalIdx = (page - 1) * 10 + idx
+              const globalIdx = (page - 1) * 12 + idx
+              const cardSize = idx === 0 ? 'hero' : (ex.category.slug === 'breathing-mindset' || ex.category.slug === 'lower-back-core' || idx === 3 || idx === 7 ? 'tall' : 'standard')
               return (
-                <motion.div
+                <BentoExerciseCard
                   key={ex.id}
-                  layoutId={ex.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 140,
-                    damping: 15,
-                    delay: idx * 0.04
-                  }}
-                >
-                  <ExerciseListRow
-                    exercise={ex}
-                    index={globalIdx}
-                    isFav={isFavourite(ex.id)}
-                    isPremiumLocked={globalIdx >= 15 && !isPremium}
-                    onFav={toggleFavourite}
-                    onStart={() => openExercise(ex.id)}
-                    onLocked={() => navigate('/settings?tab=billing')}
-                  />
-                </motion.div>
+                  exercise={ex}
+                  size={cardSize}
+                  isFav={isFavourite(ex.id)}
+                  isPremiumLocked={globalIdx >= 15 && !isPremium}
+                  onFavToggle={toggleFavourite}
+                  onStart={openExercise}
+                  onLocked={() => navigate('/settings?tab=billing')}
+                  index={idx}
+                />
               )
             })}
           </AnimatePresence>
         </div>
 
-        {/* Dynamic Pagination Controls */}
+        {/* Dynamic Numbered Pagination Controls */}
         {(() => {
           const totalExercises = exercises.data?.total ?? 0
-          const totalPages = Math.ceil(totalExercises / 10)
+          const totalPages = Math.ceil(totalExercises / 12)
           if (totalPages <= 1) return null
 
           const pageNumbers = []
