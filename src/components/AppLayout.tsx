@@ -66,6 +66,7 @@ const NAV_MAIN = [
 const NAV_WELLNESS = [
   { icon: '😣', label: 'Pain Conditions', href: '/pain-conditions' },
   { icon: '🏅', label: 'Badges', href: '/badges' },
+  { icon: '🏆', label: 'Challenges', href: '/challenges' },
   { icon: '👥', label: 'Team', href: '/team' },
 ];
 const NAV_ACCOUNT = [
