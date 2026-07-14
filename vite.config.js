@@ -4,6 +4,12 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // Lock to 5173 — prevents silent drift to 5174 when another process already
+  // holds 5173 (which caused the Supabase Site URL mismatch bug).
+  server: {
+    port: 5173,
+    strictPort: true, // fail loudly instead of silently switching to 5174
+  },
   envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   optimizeDeps: {
     include: [

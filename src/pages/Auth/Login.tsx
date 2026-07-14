@@ -1,6 +1,6 @@
 // src/pages/Auth/Login.tsx
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import AuthSplitLayout from '../../components/auth/AuthSplitLayout';
 import InputField from '../../components/auth/InputField';
@@ -14,6 +14,8 @@ import gsap from 'gsap';
 import SplitType from 'split-type';
 import './Auth.css';
 
+const RESEND_COOLDOWN_S = 60;
+
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -21,6 +23,24 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  // ── Resend-verification cooldown (for EMAIL_NOT_VERIFIED state) ─────────────
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendSent, setResendSent] = useState(false);
+  const [resendError, setResendError] = useState('');
+  const [resendLoading, setResendLoading] = useState(false);
+  const cooldownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    cooldownRef.current = setInterval(() => {
+      setResendCooldown((prev) => {
+        if (prev <= 1) { clearInterval(cooldownRef.current!); return 0; }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => { if (cooldownRef.current) clearInterval(cooldownRef.current); };
+  }, [resendCooldown]);
 
   // Check prefers-reduced-motion
   useEffect(() => {
@@ -132,6 +152,32 @@ export default function Login() {
     });
   };
 
+  async function handleResendVerification() {
+    if (resendCooldown > 0 || resendLoading || !email) return;
+    setResendLoading(true);
+    setResendError('');
+    setResendSent(false);
+
+    const { error: resendErr } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/auth/verify-email` },
+    });
+
+    setResendLoading(false);
+    if (resendErr) {
+      setResendError(
+        resendErr.message.toLowerCase().includes('rate')
+          ? 'Rate limit reached. Please wait a few minutes.'
+          : resendErr.message || 'Failed to resend. Try again.',
+      );
+    } else {
+      setResendSent(true);
+      setResendCooldown(RESEND_COOLDOWN_S);
+      setTimeout(() => setResendSent(false), 5000);
+    }
+  }
+
   const { mutate: signin, isPending } = useMutation({
     mutationFn: () => api.post(ROUTES.AUTH.signin, { email, password }),
     onSuccess: async (data: any) => {
@@ -156,6 +202,9 @@ export default function Login() {
           setError('Email or password is incorrect');
         } else if (err.status === 403 && err.details?.code === 'EMAIL_NOT_VERIFIED') {
           setError('EMAIL_NOT_VERIFIED');
+          // Reset resend state for fresh attempt
+          setResendSent(false);
+          setResendError('');
         } else if (err.status === 403 && err.details?.code === 'ACCOUNT_SUSPENDED') {
           setError('Your account has been suspended. Contact support.');
         } else if (err.status === 429) {
@@ -296,27 +345,74 @@ export default function Login() {
           </div>
 
           {error && error === 'EMAIL_NOT_VERIFIED' ? (
-            <div className="alert error-box show">
-              <span>⚠️</span> 
-              <span>
-                Please verify your email.{' '}
-                <button
-                  type="button"
-                  onClick={() => handleNavigation(`/verify-email?email=${encodeURIComponent(email)}`)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: 'var(--ac)',
-                    cursor: 'pointer',
-                    textDecoration: 'underline',
-                    padding: 0,
-                    fontFamily: 'inherit',
-                    fontSize: 'inherit'
-                  }}
-                >
-                  Resend verification
-                </button>
-              </span>
+            <div style={{
+              background: 'rgba(255, 107, 107, 0.08)',
+              border: '1px solid rgba(255, 107, 107, 0.25)',
+              borderRadius: 10,
+              padding: '14px 16px',
+              marginBottom: 4,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <span style={{ fontSize: 16 }}>📧</span>
+                <span style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--fg)' }}>
+                  Email not confirmed yet
+                </span>
+              </div>
+              <p style={{ fontSize: '0.8rem', color: 'var(--mu2)', margin: '0 0 10px', lineHeight: 1.5 }}>
+                We sent a verification link to <strong style={{ color: 'var(--fg)' }}>{email}</strong>.
+                Check your inbox and click the link to activate your account.
+              </p>
+
+              {resendSent && (
+                <div style={{
+                  background: 'rgba(0, 200, 100, 0.1)',
+                  border: '1px solid rgba(0, 200, 100, 0.3)',
+                  borderRadius: 6,
+                  padding: '7px 12px',
+                  color: '#00c864',
+                  fontSize: '0.8rem',
+                  marginBottom: 8,
+                  display: 'flex', alignItems: 'center', gap: 6,
+                }}>
+                  <span>✅</span> <span>New link sent! Check your inbox.</span>
+                </div>
+              )}
+
+              {resendError && (
+                <div style={{
+                  color: '#ff6b6b',
+                  fontSize: '0.78rem',
+                  marginBottom: 8,
+                }}>
+                  ⚠️ {resendError}
+                </div>
+              )}
+
+              <button
+                type="button"
+                id="login-resend-verify-btn"
+                onClick={handleResendVerification}
+                disabled={resendCooldown > 0 || resendLoading}
+                style={{
+                  background: resendCooldown > 0 ? 'transparent' : 'var(--ac)',
+                  border: '1px solid var(--ac)',
+                  borderRadius: 7,
+                  color: resendCooldown > 0 ? 'var(--mu2)' : '#fff',
+                  cursor: resendCooldown > 0 ? 'not-allowed' : 'pointer',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  padding: '7px 14px',
+                  opacity: resendCooldown > 0 ? 0.65 : 1,
+                  transition: 'all 0.2s',
+                  fontFamily: 'inherit',
+                }}
+              >
+                {resendLoading
+                  ? 'Sending…'
+                  : resendCooldown > 0
+                    ? `Resend in ${resendCooldown}s`
+                    : '📧 Resend verification email'}
+              </button>
             </div>
           ) : error ? (
             <div className="alert error-box show">
