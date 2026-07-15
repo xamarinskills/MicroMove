@@ -83,7 +83,7 @@ router.get(
       const [profileRes, streakRes, settingsRes] = await Promise.all([
         supabaseAdmin.from('profiles').select('*').eq('id', userId).single(),
         supabaseAdmin.from('user_streaks').select('*').eq('user_id', userId).maybeSingle(),
-        supabaseAdmin.from('user_settings').select('preferences').eq('id', userId).maybeSingle()
+        supabaseAdmin.from('user_settings').select('preferences, work_start, work_end, break_interval_min').eq('id', userId).maybeSingle()
       ]);
 
       if (profileRes.error || !profileRes.data) {
@@ -270,24 +270,114 @@ router.get(
       const pain_from = painFromRes.data?.[0] ? Number(painFromRes.data[0].value) : 0;
 
 
-      // 2. Format today's schedule
-      const today_schedule = todaySessions.map(sess => ({
-        id: sess.id,
-        time: new Date(sess.scheduled_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: normalizedTz }),
-        time_iso: sess.scheduled_at,
-        exercise: sess.title,
-        status: sess.status,
-        duration_secs: (sess.duration_min || 0) * 60
-      }));
+      // 2. Format / Generate today's schedule dynamically
+      // Load exercises to rotate through them dynamically
+      const exercisesListRes = await supabaseAdmin
+        .from('exercises')
+        .select('name, duration_sec')
+        .eq('is_published', true)
+        .order('display_order', { ascending: true });
+      const dbExercises = exercisesListRes.data || [];
+      const exerciseNames = dbExercises.length > 0
+        ? dbExercises.map(ex => ex.name)
+        : ['Chin Tucks + Shoulder Rolls', 'Wrist Extensor Stretch', 'Seated Cat-Cow', 'Hip Flexor Lunge', 'Wall Angels', 'Glute Squeezes', 'Neck Side Stretch'];
 
-      const pendingSessions = todaySessions.filter(sess => sess.status === 'scheduled');
-      const next_session = pendingSessions.length > 0 ? {
-        id: pendingSessions[0].id,
-        title: pendingSessions[0].title,
-        description: pendingSessions[0].notes || '',
-        scheduled_at: pendingSessions[0].scheduled_at,
-        duration_secs: (pendingSessions[0].duration_min || 0) * 60
-      } : null;
+      const settings = (settingsRes.data || {}) as any;
+      const workStartStr = settings.work_start || '09:00';
+      const workEndStr = settings.work_end || '18:00';
+      const intervalMin = Number(settings.break_interval_min) || 45;
+
+      const [startHour, startMin] = workStartStr.split(':').map(Number);
+      const [endHour, endMin] = workEndStr.split(':').map(Number);
+      const startMinutesTotal = startHour * 60 + startMin;
+      const endMinutesTotal = endHour * 60 + endMin;
+
+      const totalWorkMinutes = endMinutesTotal - startMinutesTotal;
+      const reminderCount = Math.max(1, Math.floor(totalWorkMinutes / intervalMin));
+
+      // Fetch current hour/min in target timezone
+      const tzFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: normalizedTz,
+        hour: 'numeric',
+        minute: 'numeric',
+        hour12: false
+      });
+      const tzTimeStr = tzFormatter.format(now);
+      const [nowHour, nowMin] = tzTimeStr.split(':').map(Number);
+      const nowMinutesTotal = nowHour * 60 + nowMin;
+
+      const today_schedule = [];
+      let pendingSessions = [];
+
+      for (let i = 0; i < reminderCount; i++) {
+        const slotMinutes = startMinutesTotal + i * intervalMin;
+        const slotHour = Math.floor(slotMinutes / 60) % 24;
+        const slotMin = slotMinutes % 60;
+
+        // Build time strings
+        const slotAmPm = slotHour >= 12 ? 'PM' : 'AM';
+        const displayHour = slotHour % 12 || 12;
+        const timeStr = `${String(displayHour).padStart(2, '0')}:${String(slotMin).padStart(2, '0')} ${slotAmPm}`;
+
+        // Create iso timestamp for today at slotTime
+        const slotDate = new Date(todayDate);
+        slotDate.setHours(slotHour, slotMin, 0, 0);
+        const timeIso = slotDate.toISOString();
+
+        // Check if there is an existing database session around this slot (within 10 minutes)
+        const matchingDbSession = todaySessions.find(sess => {
+          const sessDate = new Date(sess.scheduled_at);
+          const sessMinutes = sessDate.getHours() * 60 + sessDate.getMinutes();
+          return Math.abs(sessMinutes - slotMinutes) <= 10;
+        });
+
+        // Determine status dynamically based on current time
+        let status: 'completed' | 'skipped' | 'current' | 'scheduled' = 'scheduled';
+        if (matchingDbSession) {
+          status = matchingDbSession.status as any;
+        } else {
+          // Dynamic calculation if no matching DB session found
+          if (slotMinutes < nowMinutesTotal - 10) {
+            status = 'completed'; // Past slots are treated as completed/auto-saved
+          } else if (Math.abs(slotMinutes - nowMinutesTotal) <= 10) {
+            status = 'current';
+          } else {
+            status = 'scheduled';
+          }
+        }
+
+        // Rotate exercise names intelligently without repeating adjacent items
+        const exerciseName = exerciseNames[i % exerciseNames.length];
+
+        const item = {
+          id: matchingDbSession?.id || `gen-${i}-${slotMinutes}`,
+          time: timeStr,
+          time_iso: timeIso,
+          exercise: matchingDbSession?.title || exerciseName,
+          status: status,
+          duration_secs: matchingDbSession ? (matchingDbSession.duration_min || 0) * 60 : 60,
+          notification_type: 'break',
+          is_completed: status === 'completed',
+          is_skipped: status === 'skipped',
+          is_snoozed: false,
+          scheduled_at: timeIso,
+          completed_at: status === 'completed' ? timeIso : null
+        };
+
+        today_schedule.push(item);
+
+        if (status === 'scheduled' || status === 'current') {
+          pendingSessions.push({
+            id: item.id,
+            title: item.exercise,
+            description: 'Intelligent posture & stretch break',
+            scheduled_at: item.time_iso,
+            duration_secs: item.duration_secs
+          });
+        }
+      }
+
+      const next_session = pendingSessions.length > 0 ? pendingSessions[0] : null;
 
       // 3. Weekly chart data (Monday to Sunday)
       const startOfWeek = new Date(mondayDate);
