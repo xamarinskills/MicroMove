@@ -219,7 +219,7 @@ function SaveButton({ onClick, isSaving }: SaveButtonProps) {
     >
       <span className="btn-glow-border" />
       <span className="btn-light-sweep" />
-      
+
       {isHovered && (
         <span className="btn-particles">
           <span className="bp bp1" />
@@ -227,7 +227,7 @@ function SaveButton({ onClick, isSaving }: SaveButtonProps) {
           <span className="bp bp3" />
         </span>
       )}
-      
+
       {isSaving ? "Saving..." : "Save Changes"}
     </motion.button>
   );
@@ -270,10 +270,10 @@ function ActionDock({ isDirty, isSaving, onSave, onDiscard }: ActionDockProps) {
           } as any}
         >
           <div className="action-dock-ambient-glow" />
-          
+
           <div className="action-dock-content">
             <UnsavedIndicator isDirty={isDirty} />
-            
+
             <div className="action-dock-buttons">
               <DiscardButton onClick={onDiscard} />
               <SaveButton onClick={onSave} isSaving={isSaving} />
@@ -1097,7 +1097,7 @@ export default function Schedule() {
     if (part === 'ampm') newAmpm = value;
 
     const selectedTimeStr = joinTimeStr(newHour, newMinute, newAmpm);
-    
+
     // Convert string times to minutes of the day to perform math/clamping
     const timeToMinutes = (tStr: string): number => {
       const [hStr, mStr] = tStr.split(':');
@@ -1652,14 +1652,14 @@ export default function Schedule() {
 
             <div className="sched-list">
               <div className="sched-rail-glow" />
-              
+
               {previewItems.slice(0, 14).map((item, i) => {
                 const anyItem = item as any;
                 const isCurrent = anyItem.status ? anyItem.status === 'current' : i === currentReminderIndex;
                 const isCompleted = anyItem.status ? anyItem.status === 'completed' : i < currentReminderIndex;
                 const isUpcoming = anyItem.status ? anyItem.status === 'scheduled' : i > currentReminderIndex;
                 const isSkipped = anyItem.status === 'skipped';
-                
+
                 const typeLabels: any = { ex: 'Exercise', pos: 'Posture', hyd: 'Hydration', eye: 'Eye Break', eod: 'Summary', dnd: 'Skipped' };
                 const typeEmoji: any = { ex: '🏃', pos: '🧘', hyd: '💧', eye: '👁️', eod: '☀️', dnd: '🔕' };
                 const typeEmojiHover: any = { ex: '💪', pos: '✨', hyd: '💦', eye: '👀', eod: '🌅', dnd: '🔕' };
@@ -1717,7 +1717,7 @@ export default function Schedule() {
                         )}
                         {isCurrent && (
                           <div className="sched-node current">
-                            <motion.div 
+                            <motion.div
                               className="sched-node-core"
                               animate={{ scale: [1, 1.15, 1] }}
                               transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
@@ -1745,14 +1745,14 @@ export default function Schedule() {
                         <span className="sched-time">{formatTime(item.min)}</span>
                         {isCurrent && <span className="sched-time-pulse" />}
                       </div>
-                      
+
                       <div className="sched-name">
                         <motion.span
                           className="si-emoji"
                           variants={{
                             initial: { scale: 1, rotate: 0 },
-                            hover: { 
-                              scale: 1.35, 
+                            hover: {
+                              scale: 1.35,
                               rotate: [0, -12, 12, -8, 8, 0],
                               transition: {
                                 type: 'spring',
@@ -1762,7 +1762,7 @@ export default function Schedule() {
                             }
                           }}
                           aria-hidden="true"
-                          animate={isCurrent ? { 
+                          animate={isCurrent ? {
                             y: [0, -3, 0],
                             scale: [1, 1.1, 1],
                             transition: { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }
@@ -1775,7 +1775,7 @@ export default function Schedule() {
 
                       <div className="sched-meta-row">
                         <div className="sched-type">{typeLabels[item.type] || ''} · {item.sub}</div>
-                        
+
                         <div className={`sched-status-badge ${statusClass}`}>
                           {isCurrent && <span className="sched-badge-arrow">→</span>}
                           {statusLabel}
@@ -1791,7 +1791,7 @@ export default function Schedule() {
                   </motion.div>
                 );
               })}
-              
+
               {previewItems.length > 14 && (
                 <div className="sched-item next-more-link" style={{ border: 'none', background: 'transparent' }}>
                   <div className="sched-dot-wrap">
