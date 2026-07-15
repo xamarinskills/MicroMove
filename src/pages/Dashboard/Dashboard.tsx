@@ -1075,22 +1075,69 @@ function TimelineNodeItem({ node, index }: { node: any; index: number }) {
 function ActivityTimeline({ activities, nextSession, todaySchedule }: { activities: any[]; nextSession: any; todaySchedule?: any[] }) {
   const reduceMotion = useReducedMotion()
 
-  const nodes = [
-    { icon: '💼', label: 'Work Session Started', time: '8:30 AM', type: 'base' as const, status: 'Completed' },
-    ...(activities && activities.length > 0 ? activities.slice(0, 3).map((a: any) => ({
-      icon: '✨',
-      label: a.title ?? a.exercise ?? 'Micro Movement Break',
-      time: a.time ?? '10:15 AM',
-      type: 'done' as const,
-      status: 'Completed'
-    })) : [
-      { icon: '✓', label: 'Cervical Rotation', time: '9:30 AM', type: 'done' as const, status: 'Completed' },
-      { icon: '💧', label: 'Hydration Break', time: '11:00 AM', type: 'hydration' as const, status: 'Goal Met' }
-    ]),
-    nextSession
-      ? { icon: '⏳', label: nextSession.title ?? 'Upcoming Movement Break', time: '1:00 PM', type: 'upcoming' as const, status: 'Scheduled' }
-      : { icon: '🎯', label: 'Evening Stretch Flow', time: '4:30 PM', type: 'upcoming' as const, status: 'Scheduled' },
-  ]
+  const nodes = React.useMemo<any[]>(() => {
+    // If todaySchedule is present, map directly from it!
+    if (todaySchedule && todaySchedule.length > 0) {
+      // Build start node
+      const firstSlot = todaySchedule[0];
+      const startAmPm = firstSlot.time.includes('PM') ? 'PM' : 'AM';
+      const startNode = {
+        icon: '💼',
+        label: 'Work Session Started',
+        time: firstSlot.time,
+        type: 'base' as const,
+        status: 'Completed'
+      };
+
+      // Map rest of todaySchedule items
+      const scheduleNodes = todaySchedule.map((s: any) => {
+        let icon = '🏃';
+        const nameLower = (s.exercise || '').toLowerCase();
+        if (nameLower.includes('hydration') || nameLower.includes('water')) icon = '💧';
+        else if (nameLower.includes('eye') || nameLower.includes('20-20-20')) icon = '👁️';
+        else if (nameLower.includes('posture')) icon = '🧘';
+
+        let type: 'base' | 'done' | 'hydration' | 'upcoming' = 'upcoming';
+        if (s.status === 'completed') {
+          type = icon === '💧' ? ('hydration' as const) : ('done' as const);
+        } else if (s.status === 'skipped') {
+          type = 'base' as const; // Red ✕ / skipped styling
+          icon = '✕';
+        } else if (s.status === 'current') {
+          type = 'hydration' as const; // Highlight up next
+          icon = '⏳';
+        }
+
+        return {
+          icon,
+          label: s.exercise || 'Movement Break',
+          time: s.time,
+          type,
+          status: s.status === 'completed' ? 'Completed' : s.status === 'skipped' ? 'Skipped' : s.status === 'current' ? 'Up Next' : 'Scheduled'
+        };
+      });
+
+      return [startNode, ...scheduleNodes].slice(0, 8); // Keep reasonable timeline count to look good
+    }
+
+    // Fallback simulation
+    return [
+      { icon: '💼', label: 'Work Session Started', time: '8:30 AM', type: 'base' as const, status: 'Completed' },
+      ...(activities && activities.length > 0 ? activities.slice(0, 3).map((a: any) => ({
+        icon: '✨',
+        label: a.title ?? a.exercise ?? 'Micro Movement Break',
+        time: a.time ?? '10:15 AM',
+        type: 'done' as const,
+        status: 'Completed'
+      })) : [
+        { icon: '✓', label: 'Cervical Rotation', time: '9:30 AM', type: 'done' as const, status: 'Completed' },
+        { icon: '💧', label: 'Hydration Break', time: '11:00 AM', type: 'hydration' as const, status: 'Goal Met' }
+      ]),
+      nextSession
+        ? { icon: '⏳', label: nextSession.title ?? 'Upcoming Movement Break', time: '1:00 PM', type: 'upcoming' as const, status: 'Scheduled' }
+        : { icon: '🎯', label: 'Evening Stretch Flow', time: '4:30 PM', type: 'upcoming' as const, status: 'Scheduled' },
+    ];
+  }, [activities, nextSession, todaySchedule]);
 
   // Single wavy line curve generation matching card width and node centers perfectly
   const getWavePath = (count: number) => {
