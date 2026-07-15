@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, animate as fmAnimate, useInView } from 'framer-motion';
 import { useScheduleSettings } from '../../hooks/useScheduleSettings';
+import { useDashboard } from '../../hooks/useDashboard';
 import './Schedule.css';
 
 /* ─── Section 3: Animated Notification Card ─── */
@@ -796,6 +797,8 @@ export default function Schedule() {
     card.style.setProperty('--mouse-y', `${y}px`);
   };
 
+  const { data: dashboardData } = useDashboard();
+
   const { previewItems, previewSummary, workHoursFormatted } = useMemo(() => {
     if (!local) return { previewItems: [], previewSummary: { ex: 0, hyd: 0, eye: 0, skipped: 0 }, workHoursFormatted: '0.0' };
 
@@ -805,8 +808,67 @@ export default function Schedule() {
     const [eh, em] = endVal.split(':').map(Number);
     const startMin = sh * 60 + sm;
     const endMin = eh * 60 + em;
-    const interval = Number(local.break_interval_min) || 45;
 
+    // If database-backed schedule exists, map it!
+    const dbSchedule = dashboardData?.today_schedule;
+    if (dbSchedule && dbSchedule.length > 0) {
+      const items = dbSchedule.map((s: any) => {
+        // Parse time_iso or time (e.g. "08:12 AM" or ISO string)
+        let min = startMin;
+        if (s.time_iso) {
+          const d = new Date(s.time_iso);
+          min = d.getHours() * 60 + d.getMinutes();
+        } else if (s.time) {
+          const parts = s.time.match(/(\d+):(\d+)\s*(AM|PM)/i);
+          if (parts) {
+            let h = Number(parts[1]);
+            const m = Number(parts[2]);
+            const pm = parts[3].toUpperCase() === 'PM';
+            if (pm && h < 12) h += 12;
+            if (!pm && h === 12) h = 0;
+            min = h * 60 + m;
+          }
+        }
+
+        let type = 'ex';
+        const nameLower = (s.exercise || '').toLowerCase();
+        if (nameLower.includes('hydration') || nameLower.includes('water') || nameLower.includes('glass')) {
+          type = 'hyd';
+        } else if (nameLower.includes('eye') || nameLower.includes('20-20-20')) {
+          type = 'eye';
+        } else if (nameLower.includes('posture')) {
+          type = 'pos';
+        } else if (s.status === 'skipped') {
+          type = 'dnd';
+        }
+
+        return {
+          type,
+          min,
+          name: s.exercise || 'Movement Break',
+          sub: s.status === 'completed' ? 'Completed break · 90s' : s.status === 'skipped' ? 'Skipped' : 'Scheduled break · 90s',
+          status: s.status // Preserve DB status
+        };
+      });
+
+      // Sort items by time
+      items.sort((a: any, b: any) => a.min - b.min);
+
+      const exCount = items.filter((i: any) => i.type === 'ex').length;
+      const hydCount = items.filter((i: any) => i.type === 'hyd').length;
+      const eyeCount = items.filter((i: any) => i.type === 'eye').length;
+      const skipped = items.filter((i: any) => i.status === 'skipped').length;
+      const workHours = ((endMin - startMin) / 60).toFixed(1);
+
+      return {
+        previewItems: items,
+        previewSummary: { ex: exCount, hyd: hydCount, eye: eyeCount, skipped },
+        workHoursFormatted: workHours
+      };
+    }
+
+    // FALLBACK: Simulate client-side preview list if no DB schedule exists yet
+    const interval = Number(local.break_interval_min) || 45;
     const items: Array<{ type: string, min: number, name: string, sub: string }> = [];
 
     if (local.notif_pos) items.push({ type: 'pos', min: startMin + 5, name: 'Posture Check', sub: 'Is your screen at eye level?' });
@@ -866,7 +928,7 @@ export default function Schedule() {
       previewSummary: { ex: exCount, hyd: hydCount, eye: eyeCount, skipped },
       workHoursFormatted: workHours
     };
-  }, [local]);
+  }, [local, dashboardData]);
 
   const { workZoneStyle, timelineDots, hourLabels } = useMemo(() => {
     if (!local) return { workZoneStyle: { left: '0%', width: '0%' }, timelineDots: [], hourLabels: [] };

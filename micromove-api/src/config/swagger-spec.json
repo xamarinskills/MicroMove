@@ -1599,6 +1599,24 @@
         }
       }
     },
+    "/api/badges/leaderboard/me": {
+      "get": {
+        "summary": "Get the current user's leaderboard rank and stats",
+        "tags": [
+          "Badges"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "My leaderboard info retrieved successfully."
+          }
+        }
+      }
+    },
     "/api/badges/leaderboard": {
       "get": {
         "summary": "Get the global or team badge leaderboard",
@@ -2712,6 +2730,42 @@
         }
       }
     },
+    "/api/dashboard/ai-insight": {
+      "get": {
+        "summary": "Retrieve personalized AI Coach insights (premium only)",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Insights retrieved successfully."
+          }
+        }
+      }
+    },
+    "/api/dashboard/ai-insight/refresh": {
+      "post": {
+        "summary": "Manually expire cache and regenerate AI insights",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Insights regenerated successfully."
+          }
+        }
+      }
+    },
     "/api/dashboard": {
       "get": {
         "summary": "Retrieve full dashboard data for the authenticated user",
@@ -3022,140 +3076,6 @@
         }
       }
     },
-    "/api/exercises/{id}/favourite": {
-      "post": {
-        "summary": "Favourite an exercise",
-        "description": "Adds an exercise to the authenticated user's favourites list. Idempotent (safe to call multiple times).",
-        "tags": [
-          "Exercises"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The UUID of the exercise to favourite"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Successfully favourited the exercise.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiSuccessResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Remove an exercise from favourites",
-        "description": "Removes an exercise from the authenticated user's favourites list. Idempotent.",
-        "tags": [
-          "Exercises"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The UUID of the exercise to remove from favourites"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successfully removed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiSuccessResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/exercises/categories": {
       "get": {
         "summary": "List all exercise categories",
@@ -3193,6 +3113,91 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/exercises/{id}/favourite": {
+      "post": {
+        "summary": "Favourite an exercise",
+        "description": "Adds an exercise to the authenticated user's favourites list. Idempotent (safe to call multiple times).",
+        "tags": [
+          "Exercises"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The UUID of the exercise to favourite"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully favourited the exercise.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "429": {
+            "description": "Too many requests."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove an exercise from favourites",
+        "description": "Removes an exercise from the authenticated user's favourites list. Idempotent.",
+        "tags": [
+          "Exercises"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The UUID of the exercise to remove from favourites"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully removed."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "429": {
+            "description": "Too many requests."
+          },
+          "500": {
+            "description": "Internal server error."
           }
         }
       }
@@ -4080,6 +4085,61 @@
         }
       }
     },
+    "/api/settings/security/password": {
+      "patch": {
+        "summary": "Change user password while logged in",
+        "description": "Verifies current password and updates to a new password, revoking other sessions.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "current_password",
+                  "new_password",
+                  "confirm_password"
+                ],
+                "properties": {
+                  "current_password": {
+                    "type": "string"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "confirm_password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password updated successfully."
+          },
+          "400": {
+            "description": "Validation error or incorrect password."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
     "/api/settings/account": {
       "delete": {
         "summary": "Irreversibly delete user account",
@@ -4252,6 +4312,73 @@
           },
           "500": {
             "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/settings/security/sessions": {
+      "get": {
+        "summary": "Retrieve active user sessions",
+        "description": "Lists all active sessions for the authenticated user and identifies the current device.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active sessions list."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/api/settings/security/sessions/{id}": {
+      "delete": {
+        "summary": "Revoke an active session",
+        "description": "Terminates a specific active session. Validates that the session belongs to the user.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The session ID to revoke"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session revoked successfully."
+          },
+          "401": {
+            "description": "Unauthenticated."
+          },
+          "403": {
+            "description": "Forbidden (session belongs to another user)."
+          },
+          "404": {
+            "description": "Session not found."
+          },
+          "500": {
+            "description": "Internal server error."
           }
         }
       }
@@ -4447,6 +4574,52 @@
         "responses": {
           "200": {
             "description": "Connections updated successfully"
+          }
+        }
+      }
+    },
+    "/api/settings/layout": {
+      "patch": {
+        "summary": "Update dashboard customizable widget layout",
+        "description": "Merges the widget layout configuration into user_settings.preferences.",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "layout"
+                ],
+                "properties": {
+                  "layout": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Layout updated successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "500": {
+            "description": "Internal server error."
           }
         }
       }
