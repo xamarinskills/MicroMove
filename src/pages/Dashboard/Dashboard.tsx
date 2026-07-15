@@ -1117,7 +1117,7 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
         };
       });
 
-      return [startNode, ...scheduleNodes].slice(0, 8); // Keep reasonable timeline count to look good
+      return [startNode, ...scheduleNodes]; // Render the full list dynamically!
     }
 
     // Fallback simulation
@@ -1140,10 +1140,9 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
   }, [activities, nextSession, todaySchedule]);
 
   // Single wavy line curve generation matching card width and node centers perfectly
-  const getWavePath = (count: number) => {
+  const getWavePath = (count: number, width: number) => {
     if (count <= 1) return ''
-    const totalWidth = 1000
-    const step = totalWidth / (count - 1)
+    const step = width / (count - 1)
     let path = `M 0 24`
     for (let i = 1; i < count; i++) {
       const xPrev = (i - 1) * step
@@ -1155,7 +1154,8 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
     return path
   }
 
-  const wavePath = getWavePath(nodes.length)
+  const timelineMinWidth = Math.max(500, nodes.length * 110);
+  const wavePath = getWavePath(nodes.length, timelineMinWidth - 72)
 
   return (
     <div className="dv2-timeline-card" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -1168,42 +1168,44 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
       </div>
 
       <div style={{ position: 'relative', overflowX: 'auto', padding: '12px 0 12px' }}>
-        {/* Single Wave Line Draw SVG spanning across node centers */}
-        {nodes.length > 1 && (
-          <svg
-            viewBox="0 0 1000 60"
-            preserveAspectRatio="none"
-            style={{
-              position: 'absolute', top: 24, left: '36px', right: '36px',
-              width: 'calc(100% - 72px)', height: 60,
-              overflow: 'visible', pointerEvents: 'none', zIndex: 1
-            }}
-          >
-            <defs>
-              <linearGradient id="singleWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="var(--dv2-accent)" />
-                <stop offset="50%" stopColor="var(--dv2-accent-teal)" />
-                <stop offset="100%" stopColor="var(--dv2-accent-purple)" />
-              </linearGradient>
-            </defs>
-            <motion.path
-              d={wavePath}
-              fill="none"
-              stroke="url(#singleWaveGrad)"
-              strokeWidth={4}
-              strokeLinecap="round"
-              initial={reduceMotion ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.5, ease: 'easeInOut' }}
-              style={{ filter: 'drop-shadow(0 0 8px rgba(200,241,53,0.5))' }}
-            />
-          </svg>
-        )}
+        <div style={{ minWidth: timelineMinWidth, position: 'relative', height: 110 }}>
+          {/* Single Wave Line Draw SVG spanning across node centers */}
+          {nodes.length > 1 && (
+            <svg
+              viewBox={`0 0 ${timelineMinWidth - 72} 60`}
+              preserveAspectRatio="none"
+              style={{
+                position: 'absolute', top: 24, left: '36px', right: '36px',
+                width: 'calc(100% - 72px)', height: 60,
+                overflow: 'visible', pointerEvents: 'none', zIndex: 1
+              }}
+            >
+              <defs>
+                <linearGradient id="singleWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="var(--dv2-accent)" />
+                  <stop offset="50%" stopColor="var(--dv2-accent-teal)" />
+                  <stop offset="100%" stopColor="var(--dv2-accent-purple)" />
+                </linearGradient>
+              </defs>
+              <motion.path
+                d={wavePath}
+                fill="none"
+                stroke="url(#singleWaveGrad)"
+                strokeWidth={4}
+                strokeLinecap="round"
+                initial={reduceMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 1.5, ease: 'easeInOut' }}
+                style={{ filter: 'drop-shadow(0 0 8px rgba(200,241,53,0.5))' }}
+              />
+            </svg>
+          )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative', zIndex: 2, minWidth: 400, padding: '0 10px' }}>
-          {nodes.map((node, i) => (
-            <TimelineNodeItem key={i} node={node} index={i} />
-          ))}
+          <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative', zIndex: 2, padding: '0 10px' }}>
+            {nodes.map((node, i) => (
+              <TimelineNodeItem key={i} node={node} index={i} />
+            ))}
+          </div>
         </div>
       </div>
     </div>
