@@ -1654,21 +1654,26 @@ export default function Schedule() {
               <div className="sched-rail-glow" />
               
               {previewItems.slice(0, 14).map((item, i) => {
-                const isCurrent = i === currentReminderIndex;
-                const isCompleted = i < currentReminderIndex;
-                const isUpcoming = i > currentReminderIndex;
+                const anyItem = item as any;
+                const isCurrent = anyItem.status ? anyItem.status === 'current' : i === currentReminderIndex;
+                const isCompleted = anyItem.status ? anyItem.status === 'completed' : i < currentReminderIndex;
+                const isUpcoming = anyItem.status ? anyItem.status === 'scheduled' : i > currentReminderIndex;
+                const isSkipped = anyItem.status === 'skipped';
                 
                 const typeLabels: any = { ex: 'Exercise', pos: 'Posture', hyd: 'Hydration', eye: 'Eye Break', eod: 'Summary', dnd: 'Skipped' };
                 const typeEmoji: any = { ex: '🏃', pos: '🧘', hyd: '💧', eye: '👁️', eod: '☀️', dnd: '🔕' };
                 const typeEmojiHover: any = { ex: '💪', pos: '✨', hyd: '💦', eye: '👀', eod: '🌅', dnd: '🔕' };
-                const emoji = typeEmoji[item.type] || '⏰';
-                const emojiHover = typeEmojiHover[item.type] || '⏰';
+                const emoji = isSkipped ? '🔕' : (typeEmoji[item.type] || '⏰');
+                const emojiHover = isSkipped ? '🔕' : (typeEmojiHover[item.type] || '⏰');
 
                 let statusLabel = 'UPCOMING';
                 let statusClass = 'upcoming';
                 if (isCompleted) {
                   statusLabel = 'COMPLETED';
                   statusClass = 'completed';
+                } else if (isSkipped) {
+                  statusLabel = 'SKIPPED';
+                  statusClass = 'skipped';
                 } else if (isCurrent) {
                   statusLabel = 'UP NEXT';
                   statusClass = 'current';
@@ -1725,7 +1730,10 @@ export default function Schedule() {
                             <span className="sched-node-spark" />
                           </div>
                         )}
-                        {isUpcoming && (
+                        {isSkipped && (
+                          <div className="sched-node skipped" style={{ background: '#f87171', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '10px', fontWeight: 'bold' }}>✕</div>
+                        )}
+                        {isUpcoming && !isSkipped && (
                           <div className="sched-node upcoming" />
                         )}
                       </div>

@@ -338,7 +338,7 @@ router.get(
         } else {
           // Dynamic calculation if no matching DB session found
           if (slotMinutes < nowMinutesTotal - 10) {
-            status = 'completed'; // Past slots are treated as completed/auto-saved
+            status = 'skipped'; // Past slots are treated as skipped if not explicitly completed in DB
           } else if (Math.abs(slotMinutes - nowMinutesTotal) <= 10) {
             status = 'current';
           } else {
