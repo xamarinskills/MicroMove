@@ -1,5 +1,5 @@
 // src/pages/Auth/Signup.tsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import AuthSplitLayout from '../../components/auth/AuthSplitLayout';
@@ -8,6 +8,9 @@ import SubmitButton from '../../components/auth/SubmitButton';
 import SocialButtons from '../../components/auth/SocialButtons';
 import PasswordStrength from '../../components/auth/PasswordStrength';
 import { api, ROUTES, ApiError } from '../../lib/api';
+import ParticleBackground from '../../components/auth/ParticleBackground';
+import gsap from 'gsap';
+import SplitType from 'split-type';
 import './Auth.css';
 
 export default function Signup() {
@@ -22,6 +25,170 @@ export default function Signup() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [globalError, setGlobalError] = useState<React.ReactNode>('');
+
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  // States for Left Panel Stats Count-Up
+  const [stat1, setStat1] = useState(0);
+  const [stat2, setStat2] = useState(0);
+  const [stat3, setStat3] = useState(0.0);
+
+  // Check prefers-reduced-motion
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mediaQuery.matches);
+    
+    const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', listener);
+    return () => mediaQuery.removeEventListener('change', listener);
+  }, []);
+
+  // Entrance animations using GSAP
+  useEffect(() => {
+    if (reducedMotion) {
+      // Fallback values for stats when animation is disabled
+      setStat1(41);
+      setStat2(94);
+      setStat3(7.4);
+      return;
+    }
+
+    // Split text using SplitType
+    const titles = document.querySelectorAll('.left-title, .form-title');
+    const splits = Array.from(titles).map(
+      (title) => new SplitType(title as HTMLElement, { types: 'chars' })
+    );
+
+    const tl = gsap.timeline();
+
+    // 1. Background canvas fades in
+    tl.fromTo('.auth-split-left canvas', 
+      { opacity: 0 }, 
+      { opacity: 1, duration: 1.2, ease: 'power2.out' }
+    );
+
+    // 2. Left panel content slides in from left
+    tl.fromTo('.left-body', 
+      { x: -60, opacity: 0 }, 
+      { x: 0, opacity: 1, duration: 0.9, ease: 'power3.out' },
+      '-=1.0'
+    );
+
+    // 3. Headline text reveals with SplitText character stagger
+    const chars = document.querySelectorAll('.left-title .char, .form-title .char');
+    if (chars.length > 0) {
+      tl.fromTo(chars,
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, stagger: 0.02, ease: 'back.out(1.7)', duration: 0.6 },
+        '-=0.7'
+      );
+    }
+
+    // 4. Subtitle fades up
+    tl.fromTo('.left-sub, .form-sub',
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7 },
+      '-=0.4'
+    );
+
+    // 5. Form container slides up and in from right
+    tl.fromTo('.form-wrap',
+      { x: 40, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out' },
+      '-=0.8'
+    );
+
+    tl.fromTo('.auth-form',
+      { y: 50, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' },
+      '-=0.5'
+    );
+
+    // 6. Form fields stagger in
+    tl.fromTo('.auth-form .field',
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, stagger: 0.08, duration: 0.5, ease: 'power2.out' },
+      '-=0.6'
+    );
+
+    // 7. Social auth buttons slide in from sides
+    tl.fromTo('.social-btn',
+      (index: number) => ({ x: index % 2 === 0 ? -30 : 30, opacity: 0 }),
+
+      { x: 0, opacity: 1, stagger: 0.1, duration: 0.6, ease: 'power2.out' },
+      '-=0.5'
+    );
+
+    // 8. Submit button scales up with bounce
+    tl.fromTo('.btn-submit',
+      { scale: 0.8, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.6, ease: 'elastic.out(1, 0.5)' },
+      '-=0.4'
+    );
+
+    // Left Panel checkmark draw in and feature text fade-in
+    tl.fromTo('.feat-checkmark path',
+      { strokeDashoffset: 30 },
+      { strokeDashoffset: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' },
+      '-=1.2'
+    );
+
+    tl.fromTo('.feat-text',
+      { opacity: 0, x: -10 },
+      { opacity: 1, x: 0, duration: 0.4, stagger: 0.1, ease: 'power2.out' },
+      '-=0.8'
+    );
+
+    // Count up stats cards
+    const statsObj = { val1: 0, val2: 0, val3: 0.0 };
+    tl.to(statsObj, {
+      val1: 41,
+      val2: 94,
+      val3: 7.4,
+      duration: 1.5,
+      ease: 'power2.out',
+      onUpdate: () => {
+        setStat1(Math.floor(statsObj.val1));
+        setStat2(Math.floor(statsObj.val2));
+        setStat3(Number(statsObj.val3.toFixed(1)));
+      }
+    }, '-=1.5');
+
+    // Blob parallax scroll listener (left panel depth)
+    const handleScroll = () => {
+      const scrollContainer = document.querySelector('.auth-split-right');
+      const scrollTop = scrollContainer ? scrollContainer.scrollTop : window.scrollY;
+      gsap.to('.blob.b1', { y: -scrollTop * 0.3, overwrite: 'auto' });
+      gsap.to('.blob.b2', { y: -scrollTop * 0.3, overwrite: 'auto' });
+    };
+
+    const container = document.querySelector('.auth-split-right') || window;
+    container.addEventListener('scroll', handleScroll);
+
+    return () => {
+      tl.kill();
+      splits.forEach((s) => s.revert());
+      container.removeEventListener('scroll', handleScroll);
+    };
+  }, [reducedMotion]);
+
+  // Slide-out navigation transition
+  const handleNavigation = (to: string) => {
+    if (reducedMotion) {
+      navigate(to);
+      return;
+    }
+    gsap.to('.form-wrap', {
+      x: -40,
+      opacity: 0,
+      duration: 0.4,
+      ease: 'power3.inOut',
+      onComplete: () => {
+        navigate(to);
+      }
+    });
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -60,16 +227,14 @@ export default function Signup() {
       email: formData.email,
       password: formData.password,
       accept_terms: formData.accept_terms,
-      // Tell the backend which origin to use in the Supabase confirmation email.
-      // The backend strips localhost and falls back to the first non-localhost
-      // FRONTEND_URL entry, so production emails always point to the right domain.
       redirectUrl: window.location.origin,
     }),
-    onSuccess: () => {
-      // DO NOT store any tokens, redirect to verify email
-      // Route to the manual OTP entry page while user waits for the email.
-      // When they click the Supabase magic link, AuthCallback at /auth/verify-email
-      // will automatically exchange the token_hash and redirect to the dashboard.
+    onSuccess: async () => {
+      setIsSuccess(true);
+
+      // Delay redirect to show morph and glow burst
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
       navigate('/verify-email', { state: { email: formData.email } });
     },
     onError: (err: any) => {
@@ -78,13 +243,39 @@ export default function Signup() {
           setGlobalError(
             <span>
               This email is already registered.{' '}
-              <Link to="/login" style={{ color: 'inherit', fontWeight: 700, textDecoration: 'underline' }}>
+              <button
+                type="button"
+                onClick={() => handleNavigation('/login')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'inherit',
+                  fontWeight: 700,
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  padding: 0,
+                  fontSize: 'inherit'
+                }}
+              >
                 Sign in
-              </Link>
+              </button>
               {' '}or{' '}
-              <Link to="/forgot-password" style={{ color: 'inherit', fontWeight: 700, textDecoration: 'underline' }}>
+              <button
+                type="button"
+                onClick={() => handleNavigation('/forgot-password')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'inherit',
+                  fontWeight: 700,
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  padding: 0,
+                  fontSize: 'inherit'
+                }}
+              >
                 reset your password
-              </Link>
+              </button>
               .
             </span>
           );
@@ -95,9 +286,6 @@ export default function Signup() {
           });
           setErrors(fieldErrors);
         } else if (err.status === 429) {
-          // The backend returns a specific message that distinguishes:
-          //  - Supabase email rate limit (2/hour on free plan) → actionable advice
-          //  - Backend IP rate limit (authLimiter) → wait message
           setGlobalError(err.message || 'Too many attempts. Please wait a while and try again.');
         } else {
           setGlobalError(err.message || 'Signup failed. Please try again.');
@@ -120,54 +308,61 @@ export default function Signup() {
   const initials = [formData.first_name[0], formData.last_name[0]].filter(Boolean).join('').toUpperCase() || 'AJ';
 
   const signupLeftPanel = (
-    <div className="left-body">
-      <div className="left-eyebrow">🌱 Free forever · No credit card</div>
-      <h1 className="left-title">Join 12,000+<br/>desk warriors<br/>moving <span style={{ color: 'var(--ac)' }}>pain-free.</span></h1>
-      <p className="left-sub">90-second breaks, every 45 minutes. Your body will thank you by Friday.</p>
+    <>
+      <ParticleBackground reducedMotion={reducedMotion} />
+      <div className="left-body">
+        <div className="left-eyebrow">🌱 Free forever · No credit card</div>
+        <h1 className="left-title">Join 12,000+<br/>desk warriors<br/>moving <span style={{ color: 'var(--ac)' }}>pain-free.</span></h1>
+        <p className="left-sub">90-second breaks, every 45 minutes. Your body will thank you by Friday.</p>
 
-      <div className="stats-row">
-        <div className="stat stat-ac">
-          <div className="stat-v">41<span className="stat-pct">%</span></div>
-          <div className="stat-l">avg pain reduction</div>
-        </div>
-        <div className="stat stat-a2">
-          <div className="stat-v" style={{ color: 'var(--a2)' }}>94<span className="stat-pct">%</span></div>
-          <div className="stat-l">users feel better</div>
-        </div>
-        <div className="stat stat-a4">
-          <div className="stat-v" style={{ color: 'var(--a4)' }}>7.4</div>
-          <div className="stat-l">avg daily breaks</div>
-        </div>
-      </div>
-
-      <div className="features">
-        {[
-          '15 exercises free forever — no paywall',
-          'Smart break scheduler during work hours',
-          'Daily streak & badge rewards',
-          'Pain body map + condition guide',
-          'Cancel / downgrade anytime, instantly'
-        ].map((text, i) => (
-          <div className="feat" key={i}>
-            <div className="feat-ico">✓</div>
-            {text}
+        <div className="stats-row">
+          <div className="stat stat-ac">
+            <div className="stat-v">{stat1}<span className="stat-pct">%</span></div>
+            <div className="stat-l">avg pain reduction</div>
           </div>
-        ))}
-      </div>
-
-      <div className="testi">
-        <div className="testi-q">
-          "I had chronic neck pain for 3 years. After <strong>6 weeks of MicroMove</strong>, I'm off painkillers. My posture is genuinely better."
-        </div>
-        <div className="testi-author">
-          <div className="testi-av">SR</div>
-          <div>
-            <div className="testi-name">Sarah Reynolds</div>
-            <div className="testi-role">Software Engineer · 4.5-month streak 🔥</div>
+          <div className="stat stat-a2">
+            <div className="stat-v" style={{ color: 'var(--a2)' }}>{stat2}<span className="stat-pct">%</span></div>
+            <div className="stat-l">users feel better</div>
+          </div>
+          <div className="stat stat-a4">
+            <div className="stat-v" style={{ color: 'var(--a4)' }}>{stat3}</div>
+            <div className="stat-l">avg daily breaks</div>
           </div>
         </div>
+
+        <div className="features">
+          {[
+            '15 exercises free forever — no paywall',
+            'Smart break scheduler during work hours',
+            'Daily streak & badge rewards',
+            'Pain body map + condition guide',
+            'Cancel / downgrade anytime, instantly'
+          ].map((text, i) => (
+            <div className="feat" key={i}>
+              <div className="feat-ico">
+                <svg className="feat-checkmark" viewBox="0 0 24 24">
+                  <path d="M20 6L9 17L4 12" />
+                </svg>
+              </div>
+              <span className="feat-text">{text}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="testi testi-float">
+          <div className="testi-q">
+            "I had chronic neck pain for 3 years. After <strong>6 weeks of MicroMove</strong>, I'm off painkillers. My posture is genuinely better."
+          </div>
+          <div className="testi-author">
+            <div className="testi-av">SR</div>
+            <div>
+              <div className="testi-name">Sarah Reynolds</div>
+              <div className="testi-role">Software Engineer · 4.5-month streak 🔥</div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 
   return (
@@ -183,7 +378,25 @@ export default function Signup() {
 
         <div className="form-header">
           <h2 className="form-title">Create your account</h2>
-          <p className="form-sub">Already have one? <Link to="/login">Sign in →</Link></p>
+          <p className="form-sub">
+            Already have one?{' '}
+            <button
+              type="button"
+              onClick={() => handleNavigation('/login')}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--accent)',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                fontSize: 'inherit',
+                padding: 0,
+                textDecoration: 'underline'
+              }}
+            >
+              Sign in →
+            </button>
+          </p>
         </div>
 
         {/* Social buttons — no divider */}
@@ -250,8 +463,8 @@ export default function Signup() {
           <div className="check-row">
             <input
               type="checkbox"
-              id="terms"
               name="accept_terms"
+              id="terms"
               checked={formData.accept_terms}
               onChange={handleChange}
             />
@@ -267,7 +480,7 @@ export default function Signup() {
             </div>
           )}
 
-          <SubmitButton loading={isPending}>
+          <SubmitButton loading={isPending} success={isSuccess}>
             Create Free Account →
           </SubmitButton>
 
@@ -276,7 +489,7 @@ export default function Signup() {
             <div className="signup-user-avatar">{initials}</div>
             <div className="signup-bottom-txt">
               Have a team licence?{' '}
-              <button type="button" onClick={() => navigate('/login')} className="inline-link">
+              <button type="button" onClick={() => handleNavigation('/login')} className="inline-link">
                 Sign in here
               </button>
             </div>
@@ -286,3 +499,4 @@ export default function Signup() {
     </AuthSplitLayout>
   );
 }
+

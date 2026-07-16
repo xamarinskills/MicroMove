@@ -61,9 +61,10 @@ export default function ForgotPassword() {
               required
               autoFocus
             />
-            <SubmitButton loading={isPending} style={{ marginTop: '24px' }}>
+            <SubmitButton loading={isPending} success={success} style={{ marginTop: '24px' }}>
               Send Reset Link
             </SubmitButton>
+
           </form>
 
           <Link to="/login" className="back-link">← Back to sign in</Link>

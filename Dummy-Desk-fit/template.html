@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicroMove · Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+    :root {
+      --bg: #07080D;
+      --panel: #11131D;
+      --panel2: #161927;
+      --line: #232737;
+      --lime: #C8F135;
+      --cyan: #41D6F0;
+      --pink: #FF5C9E;
+      --amber: #FFB23E;
+      --purple: #AD8FFF;
+      --text: #ECEFF7;
+      --text2: #9BA1B5;
+      --text3: #5C6178;
+      --sw: 212px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh
+    }
+
+    /* ══════ SIDEBAR ══════ */
+    .sidebar {
+      width: var(--sw);
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      overflow-y: auto;
+      z-index: 50;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 19px;
+      margin-bottom: 22px;
+      padding: 0 4px
+    }
+
+    .logo span {
+      color: var(--lime)
+    }
+
+    .streak-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 9px 14px;
+      margin-bottom: 24px;
+    }
+
+    .streak-chip .flame-lottie {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0
+    }
+
+    .streak-chip .num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--lime)
+    }
+
+    .streak-chip .lbl {
+      font-size: 11px;
+      color: var(--text2)
+    }
+
+    .nav-section {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--text3);
+      margin: 4px 0 8px 4px;
+      text-transform: uppercase
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text2);
+      cursor: pointer;
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+
+    .nav-item .ic {
+      font-size: 14px;
+      width: 18px;
+      text-align: center
+    }
+
+    .nav-item:hover {
+      background: var(--panel2);
+      color: var(--text)
+    }
+
+    .nav-item.on {
+      background: rgba(200, 241, 53, .12);
+      color: var(--lime);
+      font-weight: 600
+    }
+
+    .nav-item .tag {
+      margin-left: auto;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 20px;
+      background: rgba(200, 241, 53, .15);
+      color: var(--lime);
+    }
+
+    .nav-item .tag.new {
+      background: rgba(255, 92, 158, .15);
+      color: var(--pink)
+    }
+
+    .nav-div {
+      height: 1px;
+      background: var(--line);
+      margin: 14px 4px
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line)
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 4px
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(155deg, #2c3148, #171a26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--lime);
+      flex-shrink: 0;
+    }
+
+    .user-row .un {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text)
+    }
+
+    .user-row .up {
+      font-size: 10.5px;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 3px
+    }
+
+    /* ══════ MAIN ══════ */
+    .main {
+      margin-left: var(--sw);
+      flex: 1;
+      padding: 24px 30px 50px;
+      max-width: 1320px
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px
+    }
+
+    .greet .hello {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 18px
+    }
+
+    .greet .date {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 2px
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .bell {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .bell .badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--pink);
+      font-size: 9px;
+      font-weight: 700;
+      color: #1a0410;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-cta {
+      background: var(--lime);
+      color: #0a0c05;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 11px 20px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(200, 241, 53, .25);
+      position: relative;
+    }
+
+    .btn-cta:active {
+      transform: scale(.97)
+    }
+
+    /* success toast */
+    .success-toast {
+      position: fixed;
+      top: 78px;
+      right: 30px;
+      z-index: 999;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 16px 8px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+      opacity: 0;
+      transform: translateY(-8px) scale(.96);
+      transition: all .25s ease;
+      pointer-events: none;
+    }
+
+    .success-toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1)
+    }
+
+    .success-toast .lottie-box {
+      width: 34px;
+      height: 34px
+    }
+
+    .success-toast .txt {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text)
+    }
+
+    /* ══════ HERO ══════ */
+    .hero {
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      background: var(--panel);
+    }
+
+    .hero-copy {
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cyan);
+      background: rgba(65, 214, 240, .1);
+      border: 1px solid rgba(65, 214, 240, .25);
+      padding: 5px 13px;
+      border-radius: 30px;
+      margin-bottom: 16px;
+      width: fit-content;
+    }
+
+    .hero-copy h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 38px;
+      line-height: 1.08;
+      letter-spacing: -.5px;
+      margin-bottom: 14px;
+    }
+
+    .hero-copy h1 .l2 {
+      display: block;
+      color: var(--lime)
+    }
+
+    .hero-copy p {
+      font-size: 13.5px;
+      color: var(--text2);
+      max-width: 380px;
+      line-height: 1.6;
+      margin-bottom: 24px
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px
+    }
+
+    .hstat {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 13px 10px;
+      text-align: center;
+    }
+
+    .hstat .ico-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+      font-size: 14px;
+    }
+
+    .hstat:nth-child(1) .ico-circle {
+      background: rgba(200, 241, 53, .14);
+      color: var(--lime)
+    }
+
+    .hstat:nth-child(2) .ico-circle {
+      background: rgba(65, 214, 240, .14);
+      color: var(--cyan)
+    }
+
+    .hstat:nth-child(3) .ico-circle {
+      background: rgba(255, 92, 158, .14);
+      color: var(--pink)
+    }
+
+    .hstat:nth-child(4) .ico-circle {
+      background: rgba(255, 178, 62, .14);
+      color: var(--amber)
+    }
+
+    .hstat .hv {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text)
+    }
+
+    .hstat .hl {
+      font-size: 9.5px;
+      color: var(--text3);
+      margin-top: 3px
+    }
+
+    .hero-photo {
+      position: relative;
+      min-height: 460px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 420px 280px at 50% 88%, rgba(200, 241, 53, .16), transparent 70%),
+        radial-gradient(ellipse 500px 380px at 70% 20%, rgba(65, 214, 240, .10), transparent 65%),
+        linear-gradient(165deg, #161a27 0%, #0a0c14 100%);
+    }
+
+    .hero-photo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 22%, rgba(200, 241, 53, .7), transparent),
+        radial-gradient(2px 2px at 82% 15%, rgba(65, 214, 240, .6), transparent),
+        radial-gradient(1.5px 1.5px at 70% 35%, rgba(255, 255, 255, .5), transparent),
+        radial-gradient(2px 2px at 30% 70%, rgba(200, 241, 53, .5), transparent),
+        radial-gradient(1.5px 1.5px at 88% 60%, rgba(255, 255, 255, .4), transparent),
+        radial-gradient(2px 2px at 10% 85%, rgba(65, 214, 240, .5), transparent);
+      pointer-events: none;
+    }
+
+    .hero-photo .stage-ring {
+      position: absolute;
+      bottom: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(200, 241, 53, .25);
+      background: radial-gradient(ellipse, rgba(200, 241, 53, .12), transparent 70%);
+    }
+
+    .hero-photo img.char {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 108%;
+      width: auto;
+      object-fit: contain;
+      z-index: 3;
+      filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .45));
+    }
+
+    .hscore-overlay {
+      position: absolute;
+      top: 27%;
+      left: 51%;
+      transform: translate(-50%, -50%);
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: rgba(8, 10, 16, .6);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .hscore-overlay .pulse-bg {
+      position: absolute;
+      inset: -14px;
+      opacity: .55;
+      z-index: 0
+    }
+
+    .hscore-overlay svg {
+      position: absolute;
+      inset: 0;
+      z-index: 1
+    }
+
+    .hscore-overlay .big {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 27px;
+      color: var(--text);
+      z-index: 2
+    }
+
+    .hscore-overlay .lbl {
+      font-size: 10px;
+      color: var(--text2);
+      margin-top: 1px;
+      z-index: 2
+    }
+
+    .hscore-overlay .sub {
+      font-size: 9.5px;
+      color: var(--lime);
+      margin-top: 1px;
+      z-index: 2
+    }
+
+    .stat-float {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 150px;
+      background: rgba(10, 12, 20, .72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 16px;
+      padding: 14px;
+      z-index: 5;
+    }
+
+    .sf-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 13px
+    }
+
+    .sf-row:last-child {
+      margin-bottom: 0
+    }
+
+    .sf-row .ic {
+      font-size: 13px;
+      margin-top: 1px
+    }
+
+    .sf-row .v {
+      font-size: 11.5px;
+      color: var(--text);
+      font-weight: 500
+    }
+
+    .sf-row .l {
+      font-size: 10px;
+      color: var(--text3)
+    }
+
+    .sf-icon.posture {
+      color: var(--cyan)
+    }
+
+    .sf-icon.activity {
+      color: var(--lime)
+    }
+
+    .sf-icon.hydration {
+      color: var(--cyan)
+    }
+
+    .sf-icon.sleep {
+      color: var(--purple)
+    }
+
+    .sf-bar {
+      height: 3px;
+      background: rgba(255, 255, 255, .08);
+      border-radius: 3px;
+      margin-top: 24px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .sf-bar .fill {
+      position: absolute;
+      inset: 0;
+      width: 62%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      border-radius: 3px
+    }
+
+    /* ══════ ROWS / CARDS ══════ */
+    .row {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 16px
+    }
+
+    .row.cols-2 {
+      grid-template-columns: 1.4fr 1fr
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 22px
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px
+    }
+
+    .card-head .ttl {
+      display: flex;
+      align-items: center;
+      gap: 9px
+    }
+
+    .card-head .ic-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      background: rgba(200, 241, 53, .12);
+      color: var(--lime);
+      flex-shrink: 0;
+    }
+
+    .card-head .ic-box.lottie-box {
+      background: transparent;
+      width: 30px;
+      height: 30px
+    }
+
+    .card-head h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text)
+    }
+
+    .card-head .meta {
+      font-size: 10.5px;
+      color: var(--text3);
+      margin-top: 1px
+    }
+
+    .card-head .pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text2);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      padding: 4px 11px;
+      border-radius: 30px;
+      cursor: pointer;
+    }
+
+    /* mission */
+    .mission-row {
+      display: flex;
+      align-items: center;
+      gap: 20px
+    }
+
+    .mission-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    .m-item {
+      display: flex;
+      align-items: center;
+      gap: 11px
+    }
+
+    .m-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--line);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .m-check.done {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #0a0c05
+    }
+
+    .m-body {
+      flex: 1
+    }
+
+    .m-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 6px
+    }
+
+    .m-top .t.done {
+      color: var(--text3);
+      text-decoration: line-through
+    }
+
+    .m-top .n {
+      color: var(--text3);
+      font-size: 11px
+    }
+
+    .m-bar {
+      height: 5px;
+      border-radius: 4px;
+      background: var(--line);
+      overflow: hidden
+    }
+
+    .m-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--lime)
+    }
+
+    .xp-badge {
+      flex-shrink: 0;
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      position: relative;
+      background: conic-gradient(var(--lime) 0deg 252deg, var(--line) 252deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .xp-badge .confetti-box {
+      position: absolute;
+      inset: -26px;
+      z-index: 0;
+      pointer-events: none
+    }
+
+    .xp-inner {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--panel);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .xp-inner .xpv {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--lime)
+    }
+
+    .xp-inner .xpl {
+      font-size: 9px;
+      color: var(--text3)
+    }
+
+    /* next break */
+    .nb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 4px
+    }
+
+    .nb-top .lbl {
+      font-size: 11px;
+      color: var(--text2);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    .nb-snooze {
+      font-size: 10.5px;
+      color: var(--text2);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 20px
+    }
+
+    .nb-timer {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 42px;
+      color: var(--text);
+      margin: 2px 0
+    }
+
+    .nb-next {
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 14px
+    }
+
+    .nb-next strong {
+      color: var(--text);
+      font-weight: 600
+    }
+
+    .nb-figure {
+      position: relative;
+      height: 130px;
+      border-radius: 13px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      background: radial-gradient(ellipse 260px 160px at 50% 40%, rgba(200, 241, 53, .10), transparent 70%),
+        linear-gradient(155deg, #161a27, #0d0f17);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nb-figure img {
+      height: 118%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 14px rgba(200, 241, 53, .25))
+    }
+
+    .btn-block {
+      width: 100%;
+      background: var(--lime);
+      color: #0a0c05;
+      font-weight: 600;
+      font-size: 13px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .btn-block:active {
+      transform: scale(.98)
+    }
+
+    /* rings row */
+    .row.cols-5 {
+      grid-template-columns: repeat(4, 1fr) 1.6fr
+    }
+
+    .ring-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .ring-card .rt {
+      font-size: 11px;
+      color: var(--text2);
+      font-weight: 500;
+      text-align: center
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .ring-val {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center
+    }
+
+    .ring-val .n {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text)
+    }
+
+    .ring-val .u {
+      font-size: 9px;
+      color: var(--text3)
+    }
+
+    .ring-foot {
+      font-size: 10.5px;
+      color: var(--text3)
+    }
+
+    .ring-foot.up {
+      color: var(--lime)
+    }
+
+    .ring-foot.down {
+      color: var(--pink)
+    }
+
+    .streak-card {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 18px 22px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(150deg, rgba(255, 178, 62, .08), var(--panel) 60%);
+    }
+
+    .streak-card::before {
+      content: '';
+      position: absolute;
+      right: -30px;
+      bottom: -30px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 178, 62, .14), transparent 70%);
+    }
+
+    .streak-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      justify-content: space-between
+    }
+
+    .sc-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px
+    }
+
+    .sc-top .flame-lottie {
+      width: 22px;
+      height: 22px
+    }
+
+    .sc-top .lbl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      color: var(--text2)
+    }
+
+    .sc-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 24px;
+      color: var(--text)
+    }
+
+    .sc-num span {
+      font-size: 13px;
+      color: var(--text2);
+      font-weight: 500
+    }
+
+    .sc-sub {
+      font-size: 11px;
+      color: var(--text3);
+      margin-bottom: 14px
+    }
+
+    .week-dots {
+      display: flex;
+      gap: 7px
+    }
+
+    .wd {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px
+    }
+
+    .wd .l {
+      font-size: 9px;
+      color: var(--text3)
+    }
+
+    .wd .d {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, .08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px
+    }
+
+    .wd .d.on {
+      background: var(--lime);
+      color: #0a0c05
+    }
+
+    .wd .d.today {
+      border: 1.5px solid var(--amber);
+      color: var(--amber)
+    }
+
+    /* timeline + insight */
+    .timeline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 8px 2px
+    }
+
+    .t-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative
+    }
+
+    .t-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: calc(50% + 17px);
+      width: calc(100% - 14px);
+      height: 1.5px;
+      background: var(--line);
+    }
+
+    .t-step.done:not(:last-child)::after {
+      background: var(--lime)
+    }
+
+    .t-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      z-index: 1;
+      background: var(--panel2);
+      border: 1.5px solid var(--line);
+      color: var(--text3);
+    }
+
+    .t-step.done .t-dot {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #0a0c05
+    }
+
+    .t-step.active .t-dot {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #06212a
+    }
+
+    .t-step .tl {
+      font-size: 10.5px;
+      color: var(--text3);
+      margin-top: 9px
+    }
+
+    .t-step .tn {
+      font-size: 11.5px;
+      color: var(--text);
+      font-weight: 500;
+      margin-top: 2px;
+      text-align: center;
+      line-height: 1.3
+    }
+
+    .insight-card p {
+      font-size: 12.5px;
+      color: var(--text2);
+      line-height: 1.6;
+      margin-bottom: 16px
+    }
+
+    .risk-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px
+    }
+
+    .risk-icon {
+      width: 42px;
+      height: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden
+    }
+
+    .risk-icon img {
+      height: 100%;
+      object-fit: contain
+    }
+
+    .risk-body {
+      flex: 1
+    }
+
+    .risk-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 6px
+    }
+
+    .risk-top .area {
+      color: var(--text);
+      font-weight: 500
+    }
+
+    .risk-top .lvl {
+      font-weight: 600
+    }
+
+    .risk-top .lvl.hi {
+      color: var(--pink)
+    }
+
+    .risk-top .lvl.med {
+      color: var(--amber)
+    }
+
+    .risk-bar {
+      height: 6px;
+      border-radius: 4px;
+      background: var(--line);
+      overflow: hidden
+    }
+
+    .risk-fill {
+      height: 100%;
+      border-radius: 4px
+    }
+
+    .risk-fill.hi {
+      background: var(--pink)
+    }
+
+    .risk-fill.med {
+      background: var(--amber)
+    }
+
+    .btn-ghost {
+      width: 100%;
+      margin-top: 6px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text2);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 11px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--lime);
+      color: var(--lime)
+    }
+
+    /* bottom row */
+    .row.cols-3 {
+      grid-template-columns: 1fr 1.25fr 1fr
+    }
+
+    .exercise-card {
+      display: flex;
+      flex-direction: column
+    }
+
+    .ex-visual {
+      height: 128px;
+      border-radius: 13px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      background: #0d0f17
+    }
+
+    .ex-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .ex-visual .badge-new {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #0a0c05;
+      background: var(--lime);
+      padding: 3px 9px;
+      border-radius: 20px;
+      z-index: 5;
+    }
+
+    .ex-card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px
+    }
+
+    .ex-card-sub {
+      font-size: 11.5px;
+      color: var(--text3);
+      line-height: 1.5;
+      margin-bottom: 12px
+    }
+
+    .ex-meta {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px
+    }
+
+    .ex-meta span {
+      font-size: 11px;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .ex-foot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px
+    }
+
+    .ex-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text2);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .ex-dots {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+      justify-content: center
+    }
+
+    .ex-dots .d {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--line)
+    }
+
+    .ex-dots .d.on {
+      background: var(--lime);
+      width: 14px;
+      border-radius: 3px
+    }
+
+    .chart-card .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px
+    }
+
+    .chart-wrap {
+      position: relative
+    }
+
+    .tooltip-box {
+      position: absolute;
+      top: 6px;
+      left: 54%;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 10px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    .tooltip-box strong {
+      color: var(--text);
+      font-size: 10.5px
+    }
+
+    .chart-totals {
+      display: flex;
+      gap: 18px;
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px
+    }
+
+    .chart-totals .ct {
+      flex: 1
+    }
+
+    .chart-totals .cn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text)
+    }
+
+    .chart-totals .cl {
+      font-size: 9.5px;
+      color: var(--text3);
+      margin-top: 2px
+    }
+
+    .chart-totals .cn.down {
+      color: var(--pink)
+    }
+
+    .badges-card .bd-row {
+      display: flex;
+      gap: 10px
+    }
+
+    .bd-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px
+    }
+
+    .bd-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      overflow: hidden;
+    }
+
+    .bd-icon.gold {
+      background: rgba(200, 241, 53, .14);
+      border: 1px solid rgba(200, 241, 53, .3)
+    }
+
+    .bd-icon.blue {
+      background: rgba(65, 214, 240, .14);
+      border: 1px solid rgba(65, 214, 240, .3)
+    }
+
+    .bd-icon.pink {
+      background: rgba(173, 143, 255, .14);
+      border: 1px solid rgba(173, 143, 255, .3)
+    }
+
+    .bd-icon .lottie-fill {
+      width: 100%;
+      height: 100%
+    }
+
+    .bd-item .bn {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text)
+    }
+
+    .bd-item .bt {
+      font-size: 9px;
+      color: var(--text3)
+    }
+
+    /* footer banner */
+    .banner {
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      height: 118px;
+      border: 1px solid var(--line);
+      background: linear-gradient(100deg, #0c1f17 0%, #0a0c13 55%, #0c1722 100%);
+    }
+
+    .banner::after {
+      content: '';
+      position: absolute;
+      right: 8%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200, 241, 53, .18), transparent 70%);
+    }
+
+    .banner-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding: 0 36px
+    }
+
+    .banner .bi {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(200, 241, 53, .14);
+      border: 1px solid rgba(200, 241, 53, .3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-right: 18px;
+      flex-shrink: 0;
+    }
+
+    .banner p {
+      font-size: 14.5px;
+      color: var(--text);
+      max-width: 520px;
+      line-height: 1.5
+    }
+
+    .banner p strong {
+      color: var(--lime);
+      font-weight: 600
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- ══ SIDEBAR ══ -->
+    <nav class="sidebar">
+      <div class="logo">Micro<span>Move</span></div>
+
+      <div class="streak-chip">
+        <div class="flame-lottie" id="lottie-flame-sidebar"></div>
+        <span class="num">6</span>
+        <span class="lbl">Day Streak</span>
+      </div>
+
+      <div class="nav-section">Main</div>
+      <div class="nav-item on"><span class="ic">▦</span>Dashboard</div>
+      <div class="nav-item"><span class="ic">🏃</span>Exercises<span class="tag">50+</span></div>
+      <div class="nav-item"><span class="ic">🗓</span>Schedule</div>
+      <div class="nav-item"><span class="ic">📈</span>Progress</div>
+      <div class="nav-item"><span class="ic">🏆</span>Challenges<span class="tag new">New</span></div>
+
+      <div class="nav-div"></div>
+      <div class="nav-section">Wellness</div>
+      <div class="nav-item"><span class="ic">⚕</span>Pain Conditions</div>
+      <div class="nav-item"><span class="ic">🎖</span>Badges</div>
+      <div class="nav-item"><span class="ic">👥</span>Team</div>
+
+      <div class="nav-div"></div>
+      <div class="nav-section">Account</div>
+      <div class="nav-item"><span class="ic">⚙</span>Settings</div>
+      <div class="nav-item"><span class="ic">💎</span>Upgrade</div>
+
+      <div class="sidebar-bottom">
+        <div class="user-row">
+          <div class="user-avatar">SS</div>
+          <div>
+            <div class="un">Sumit Sisodia</div>
+            <div class="up">⭐ Pro Plan</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ══ MAIN ══ -->
+    <main class="main">
+
+      <div class="topbar">
+        <div class="greet">
+          <div class="hello">Good morning, sumit! 👋</div>
+          <div class="date">Thursday, June 25 · You've got this!</div>
+        </div>
+        <div class="top-actions">
+          <div class="bell">🔔<span class="badge">2</span></div>
+          <button class="btn-cta" id="btnStartBreak">▶ Start Break Now</button>
+        </div>
+      </div>
+
+      <div class="success-toast" id="successToast">
+        <div class="lottie-box" id="lottie-success"></div>
+        <div class="txt">Break started — let's go!</div>
+      </div>
+
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="hero-tag">✦ AI Health Companion</div>
+          <h1>Small Moves.<span class="l2">Massive Results.</span></h1>
+          <p>Complete one 90-second movement break every hour and build a healthier workday.</p>
+          <div class="hero-stats">
+            <div class="hstat">
+              <div class="ico-circle">🏃</div>
+              <div class="hv">50+</div>
+              <div class="hl">Micro Exercises</div>
+            </div>
+            <div class="hstat">
+              <div class="ico-circle">⏱</div>
+              <div class="hv">90s</div>
+              <div class="hl">Per Break</div>
+            </div>
+            <div class="hstat">
+              <div class="ico-circle">💗</div>
+              <div class="hv">50%</div>
+              <div class="hl">Less Pain Reported</div>
+            </div>
+            <div class="hstat">
+              <div class="ico-circle">🔥</div>
+              <div class="hv">6 Day</div>
+              <div class="hl">Current Streak</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-photo">
+          <div class="stage-ring"></div>
+          <img class="char" src="assets/hero-character.png" alt="MicroMove health companion" />
+
+          <div class="hscore-overlay">
+            <div class="pulse-bg" id="lottie-health-pulse"></div>
+            <svg width="118" height="118" viewBox="0 0 118 118">
+              <circle cx="59" cy="59" r="50" stroke="#232737" stroke-width="6" fill="none" />
+              <circle cx="59" cy="59" r="50" stroke="#C8F135" stroke-width="6" fill="none" stroke-linecap="round"
+                stroke-dasharray="314" stroke-dashoffset="44" transform="rotate(-90 59 59)" />
+            </svg>
+            <div class="big">86</div>
+            <div class="lbl">Health Score</div>
+            <div class="sub">Great Job!</div>
+          </div>
+
+          <div class="stat-float">
+            <div class="sf-row"><span class="ic sf-icon posture">🧍</span>
+              <div>
+                <div class="v">Posture</div>
+                <div class="l">Good</div>
+              </div>
+            </div>
+            <div class="sf-row"><span class="ic sf-icon activity">🏃</span>
+              <div>
+                <div class="v">Activity</div>
+                <div class="l">On Track</div>
+              </div>
+            </div>
+            <div class="sf-row"><span class="ic sf-icon hydration">💧</span>
+              <div>
+                <div class="v">Hydration</div>
+                <div class="l">Good</div>
+              </div>
+            </div>
+            <div class="sf-row"><span class="ic sf-icon sleep">🌙</span>
+              <div>
+                <div class="v">Sleep</div>
+                <div class="l">7h 20m</div>
+              </div>
+            </div>
+            <div class="sf-bar">
+              <div class="fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 1: MISSION + NEXT BREAK -->
+      <section class="row cols-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="ttl">
+              <div class="ic-box">🎯</div>
+              <div>
+                <h3>Today's Mission</h3>
+                <div class="meta">Earn XP and unlock new badges</div>
+              </div>
+            </div>
+          </div>
+          <div class="mission-row">
+            <div class="mission-list">
+              <div class="m-item">
+                <div class="m-check">○</div>
+                <div class="m-body">
+                  <div class="m-top"><span class="t">Complete 5 Breaks</span><span class="n">3/5</span></div>
+                  <div class="m-bar">
+                    <div class="m-fill" style="width:60%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="m-item">
+                <div class="m-check">○</div>
+                <div class="m-body">
+                  <div class="m-top"><span class="t">Drink Water 6 Times</span><span class="n">4/6</span></div>
+                  <div class="m-bar">
+                    <div class="m-fill" style="width:66%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="m-item">
+                <div class="m-check done">✓</div>
+                <div class="m-body">
+                  <div class="m-top"><span class="t done">Stretch Your Neck</span><span class="n">1/1</span></div>
+                  <div class="m-bar">
+                    <div class="m-fill" style="width:100%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="m-item">
+                <div class="m-check">○</div>
+                <div class="m-body">
+                  <div class="m-top"><span class="t">Eye Relaxation (20-20-20)</span><span class="n">2/3</span></div>
+                  <div class="m-bar">
+                    <div class="m-fill" style="width:66%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="xp-badge">
+              <div class="confetti-box" id="lottie-confetti"></div>
+              <div class="xp-inner">
+                <div class="xpv">+200 XP</div>
+                <div class="xpl">+1 Badge</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="nb-top">
+            <div class="lbl">Next Break In</div>
+            <div class="nb-snooze">Snooze 10m</div>
+          </div>
+          <div class="nb-timer">24:36</div>
+          <div class="nb-next">Up next: <strong>Shoulder Blade Squeeze</strong></div>
+          <div class="nb-figure">
+            <img src="assets/shoulder-neck-back.png" alt="Shoulder and neck target area" />
+          </div>
+          <button class="btn-block">▶ Start Break Now</button>
+        </div>
+      </section>
+
+      <!-- ROW 2: RINGS + STREAK -->
+      <section class="row cols-5">
+        <div class="ring-card">
+          <div class="rt">Breaks Completed</div>
+          <div class="ring-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" stroke="#232737" stroke-width="7" fill="none" />
+              <circle cx="40" cy="40" r="34" stroke="#C8F135" stroke-width="7" fill="none" stroke-linecap="round"
+                stroke-dasharray="213" stroke-dashoffset="85" transform="rotate(-90 40 40)" />
+            </svg>
+            <div class="ring-val">
+              <div class="n">3<span style="color:var(--text3);font-size:11px">/5</span></div>
+              <div class="u">Today</div>
+            </div>
+          </div>
+          <div class="ring-foot">60% of goal</div>
+        </div>
+
+        <div class="ring-card">
+          <div class="rt">Pain Reduction</div>
+          <div class="ring-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" stroke="#232737" stroke-width="7" fill="none" />
+              <circle cx="40" cy="40" r="34" stroke="#FF5C9E" stroke-width="7" fill="none" stroke-linecap="round"
+                stroke-dasharray="213" stroke-dashoffset="153" transform="rotate(-90 40 40)" />
+            </svg>
+            <div class="ring-val">
+              <div class="n">-28%</div>
+              <div class="u">Today</div>
+            </div>
+          </div>
+          <div class="ring-foot down">↓ vs yesterday</div>
+        </div>
+
+        <div class="ring-card">
+          <div class="rt">Hydration</div>
+          <div class="ring-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" stroke="#232737" stroke-width="7" fill="none" />
+              <circle cx="40" cy="40" r="34" stroke="#41D6F0" stroke-width="7" fill="none" stroke-linecap="round"
+                stroke-dasharray="213" stroke-dashoffset="71" transform="rotate(-90 40 40)" />
+            </svg>
+            <div class="ring-val">
+              <div class="n">4<span style="color:var(--text3);font-size:11px">/6</span></div>
+              <div class="u">Today</div>
+            </div>
+          </div>
+          <div class="ring-foot">💧 Keep it up!</div>
+        </div>
+
+        <div class="ring-card">
+          <div class="rt">Focus Score</div>
+          <div class="ring-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" stroke="#232737" stroke-width="7" fill="none" />
+              <circle cx="40" cy="40" r="34" stroke="#AD8FFF" stroke-width="7" fill="none" stroke-linecap="round"
+                stroke-dasharray="213" stroke-dashoffset="60" transform="rotate(-90 40 40)" />
+            </svg>
+            <div class="ring-val">
+              <div class="n">72%</div>
+              <div class="u">Today</div>
+            </div>
+          </div>
+          <div class="ring-foot up">↑ Improving</div>
+        </div>
+
+        <div class="streak-card">
+          <div class="streak-content">
+            <div>
+              <div class="sc-top">
+                <div class="flame-lottie" id="lottie-flame-card"></div><span class="lbl">YOUR STREAK</span>
+              </div>
+              <div class="sc-num">6 <span>Days</span></div>
+              <div class="sc-sub">Keep going! You're doing great.</div>
+            </div>
+            <div class="week-dots">
+              <div class="wd">
+                <div class="l">M</div>
+                <div class="d on">✓</div>
+              </div>
+              <div class="wd">
+                <div class="l">T</div>
+                <div class="d on">✓</div>
+              </div>
+              <div class="wd">
+                <div class="l">W</div>
+                <div class="d on">✓</div>
+              </div>
+              <div class="wd">
+                <div class="l">T</div>
+                <div class="d on">✓</div>
+              </div>
+              <div class="wd">
+                <div class="l">F</div>
+                <div class="d on">✓</div>
+              </div>
+              <div class="wd">
+                <div class="l">S</div>
+                <div class="d on">✓</div>
+              </div>
+              <div class="wd">
+                <div class="l">S</div>
+                <div class="d today">●</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 3: TIMELINE + INSIGHT -->
+      <section class="row cols-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="ttl">
+              <div class="ic-box">⏱</div>
+              <div>
+                <h3>Today's Activity Timeline</h3>
+              </div>
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="t-step done">
+              <div class="t-dot">🪑</div>
+              <div class="tl">9:00 AM</div>
+              <div class="tn">Desk Work</div>
+            </div>
+            <div class="t-step done">
+              <div class="t-dot">✓</div>
+              <div class="tl">10:00 AM</div>
+              <div class="tn">Break Completed<br>Neck Stretch</div>
+            </div>
+            <div class="t-step done">
+              <div class="t-dot">✓</div>
+              <div class="tl">11:00 AM</div>
+              <div class="tn">Break Completed<br>Shoulder Roll</div>
+            </div>
+            <div class="t-step active">
+              <div class="t-dot">💧</div>
+              <div class="tl">12:00 PM</div>
+              <div class="tn">Hydration<br>Water Break</div>
+            </div>
+            <div class="t-step">
+              <div class="t-dot">⏳</div>
+              <div class="tl">1:00 PM</div>
+              <div class="tn">Next Break<br>In 24:36</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card insight-card">
+          <div class="card-head">
+            <div class="ttl">
+              <div class="ic-box lottie-box" id="lottie-ai-thinking"></div>
+              <div>
+                <h3>AI Health Insight</h3>
+              </div>
+            </div>
+          </div>
+          <p>You've been sitting for long periods today. Your neck and shoulders may need extra attention.</p>
+          <div class="risk-row">
+            <div class="risk-icon"><img src="assets/shoulder-neck-back.png" alt="Neck risk" /></div>
+            <div class="risk-body">
+              <div class="risk-top"><span class="area">Neck</span><span class="lvl hi">High Risk</span></div>
+              <div class="risk-bar">
+                <div class="risk-fill hi" style="width:78%"></div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--text3)">78%</div>
+          </div>
+          <div class="risk-row">
+            <div class="risk-icon"><img src="assets/shoulder-front.png" alt="Shoulders risk" /></div>
+            <div class="risk-body">
+              <div class="risk-top"><span class="area">Shoulders</span><span class="lvl med">Medium Risk</span></div>
+              <div class="risk-bar">
+                <div class="risk-fill med" style="width:54%"></div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--text3)">54%</div>
+          </div>
+          <button class="btn-ghost">View Recommendations</button>
+        </div>
+      </section>
+
+      <!-- ROW 4: EXERCISE + CHART + BADGES -->
+      <section class="row cols-3">
+        <div class="card exercise-card">
+          <div class="card-head">
+            <h3 style="font-family:'Syne',sans-serif;font-size:13.5px;font-weight:700">Today's Featured Exercise</h3>
+          </div>
+          <div class="ex-visual">
+            <span class="badge-new">New</span>
+            <img src="assets/exercises/exercise-shoulder-blade-squeeze.png" alt="Shoulder Blade Squeeze" />
+          </div>
+          <div class="ex-card-title">Shoulder Blade Squeeze</div>
+          <div class="ex-card-sub">Strengthen upper back and improve posture.</div>
+          <div class="ex-meta"><span>⏱ 90 Sec</span><span>📶 Easy</span></div>
+          <button class="btn-block">▶ Start Exercise</button>
+          <div class="ex-foot">
+            <div class="ex-arrow">‹</div>
+            <div class="ex-dots">
+              <div class="d on"></div>
+              <div class="d"></div>
+              <div class="d"></div>
+            </div>
+            <div class="ex-arrow">›</div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-head">
+            <div>
+              <h3 style="font-family:'Syne',sans-serif;font-size:13.5px;font-weight:700">Weekly Progress</h3>
+            </div>
+            <div class="pill">This Week ▾</div>
+          </div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 320 110" width="100%" height="110">
+              <defs>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#C8F135" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="#C8F135" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <polyline points="10,70 55,55 100,60 145,30 190,45 235,20 280,32" fill="none" stroke="#C8F135"
+                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <polygon points="10,70 55,55 100,60 145,30 190,45 235,20 280,32 280,105 10,105" fill="url(#areaGrad)" />
+              <circle cx="235" cy="20" r="4.5" fill="#11131D" stroke="#C8F135" stroke-width="2" />
+            </svg>
+            <div class="tooltip-box"><strong>Thu, Jun 25</strong><br>7 Breaks<br>+24 Health<br>-18 Pain</div>
+          </div>
+          <div class="chart-totals">
+            <div class="ct">
+              <div class="cn">32</div>
+              <div class="cl">Total Breaks</div>
+            </div>
+            <div class="ct">
+              <div class="cn">48m</div>
+              <div class="cl">Time Moved</div>
+            </div>
+            <div class="ct">
+              <div class="cn down">-18%</div>
+              <div class="cl">Pain Reduced</div>
+            </div>
+            <div class="ct">
+              <div class="cn">280</div>
+              <div class="cl">Calories Burned</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card badges-card">
+          <div class="card-head">
+            <h3 style="font-family:'Syne',sans-serif;font-size:13.5px;font-weight:700">Recent Badges</h3>
+            <div class="pill">View All</div>
+          </div>
+          <div class="bd-row">
+            <div class="bd-item">
+              <div class="bd-icon gold">
+                <div class="lottie-fill" id="lottie-badge-ontrack"></div>
+              </div>
+              <div class="bn">On Track</div>
+              <div class="bt">2h ago</div>
+            </div>
+            <div class="bd-item">
+              <div class="bd-icon blue">
+                <div class="lottie-fill" id="lottie-badge-hydration"></div>
+              </div>
+              <div class="bn">Hydration Pro</div>
+              <div class="bt">1d ago</div>
+            </div>
+            <div class="bd-item">
+              <div class="bd-icon pink">
+                <div class="lottie-fill" id="lottie-badge-unlock"></div>
+              </div>
+              <div class="bn">7 Day Streak</div>
+              <div class="bt">2d ago</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER BANNER -->
+      <section class="banner">
+        <div class="banner-content">
+          <div class="bi">💚</div>
+          <p>Your body is your most important asset. Take care of it — <strong>one break at a time.</strong></p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ══ INLINE LOTTIE DATA ══ -->
+  <script type="application/json" id="data-streak-fire">__LOTTIE_STREAK_FIRE__</script>
+  <script type="application/json" id="data-health-pulse">__LOTTIE_HEALTH_PULSE__</script>
+  <script type="application/json" id="data-ai-thinking">__LOTTIE_AI_THINKING__</script>
+  <script type="application/json" id="data-on-track-badge">__LOTTIE_ON_TRACK_BADGE__</script>
+  <script type="application/json" id="data-hydration-badge">__LOTTIE_HYDRATION_BADGE__</script>
+  <script type="application/json" id="data-confetti">__LOTTIE_CONFETTI__</script>
+  <script type="application/json" id="data-success">__LOTTIE_SUCCESS__</script>
+  <script type="application/json" id="data-badge-unlock">__LOTTIE_BADGE_UNLOCK__</script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.13.0/lottie.min.js"></script>
+  <script>
+    function loadJson(id) { return JSON.parse(document.getElementById(id).textContent); }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        const streakFire = loadJson('data-streak-fire');
+        const healthPulse = loadJson('data-health-pulse');
+        const aiThinking = loadJson('data-ai-thinking');
+        const onTrackBadge = loadJson('data-on-track-badge');
+        const hydrationBadge = loadJson('data-hydration-badge');
+        const confetti = loadJson('data-confetti');
+        const success = loadJson('data-success');
+
+        lottie.loadAnimation({ container: document.getElementById('lottie-flame-sidebar'), renderer: 'svg', loop: true, autoplay: true, animationData: streakFire });
+        lottie.loadAnimation({ container: document.getElementById('lottie-flame-card'), renderer: 'svg', loop: true, autoplay: true, animationData: streakFire });
+        lottie.loadAnimation({ container: document.getElementById('lottie-health-pulse'), renderer: 'svg', loop: true, autoplay: true, animationData: healthPulse });
+        lottie.loadAnimation({ container: document.getElementById('lottie-ai-thinking'), renderer: 'svg', loop: true, autoplay: true, animationData: aiThinking });
+        lottie.loadAnimation({ container: document.getElementById('lottie-badge-ontrack'), renderer: 'svg', loop: true, autoplay: true, animationData: onTrackBadge });
+        lottie.loadAnimation({ container: document.getElementById('lottie-badge-hydration'), renderer: 'svg', loop: true, autoplay: true, animationData: hydrationBadge });
+
+        const confettiAnim = lottie.loadAnimation({ container: document.getElementById('lottie-confetti'), renderer: 'svg', loop: true, autoplay: true, animationData: confetti });
+
+        const successAnim = lottie.loadAnimation({ container: document.getElementById('lottie-success'), renderer: 'svg', loop: false, autoplay: false, animationData: success });
+
+        const toast = document.getElementById('successToast');
+        document.getElementById('btnStartBreak').addEventListener('click', function () {
+          toast.classList.add('show');
+          successAnim.goToAndPlay(0, true);
+          setTimeout(() => toast.classList.remove('show'), 2400);
+        });
+      } catch (e) { console.error('Lottie init error:', e); }
+    });
+  </script>
+
+</body>
+
+</html>

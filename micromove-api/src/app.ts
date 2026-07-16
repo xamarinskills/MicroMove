@@ -29,6 +29,10 @@ import notificationsRouter from '@/routes/notifications';
 import billingRouter from '@/routes/billing';
 import webhooksRouter from '@/routes/webhooks';
 import integrationsRouter from '@/routes/integrations';
+import hydrationRouter from '@/routes/hydration';
+import xpRouter from '@/routes/xp';
+import missionsRouter from '@/routes/missions';
+import aiRouter from '@/routes/ai';
 
 /**
  * Creates and configures the Express application.
@@ -166,6 +170,10 @@ export function createApp(): Application {
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/billing', billingRouter);
   app.use('/api/integrations', integrationsRouter);
+  app.use('/api/hydration', hydrationRouter);
+  app.use('/api/xp', xpRouter);
+  app.use('/api/missions', missionsRouter);
+  app.use('/api/ai', aiRouter);
 
   // ── 10. Swagger Docs ────────────────────────────────────────────────────
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {

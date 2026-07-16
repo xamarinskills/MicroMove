@@ -1,401 +1,682 @@
-import React, { useState, useEffect } from 'react';
-import { useChallenges, ChallengeTemplate, ChallengeAssignment } from '../../hooks/useChallenges';
-import { useAuth } from '../../hooks/useAuth';
-import UpgradeBanner from '../../components/UpgradeBanner';
+import React, { useState, useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import * as THREE from 'three';
 import './Challenges.css';
 
+// Import local assets
+import decoDividerGold from '../../assets/challenges/deco_divider_gold.png';
+import iconCardProgress from '../../assets/challenges/icon_card_progress.png';
+import iconCardTeam from '../../assets/challenges/icon_card_team.png';
+import iconCardTrophy from '../../assets/challenges/icon_card_trophy.png';
+import mainTrophy from '../../assets/challenges/main_trophy.png';
+import iconHexCheck from '../../assets/challenges/icon_hex_check.png';
+import iconHexFlame from '../../assets/challenges/icon_hex_flame.png';
+import iconHexStar from '../../assets/challenges/icon_hex_star.png';
+import iconHexTarget from '../../assets/challenges/icon_hex_target.png';
+import iconLock from '../../assets/challenges/icon_lock.png';
+import iconRocket from '../../assets/challenges/icon_rocket.png';
+
+// Register GSAP plugins
+gsap.registerPlugin(ScrollTrigger);
+
 export default function Challenges() {
-  const { meetsplan } = useAuth();
-  const hasPro = meetsplan('pro');
-  const {
-    browse,
-    mine,
-    leaderboard,
-    detail,
-    join,
-    patchProgress,
-    createChallenge,
-    leaderboardTemplateId,
-    setLeaderboardTemplateId,
-    detailId,
-    setDetailId,
-    toast,
-    isJoined,
-    isLoading
-  } = useChallenges();
-
-  const [activeTab, setActiveTab] = useState<'mine' | 'browse' | 'leaderboard' | 'history'>('mine');
-  const [filterCat, setFilterCat] = useState<'all' | 'solo' | 'team'>('all');
-
-  // Slider modal state
-  const [sliderOpen, setSliderOpen] = useState(false);
-  const [sliderData, setSliderData] = useState<{ id: string, name: string, val: number } | null>(null);
-
-  // Challenge Creation Form state
-  const [showCreate, setShowCreate] = useState(false);
-  const [createForm, setCreateForm] = useState<Partial<ChallengeTemplate>>({ 
-    name: '', description: '', duration_weeks: 4, difficulty: 'beginner', is_public: true, category: 'solo' 
-  });
-
-  // Data
-  const myAssignments = mine.data?.assignments || [];
-  const activeAssignments = myAssignments.filter(a => a.is_active && a.progress_pct < 100);
-  const historyAssignments = myAssignments.filter(a => !a.is_active || a.progress_pct === 100);
+  const [preloaderActive, setPreloaderActive] = useState(true);
+  const [typedText, setTypedText] = useState('');
+  const [startTypewriter, setStartTypewriter] = useState(false);
   
-  const browseChallenges = browse.data?.challenges || [];
-  const filteredBrowse = browseChallenges.filter(c => !isJoined(c.id) && (filterCat === 'all' || c.category === filterCat));
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  const preloaderRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sparksCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  
+  const farRef = useRef<HTMLDivElement | null>(null);
+  const midRef = useRef<HTMLDivElement | null>(null);
+  const trophyRef = useRef<HTMLDivElement | null>(null);
+  const bannerHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  
+  const shaderMouseRef = useRef({ x: 0, y: 0 });
+  const bannerText = "We're building something epic!";
 
-  const lbData = leaderboard.data?.leaderboard || [];
+  // Preloader typewriter text
+  const badgeText = "COMING SOON";
+  const badgeChars = badgeText.split('');
 
-  const handleUpdateProgress = (assignment: ChallengeAssignment) => {
-    setSliderData({ id: assignment.id, name: assignment.template.name, val: assignment.progress_pct });
-    setSliderOpen(true);
-  };
+  // Hero title text splitting
+  const titleText = "Challenges";
+  const titleChars = titleText.split('');
 
-  const submitProgress = () => {
-    if (!sliderData) return;
-    patchProgress.mutate({ assignmentId: sliderData.id, progress_pct: sliderData.val });
-    setSliderOpen(false);
-  };
+  // 1. Lenis Smooth Scroll & GSAP ScrollTrigger setup
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      setPreloaderActive(false);
+      return;
+    }
 
-  const handleCreateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    createChallenge.mutate(createForm);
-    setShowCreate(false);
-  };
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
 
-  const renderProgressRing = (pct: number) => {
-    const radius = 20;
-    const circumference = 2 * Math.PI * radius;
-    const offset = circumference - (pct / 100) * circumference;
-    
-    return (
-      <div className="cp-ring-wrap">
-        <svg width="50" height="50" viewBox="0 0 50 50">
-          <circle className="cp-ring-bg" cx="25" cy="25" r={radius} />
-          <circle 
-            className="cp-ring-fill" 
-            cx="25" cy="25" r={radius} 
-            style={{ strokeDasharray: circumference, strokeDashoffset: offset }}
-          />
-        </svg>
-        <span className="cp-ring-text">{pct}%</span>
-      </div>
+    const raf = (time: number) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // Timeline for Preloader Entrance
+    const preloaderTl = gsap.timeline({
+      onComplete: () => {
+        setPreloaderActive(false);
+      }
+    });
+
+    // Badge typewriter stagger fade-in
+    preloaderTl.fromTo('.coming-soon-badge span',
+      { opacity: 0, filter: 'blur(5px)', y: 5 },
+      { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.08, duration: 0.8, ease: 'power2.out' }
     );
+
+    // Golden light burst scale up
+    preloaderTl.fromTo('.preloader-burst',
+      { scale: 0.4, opacity: 0 },
+      { scale: 1.4, opacity: 1, duration: 1.4, ease: 'power3.out' },
+      '-=0.6'
+    );
+
+    // Screen splits open diagonally
+    preloaderTl.to(preloaderRef.current, {
+      clipPath: 'polygon(0% 0%, 100% 0%, 100% 0%, 0% 100%)',
+      duration: 1.2,
+      ease: 'power3.inOut'
+    });
+
+    preloaderTl.to(preloaderRef.current, {
+      opacity: 0,
+      duration: 0.3
+    }, '-=0.3');
+
+    // Stagger reveal hero letters as preloader splits open
+    preloaderTl.fromTo('.char-span',
+      { y: 80, opacity: 0, rotateX: 90 },
+      { y: 0, opacity: 1, rotateX: 0, stagger: 0.05, duration: 1.0, ease: 'power4.out' },
+      '-=1.0'
+    );
+
+    preloaderTl.fromTo('.cinematic-subtitle',
+      { opacity: 0, filter: 'blur(10px)', y: 20 },
+      { opacity: 1, filter: 'blur(0px)', y: 0, duration: 1.0, ease: 'power2.out' },
+      '-=0.4'
+    );
+
+    // 2. Parallax Mountain layers ScrollTrigger
+    gsap.to(farRef.current, {
+      yPercent: 30,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero-section',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
+
+    gsap.to(midRef.current, {
+      yPercent: 15,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero-section',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
+
+    // 3. Floating Hexagon Icons Explode Outward on Scroll
+    gsap.to('.hex-icon', {
+      x: (index) => {
+        const angles = [45, 135, 225, 315];
+        const angle = (angles[index] * Math.PI) / 180;
+        return Math.cos(angle) * 360;
+      },
+      y: (index) => {
+        const angles = [45, 135, 225, 315];
+        const angle = (angles[index] * Math.PI) / 180;
+        return Math.sin(angle) * 360;
+      },
+      opacity: 0,
+      scale: 0.1,
+      ease: 'power2.in',
+      scrollTrigger: {
+        trigger: '.hero-section',
+        start: 'top top',
+        end: '45% top',
+        scrub: true
+      }
+    });
+
+    // Title text shift color on scroll
+    gsap.to('.cinematic-title', {
+      backgroundPosition: '100% 50%',
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero-section',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
+
+    // 4. Feature Cards 3D Perspective Reveal
+    gsap.fromTo('.feature-card',
+      { rotateY: -15, rotateX: 5, opacity: 0, y: 80 },
+      {
+        rotateY: 0,
+        rotateX: 0,
+        opacity: 1,
+        y: 0,
+        stagger: 0.15,
+        duration: 1.2,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.cards-section',
+          start: 'top 75%',
+          toggleActions: 'play none none reverse'
+        }
+      }
+    );
+
+    // 5. Scroll Progress Bar mapping
+    gsap.to('.scroll-progress', {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: pageRef.current,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true
+      }
+    });
+
+    return () => {
+      lenis.destroy();
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+    };
+  }, []);
+
+  // 2. Three.js Simplex WebGL Background Shader
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const canvas = canvasRef.current;
+    
+    let width = canvas.clientWidth;
+    let height = canvas.clientHeight;
+    
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    
+    renderer.setSize(width, height, false);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Custom Simplex FBM shader material
+    const uniforms = {
+      uTime: { value: 0.0 },
+      uMouse: { value: new THREE.Vector2(0, 0) },
+      uResolution: { value: new THREE.Vector2(width, height) }
+    };
+
+    const material = new THREE.ShaderMaterial({
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform vec2 uMouse;
+        uniform vec2 uResolution;
+
+        // Custom noise implementation
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+        }
+
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          vec2 shift = vec2(100.0);
+          mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.5));
+          for (int i = 0; i < 4; ++i) {
+            v += a * noise(p);
+            p = rot * p * 2.0 + shift;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          vec2 uv = vUv;
+          vec2 m = uMouse * 0.15;
+          
+          vec2 p1 = uv * 3.0 + vec2(uTime * 0.03) - m;
+          vec2 p2 = uv * 5.0 - vec2(uTime * 0.06) + m;
+          
+          float smoke1 = fbm(p1);
+          float smoke2 = fbm(p2);
+          
+          // Deep dark background
+          vec3 baseColor = vec3(0.039, 0.039, 0.059); 
+          
+          // Gold accent colors
+          vec3 goldColor = vec3(0.83, 0.68, 0.22); 
+          
+          // Lime green accent colors
+          vec3 limeColor = vec3(0.64, 0.90, 0.21); 
+          
+          float dist = distance(uv, vec2(0.5));
+          float glow = exp(-dist * 1.8);
+          
+          vec3 color = baseColor;
+          color = mix(color, goldColor, smoke1 * 0.40 * glow);
+          color = mix(color, limeColor, smoke2 * 0.20 * glow);
+          
+          // Center trophy light burst blend
+          color += goldColor * (0.12 * exp(-dist * 3.5));
+          
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `,
+      uniforms,
+      transparent: true
+    });
+
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    let animId: number;
+    const startTime = performance.now();
+
+    const animate = () => {
+      const elapsed = (performance.now() - startTime) / 1000;
+      uniforms.uTime.value = elapsed;
+      
+      // Interpolate mouse coordinates smoothly
+      uniforms.uMouse.value.lerp(new THREE.Vector2(shaderMouseRef.current.x, shaderMouseRef.current.y), 0.05);
+      
+      renderer.render(scene, camera);
+      animId = requestAnimationFrame(animate);
+    };
+    
+    animate();
+
+    const handleResize = () => {
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      renderer.setSize(width, height, false);
+      uniforms.uResolution.value.set(width, height);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', handleResize);
+      renderer.dispose();
+      geometry.dispose();
+      material.dispose();
+    };
+  }, []);
+
+  // 3. Canvas 2D Gold Particle Sparks Overlay
+  useEffect(() => {
+    if (!sparksCanvasRef.current) return;
+    const canvas = sparksCanvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animId: number;
+    let particles: Array<{ x: number; y: number; vx: number; vy: number; alpha: number; size: number; color: string }> = [];
+
+    const handleResize = () => {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+    };
+    
+    handleResize();
+    window.addEventListener('resize', handleResize);
+
+    const spawnSpark = () => {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2 + 50; 
+      particles.push({
+        x: centerX + (Math.random() - 0.5) * 80,
+        y: centerY + (Math.random() - 0.5) * 30,
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: -Math.random() * 2.2 - 0.6,
+        alpha: 1.0,
+        size: Math.random() * 2.5 + 1.2,
+        color: Math.random() > 0.35 ? 'rgba(212, 175, 55, ' : 'rgba(163, 230, 53, '
+      });
+    };
+
+    const drawParticles = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      if (particles.length < 50 && Math.random() < 0.25) {
+        spawnSpark();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.008;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color + p.alpha + ')';
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = p.color.includes('212') ? '#d4af37' : '#a3e635';
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      animId = requestAnimationFrame(drawParticles);
+    };
+
+    drawParticles();
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  // 4. SVG Self-drawing border dynamic calculation
+  useEffect(() => {
+    const handleBorders = () => {
+      document.querySelectorAll('.card-border-svg').forEach((svg) => {
+        const rect = svg.querySelector('rect');
+        if (!rect) return;
+        const width = svg.clientWidth;
+        const height = svg.clientHeight;
+        
+        rect.setAttribute('width', `${width}`);
+        rect.setAttribute('height', `${height}`);
+        
+        const perimeter = 2 * (width + height);
+        rect.style.strokeDasharray = `${perimeter}`;
+        rect.style.strokeDashoffset = `${perimeter}`;
+        
+        gsap.to(rect, {
+          strokeDashoffset: 0,
+          duration: 2.0,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: svg,
+            start: 'top 85%',
+            toggleActions: 'play none none reverse'
+          }
+        });
+      });
+    };
+
+    // Delay slightly to ensure layout rendering complete
+    const timeout = setTimeout(handleBorders, 200);
+    window.addEventListener('resize', handleBorders);
+    
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener('resize', handleBorders);
+    };
+  }, []);
+
+  // 5. Typewriter Scroll Trigger observer
+  useEffect(() => {
+    if (!bannerHeadingRef.current) return;
+    
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStartTypewriter(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    
+    observer.observe(bannerHeadingRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!startTypewriter) return;
+    let index = 0;
+    
+    const interval = setInterval(() => {
+      setTypedText(bannerText.slice(0, index + 1));
+      index++;
+      if (index >= bannerText.length) {
+        clearInterval(interval);
+      }
+    }, 75);
+    
+    return () => clearInterval(interval);
+  }, [startTypewriter]);
+
+  // 6. Direct DOM mousemove listener for 3D rotate
+  const handleTrophyMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!trophyRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+
+    const rotateX = -(y / (rect.height / 2)) * 5;
+    const rotateY = (x / (rect.width / 2)) * 5;
+
+    trophyRef.current.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+    // Pass coordinates to WebGL background shader
+    shaderMouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+    shaderMouseRef.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  };
+
+  const handleTrophyMouseLeave = () => {
+    if (!trophyRef.current) return;
+    trophyRef.current.style.transform = 'rotateX(0deg) rotateY(0deg)';
   };
 
   return (
-    <div className="challenges-page">
-          {toast && (
-            <div style={{ position: 'fixed', top: '20px', right: '20px', background: 'var(--ac, #c8f135)', color: '#000', padding: '12px 24px', borderRadius: '8px', zIndex: 9999, fontWeight: 600, boxShadow: '0 4px 12px rgba(0,0,0,0.3)' }}>
-              {toast}
-            </div>
-          )}
+    <div className="challenges-coming-soon-wrapper" ref={pageRef}>
+      {/* Top Scroll Progress indicator */}
+      <div className="scroll-progress" />
 
-          <header className="page-header">
-            <h1 className="page-title">Challenges</h1>
-            <p className="page-subtitle">Push your limits, join the community, and track your progress.</p>
-          </header>
-
-          <div className="tab-bar">
-            <button className={`tab ${activeTab === 'mine' ? 'on tbon' : ''}`} onClick={() => setActiveTab('mine')}>
-              🎯 My Challenges <span className="tab-badge">{activeAssignments.length}</span>
-            </button>
-            <button className={`tab ${activeTab === 'browse' ? 'on tbon' : ''}`} onClick={() => setActiveTab('browse')}>
-              🌍 Browse <span className="tab-badge">{filteredBrowse.length}</span>
-            </button>
-            <button className={`tab ${activeTab === 'leaderboard' ? 'on tbon' : ''}`} onClick={() => setActiveTab('leaderboard')}>
-              🏆 Leaderboard
-            </button>
-            <button className={`tab ${activeTab === 'history' ? 'on tbneu' : ''}`} onClick={() => setActiveTab('history')}>
-              📜 History <span className="tab-badge" style={{background: 'rgba(255,255,255,0.2)', color:'#fff'}}>{historyAssignments.length}</span>
-            </button>
+      {/* 1. PRELOADER */}
+      {preloaderActive && (
+        <div className="cinematic-preloader" ref={preloaderRef}>
+          <div className="preloader-burst" />
+          <div className="coming-soon-badge">
+            {badgeChars.map((char, i) => (
+              <span key={i} style={{ display: 'inline-block' }}>{char === ' ' ? '\u00A0' : char}</span>
+            ))}
           </div>
-
-          {/* TAB 1: My Challenges */}
-          <div id="view-mine" className={`tab-view ${activeTab === 'mine' ? 'on' : ''}`}>
-            {activeAssignments.length === 0 ? (
-              <div className="empty-state">
-                <h2>No active challenges</h2>
-                <p>Head over to the Browse tab to find your next goal.</p>
-                <button className="btn-primary" onClick={() => setActiveTab('browse')} style={{marginTop: '16px'}}>Browse Challenges</button>
-              </div>
-            ) : (
-              <div className="challenges-grid">
-                {activeAssignments.map(a => (
-                  <div key={a.id} className="challenge-card">
-                    <div className="challenge-head">
-                      <div className="ch-title-wrap">
-                        <div className="ch-emoji">{a.template.emoji || '🎯'}</div>
-                        <div>
-                          <h3 className="ch-name">{a.template.name}</h3>
-                          <div className="ch-meta">
-                            <span className="challenge-status cs-active">Active</span>
-                            <span>{a.template.duration_weeks} weeks</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <p className="challenge-desc">{a.template.description}</p>
-                    <div className="challenge-footer">
-                      {renderProgressRing(a.progress_pct)}
-                      <button className="btn-secondary" onClick={() => handleUpdateProgress(a)}>Update Progress</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* TAB 2: Browse */}
-          <div id="view-browse" className={`tab-view ${activeTab === 'browse' ? 'on' : ''}`}>
-            <div className="filter-controls">
-              <select className="lb-select" value={filterCat} onChange={e => setFilterCat(e.target.value as any)}>
-                <option value="all">All Categories</option>
-                <option value="solo">Solo Challenges</option>
-                <option value="team">Team Challenges</option>
-              </select>
-              <button className="btn-primary" onClick={() => setShowCreate(true)}>+ Create Challenge</button>
-            </div>
-            
-            {isLoading ? (
-              <p>Loading challenges...</p>
-            ) : filteredBrowse.length === 0 ? (
-              <div className="empty-state">No challenges available yet. Check back soon!</div>
-            ) : (
-              <div className="challenges-grid">
-                {filteredBrowse.map(c => {
-                  const isLockedTeam = c.category === 'team' && !hasPro;
-                  return (
-                    <div key={c.id} className="challenge-card" onClick={() => !isLockedTeam && setDetailId(c.id)} style={{ position: 'relative', overflow: 'hidden' }}>
-                      <div style={{ filter: isLockedTeam ? 'blur(4px)' : 'none', pointerEvents: isLockedTeam ? 'none' : 'auto', transition: 'filter 0.3s' }}>
-                        <div className="challenge-head">
-                          <div className="ch-title-wrap">
-                            <div className="ch-emoji">{c.emoji || '🌍'}</div>
-                            <div>
-                              <h3 className="ch-name">{c.name}</h3>
-                              <div className="ch-meta">
-                                <span className="challenge-status cs-upcoming">{c.difficulty}</span>
-                                <span>{c.duration_weeks} weeks</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <p className="challenge-desc">{c.description}</p>
-                        <div className="challenge-footer">
-                          <span style={{color: 'rgba(255,255,255,0.5)', fontSize: '0.9rem'}}>👥 {c.participant_count || 0} joined</span>
-                          <button 
-                            className="btn-primary" 
-                            onClick={(e) => { e.stopPropagation(); join.mutate(c.id); }}
-                            disabled={join.isPending}
-                          >
-                            {join.isPending ? 'Joining...' : 'Join →'}
-                          </button>
-                        </div>
-                      </div>
-                      {isLockedTeam && <UpgradeBanner featureName="Team Challenges" requiredPlan="pro" />}
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* TAB 3: Leaderboard */}
-          <div id="view-leaderboard" className={`tab-view ${activeTab === 'leaderboard' ? 'on' : ''}`}>
-            <div className="lb-filters">
-              <select 
-                className="lb-select" 
-                value={leaderboardTemplateId || ''} 
-                onChange={e => setLeaderboardTemplateId(e.target.value)}
-              >
-                <option value="" disabled>Select a challenge...</option>
-                {browseChallenges.map(c => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-
-            {!leaderboardTemplateId ? (
-              <div className="empty-state">Select a challenge above to view the leaderboard.</div>
-            ) : leaderboard.isLoading ? (
-              <p>Loading leaderboard...</p>
-            ) : lbData.length === 0 ? (
-              <div className="empty-state">No participants yet. Be the first!</div>
-            ) : (
-              <div className="lb-list">
-                {lbData.map((entry, idx) => (
-                  <div key={entry.user_id} className={`lb-row ${idx < 3 ? `top-${idx+1}` : ''}`}>
-                    <div className="lb-rank">#{entry.rank}</div>
-                    <div className="lb-user">
-                      <div className="lb-avatar">{entry.display_name.charAt(0).toUpperCase()}</div>
-                      <div className="lb-name">{entry.display_name}</div>
-                    </div>
-                    <div className="lb-stats">
-                      <div className="lb-prog">{entry.progress_pct}%</div>
-                      <div className="lb-days">{entry.days_active} days active</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* TAB 4: History */}
-          <div id="view-history" className={`tab-view ${activeTab === 'history' ? 'on' : ''}`}>
-            {historyAssignments.length === 0 ? (
-              <div className="empty-state">No completed or past challenges.</div>
-            ) : (
-              <div className="challenges-grid">
-                {historyAssignments.map(a => (
-                  <div key={a.id} className="challenge-card" style={{ opacity: 0.8 }}>
-                    <div className="challenge-head">
-                      <div className="ch-title-wrap">
-                        <div className="ch-emoji" style={{ filter: 'grayscale(1)' }}>{a.template.emoji || '🏆'}</div>
-                        <div>
-                          <h3 className="ch-name">{a.template.name}</h3>
-                          <div className="ch-meta">
-                            <span className="challenge-status cs-ended">{a.progress_pct === 100 ? 'Completed' : 'Ended'}</span>
-                            <span>{new Date(a.start_date).toLocaleDateString()}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="challenge-footer" style={{ marginTop: '20px' }}>
-                      {renderProgressRing(a.progress_pct)}
-                      <span style={{color: 'rgba(255,255,255,0.5)'}}>Final Progress</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-
-
-      {/* Progress Slider Modal */}
-      {sliderOpen && sliderData && (
-        <div className="drawer-overlay open" style={{ justifyContent: 'center', alignItems: 'center' }} onClick={() => setSliderOpen(false)}>
-          <div className="slider-modal" onClick={e => e.stopPropagation()}>
-            <h3>Update: {sliderData.name}</h3>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <span>Progress</span>
-              <span style={{ color: 'var(--ac, #c8f135)', fontWeight: 'bold' }}>{sliderData.val}%</span>
-            </div>
-            <input 
-              type="range" 
-              className="prog-slider" 
-              min="0" max="100" 
-              value={sliderData.val} 
-              onChange={e => setSliderData({...sliderData, val: parseInt(e.target.value)})}
-            />
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '20px' }}>
-              <button className="btn-secondary" onClick={() => setSliderOpen(false)}>Cancel</button>
-              <button className="btn-primary" onClick={submitProgress}>Save Progress</button>
-            </div>
-          </div>
+          <div className="preloader-line" />
         </div>
       )}
 
-      {/* Detail Drawer */}
-      <div className={`drawer-overlay ${detailId && !sliderOpen ? 'open' : ''}`} onClick={() => setDetailId(null)}>
-        <div className="detail-drawer" onClick={e => e.stopPropagation()}>
-          <button className="drawer-close" onClick={() => setDetailId(null)}>×</button>
-          {detail.isLoading ? <p>Loading...</p> : detail.data && (
-            <>
-              <div className="ch-emoji" style={{ width: '80px', height: '80px', fontSize: '3rem', marginBottom: '20px' }}>
-                {detail.data.emoji || '🌍'}
+      {/* 2. HERO SECTION */}
+      <section className="hero-section" onMouseMove={handleTrophyMouseMove} onMouseLeave={handleTrophyMouseLeave}>
+        {/* WebGL background */}
+        <div className="background-canvas-wrapper">
+          <canvas ref={canvasRef} />
+        </div>
+
+        {/* Parallax layers */}
+        <div className="parallax-container">
+          <div className="parallax-layer mist-overlay" />
+          <div className="parallax-layer rune-stone" ref={farRef} />
+          <div className="parallax-layer foreground-summit" ref={midRef} />
+        </div>
+
+        {/* Center Spotlight & 3D Trophy Stage */}
+        <div className="trophy-stage">
+          <div className="light-cone" />
+          <div className="trophy-transform-wrapper" ref={trophyRef}>
+            <img src={mainTrophy} className="trophy-image" alt="Golden Trophy" />
+            <canvas className="sparks-canvas" ref={sparksCanvasRef} />
+          </div>
+        </div>
+
+        {/* Orbiting Hexagon Icons */}
+        <img src={iconHexTarget} className="hex-icon flame" style={{ top: '35%', left: '32%' }} alt="Hex Target" />
+        <img src={iconHexFlame} className="hex-icon target" style={{ top: '35%', right: '32%' }} alt="Hex Flame" />
+        <img src={iconHexCheck} className="hex-icon check" style={{ bottom: '40%', left: '35%' }} alt="Hex Check" />
+        <img src={iconHexStar} className="hex-icon star" style={{ bottom: '40%', right: '35%' }} alt="Hex Star" />
+
+        {/* Hero typography content */}
+        <div className="hero-content">
+          <h1 className="cinematic-title">
+            {titleChars.map((char, i) => (
+              <span key={i} className="char-span">{char}</span>
+            ))}
+          </h1>
+          <p className="cinematic-subtitle">
+            Level up. Compete. Get stronger together.
+          </p>
+        </div>
+
+        {/* Scroll down mouse indicator */}
+        <div className="scroll-indicator">
+          <span>Scroll</span>
+          <div className="indicator-mouse">
+            <div className="indicator-wheel" />
+          </div>
+        </div>
+      </section>
+
+      {/* 3. FEATURE CARDS SECTION */}
+      <section className="cards-section">
+        <img src={decoDividerGold} className="section-divider" alt="Gold Divider Decors" />
+        
+        <div className="cards-container">
+          {/* Card 1 */}
+          <div className="feature-card">
+            <svg className="card-border-svg">
+              <rect className="card-border-rect" rx="16" />
+            </svg>
+            <div className="card-content">
+              <div className="card-icon-wrapper">
+                <img src={iconCardTrophy} className="card-icon-img" alt="Exciting Challenges" />
               </div>
-              <h2 style={{ margin: '0 0 10px 0' }}>{detail.data.name}</h2>
-              <div className="ch-meta" style={{ marginBottom: '20px' }}>
-                <span className="challenge-status cs-upcoming">{detail.data.difficulty}</span>
-                <span>{detail.data.duration_weeks} weeks</span>
-                <span>{detail.data.category}</span>
-              </div>
-              <p style={{ color: 'rgba(255,255,255,0.7)', lineHeight: 1.6, marginBottom: '30px' }}>
-                {detail.data.description}
+              <h3 className="card-title">Exciting Challenges</h3>
+              <p className="card-desc">
+                Join time-based challenges designed to build healthy habits.
               </p>
-              
-              <div style={{ background: 'rgba(255,255,255,0.05)', padding: '20px', borderRadius: '12px', marginBottom: '30px' }}>
-                <h4 style={{ margin: '0 0 10px 0', color: 'rgba(255,255,255,0.5)' }}>Challenge Details</h4>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span>Sessions per week</span>
-                  <strong>{detail.data.sessions_per_week || 3}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Reward Points</span>
-                  <strong style={{ color: 'var(--ac, #c8f135)' }}>{detail.data.points || 500} XP</strong>
-                </div>
-              </div>
+            </div>
+          </div>
 
-              <div style={{ marginTop: 'auto' }}>
-                <button 
-                  className="btn-primary" 
-                  style={{ width: '100%', padding: '16px', fontSize: '1.1rem' }}
-                  onClick={() => { join.mutate(detail.data.id); setDetailId(null); }}
-                  disabled={join.isPending || isJoined(detail.data.id)}
-                >
-                  {isJoined(detail.data.id) ? 'Joined ✓' : join.isPending ? 'Joining...' : 'Join Challenge'}
-                </button>
+          {/* Card 2 */}
+          <div className="feature-card">
+            <svg className="card-border-svg">
+              <rect className="card-border-rect" rx="16" />
+            </svg>
+            <div className="card-content">
+              <div className="card-icon-wrapper">
+                <img src={iconCardProgress} className="card-icon-img" alt="Track Progress" />
               </div>
-            </>
-          )}
-        </div>
-      </div>
+              <h3 className="card-title">Track Progress</h3>
+              <p className="card-desc">
+                Monitor your performance, earn points and unlock exclusive rewards.
+              </p>
+            </div>
+          </div>
 
-      {/* Create Challenge Modal */}
-      {showCreate && (
-        <div className="drawer-overlay open" style={{ justifyContent: 'center', alignItems: 'center' }} onClick={() => setShowCreate(false)}>
-          <div className="slider-modal" onClick={e => e.stopPropagation()} style={{ width: '500px' }}>
-            <h3>Create Challenge</h3>
-            <form onSubmit={handleCreateSubmit}>
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', color: 'rgba(255,255,255,0.7)' }}>Name</label>
-                <input 
-                  type="text" required 
-                  style={{ width: '100%', padding: '10px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px' }}
-                  value={createForm.name} onChange={e => setCreateForm({...createForm, name: e.target.value})}
-                />
+          {/* Card 3 */}
+          <div className="feature-card">
+            <svg className="card-border-svg">
+              <rect className="card-border-rect" rx="16" />
+            </svg>
+            <div className="card-content">
+              <div className="card-icon-wrapper">
+                <img src={iconCardTeam} className="card-icon-img" alt="Compete & Win" />
               </div>
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', color: 'rgba(255,255,255,0.7)' }}>Description</label>
-                <textarea 
-                  required rows={3}
-                  style={{ width: '100%', padding: '10px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px' }}
-                  value={createForm.description} onChange={e => setCreateForm({...createForm, description: e.target.value})}
-                />
+              <h3 className="card-title">Compete & Win</h3>
+              <p className="card-desc">
+                Compete with friends and climb the leaderboard to win amazing badges.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 4 */}
+          <div className="feature-card">
+            <svg className="card-border-svg">
+              <rect className="card-border-rect" rx="16" />
+            </svg>
+            <div className="card-content">
+              <div className="card-icon-wrapper">
+                <img src={iconCardTeam} className="card-icon-img" alt="Stay Connected" />
               </div>
-              <div style={{ display: 'flex', gap: '16px', marginBottom: '24px' }}>
-                <div style={{ flex: 1 }}>
-                  <label style={{ display: 'block', marginBottom: '8px', color: 'rgba(255,255,255,0.7)' }}>Duration (Weeks)</label>
-                  <input 
-                    type="number" min="1" max="12" required 
-                    style={{ width: '100%', padding: '10px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px' }}
-                    value={createForm.duration_weeks} onChange={e => setCreateForm({...createForm, duration_weeks: parseInt(e.target.value)})}
-                  />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <label style={{ display: 'block', marginBottom: '8px', color: 'rgba(255,255,255,0.7)' }}>Category</label>
-                  <select 
-                    style={{ width: '100%', padding: '10px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px' }}
-                    value={createForm.category} onChange={e => setCreateForm({...createForm, category: e.target.value as any})}
-                  >
-                    <option value="solo">Solo</option>
-                    <option value="team">Team</option>
-                  </select>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                <button type="button" className="btn-secondary" onClick={() => setShowCreate(false)}>Cancel</button>
-                <button type="submit" className="btn-primary" disabled={createChallenge.isPending}>
-                  {createChallenge.isPending ? 'Creating...' : 'Create'}
-                </button>
-              </div>
-            </form>
+              <h3 className="card-title">Stay Connected</h3>
+              <p className="card-desc">
+                Motivate each other, share progress and celebrate victories.
+              </p>
+            </div>
           </div>
         </div>
-      )}
+      </section>
 
+      {/* 4. BOTTOM BANNER — horizontal layout: rocket | text | lock */}
+      <section className="bottom-banner-section">
+        <div className="banner-container banner-horizontal">
+          <div className="banner-decor" />
+
+          {/* Left: Rocket */}
+          <div className="banner-icon-box rocket">
+            <img src={iconRocket} className="banner-icon" alt="Rocket Icon" />
+          </div>
+
+          {/* Center: Text */}
+          <div className="banner-text-center">
+            <h2 className="banner-heading" ref={bannerHeadingRef}>
+              <span className="typewriter-text">{typedText}</span>
+            </h2>
+            <p className="banner-sub">
+              Challenges will be here soon to push your limits.
+            </p>
+          </div>
+
+          {/* Right: Lock */}
+          <div className="banner-icon-box lock">
+            <img src={iconLock} className="banner-icon" alt="Lock Icon" />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

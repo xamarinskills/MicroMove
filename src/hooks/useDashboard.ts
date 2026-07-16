@@ -3,7 +3,7 @@
 // Two separate queries: main dashboard data + streak calendar.
 // All hardcoded values in child components must be replaced with data from here.
 
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, ROUTES } from '../lib/api'
 import type { DashboardData, StreakCalendarData } from '../types/dashboard.types'
 
@@ -12,6 +12,8 @@ import type { DashboardData, StreakCalendarData } from '../types/dashboard.types
 // ---------------------------------------------------------------------------
 
 export function useDashboard() {
+  const qc = useQueryClient()
+
   // ── Main dashboard (all 9 sections in one RPC call) ──────────────────────
   const main = useQuery<DashboardData>({
     queryKey: ['dashboard'],
@@ -19,11 +21,80 @@ export function useDashboard() {
     staleTime: 30_000,
   })
 
-  // ── Streak calendar (month view, updated once a minute is fine) ──────────
+  // ── Hydration Today ──────────────────────────────────────────────────────
+  const hydration = useQuery<any>({
+    queryKey: ['hydration-today'],
+    queryFn:  () => api.get<any>(ROUTES.HYDRATION.today),
+    staleTime: 15_000,
+  })
+
+  // ── Missions Today ───────────────────────────────────────────────────────
+  const missions = useQuery<any>({
+    queryKey: ['missions-today'],
+    queryFn:  () => api.get<any>(ROUTES.MISSIONS.today),
+    staleTime: 15_000,
+  })
+
+  const now = new Date()
+  const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const lastMonthStr = `${lastMonthDate.getFullYear()}-${String(lastMonthDate.getMonth() + 1).padStart(2, '0')}`
+
+  // ── Streak calendar (current month) ──────────────────────────────────────
   const cal = useQuery<StreakCalendarData>({
-    queryKey: ['streak-calendar'],
-    queryFn:  () => api.get<StreakCalendarData>(ROUTES.DASH.calendar),
+    queryKey: ['streak-calendar', currentMonthStr],
+    queryFn:  () => api.get<StreakCalendarData>(`${ROUTES.DASH.calendar}?month=${currentMonthStr}`),
     staleTime: 60_000,
+  })
+
+  // ── Streak calendar (last month) ─────────────────────────────────────────
+  const calLast = useQuery<StreakCalendarData>({
+    queryKey: ['streak-calendar', lastMonthStr],
+    queryFn:  () => api.get<StreakCalendarData>(`${ROUTES.DASH.calendar}?month=${lastMonthStr}`),
+    staleTime: 60_000,
+  })
+
+  // ── AI Insights ──────────────────────────────────────────────────────────
+  const aiInsight = useQuery<any>({
+    queryKey: ['dashboard', 'ai-insight'],
+    queryFn:  () => api.get<any>(ROUTES.DASH.aiInsight),
+    enabled: !!(main.data?.user?.plan && main.data.user.plan !== 'free'),
+    staleTime: 60_000,
+  })
+
+  // ── Focus Session Today ──────────────────────────────────────────────────
+  const focusToday = useQuery<any>({
+    queryKey: ['dashboard', 'focus-today'],
+    queryFn:  () => api.get<any>(ROUTES.DASH.focusToday),
+    staleTime: 15_000,
+  })
+
+  // ── Mutations ────────────────────────────────────────────────────────────
+  const logHydration = useMutation({
+    mutationFn: (amountMl?: number) => api.post(ROUTES.HYDRATION.log, { amount_ml: amountMl }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['hydration-today'] })
+      qc.invalidateQueries({ queryKey: ['missions-today'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    }
+  })
+
+  const completeMission = useMutation({
+    mutationFn: (missionType: string) => api.post(ROUTES.MISSIONS.complete, { mission_type: missionType }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['missions-today'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    }
+  })
+
+  const logFocusBreak = useMutation({
+    mutationFn: (status: 'completed' | 'skipped' | 'snoozed') =>
+      api.post(ROUTES.DASH.focusLogBreak, { status }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['dashboard', 'focus-today'] })
+      qc.invalidateQueries({ queryKey: ['missions-today'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    }
   })
 
   const data = main.data
@@ -41,16 +112,35 @@ export function useDashboard() {
 
   // ── Streak calendar flattened for StreakCalendar component ───────────────
   const currentMonth   = cal.data?.current_month   ?? ''
-  const completedDates = cal.data?.completed_dates ?? []
+  const completedDates = Array.from(
+    new Set([
+      ...(cal.data?.completed_dates ?? []),
+      ...(calLast.data?.completed_dates ?? []),
+    ])
+  )
   const streakData     = cal.data ?? null
 
   return {
     // Raw query state
     data,
-    isLoading:    main.isLoading,
+    isLoading:    main.isLoading || hydration.isLoading || missions.isLoading || aiInsight.isLoading || focusToday.isLoading || cal.isLoading || calLast.isLoading,
     isError:      main.isError,
     error:        main.error,
     refetch:      main.refetch,
+
+    // Hydration & Missions data
+    hydrationData: hydration.data ?? null,
+    missionsData:  missions.data ?? [],
+
+    // AI Insight & Focus
+    aiInsight:     aiInsight.data ?? null,
+    focusData:     focusToday.data ?? null,
+    aiInsightRefetch: aiInsight.refetch,
+
+    // Mutations
+    logHydration,
+    completeMission,
+    logFocusBreak,
 
     // Plan helpers
     isPremium,

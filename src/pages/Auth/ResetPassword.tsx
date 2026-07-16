@@ -158,11 +158,13 @@ export default function ResetPassword() {
 
             <SubmitButton 
               loading={isPending} 
+              success={success}
               style={{ marginTop: '24px' }}
               disabled={!hasRecoverySession && !isPending} // Disable if no valid token
             >
               {!hasRecoverySession ? 'Waiting for secure link...' : 'Reset Password & Sign In'}
             </SubmitButton>
+
           </form>
         </>
       ) : (

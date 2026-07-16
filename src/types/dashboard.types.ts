@@ -101,11 +101,14 @@ export interface DashboardData {
   stats:            DashboardStats
   next_session:     NextSession | null
   weekly_progress:  WeeklyProgress[]
+  monthly_progress?: WeeklyProgress[]
+  six_month_progress?: WeeklyProgress[]
   health_score:     HealthScore | null
   pain_trend:       PainTrend[]
   today_schedule:   TodaySession[]
   recent_activity:  RecentActivity[]
   pain_tracker:     PainTrackerEntry[]
+  widget_layout?:   string[]
 }
 
 // ---------------------------------------------------------------------------

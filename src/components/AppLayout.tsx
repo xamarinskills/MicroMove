@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, useReducedMotion, Variants } from 'framer-motion';
 import { springToken, transitionFast } from '../lib/motionTokens';
 import { useAuthStore } from '../store/auth.store';
 import { api, ROUTES } from '../lib/api';
 import Cursor from './Cursor';
-import BreakModal from './dashboard/BreakModal';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
 
@@ -15,11 +14,11 @@ const MotionLink = motion(Link);
 /* ── Nested Topbar Motion Variants ── */
 const exportButtonVariants: Variants = {
   initial: { scale: 1, y: 0, boxShadow: '0 0 0 rgba(255,255,255,0)' },
-  hover: (reduce: boolean) => reduce ? {} : { 
-    scale: 1.03, 
-    y: -1, 
+  hover: (reduce: boolean) => reduce ? {} : {
+    scale: 1.03,
+    y: -1,
     boxShadow: '0 4px 15px rgba(255, 255, 255, 0.05)',
-    borderColor: 'rgba(255, 255, 255, 0.2)' 
+    borderColor: 'rgba(255, 255, 255, 0.2)'
   }
 };
 const exportIconVariants: Variants = {
@@ -29,9 +28,9 @@ const exportIconVariants: Variants = {
 
 const startBreakButtonVariants: Variants = {
   initial: { scale: 1, y: 0, boxShadow: '0 0 0 rgba(200,241,53,0)' },
-  hover: (reduce: boolean) => reduce ? {} : { 
-    scale: 1.04, 
-    y: -4, 
+  hover: (reduce: boolean) => reduce ? {} : {
+    scale: 1.04,
+    y: -4,
     boxShadow: '0 12px 28px rgba(200,241,53,0.4), 0 0 15px rgba(200,241,53,0.2)',
     borderColor: 'rgba(200, 241, 53, 0.6)'
   }
@@ -59,30 +58,31 @@ const badgeVariants: Variants = {
 };
 
 const NAV_MAIN = [
-  { icon: '📊', label: 'Dashboard',   href: '/dashboard' },
-  { icon: '🏃', label: 'Exercises',   href: '/exercises', badge: '50+' },
-  { icon: '📅', label: 'Schedule',    href: '/schedule' },
-  { icon: '📈', label: 'Progress',    href: '/progress' },
+  { icon: '📊', label: 'Dashboard', href: '/dashboard' },
+  { icon: '🏃', label: 'Exercises', href: '/exercises', badge: '50+' },
+  { icon: '📅', label: 'Schedule', href: '/schedule' },
+  { icon: '📈', label: 'Progress', href: '/progress' },
 ];
 const NAV_WELLNESS = [
   { icon: '😣', label: 'Pain Conditions', href: '/pain-conditions' },
-  { icon: '🏅', label: 'Badges',       href: '/badges' },
-  { icon: '👥', label: 'Team',         href: '/team' },
+  { icon: '🏅', label: 'Badges', href: '/badges' },
+  { icon: '🏆', label: 'Challenges', href: '/challenges' },
+  { icon: '👥', label: 'Team', href: '/team' },
 ];
 const NAV_ACCOUNT = [
   { icon: '⚙️', label: 'Settings', href: '/settings' },
-  { icon: '💎', label: 'Upgrade',  href: '/settings?tab=billing' },
+  { icon: '💎', label: 'Upgrade', href: '/settings?tab=billing' },
 ];
 
 const PAGE_HEADERS: Record<string, { title: string; sub: string }> = {
-  '/schedule':       { title: 'Schedule & Notifications', sub: 'Control exactly when, how, and how often MicroMove reminds you' },
-  '/exercises':      { title: 'Exercise Library',         sub: '50+ exercises · stretch, strengthen, recover' },
-  '/progress':       { title: 'Progress',                 sub: 'Track your momentum and milestones' },
-  '/badges':         { title: 'Badges',                   sub: 'Your achievement collection' },
-  '/challenges':     { title: 'Challenges',               sub: 'Push yourself further' },
-  '/settings':       { title: 'Settings',                 sub: 'Manage your account and preferences' },
-  '/notifications':  { title: 'Notifications',            sub: 'Your activity feed' },
-  '/team':           { title: 'Team Admin',               sub: 'Manage your team' },
+  '/schedule': { title: 'Schedule & Notifications', sub: 'Control exactly when, how, and how often MicroMove reminds you' },
+  '/exercises': { title: 'Exercise Library', sub: '50+ exercises · stretch, strengthen, recover' },
+  '/progress': { title: 'Progress', sub: 'Track your momentum and milestones' },
+  '/badges': { title: 'Badges', sub: 'Your achievement collection' },
+  '/challenges': { title: 'Challenges', sub: 'Push yourself further' },
+  '/settings': { title: 'Settings', sub: 'Manage your account and preferences' },
+  '/notifications': { title: 'Notifications', sub: 'Your activity feed' },
+  '/team': { title: 'Team Admin', sub: 'Manage your team' },
 };
 
 function NavSection({ label, items }: { label: string; items: typeof NAV_MAIN }) {
@@ -143,16 +143,22 @@ function Sidebar({ streakDays, displayName, plan }: {
         whileHover={{ scale: 1.02, y: -2, borderColor: 'rgba(200,241,53,0.35)', boxShadow: '0 8px 20px rgba(200,241,53,0.06)' }}
         transition={springToken}
       >
-        <div className="sb-streak-fire">🔥</div>
+        <div className="sb-streak-fire-container">
+          <div className="sb-streak-fire">🔥</div>
+          <span className="fire-ember ember-1"></span>
+          <span className="fire-ember ember-2"></span>
+          <span className="fire-ember ember-3"></span>
+          <span className="fire-ember ember-4"></span>
+        </div>
         <div>
           <div className="sb-streak-num streak-n">{streakDays}</div>
           <div className="sb-streak-label">Day Streak</div>
         </div>
       </motion.div>
 
-      <NavSection label="Main"     items={NAV_MAIN}     />
-      <NavSection label="Wellness" items={NAV_WELLNESS}  />
-      <NavSection label="Account"  items={NAV_ACCOUNT}   />
+      <NavSection label="Main" items={NAV_MAIN} />
+      <NavSection label="Wellness" items={NAV_WELLNESS} />
+      <NavSection label="Account" items={NAV_ACCOUNT} />
 
       <div className="sb-bottom">
         <motion.div
@@ -191,15 +197,35 @@ function getRelativeTime(date: Date): string {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleCount: number }) {
+function getHourInTimezone(timezone?: string): number {
+  if (!timezone) return new Date().getHours();
+  try {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      hour12: false,
+      timeZone: timezone,
+    });
+    const parts = formatter.formatToParts(new Date());
+    const hourPart = parts.find(part => part.type === 'hour');
+    if (hourPart) {
+      return parseInt(hourPart.value, 10);
+    }
+  } catch (e) {
+    // Fallback silently to browser local hours
+  }
+  return new Date().getHours();
+}
+
+function Topbar({ displayName, scheduleCount, timezone }: { displayName: string; scheduleCount: number; timezone?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  const h = new Date().getHours();
+  const h = getHourInTimezone(timezone);
   const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   const dateStr = new Date().toLocaleDateString('en-US', {
     weekday: 'long', month: 'long', day: 'numeric',
@@ -298,55 +324,206 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
     location.pathname.startsWith(path)
   )?.[1];
 
+  const isDashboard = location.pathname === '/dashboard' || location.pathname === '/dashboard/';
+  const isExercises = location.pathname.startsWith('/exercises');
+  const searchQuery = searchParams.get('search') ?? '';
+
+  const isProgress = location.pathname.startsWith('/progress');
+
   return (
-    <div className="topbar">
-      <div className="topbar-left">
-        {pageHeader ? (
+    <div className={`topbar ${isDashboard ? 'transparent-topbar' : ''} ${isProgress ? 'progress-topbar-flat' : ''}`}>
+      <div className="topbar-left" style={{ overflow: 'hidden', flex: isExercises ? '0 0 auto' : undefined }}>
+        <motion.div
+          key={location.pathname}
+          initial={shouldReduceMotion ? {} : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5 }}
+          style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
+        >
+          {isProgress ? (
+            <>
+              <motion.h1
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 10, filter: 'blur(2px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+                style={{ fontSize: '20px', fontWeight: 600, color: '#ffffff', margin: 0, lineHeight: 1.2 }}
+              >
+                Progress Analytics
+              </motion.h1>
+              <motion.p
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 6, filter: 'blur(2px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+                style={{ fontSize: '13px', color: '#9CA3AF', margin: '3px 0 0', fontWeight: 400 }}
+              >
+                Track your health journey, movement habits and wellness improvements.
+              </motion.p>
+            </>
+          ) : pageHeader ? (
+            <>
+              <motion.h1
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 12, filter: 'blur(3px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+              >
+                {pageHeader.title}
+              </motion.h1>
+              <motion.p
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 8, filter: 'blur(2px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+              >
+                {pageHeader.sub}
+              </motion.p>
+            </>
+          ) : (
+            <>
+              <motion.h1
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 12, filter: 'blur(3px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+              >
+                {greeting}, {displayName.split(' ')[0]}! 👋
+              </motion.h1>
+              <motion.p
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 8, filter: 'blur(2px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+              >
+                {dateStr} • You've got this!
+              </motion.p>
+            </>
+          )}
+        </motion.div>
+      </div>
+
+      {isExercises && (
+        <div className="el-v2-search" style={{ marginLeft: '32px', marginRight: 'auto', flex: '1', maxWidth: '420px' }}>
+          <span style={{ fontSize: '0.85rem' }}>🔍</span>
+          <input
+            type="text"
+            placeholder="Search exercises, routines..."
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchParams(prev => {
+                if (e.target.value) {
+                  prev.set('search', e.target.value);
+                } else {
+                  prev.delete('search');
+                }
+                return prev;
+              }, { replace: true });
+            }}
+          />
+          <kbd>⌘ K</kbd>
+        </div>
+      )}
+
+      <div className="topbar-right">
+        {isExercises ? (
+          <motion.button
+            className="tb-btn primary tb-btn-premium"
+            onClick={() => window.dispatchEvent(new CustomEvent('trigger-random-break'))}
+            initial="initial"
+            whileHover="hover"
+            whileTap={{ scale: 0.94 }}
+            variants={startBreakButtonVariants}
+            custom={shouldReduceMotion}
+            transition={springToken}
+          >
+            <motion.span
+              custom={shouldReduceMotion}
+              variants={startBreakIconVariants}
+              style={{ display: 'inline-block', marginRight: '6px' }}
+            >
+              🎲
+            </motion.span>{' '}
+            Random Break
+          </motion.button>
+        ) : isProgress ? (
           <>
-            <h1>{pageHeader.title}</h1>
-            <p>{pageHeader.sub}</p>
+            {/* Export Report */}
+            <motion.button
+              className="tb-btn tb-pill-dark"
+              onClick={handleExport}
+              whileHover={{ borderColor: '#3A4055' }}
+              whileTap={{ scale: 0.97 }}
+              transition={transitionFast}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px', flexShrink: 0 }}>
+                <rect x="18" y="3" width="3" height="18" rx="1"/><rect x="10.5" y="8" width="3" height="13" rx="1"/><rect x="3" y="13" width="3" height="8" rx="1"/>
+              </svg>
+              Export Report
+            </motion.button>
+
+            {/* Download PDF */}
+            <motion.button
+              className="tb-btn tb-pill-dark"
+              onClick={handleExport}
+              whileHover={{ borderColor: '#3A4055' }}
+              whileTap={{ scale: 0.97 }}
+              transition={transitionFast}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px', flexShrink: 0 }}>
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><polyline points="9 15 12 18 15 15"/>
+              </svg>
+              Download PDF
+            </motion.button>
+
+            {/* This Week Dropdown */}
+            <motion.button
+              className="tb-btn tb-pill-dark"
+              whileHover={{ borderColor: '#3A4055', backgroundColor: 'rgba(58,64,85,0.4)' }}
+              whileTap={{ scale: 0.97 }}
+              transition={transitionFast}
+              style={{ gap: '6px' }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              This Week
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.6 }}>
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </motion.button>
           </>
         ) : (
           <>
-            <h1>{greeting}, {displayName} 👋</h1>
-            <p>{dateStr} · {scheduleCount} break{scheduleCount !== 1 ? 's' : ''} scheduled today</p>
+            <motion.button
+              className="tb-btn tb-btn-premium"
+              onClick={handleExport}
+              initial="initial"
+              whileHover="hover"
+              whileTap={{ scale: 0.97 }}
+              variants={exportButtonVariants}
+              custom={shouldReduceMotion}
+              transition={transitionFast}
+            >
+              <motion.span custom={shouldReduceMotion} variants={exportIconVariants} style={{ display: 'inline-block', marginRight: '6px' }}>📤</motion.span> Export Report
+            </motion.button>
+
+            <motion.button
+              className="tb-btn primary tb-btn-premium"
+              onClick={handleStartBreak}
+              initial="initial"
+              whileHover="hover"
+              whileTap={{ scale: 0.94 }}
+              variants={startBreakButtonVariants}
+              custom={shouldReduceMotion}
+              transition={springToken}
+            >
+              <motion.span
+                custom={shouldReduceMotion}
+                variants={startBreakIconVariants}
+                style={{ display: 'inline-block', marginRight: '6px' }}
+              >
+                ▶
+              </motion.span>{' '}
+              Start Break Now
+            </motion.button>
           </>
         )}
-      </div>
-      <div className="topbar-right">
-        <motion.button
-          className="tb-btn tb-btn-premium"
-          onClick={handleExport}
-          initial="initial"
-          whileHover="hover"
-          whileTap={{ scale: 0.97 }}
-          variants={exportButtonVariants}
-          custom={shouldReduceMotion}
-          transition={transitionFast}
-        >
-          <motion.span custom={shouldReduceMotion} variants={exportIconVariants} style={{ display: 'inline-block', marginRight: '6px' }}>📤</motion.span> Export Report
-        </motion.button>
-        
-        <motion.button
-          className="tb-btn primary tb-btn-premium"
-          onClick={handleStartBreak}
-          initial="initial"
-          whileHover="hover"
-          whileTap={{ scale: 0.94 }}
-          variants={startBreakButtonVariants}
-          custom={shouldReduceMotion}
-          transition={springToken}
-        >
-          <motion.span
-            custom={shouldReduceMotion}
-            variants={startBreakIconVariants}
-            style={{ display: 'inline-block', marginRight: '6px' }}
-          >
-            ▶
-          </motion.span>{' '}
-          Start Break Now
-        </motion.button>
-        
+
         <div className="tb-notif-container" ref={dropdownRef}>
           <motion.div
             className="tb-notif"
@@ -368,15 +545,22 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
               🔔
             </motion.span>
             {unreadCount > 0 && (
-              <motion.span
-                className="tb-notif-badge"
-                variants={badgeVariants}
-                initial="initial"
-                animate="animate"
-                custom={shouldReduceMotion}
-              >
-                {unreadCount}
-              </motion.span>
+              isProgress ? (
+                <div className="tb-bell-ping-badge">
+                  <span className="bell-ping-ring"></span>
+                  <span className="bell-ping-dot"></span>
+                </div>
+              ) : (
+                <motion.span
+                  className="tb-notif-badge"
+                  variants={badgeVariants}
+                  initial="initial"
+                  animate="animate"
+                  custom={shouldReduceMotion}
+                >
+                  {unreadCount}
+                </motion.span>
+              )
             )}
           </motion.div>
 
@@ -395,17 +579,17 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
                   <div className="tb-notif-empty">No notifications yet</div>
                 ) : (
                   notifications.slice(0, 5).map((notif: any) => (
-                    <div 
-                      key={notif.id} 
+                    <div
+                      key={notif.id}
                       className={`tb-notif-item ${notif.status === 'unread' ? 'unread' : ''}`}
                       onClick={() => handleNotificationClick(notif.id, notif.url)}
                     >
                       <div className="tb-notif-item-icon">
                         {notif.type === 'break' ? '🏃' :
-                         notif.type === 'hydration' ? '💧' :
-                         notif.type === 'posture' ? '🪑' :
-                         notif.type === 'badge' ? '🏅' :
-                         notif.type === 'streak' ? '🔥' : '🔔'}
+                          notif.type === 'hydration' ? '💧' :
+                            notif.type === 'posture' ? '🪑' :
+                              notif.type === 'badge' ? '🏅' :
+                                notif.type === 'streak' ? '🔥' : '🔔'}
                       </div>
                       <div className="tb-notif-item-content">
                         <div className="tb-notif-item-title">{notif.title}</div>
@@ -422,12 +606,29 @@ function Topbar({ displayName, scheduleCount }: { displayName: string; scheduleC
             </div>
           )}
         </div>
+
+        {/* Start Break Now CTA — progress page only, appears after bell */}
+        {isProgress && (
+          <motion.button
+            className="tb-btn tb-cta-lime"
+            onClick={handleStartBreak}
+            whileHover={{ backgroundColor: '#D4F55A' }}
+            whileTap={{ scale: 0.95 }}
+            transition={transitionFast}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style={{ marginRight: '6px', flexShrink: 0 }}>
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            Start Break Now
+          </motion.button>
+        )}
       </div>
     </div>
   );
 }
 
 export default function AppLayout() {
+  const { pathname } = useLocation();
   useDashboardRealtime();
   const { user } = useAuthStore();
   const displayName = user?.display_name || '';
@@ -573,7 +774,7 @@ export default function AppLayout() {
     const handleServiceWorkerMessage = (event: MessageEvent) => {
       if (event.data && event.data.type === 'PUSH_NOTIFICATION_RECEIVED') {
         const { title, body } = event.data;
-        
+
         // Fetch setting cache for sound alerts
         const settings: any = queryClient.getQueryData(['settings']);
         const soundEnabled = settings?.notifications?.sound_alerts !== false;
@@ -678,14 +879,13 @@ export default function AppLayout() {
     return () => window.removeEventListener('trigger-qa-notification', handleQaNotification);
   }, []);
 
-  const activeSession = dashboardData?.today_schedule?.find((s: any) => s.status === 'in_progress');
 
   return (
     <div className="dashboard-layout">
       <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
       <Sidebar streakDays={streakDays} displayName={displayName} plan={plan} />
       <main className="dash-main">
-        <Topbar displayName={displayName} scheduleCount={scheduleCount} />
+        <Topbar displayName={displayName} scheduleCount={scheduleCount} timezone={settings?.profile?.timezone} />
         <div className="dash-content">
           <Outlet />
         </div>
@@ -738,30 +938,7 @@ export default function AppLayout() {
         </div>
       )}
 
-      {activeSession && (
-        <BreakModal
-          session={{
-            id: activeSession.id,
-            title: activeSession.exercise,
-            description: activeSession.exercise,
-            duration_min: activeSession.duration_secs / 60,
-            scheduled_at: new Date().toISOString(),
-          } as any}
-          isOpen={true}
-          onClose={() => {
-            api.patch(ROUTES.DASH.completeSession(activeSession.id), { mood_after: null })
-              .then(() => {
-                queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-              });
-          }}
-          onNext={() => {
-            api.patch(ROUTES.DASH.completeSession(activeSession.id), { mood_after: null })
-              .then(() => {
-                queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-              });
-          }}
-        />
-      )}
+
     </div>
   );
 }

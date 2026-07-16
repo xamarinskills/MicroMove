@@ -145,7 +145,7 @@ router.patch(
         return error(res, 'Failed to complete session', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
-      // ── Asynchronously log progress metrics for graphing ────────────────────
+      // ── Asynchronously log progress metrics and award XP ────────────────────
       const logsToInsert = [
         {
           user_id: userId,
@@ -167,9 +167,22 @@ router.patch(
         }
       ];
 
-      userClient.from('progress_logs').insert(logsToInsert).then(({ error: logErr }) => {
-        if (logErr) {
-          logger.warn('Failed to insert progress logs for completed session', { error: logErr, sessionId });
+      // Execute both insertions in background
+      Promise.all([
+        userClient.from('progress_logs').insert(logsToInsert),
+        userClient.from('xp_transactions').insert({
+          user_id: userId,
+          amount: 200,
+          reason: 'session_complete',
+          source_id: sessionId,
+          created_at: resolvedCompletedAt
+        })
+      ]).then(([logRes, xpRes]) => {
+        if (logRes.error) {
+          logger.warn('Failed to insert progress logs for completed session', { error: logRes.error, sessionId });
+        }
+        if (xpRes.error) {
+          logger.warn('Failed to award XP for completed session', { error: xpRes.error, sessionId });
         }
       });
 

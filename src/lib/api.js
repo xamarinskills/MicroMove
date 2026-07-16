@@ -111,9 +111,15 @@ export const ROUTES = {
     startSession:    (id) => `/api/dashboard/sessions/${id}/start`,
     /** @param {string} id */
     completeSession: (id) => `/api/dashboard/sessions/${id}/complete`,
+    /** @param {string} id */
+    snoozeSession:   (id) => `/api/dashboard/sessions/${id}/snooze`,
     painScore:               '/api/dashboard/pain-score',
     painLogs:                '/api/dashboard/pain-logs',
     realtimeConfig:          '/api/dashboard/realtime-config',
+    aiInsight:               '/api/dashboard/ai-insight',
+    aiInsightRefresh:        '/api/dashboard/ai-insight/refresh',
+    focusToday:              '/api/dashboard/focus/today',
+    focusLogBreak:           '/api/dashboard/focus/log-break',
   },
 
   EX: {
@@ -129,13 +135,15 @@ export const ROUTES = {
   },
 
   SCHED: {
-    sessions:      '/api/schedule/sessions',
-    settings:      '/api/schedule/settings',
-    plans:         '/api/schedule/plans',
+    sessions:         '/api/schedule/sessions',
+    settings:         '/api/schedule/settings',
+    plans:            '/api/schedule/plans',
     /** @param {string} id */
-    patchSession:  (id) => `/api/schedule/sessions/${id}`,
+    patchSession:     (id) => `/api/schedule/sessions/${id}`,
     /** @param {string} id */
-    deleteSession: (id) => `/api/schedule/sessions/${id}`,
+    deleteSession:    (id) => `/api/schedule/sessions/${id}`,
+    /** @param {string} id */
+    sessionExercises: (id) => `/api/schedule/sessions/${id}/exercises`,
   },
 
   COND: {
@@ -168,6 +176,7 @@ export const ROUTES = {
     /** @param {string} badgeId */
     notify:     (badgeId) => `/api/badges/user/${badgeId}/notify`,
     leaderboard:'/api/badges/leaderboard',
+    leaderboardMe: '/api/badges/leaderboard/me',
   },
 
   CHAL: {
@@ -212,6 +221,25 @@ export const ROUTES = {
     changePassword:  '/api/settings/security/password',
     listSessions:    '/api/settings/security/sessions',
     revokeSession:   (id) => `/api/settings/security/sessions/${id}`,
+    layout:          '/api/settings/layout',
+  },
+
+  HYDRATION: {
+    today:   '/api/hydration/today',
+    log:     '/api/hydration/log',
+    goal:    '/api/hydration/goal',
+    history: '/api/hydration/history',
+  },
+
+  XP: {
+    total:   '/api/xp/total',
+    history: '/api/xp/history',
+    award:   '/api/xp/award',
+  },
+
+  MISSIONS: {
+    today:    '/api/missions/today',
+    complete: '/api/missions/complete',
   },
 
   BILL: {
@@ -222,5 +250,21 @@ export const ROUTES = {
     cancel:         '/api/billing/subscription/cancel',
     invoices:       '/api/billing/invoices',
     paymentMethods: '/api/billing/payment-methods',
+  },
+
+  NOTIF: {
+    list:        '/api/notifications',
+    readAll:     '/api/notifications/read-all',
+    preferences: '/api/notifications/preferences',
+    /** @param {string} id */
+    markRead:   (id) => `/api/notifications/${id}/read`,
+  },
+
+  DEVICES: {
+    register: '/api/devices',
+  },
+
+  AI: {
+    postureCheck: '/api/ai/posture-check',
   },
 };

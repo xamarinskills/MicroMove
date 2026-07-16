@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Start Exercise Page — Full Audit & Build Prompts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080D;--panel:#0E1018;--panel2:#11141C;--panel3:#161A24;
+  --border:#1E212C;--lime:#C8F135;--lime-dim:rgba(200,241,53,.10);
+  --lime-glow:rgba(200,241,53,.2);--text:#EDEFF5;--muted:#9AA0AE;--muted2:#6C7282;
+  --danger:#FF6B6B;--warn:#F1A935;--info:#358CF1;--teal:#35F1C8;--pink:#F1358C;
+  --code-bg:#090B10;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4,.syne{font-family:'Syne',sans-serif;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+
+/* LAYOUT */
+.shell{display:flex;min-height:100vh;}
+aside{width:272px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);padding:28px 18px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:0;}
+main{flex:1;padding:56px 64px 100px;max-width:1040px;}
+
+/* SIDEBAR */
+.brand{font-family:'Syne';font-size:18px;font-weight:800;color:var(--lime);padding-bottom:4px;}
+.brand small{display:block;font-family:'DM Sans';font-size:10.5px;color:var(--muted2);font-weight:400;letter-spacing:.04em;margin-top:2px;}
+.nav-group{margin-top:22px;}
+.nav-group h4{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;padding-left:8px;}
+.nav-group a{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;padding:7px 10px;border-radius:9px;margin-bottom:2px;}
+.nav-group a:hover{background:var(--panel2);color:var(--text);}
+.nav-group a .nb{
+  width:20px;height:20px;border-radius:6px;font-size:9.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  background:var(--panel3);color:var(--muted2);
+}
+.nav-group a.red .nb{background:rgba(255,107,107,.15);color:var(--danger);}
+.nav-group a.lime .nb{background:var(--lime-dim);color:var(--lime);}
+.nav-group a.warn .nb{background:rgba(241,169,53,.12);color:var(--warn);}
+.sidebar-footer{margin-top:auto;padding-top:20px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted2);line-height:1.5;}
+
+/* HERO */
+.page-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted2);margin-bottom:10px;}
+.page-title{font-family:'Syne';font-size:34px;font-weight:800;line-height:1.1;margin-bottom:12px;}
+.page-sub{color:var(--muted);font-size:14.5px;max-width:680px;margin-bottom:24px;}
+.tag-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:52px;}
+.tag{font-size:11px;padding:4px 12px;border-radius:999px;border:1px solid var(--border);color:var(--muted);}
+.tag.g{border-color:rgba(200,241,53,.35);color:var(--lime);background:var(--lime-dim);}
+.tag.r{border-color:rgba(255,107,107,.35);color:var(--danger);background:rgba(255,107,107,.07);}
+.tag.b{border-color:rgba(53,140,241,.3);color:var(--info);background:rgba(53,140,241,.07);}
+.tag.y{border-color:rgba(241,169,53,.3);color:var(--warn);background:rgba(241,169,53,.07);}
+
+/* SECTION */
+.section{margin-bottom:72px;}
+.sec-label{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;}
+.section h2{font-family:'Syne';font-size:22px;font-weight:800;margin-bottom:10px;}
+.section .lead{color:var(--muted);font-size:14px;line-height:1.65;max-width:720px;margin-bottom:28px;}
+hr.div{border:none;border-top:1px solid var(--border);margin:40px 0;}
+
+/* STATUS CARDS */
+.status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0;}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px;}
+.stat-card .sv{font-family:'Syne';font-size:26px;font-weight:800;margin-bottom:2px;}
+.stat-card .sl{font-size:11px;color:var(--muted2);}
+.stat-card.ok{border-color:rgba(53,241,200,.25);}.stat-card.ok .sv{color:var(--teal);}
+.stat-card.crit{border-color:rgba(255,107,107,.3);}.stat-card.crit .sv{color:var(--danger);}
+.stat-card.warn{border-color:rgba(241,169,53,.25);}.stat-card.warn .sv{color:var(--warn);}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0;}
+.tbl th{padding:9px 14px;text-align:left;background:var(--panel2);color:var(--text);font-weight:700;border-bottom:1px solid var(--border);}
+.tbl td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--muted);vertical-align:top;}
+.tbl td:first-child{color:var(--text);font-weight:600;font-family:'JetBrains Mono';font-size:12px;}
+.ok{color:var(--teal)!important;}.no{color:var(--danger)!important;}.warn{color:var(--warn)!important;}
+
+/* INFO / WARN BOXES */
+.info-box{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin:16px 0;font-size:13px;}
+.info-box .head{font-weight:700;margin-bottom:8px;font-size:13.5px;display:flex;align-items:center;gap:8px;}
+.info-box ul{padding-left:20px;color:var(--muted);}
+.info-box ul li{margin-bottom:4px;line-height:1.55;}
+.info-box p{color:var(--muted);line-height:1.6;}
+.warn-box{background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.28);border-radius:14px;padding:16px 20px;margin:16px 0;font-size:13px;color:#FFC9C9;}
+.warn-box b{color:var(--danger);}
+.lime-box{background:var(--lime-dim);border:1px solid rgba(200,241,53,.28);border-radius:14px;padding:20px 24px;margin:18px 0;}
+.lime-box h3{font-size:16px;color:var(--lime);margin-bottom:8px;}
+.lime-box p,.lime-box li{font-size:13.5px;color:var(--text);line-height:1.6;}
+.lime-box ul{padding-left:18px;}
+.lime-box li{margin-bottom:4px;}
+
+/* AI ARCH */
+.arch-row{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;gap:0;margin:20px 0;}
+.arch-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.arch-box .role{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;}
+.arch-box .name{font-size:14px;font-weight:700;margin-bottom:6px;}
+.arch-box .desc{font-size:12px;color:var(--muted);line-height:1.5;}
+.arch-arrow{display:flex;align-items:center;justify-content:center;color:var(--lime);font-size:22px;font-weight:700;}
+.arch-box.mediapipe .name{color:var(--info);}
+.arch-box.trigger .name{color:var(--warn);}
+.arch-box.gemini .name{color:var(--lime);}
+
+/* CHECKS TABLE */
+.check-grid{display:grid;grid-template-columns:1fr 2fr 1fr;gap:0;margin:12px 0;}
+.check-grid .ch{background:var(--panel2);border:1px solid var(--border);padding:8px 14px;font-size:12.5px;}
+.check-grid .ch:nth-child(3n-2){font-family:'JetBrains Mono';color:var(--lime);font-size:12px;}
+.check-grid .ch.head{background:var(--panel3);color:var(--text);font-weight:700;font-family:'DM Sans';}
+
+/* PHASE PROMPTS */
+.phase{margin-bottom:56px;}
+.phase-hd{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+.phase-num{width:38px;height:38px;border-radius:11px;background:var(--lime);color:#07080D;font-family:'Syne';font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.phase-hd h3{font-size:18px;margin:0;}
+.phase-desc{color:var(--muted);font-size:13px;margin:4px 0 16px 52px;}
+.config-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px 52px;}
+.cpill{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-size:11.5px;color:var(--muted);display:flex;gap:5px;align-items:center;}
+.cpill b{color:var(--text);}
+.prompt-wrap{margin-left:52px;background:var(--code-bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--panel2);border-bottom:1px solid var(--border);}
+.prompt-head .fn{font-size:11px;color:var(--muted);font-family:'JetBrains Mono';}
+.copy-btn{background:transparent;border:1px solid var(--border);color:var(--lime);font-size:11.5px;padding:5px 12px;border-radius:7px;cursor:pointer;transition:all .15s;}
+.copy-btn:hover{background:var(--lime-dim);}
+pre{margin:0;padding:20px 22px;font-size:12.5px;line-height:1.8;color:#CDD0DA;white-space:pre-wrap;font-family:'JetBrains Mono';}
+.note{margin:10px 52px 0;font-size:12px;color:var(--muted2);border-left:2px solid var(--border);padding-left:12px;}
+
+/* MISSING CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:8px;margin:16px 0;}
+.cl-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;background:var(--panel);border:1px solid var(--border);border-radius:12px;}
+.cl-icon{flex-shrink:0;font-size:14px;margin-top:1px;}
+.cl-body .ct{font-size:13.5px;font-weight:700;margin-bottom:2px;}
+.cl-body .cs{font-size:12.5px;color:var(--muted);}
+.cl-sev{margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;align-self:flex-start;margin-top:1px;}
+.cl-sev.crit{background:rgba(255,107,107,.12);color:var(--danger);}
+.cl-sev.high{background:rgba(241,169,53,.12);color:var(--warn);}
+.cl-sev.med{background:rgba(53,140,241,.1);color:var(--info);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--lime);color:#07080D;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:700;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:9999;}
+.toast.on{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<aside>
+  <div class="brand">MicroMove<small>Start Exercise — Full Audit</small></div>
+
+  <div class="nav-group">
+    <h4>Analysis</h4>
+    <a href="#overview"><span class="nb">1</span>Page overview</a>
+    <a href="#db" class="lime"><span class="nb lime">DB</span>Supabase audit</a>
+    <a href="#ai" class="lime"><span class="nb lime">AI</span>AI architecture</a>
+    <a href="#ui"><span class="nb">UI</span>UI/UX issues</a>
+    <a href="#missing" class="red"><span class="nb red">!</span>What's missing</a>
+  </div>
+
+  <div class="nav-group">
+    <h4>Build Prompts</h4>
+    <a href="#p1" class="warn"><span class="nb warn">P1</span>Left: AI Readiness</a>
+    <a href="#p2" class="warn"><span class="nb warn">P2</span>Centre: Player</a>
+    <a href="#p3" class="warn"><span class="nb warn">P3</span>Right: AI Coach</a>
+    <a href="#p4" class="warn"><span class="nb warn">P4</span>Session pipeline</a>
+    <a href="#p5" class="warn"><span class="nb warn">P5</span>Completion screen</a>
+  </div>
+
+  <div class="nav-group">
+    <h4>Extras</h4>
+    <a href="#future"><span class="nb">→</span>Future enhancements</a>
+    <a href="#launch"><span class="nb">✓</span>Launch checklist</a>
+  </div>
+
+  <div class="sidebar-footer">
+    Supabase project<br>
+    <code style="color:var(--lime)">yibuufuvvxdlltagsaex</code><br><br>
+    DB verified · July 2026
+  </div>
+</aside>
+
+<!-- ═══════ MAIN ═══════ -->
+<main>
+
+  <!-- HERO -->
+  <div class="page-eyebrow">MicroMove · Start Exercise Page</div>
+  <div class="page-title">Full Audit & Antigravity<br>Build Prompts</div>
+  <div class="page-sub">Deep analysis of the 3-panel exercise start screen: AI Readiness Check (left), Learn & Perform player (centre), AI Coach (right). Supabase-verified. All 5 build prompts are copy-paste ready for Antigravity IDE.</div>
+  <div class="tag-strip">
+    <span class="tag g">50/50 exercises seeded + media</span>
+    <span class="tag r">session_exercises = 0 rows 🔴</span>
+    <span class="tag r">goals = 0 rows</span>
+    <span class="tag b">MediaPipe + Gemini 2.0 Flash</span>
+    <span class="tag y">No video files — webp only</span>
+    <span class="tag g">5 Postgres triggers ready</span>
+  </div>
+
+  <!-- 1. OVERVIEW -->
+  <div class="section" id="overview">
+    <div class="sec-label">Section 1</div>
+    <h2>What This Page Does</h2>
+    <div class="lead">This is a 3-phase, 3-panel layout that wraps every exercise session from safety check to XP reward. It is the highest-conversion screen in the app — where all upstream work (scheduling, conditions, gamification) finally fires.</div>
+
+    <div class="status-grid">
+      <div class="stat-card ok"><div class="sv">50</div><div class="sl">Exercises, fully seeded</div></div>
+      <div class="stat-card ok"><div class="sv">70</div><div class="sl">Media files (real URLs)</div></div>
+      <div class="stat-card crit"><div class="sv">0</div><div class="sl">session_exercises rows ⚠</div></div>
+      <div class="stat-card ok"><div class="sv">138</div><div class="sl">progress_logs (append-only)</div></div>
+      <div class="stat-card ok"><div class="sv">5</div><div class="sl">Postgres RPCs/triggers</div></div>
+      <div class="stat-card crit"><div class="sv">0</div><div class="sl">goals rows — empty</div></div>
+    </div>
+
+    <table class="tbl">
+      <tr><th>Phase</th><th>Label</th><th>Panel</th><th>What fires</th></tr>
+      <tr><td>1</td><td>AI Readiness Check</td><td>Left</td><td>MediaPipe 7-check → Gemini coaching if fail</td></tr>
+      <tr><td>2</td><td>Learn & Perform</td><td>Centre</td><td>Timer, steps_json, muscle highlight, AI bar</td></tr>
+      <tr><td>3</td><td>Complete & Track</td><td>Post</td><td>handle_session_completion, progress_log INSERT, XP, badges</td></tr>
+    </table>
+  </div>
+
+  <hr class="div">
+
+  <!-- 2. DB AUDIT -->
+  <div class="section" id="db">
+    <div class="sec-label">Section 2</div>
+    <h2>Supabase DB Audit — Live Data</h2>
+    <div class="lead">Every row count below was verified directly against the live MicroMove Supabase project.</div>
+
+    <table class="tbl">
+      <tr><th>Table</th><th>Rows</th><th>Status</th><th>What it powers on this page</th></tr>
+      <tr><td>exercises</td><td>50</td><td class="ok">✅ Ready</td><td>All player data: name, steps_json, muscle_groups, pain_areas, duration_sec, metadata.calories</td></tr>
+      <tr><td>exercise_media</td><td>70</td><td class="ok">✅ Ready</td><td>Real Supabase Storage .webp URLs confirmed — illustration display</td></tr>
+      <tr><td>exercise_categories</td><td>10</td><td class="ok">✅ Ready</td><td>Category tag + theme_color in header</td></tr>
+      <tr><td>exercise_restrictions</td><td>98</td><td class="ok">✅ Ready</td><td>Safety gate — block exercises for user's conditions</td></tr>
+      <tr><td>user_conditions</td><td>1</td><td class="warn">⚠ Partial</td><td>Only 1 user has conditions set — onboarding must populate</td></tr>
+      <tr><td>scheduled_sessions</td><td>77</td><td class="warn">⚠ Hollow</td><td>Sessions exist but have no exercises attached</td></tr>
+      <tr><td>session_exercises</td><td>0</td><td class="no">❌ CRITICAL</td><td>Player has no exercises to show. Must INSERT on every Start press.</td></tr>
+      <tr><td>progress_logs</td><td>138</td><td class="ok">✅ Ready</td><td>Append-only completion log. metric, value, unit, recorded_at</td></tr>
+      <tr><td>ai_insights</td><td>4</td><td class="warn">⚠ Partial</td><td>region, insight_text, recommendations JSONB — expires_at not enforced</td></tr>
+      <tr><td>xp_transactions</td><td>29</td><td class="ok">✅ Ready</td><td>XP counter on header</td></tr>
+      <tr><td>goals</td><td>0</td><td class="no">❌ Empty</td><td>No active goals to show progress context</td></tr>
+      <tr><td>badges / user_badges</td><td>58 / 9</td><td class="ok">✅ Ready</td><td>Badge unlock on completion</td></tr>
+    </table>
+
+    <div class="warn-box">
+      <b>⚠ The single most dangerous broken path:</b> <code>session_exercises = 0 rows</code> while <code>scheduled_sessions = 77</code>. Any session that starts without an <code>session_exercises</code> INSERT will show an empty exercise list in the player. The completion trigger <code>handle_session_completion</code> also depends on this row existing to award XP correctly. Fix this FIRST in Prompt P4.
+    </div>
+
+    <div class="info-box">
+      <div class="head">💾 Confirmed data structure (from live DB)</div>
+      <p><b>exercises.steps_json</b> format: <code>[{text: "Sit at the edge...", order: 1}, ...]</code> — 5 steps per exercise, all 50 confirmed.</p>
+      <p style="margin-top:8px;"><b>exercises.muscle_groups[]</b>: PostgreSQL text array — e.g. <code>["erector_spinae","multifidus","transverse_abdominis"]</code>. Use these to drive SVG body diagram CSS class toggling.</p>
+      <p style="margin-top:8px;"><b>exercises.metadata</b> JSONB: <code>{met: 1.5, calories: 2, desk_friendly: true, pain_relief_rating: 5}</code>. Calories per exercise from DB — don't calculate in frontend.</p>
+      <p style="margin-top:8px;"><b>exercise_media.url</b>: Real Supabase Storage URL format: <code>https://yibuufuvvxdlltagsaex.supabase.co/storage/v1/object/public/exercises/[slug]/thumbnail.webp</code></p>
+    </div>
+
+    <h3 style="margin:28px 0 14px;font-size:17px;">Postgres Functions (Do NOT reimplement in Express)</h3>
+    <table class="tbl">
+      <tr><th>Function</th><th>Fires when</th><th>What it does</th></tr>
+      <tr><td>handle_session_completion()</td><td>Session marked complete</td><td>Awards XP, unlocks badges, updates streak — never duplicate this logic</td></tr>
+      <tr><td>increment_play_count(uuid)</td><td>Any Start press</td><td>Increments exercises.play_count — call on session create</td></tr>
+      <tr><td>update_user_streak_xp()</td><td>After completion trigger</td><td>Updates user_streaks table</td></tr>
+      <tr><td>handle_new_user()</td><td>Signup</td><td>Provisions profile + settings + streak row</td></tr>
+      <tr><td>get_my_sessions()</td><td>Session list fetch</td><td>RLS-safe session fetch for current user</td></tr>
+    </table>
+  </div>
+
+  <hr class="div">
+
+  <!-- 3. AI ARCHITECTURE -->
+  <div class="section" id="ai">
+    <div class="sec-label">Section 3</div>
+    <h2>AI Architecture — MediaPipe + Gemini 2.0 Flash</h2>
+    <div class="lead">Two AI systems, each doing what they're best at. MediaPipe runs continuously for free in the browser. Gemini fires once per correction event to give human-quality coaching text.</div>
+
+    <div class="arch-row">
+      <div class="arch-box mediapipe">
+        <div class="role">Always on · 30fps · Free</div>
+        <div class="name">MediaPipe Pose</div>
+        <div class="desc">Browser WASM. 33 body landmarks. Evaluates all 7 readiness checks every frame. Zero cost. Zero latency. Never leaves the device.</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box trigger">
+        <div class="role">On failure only · Rate-limited</div>
+        <div class="name">Failure Event</div>
+        <div class="desc">When any of the 7 checks fails, capture ONE 512×512 still frame. Fire max 1 Gemini call per 4 seconds.</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box gemini">
+        <div class="role">Server-side proxy · ~$0.001/session</div>
+        <div class="name">Gemini 2.0 Flash</div>
+        <div class="desc">Express proxy receives frame. Returns coaching text in &lt;25 words. Shown in AI coaching bar + right panel chat. Key never leaves server.</div>
+      </div>
+    </div>
+
+    <h3 style="margin:28px 0 14px;font-size:16px;">The 7 MediaPipe Readiness Checks (Left Panel Checklist)</h3>
+    <div style="display:grid;grid-template-columns:auto 1fr auto;gap:1px;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:12px 0;">
+      <div style="padding:9px 14px;background:var(--panel2);font-weight:700;font-size:12px;">Check</div>
+      <div style="padding:9px 14px;background:var(--panel2);font-weight:700;font-size:12px;">MediaPipe logic</div>
+      <div style="padding:9px 14px;background:var(--panel2);font-weight:700;font-size:12px;">Threshold</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-family:'JetBrains Mono';font-size:12px;color:var(--lime);">Face Visible</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">landmarks[0] (nose) visibility</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">> 0.70</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-family:'JetBrains Mono';font-size:12px;color:var(--lime);">Upper Body Visible</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">avg(landmarks[11].v, landmarks[12].v) — both shoulders</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">> 0.70</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-family:'JetBrains Mono';font-size:12px;color:var(--lime);">Good Lighting</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">Canvas ImageData avg RGB from 40×40 sample at face position</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">> 55 / 255</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-family:'JetBrains Mono';font-size:12px;color:var(--lime);">Body Centered</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">landmarks[0].x (nose horizontal position in frame)</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">0.30 – 0.70</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-family:'JetBrains Mono';font-size:12px;color:var(--lime);">Sitting Posture</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">landmarks[0].y &lt; avg(landmarks[11].y, landmarks[12].y) - 0.08</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">Boolean pass</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-family:'JetBrains Mono';font-size:12px;color:var(--lime);">Camera Angle</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">abs(landmarks[11].y - landmarks[12].y) — shoulder tilt</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">&lt; 0.06</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-family:'JetBrains Mono';font-size:12px;color:var(--lime);">Distance OK</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">Face bounding box area as % of total frame area</div>
+      <div style="padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">4% – 28%</div>
+    </div>
+
+    <div class="lime-box" style="margin-top:20px;">
+      <h3>Gemini 2.0 Flash Prompt Template</h3>
+      <p><b>System:</b> "You are a friendly wellness coach for desk workers. Keep all responses under 25 words. Be encouraging, never alarming."</p>
+      <p style="margin-top:8px;"><b>User:</b> "User is starting [exercise.name] ([exercise.category]). Analyse their posture in this image. Tell them ONE specific thing to adjust, or say they look ready."</p>
+      <p style="margin-top:8px;"><b>Input:</b> base64 JPEG still frame (resized to max 512×512 before encoding)</p>
+      <p style="margin-top:8px;"><b>Rate limit guard:</b> Max 1 Gemini call per 4 seconds. Track last call timestamp in React state.</p>
+      <p style="margin-top:8px;"><b>Security:</b> API key in server .env ONLY. Route: <code>POST /api/ai/posture-check</code>. Express receives frame, calls Gemini, returns text. Key NEVER sent to browser.</p>
+    </div>
+  </div>
+
+  <hr class="div">
+
+  <!-- 4. UI/UX ISSUES -->
+  <div class="section" id="ui">
+    <div class="sec-label">Section 4</div>
+    <h2>UI/UX Issues Found in Screenshot</h2>
+    <table class="tbl">
+      <tr><th>Issue</th><th>Location</th><th>Severity</th><th>Fix</th></tr>
+      <tr><td>Two simultaneous timers visible</td><td>Right panel + centre scrubber</td><td class="warn">Medium</td><td>Right panel 1:00 countdown is pre-start only. Hide after Start Exercise pressed.</td></tr>
+      <tr><td>No active step highlighted in bottom strip</td><td>Step cards row</td><td class="warn">Medium</td><td>Add lime border on current step card. Auto-advance based on timer progress.</td></tr>
+      <tr><td>Body diagram (Front View) static</td><td>Left of video</td><td class="warn">Medium</td><td>Map exercise.muscle_groups[] values to SVG path IDs with CSS class toggling.</td></tr>
+      <tr><td>Muscles Targeted is text-only list</td><td>Right of video</td><td>Low</td><td>Add coloured dot per muscle matching SVG highlight colour.</td></tr>
+      <tr><td>No mood capture</td><td>Absent from design</td><td class="warn">Medium</td><td>Capture mood_before silently at session start (default 5). Prompt mood_after on completion. Schema ready: scheduled_sessions.mood_before / mood_after.</td></tr>
+      <tr><td>No skip step button</td><td>Step cards</td><td>Low</td><td>Add "Skip →" text link below active step card.</td></tr>
+      <tr><td>AI coach covers content at narrow widths</td><td>Right panel</td><td class="warn">Medium</td><td>Collapse to icon + expandable drawer at &lt;1280px.</td></tr>
+      <tr><td>Recheck Posture is a full button</td><td>Left panel</td><td>Low</td><td>Downgrade to a small text link — it's a secondary action and competing with readiness checklist visually.</td></tr>
+      <tr><td>No camera off confirmation</td><td>Transition to player</td><td class="no">High</td><td>Show a brief "Camera closed — posture check complete ✓" toast before camera tracks are stopped.</td></tr>
+      <tr><td>Speed control (1.0x) needs video asset</td><td>Centre controls</td><td class="warn">Medium</td><td>Only relevant if video files exist. Currently only .webp thumbnails exist in DB. Disable control or hide until video assets are added.</td></tr>
+    </table>
+  </div>
+
+  <hr class="div">
+
+  <!-- 5. MISSING -->
+  <div class="section" id="missing">
+    <div class="sec-label">Section 5</div>
+    <h2>What's Missing for Production</h2>
+    <div class="checklist">
+      <div class="cl-item"><div class="cl-icon">🔴</div><div class="cl-body"><div class="ct">session_exercises INSERT on every Start press</div><div class="cs">The table has 0 rows. The player, completion trigger, and XP award all depend on this row existing. Nothing works correctly without it.</div></div><div class="cl-sev crit">CRITICAL</div></div>
+      <div class="cl-item"><div class="cl-icon">🔴</div><div class="cl-body"><div class="ct">Gemini API key must never be in client-side code</div><div class="cs">Create POST /api/ai/posture-check as a server-side Express proxy. Key stays in .env. Client only sends the base64 frame.</div></div><div class="cl-sev crit">CRITICAL</div></div>
+      <div class="cl-item"><div class="cl-icon">🟠</div><div class="cl-body"><div class="ct">No video assets — only .webp thumbnail files exist</div><div class="cs">exercise_media.type supports 'video' but only thumbnails are present. Phase 1 uses illustration + step animation. Phase 2 adds video.</div></div><div class="cl-sev high">HIGH</div></div>
+      <div class="cl-item"><div class="cl-icon">🟠</div><div class="cl-body"><div class="ct">goals table is empty (0 rows)</div><div class="cs">Progress context in the player ("5/6 today") requires goals. Seed 1 default daily goal per user at signup in handle_new_user().</div></div><div class="cl-sev high">HIGH</div></div>
+      <div class="cl-item"><div class="cl-icon">🟡</div><div class="cl-body"><div class="ct">MediaPipe WASM bundle is 6MB</div><div class="cs">Code-split it. Load dynamically only when camera permission is granted. Not on every page load.</div></div><div class="cl-sev med">MEDIUM</div></div>
+      <div class="cl-item"><div class="cl-icon">🟡</div><div class="cl-body"><div class="ct">user_conditions = 1 row only</div><div class="cs">Exercise restriction filtering only works for 1 user currently. Onboarding must collect conditions to populate this table.</div></div><div class="cl-sev med">MEDIUM</div></div>
+      <div class="cl-item"><div class="cl-icon">🟡</div><div class="cl-body"><div class="ct">ai_insights.expires_at not enforced</div><div class="cs">All queries to ai_insights must filter WHERE expires_at > NOW(). Without this, stale insights are shown.</div></div><div class="cl-sev med">MEDIUM</div></div>
+      <div class="cl-item"><div class="cl-icon">🟡</div><div class="cl-body"><div class="ct">SVG body diagram not wired to muscle_groups[]</div><div class="cs">The Front View diagram must map exercises.muscle_groups[] strings to SVG path IDs. A lookup map is needed: erector_spinae → #svg-lower-back, etc.</div></div><div class="cl-sev med">MEDIUM</div></div>
+    </div>
+  </div>
+
+  <hr class="div">
+
+  <!-- ═══════════════ PROMPTS ═══════════════ -->
+
+  <div class="section" id="p1">
+    <div class="sec-label">Antigravity Prompt 1 of 5</div>
+    <h2>Left Panel — AI Readiness Check</h2>
+    <div class="phase">
+      <div class="phase-hd"><div class="phase-num">P1</div><h3>Build the 7-Check AI Readiness Panel with Live Camera</h3></div>
+      <div class="phase-desc">Builds the full left panel: camera feed, 7 MediaPipe checks, shield icon, approval state, and Recheck button. No backend needed for this panel.</div>
+      <div class="config-row">
+        <div class="cpill">Agent: <b>Frontend</b></div>
+        <div class="cpill">AI lib: <b>@mediapipe/pose</b></div>
+        <div class="cpill">Load: <b>Lazy (only on camera grant)</b></div>
+        <div class="cpill">Privacy: <b>100% client-side</b></div>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="fn">p1_ai_readiness_panel.md</span><button class="copy-btn" onclick="cp(this)">Copy</button></div>
+        <pre>
+Build the LEFT PANEL of the MicroMove Start Exercise page.
+This panel is titled "AI READINESS CHECK" and uses the webcam + MediaPipe Pose
+to evaluate 7 posture conditions before allowing the exercise to start.
+
+─────────────────────────────────
+PANEL LAYOUT (240px wide, full height left sidebar):
+─────────────────────────────────
+1. Header:
+   - Shield icon (SVG outline) + "AI READINESS CHECK" (Syne, 13px bold, lime)
+   - Sub: "You're all set!" or "Checking posture..." (DM Sans, 12px, muted)
+
+2. Checklist (7 items, stacked vertically with 8px gap):
+   Each item:
+   - Left: lime checkmark circle (22px) when PASS | amber spinner when CHECKING | red X when FAIL
+   - Right: label text (DM Sans 13px)
+   Items in order:
+     Face Visible | Upper Body Visible | Good Lighting | Body Centered |
+     Sitting Posture | Camera Angle | Distance OK
+
+3. Status banner (bottom of checklist):
+   PASS state: lime background, shield-check icon, "Ready to Exercise!" bold + "Perfect posture detected" sub
+   FAIL state: amber background, warning icon, "Adjust your posture" + specific fail reason
+
+4. Live camera feed:
+   - Rounded rect (border-radius 14px), 100% width
+   - Border: amber (checking) → lime (approved) with glow animation
+   - "LIVE" green dot + text bottom-left overlay
+   - MediaPipe skeleton overlay: draw lines connecting landmarks on a canvas layer above the video
+
+5. Recheck Posture button:
+   - Small ghost text button below camera, NOT a prominent CTA
+   - On click: re-run the 7 checks from scratch
+
+6. Privacy note (very bottom):
+   Icon + "AI will only check your readiness. Camera closes automatically once exercise begins."
+   Font: 11px, muted2 color
+
+─────────────────────────────────
+MEDIAPIPE INTEGRATION:
+─────────────────────────────────
+Install: npm install @mediapipe/pose @mediapipe/camera_utils
+
+Load MediaPipe LAZILY — only after camera permission is granted.
+Do NOT import at module level. Use dynamic import:
+  const { Pose } = await import('@mediapipe/pose');
+
+Camera setup:
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+  videoEl.srcObject = stream;
+
+Run pose detection at 30fps using requestAnimationFrame loop.
+
+7 CHECK LOGIC (all must pass for "Ready"):
+
+  const checks = {
+    faceVisible:     landmarks[0].visibility > 0.70,
+    upperBodyVisible: (landmarks[11].visibility + landmarks[12].visibility) / 2 > 0.70,
+    goodLighting:    getLightingScore(canvas, landmarks[0]) > 55,
+    bodyCentered:    landmarks[0].x > 0.30 && landmarks[0].x < 0.70,
+    sittingPosture:  landmarks[0].y < (landmarks[11].y + landmarks[12].y) / 2 - 0.08,
+    cameraAngle:     Math.abs(landmarks[11].y - landmarks[12].y) < 0.06,
+    distanceOk:      getFaceBboxPercent(landmarks) > 0.04 && getFaceBboxPercent(landmarks) < 0.28,
+  };
+
+getLightingScore: sample a 40×40 pixel block from canvas at face position.
+  Average R+G+B / 3 across all pixels. Return value 0–255.
+
+getFaceBboxPercent: estimate face area from landmarks 0,7,8 (nose, left ear, right ear).
+  Return area as a fraction of total frame area.
+
+PASS state: all 7 checks green for 1.5 consecutive seconds → trigger onPostureApproved()
+FAIL state: highlight failing checks in amber/red, call Gemini proxy (max once per 4 sec)
+
+ON APPROVAL:
+  1. Show green shield + "Ready to Exercise!" banner
+  2. Animate countdown (3-2-1) in large Syne font over camera
+  3. Call stream.getTracks().forEach(t => t.stop()) — STOP CAMERA
+  4. Emit event: document.dispatchEvent(new CustomEvent('posture-approved'))
+  5. Main player panel listens for this event to enable "Start Exercise" CTA
+
+─────────────────────────────────
+DESIGN TOKENS:
+─────────────────────────────────
+background: #07080D
+panel: #0E1018
+lime: #C8F135
+amber: #F1A935
+border: #1E212C
+text: #EDEFF5
+muted: #9AA0AE
+Fonts: Syne (headers), DM Sans (body)
+
+All interactive elements must have data-testid attributes.
+No CSS class selectors in Playwright tests — data-testid only.
+</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- P2 -->
+  <div class="section" id="p2">
+    <div class="sec-label">Antigravity Prompt 2 of 5</div>
+    <h2>Centre Panel — Exercise Player</h2>
+    <div class="phase">
+      <div class="phase-hd"><div class="phase-num">P2</div><h3>Build the Full Exercise Player with Timer, Steps, Muscle Map</h3></div>
+      <div class="phase-desc">The main centre panel: exercise header, illustrated video area, muscle diagram, step cards strip, video controls, and bottom AI coaching bar.</div>
+      <div class="config-row">
+        <div class="cpill">Agent: <b>Frontend</b></div>
+        <div class="cpill">Data: <b>exercises + exercise_media API</b></div>
+        <div class="cpill">Timer: <b>SVG stroke-dashoffset</b></div>
+        <div class="cpill">Steps: <b>steps_json array</b></div>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="fn">p2_exercise_player.md</span><button class="copy-btn" onclick="cp(this)">Copy</button></div>
+        <pre>
+Build the CENTRE PANEL of the MicroMove Start Exercise page.
+This is the main exercise player area.
+
+─────────────────────────────────
+DATA TO FETCH:
+─────────────────────────────────
+GET /api/exercises/:exerciseId
+Response shape (confirmed from live DB):
+{
+  id, name, slug, description, difficulty, duration_sec,
+  muscle_groups: ["erector_spinae", "multifidus", ...],
+  pain_areas: ["Lower Back", "Disc Compression"],
+  steps_json: [{text: "Sit at edge of chair...", order: 1}, ...],
+  metadata: { calories: 2, desk_friendly: true, met: 1.5 },
+  category: { name, theme_color, icon },
+  media: [{ url, type, is_primary }]  // type: "thumbnail" | "video" | "gif"
+}
+
+─────────────────────────────────
+PANEL SECTIONS (top to bottom):
+─────────────────────────────────
+
+SECTION A — Exercise header bar:
+- Left: category icon (16px) + exercise name (Syne, 26px bold)
+- Below name: ⏱ [duration] · 📊 [difficulty] · 🔥 [metadata.calories] kcal
+- Right: [ⓘ Exercise Info] ghost button | [♡] favourite toggle (calls user_favourite_exercises)
+
+SECTION B — Main content area (3-column grid):
+  Left col (200px): "Front View" body diagram
+    - SVG body outline (front-facing human silhouette)
+    - Map exercise.muscle_groups[] to SVG path IDs using this lookup:
+        erector_spinae     → #muscle-lower-back
+        multifidus         → #muscle-lower-back
+        transverse_abdominis → #muscle-core
+        trapezius          → #muscle-upper-back
+        deltoid            → #muscle-shoulders
+        cervical_extensors → #muscle-neck
+        wrist_flexors      → #muscle-forearms
+        hip_flexors        → #muscle-hips
+        quadriceps         → #muscle-quads
+        gastrocnemius      → #muscle-calves
+        diaphragm          → #muscle-chest
+    - Active muscles: fill with rgba(200,241,53,0.35), stroke #C8F135
+    - Inactive muscles: fill rgba(255,255,255,0.04), no stroke
+
+  Centre col (flex 1): Main illustration area
+    - Display exercise_media WHERE is_primary=true as a large centred image
+    - Fallback: show exercise name + category icon as a styled placeholder card
+    - NOTE: Only .webp thumbnail files exist currently — no video. Do NOT render
+      a video element. Phase 2 will add video when assets are recorded.
+
+  Right col (180px): "Muscles Targeted" list
+    - Heading: "Muscles Targeted" (11px uppercase muted)
+    - For each unique muscle_group:
+        • Small silhouette icon (same SVG, highlighted region only, 40px)
+        • Muscle display name (convert snake_case to Title Case)
+    - Show max 4, "+ N more" link if over 4
+
+SECTION C — Playback controls bar:
+  Layout: ▶ | scrubber | ↺10 | ⏸ | 10↻ | time | speed | fullscreen
+  
+  Controls:
+    ▶/⏸ toggle (data-testid="player-play-pause")
+    Scrubber: input[type=range], min=0, max=exercise.duration_sec, current=elapsed
+      - Fill left of thumb: lime (#C8F135)
+      - Thumb: lime circle
+    ↺10 / 10↻: skip ±10 seconds (data-testid="player-skip-back", "player-skip-forward")
+    Current time / Total: "02:35 / 15:00" formatted as m:ss
+    Speed: "1.0x" pill — DISABLED for now (no video asset). Show but non-interactive.
+    Fullscreen: icon only (data-testid="player-fullscreen")
+
+SECTION D — Exercise step cards strip (horizontal scroll):
+  For each step in steps_json (sorted by .order):
+    Card (160px wide, fixed height):
+      - Number badge top-left (lime if active, muted otherwise)
+      - Thumbnail image (48px tall, from exercise_media) or coloured placeholder
+      - Step label: auto-generated from step index ("Neck Stretch", "Shoulder Roll"...)
+        OR if exercise has sub-exercises, use their names
+      - Duration label: divide total duration_sec by step count evenly. Format mm:ss.
+      - Active state: lime border (#C8F135) + slight background glow
+      - Completed state: dim opacity (0.45) + checkmark overlay
+
+  Auto-advance step based on timer progress:
+    activeStep = Math.floor(elapsed / (duration_sec / steps_json.length))
+
+SECTION E — Stats bar (bottom, above AI coaching bar):
+  4 pills: ⏱ Duration [mm:ss] | 🔥 Calories [N] kcal | ↕ Exercises [N] | 📊 Intensity [difficulty]
+  Background: slightly elevated panel, full width
+
+SECTION F — AI Coaching bar (very bottom, full width):
+  Height: 56px. Background: rgba(200,241,53,0.06), border-top: 1px solid rgba(200,241,53,0.15)
+  Left: small figure animation icon (lime)
+  Centre: coaching text — populated from Gemini API response or a static hint from steps_json
+  Right: audio waveform animation (3 bars, animated height, lime)
+
+─────────────────────────────────
+TIMER LOGIC:
+─────────────────────────────────
+Start timer when user clicks "Start Exercise" in right panel (listen for custom event
+or prop from parent). Run with setInterval(1000).
+
+Timer ring (if shown in centre): SVG circle
+  circumference = 2 * Math.PI * r
+  stroke-dashoffset = circumference * (1 - elapsed/total)
+
+On timer complete: dispatch 'exercise-complete' custom event.
+
+─────────────────────────────────
+DATA-TESTID ATTRIBUTES (required):
+─────────────────────────────────
+data-testid="exercise-header"
+data-testid="player-play-pause"
+data-testid="player-skip-back"
+data-testid="player-skip-forward"
+data-testid="player-scrubber"
+data-testid="player-fullscreen"
+data-testid="step-card-[N]"   (e.g. step-card-1, step-card-2)
+data-testid="muscle-diagram"
+data-testid="ai-coaching-bar"
+data-testid="favourite-btn"
+</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- P3 -->
+  <div class="section" id="p3">
+    <div class="sec-label">Antigravity Prompt 3 of 5</div>
+    <h2>Right Panel — AI Coach</h2>
+    <div class="phase">
+      <div class="phase-hd"><div class="phase-num">P3</div><h3>Build the AI Coach Panel with Gemini Proxy + Step Instructions</h3></div>
+      <div class="phase-desc">Right panel: AI chat bubble, robot avatar, Gemini coaching message, countdown timer ring, step list, and the final Start Exercise CTA.</div>
+      <div class="config-row">
+        <div class="cpill">Agent: <b>Full-Stack</b></div>
+        <div class="cpill">API: <b>POST /api/ai/posture-check</b></div>
+        <div class="cpill">Key: <b>Server-side only</b></div>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="fn">p3_ai_coach_panel.md</span><button class="copy-btn" onclick="cp(this)">Copy</button></div>
+        <pre>
+Build the RIGHT PANEL of the MicroMove Start Exercise page.
+This is the AI Coach panel (300px wide, full height right sidebar).
+
+─────────────────────────────────
+EXPRESS BACKEND (build this first):
+─────────────────────────────────
+Create POST /api/ai/posture-check endpoint.
+
+Request body: { frame: string (base64 JPEG), exercise: { name, category, pain_areas[] } }
+  
+Express handler:
+  1. Validate: user must be authenticated (req.user.id from JWT)
+  2. Validate: frame string present and base64-looking (startsWith data:image or is raw base64)
+  3. Call Gemini 2.0 Flash:
+     POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent
+     Headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY }
+     Body: {
+       contents: [{
+         parts: [
+           { text: `You are a friendly wellness coach for desk workers.
+                    The user is about to start "${exercise.name}" (${exercise.category}).
+                    Analyse their posture in this image.
+                    In one sentence under 25 words, tell them ONE specific thing to adjust.
+                    If their posture looks good, say: "You look ready — let's go!"
+                    Never mention bones, pain, or injuries. Be encouraging.` },
+           { inline_data: { mime_type: "image/jpeg", data: frame_base64 } }
+         ]
+       }]
+     }
+  4. Extract response text from data.candidates[0].content.parts[0].text
+  5. Return: { coaching: responseText, timestamp: Date.now() }
+  6. Error: return { coaching: "Great posture! Let's begin.", timestamp: Date.now() }
+     (never surface Gemini errors to user)
+
+Rate limit guard: use express-rate-limit middleware, max 30 req/min per user on this route.
+GEMINI_API_KEY must be in .env — never in code, never logged.
+
+─────────────────────────────────
+PANEL LAYOUT (top to bottom):
+─────────────────────────────────
+
+HEADER: "✨ AI COACH" (Syne 14px bold, lime star icon)
+
+CHAT BUBBLE SECTION:
+  - White speech bubble (dark background, border: 1px solid #1E212C, border-radius 16px, 3px lime left border)
+  - Text: populated from POST /api/ai/posture-check response
+  - Default text (before first API call): "Get into position and I'll check your posture!"
+  - Loading state: 3 animated dots
+  - AI avatar: 48px circle with cute robot illustration or emoji "🤖"
+  - Audio waveform: 5 animated bars below chat bubble, lime color, subtle sine animation
+    (represents TTS voice — visual only for now, actual TTS is Phase 2)
+
+POSTURE RESET SECTION:
+  Subtle divider line with "POSTURE RESET" label (10px uppercase muted)
+  - Exercise name: Syne 20px bold
+  - Description: 2 lines max, muted, 12.5px
+
+COUNTDOWN RING:
+  - SVG circle ring (96px diameter)
+  - When posture NOT approved: ring is amber/incomplete, shows "?" or time-to-start
+  - When posture approved: ring animates to full lime, shows "GO!" text
+  - After exercise started: ring converts to exercise timer (sync with centre panel)
+  - Label below ring: "READY" (pre-start) | time remaining (during exercise)
+
+STEP INSTRUCTIONS LIST:
+  Pull from exercise.steps_json[]:
+  For each step:
+    "[N]. [step.text]"
+    Font: 12.5px, color muted
+    Active step (matches centre panel activeStep): color: text, font-weight: 600
+    Completed step: strikethrough + 0.5 opacity
+  Scrollable if overflow (max height 200px, overflow-y: auto)
+
+─────────────────────────────────
+START EXERCISE CTA:
+─────────────────────────────────
+Large lime pill button (full width, 56px tall, Syne 16px bold)
+Text: "▶ Start Exercise"
+Disabled state: when posture NOT yet approved (opacity 0.5, cursor not-allowed)
+Enabled state: when posture-approved event received OR user skipped posture check
+On click:
+  1. Dispatch 'start-exercise' custom event with { exerciseId }
+  2. Centre panel timer starts
+  3. Right panel start button transforms to "⏸ Pause" secondary style
+  4. POST /api/exercises/:id/play → calls increment_play_count(id) RPC
+
+data-testid="start-exercise-btn"
+data-testid="ai-coach-message"
+data-testid="coach-countdown-ring"
+
+─────────────────────────────────
+WHEN TO CALL GEMINI:
+─────────────────────────────────
+- On page load: 1 initial encouraging message (no frame — text only prompt)
+- When MediaPipe reports posture FAIL: send frame, get correction tip
+- Rate limit: max 1 call per 4 seconds (track lastGeminiCall timestamp in state)
+- After exercise starts: Gemini is NOT called again. Camera is OFF. Coach shows static
+  encouragement messages cycling from a local array every 30 seconds.
+
+Static fallback messages (when camera is off during exercise):
+  ["Move at your own pace.", "Breathe through each movement.",
+   "You're doing great!", "Almost there, keep going.",
+   "Focus on form, not speed."]
+</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- P4 -->
+  <div class="section" id="p4">
+    <div class="sec-label">Antigravity Prompt 4 of 5</div>
+    <h2>Session Pipeline — The Critical Backend Fix</h2>
+    <div class="phase">
+      <div class="phase-hd"><div class="phase-num">P4</div><h3>Fix session_exercises + Wire Full Session Lifecycle</h3></div>
+      <div class="phase-desc">The single most important backend task. session_exercises = 0 rows. This fixes the session creation, exercise attachment, and completion trigger chain.</div>
+      <div class="config-row">
+        <div class="cpill">Agent: <b>Backend</b></div>
+        <div class="cpill">Priority: <b>🔴 Blocking everything</b></div>
+        <div class="cpill">Skill: <b>nodejs-best-practices</b></div>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="fn">p4_session_pipeline.md</span><button class="copy-btn" onclick="cp(this)">Copy</button></div>
+        <pre>
+Fix the MicroMove session pipeline. The `session_exercises` table has 0 rows
+against 77 `scheduled_sessions`. This is the root cause of the broken exercise
+player. Implement the complete session lifecycle below.
+
+─────────────────────────────────
+SECURITY INVARIANTS (never violate):
+─────────────────────────────────
+- user_id ALWAYS from req.user.id (JWT decoded server-side). NEVER from request body.
+- progress_logs is APPEND-ONLY. Never UPDATE rows. Only INSERT.
+- Do NOT reimplement streak, XP, or badge logic in Express.
+  These are handled by: handle_session_completion() trigger,
+  update_user_streak_xp() trigger, increment_play_count(uuid) RPC.
+  Your Express routes should call these via Supabase RPC, not rewrite them.
+
+─────────────────────────────────
+STEP 1: Create session on "Start Exercise" press
+─────────────────────────────────
+POST /api/sessions
+
+Request body: { exerciseId: uuid, scheduledAt: ISO8601 (optional) }
+
+Server logic:
+  1. Get userId from req.user.id
+  2. Check exercise exists and is_published = true (SELECT from exercises WHERE id = body.exerciseId)
+  3. Check exercise_restrictions for this user:
+     SELECT er.* FROM exercise_restrictions er
+     JOIN user_conditions uc ON uc.condition_id = er.condition_id
+     WHERE er.exercise_id = body.exerciseId AND uc.user_id = userId AND er.is_blocked = true
+     If any row returned → return 409 { error: 'exercise_blocked', reason: er.reason }
+  4. INSERT into scheduled_sessions:
+     { user_id: userId, title: exercise.name, scheduled_at: NOW(),
+       status: 'in_progress', mood_before: 5 (default) }
+     RETURNING id as sessionId
+  5. INSERT into session_exercises:
+     { session_id: sessionId, exercise_id: body.exerciseId, sort_order: 1,
+       reps: exercise.reps_default, sets: exercise.sets_default,
+       duration_sec: exercise.duration_sec, completed: false }
+  6. Call increment_play_count RPC:
+     await supabase.rpc('increment_play_count', { row_id: body.exerciseId })
+  7. Return: { sessionId, sessionExerciseId, exercise: { ...full exercise data } }
+
+─────────────────────────────────
+STEP 2: Mark exercise step complete (during exercise)
+─────────────────────────────────
+PATCH /api/sessions/:sessionId/exercises/:sessionExerciseId/step
+
+Request body: { stepIndex: number, elapsed_sec: number }
+Server: UPDATE session_exercises SET metadata = jsonb_set(metadata, '{completed_steps}', ...) 
+        where id = sessionExerciseId AND session_id = sessionId
+        (ensure session belongs to req.user.id via JOIN to scheduled_sessions)
+
+─────────────────────────────────
+STEP 3: Complete the session (timer hits 0)
+─────────────────────────────────
+PATCH /api/sessions/:sessionId/complete
+
+Request body: { actual_dur: number, mood_after: number (1-10) }
+
+Server logic:
+  1. Verify session belongs to req.user.id (SELECT from scheduled_sessions WHERE id AND user_id)
+  2. UPDATE session_exercises SET completed = true, actual_dur = body.actual_dur
+     WHERE session_id = sessionId
+  3. UPDATE scheduled_sessions SET status = 'completed', completed_at = NOW(),
+     mood_after = body.mood_after WHERE id = sessionId AND user_id = userId
+     (This UPDATE triggers handle_session_completion() which awards XP + badges)
+  4. INSERT into progress_logs (APPEND ONLY — never UPDATE):
+     { user_id: userId, session_id: sessionId, exercise_id: (from session),
+       metric: 'completion', value: 1, unit: 'rep', recorded_at: NOW() }
+  5. INSERT into progress_logs for duration:
+     { user_id, session_id, exercise_id, metric: 'duration', value: body.actual_dur, unit: 'sec', recorded_at: NOW() }
+  6. INSERT into progress_logs for calories:
+     { user_id, session_id, exercise_id, metric: 'calories',
+       value: exercise.metadata.calories, unit: 'kcal', recorded_at: NOW() }
+  7. Fetch newly unlocked badges:
+     SELECT * FROM user_badges WHERE user_id = userId AND created_at > NOW() - INTERVAL '10 seconds'
+  8. Return: { xpEarned, newBadges[], streakDay, totalCompletedToday }
+
+─────────────────────────────────
+STEP 4: Abort session (user exits early)
+─────────────────────────────────
+PATCH /api/sessions/:sessionId/abort
+
+Server: UPDATE scheduled_sessions SET status = 'skipped', skipped_reason = 'user_exit'
+        WHERE id = sessionId AND user_id = userId
+No XP awarded. No progress_log INSERT.
+
+─────────────────────────────────
+TESTS TO WRITE (Playwright):
+─────────────────────────────────
+- POST /api/sessions → confirm session_exercises row created (data-testid="start-exercise-btn")
+- PATCH complete → confirm progress_logs has 3 new rows (completion, duration, calories)
+- PATCH complete → confirm scheduled_sessions.status = 'completed'
+- Security: POST /api/sessions with wrong user_id in body → still uses req.user.id
+- Restriction check: POST with a blocked exercise for this user's condition → 409
+</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- P5 -->
+  <div class="section" id="p5">
+    <div class="sec-label">Antigravity Prompt 5 of 5</div>
+    <h2>Completion Screen + XP + Badge Unlock</h2>
+    <div class="phase">
+      <div class="phase-hd"><div class="phase-num">P5</div><h3>Build the Post-Exercise Completion Screen</h3></div>
+      <div class="phase-desc">Full-screen celebration screen that fires when the timer hits 0. Confetti, XP counter animation, badge unlock card, mood capture, and CTA buttons.</div>
+      <div class="config-row">
+        <div class="cpill">Agent: <b>Frontend</b></div>
+        <div class="cpill">Lottie: <b>confetti.json + success.json</b></div>
+        <div class="cpill">Data: <b>PATCH /api/sessions/:id/complete response</b></div>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="fn">p5_completion_screen.md</span><button class="copy-btn" onclick="cp(this)">Copy</button></div>
+        <pre>
+Build the COMPLETION SCREEN for MicroMove's exercise player.
+Triggered when the exercise timer reaches 0 (listen for 'exercise-complete' custom event).
+
+─────────────────────────────────
+SEQUENCE (order matters):
+─────────────────────────────────
+1. Full-screen dark overlay (#07080D, opacity 0.96) fades in over the player (300ms)
+2. Lottie confetti.json plays ONCE (full-screen behind card, z-index below card)
+3. Completion card scales in: transform scale(0.88 → 1), opacity 0 → 1, 450ms spring ease
+4. XP counter animates from 0 to earned value (get from API response)
+5. If newBadges[] is non-empty: after 800ms delay, badge unlock card slides up from bottom
+6. Lottie success.json plays behind the badge card (smaller, 200px)
+
+─────────────────────────────────
+CARD LAYOUT (540px max-width, centred):
+─────────────────────────────────
+
+A. Check ring: 88px lime circle with checkmark SVG. Pop animation: scale 0.3 → 1.1 → 1 (spring).
+
+B. XP Counter:
+   "+[N] XP" — N animates from 0 to earned value over 1.2 seconds
+   Font: Syne 58px bold, color: lime (#C8F135)
+   Sub: exercise name + "· Completed in [actual_dur formatted]"
+
+C. Stats row (3 columns):
+   Duration | Calories | Daily progress (e.g. "5/6")
+   Each: Syne 20px number + 11px muted label
+
+D. Mood capture (NEW — not in original screenshot but required for DB):
+   "How do you feel?" — 5 emoji options in a row:
+   😫(1) 😐(3) 😊(5) 😄(7) 🔥(9) — tappable, one selects
+   Selected: lime border ring around emoji
+   This calls PATCH /api/sessions/:id/complete with { mood_after: selectedValue }
+   Pre-select "5" (neutral) by default so user can just tap confirm
+
+E. Badge unlock card (conditional):
+   If newBadges.length > 0:
+   Amber background panel, slide-up animation (translateY 40px → 0)
+   "🏅 Badge Unlocked: [badge.name]"
+   "[badge.description]"
+   "View in Badges →" link
+
+F. CTA buttons (2 side by side):
+   [🎲 Do Another] → lime, navigates to random exercise (calls GET /api/exercises/random)
+   [Back to Library] → ghost, navigates to exercise-library.html
+
+─────────────────────────────────
+API CALL:
+─────────────────────────────────
+On mount / when this screen appears:
+  PATCH /api/sessions/:sessionId/complete
+  Body: { actual_dur: timerElapsed, mood_after: 5 (default, updated by emoji selection) }
+  
+  Response: { xpEarned, newBadges[], streakDay, totalCompletedToday }
+
+Show xpEarned in XP counter.
+Show newBadges in badge unlock card.
+Show streakDay in sub-text: "🔥 [N]-day streak"
+Show totalCompletedToday in stats C column.
+
+─────────────────────────────────
+LOTTIE SETUP:
+─────────────────────────────────
+Both JSON files (confetti.json, success.json) are inlined as:
+  <script type="application/json" id="confetti-lottie">{ ...json content... }</script>
+
+Load with lottie-web:
+  const animData = JSON.parse(document.getElementById('confetti-lottie').textContent);
+  lottie.loadAnimation({ animationData: animData, container: el, loop: false, autoplay: true });
+
+─────────────────────────────────
+DATA-TESTID (required):
+─────────────────────────────────
+data-testid="completion-screen"
+data-testid="xp-counter"
+data-testid="mood-emoji-[1-9]"
+data-testid="badge-unlock-card"
+data-testid="do-another-btn"
+data-testid="back-to-library-btn"
+</pre>
+      </div>
+    </div>
+  </div>
+
+  <hr class="div">
+
+  <!-- FUTURE -->
+  <div class="section" id="future">
+    <div class="sec-label">Section 6</div>
+    <h2>Future Enhancement Plan — Don't Get Locked Out</h2>
+    <table class="tbl">
+      <tr><th>Phase</th><th>Feature</th><th>What's already ready in DB</th></tr>
+      <tr><td>Phase 2</td><td>Video assets in exercise player</td><td>exercise_media.type field already supports 'video'. Just add video rows to DB.</td></tr>
+      <tr><td>Phase 2</td><td>TTS audio step cues (voice coach)</td><td>steps_json text is the script. Use ElevenLabs or Gemini TTS. Right panel audio waveform is already designed.</td></tr>
+      <tr><td>Phase 2</td><td>Live skeleton overlay during exercise</td><td>MediaPipe already running for posture check. Just keep canvas overlay active during player. Camera stays on during exercise (make it opt-in).</td></tr>
+      <tr><td>Phase 2</td><td>AI personalised exercise selection</td><td>ai_insights table: region, insight_text, recommendations JSONB, expires_at. Run weekly Gemini analysis of user's progress_logs + conditions. Store output here.</td></tr>
+      <tr><td>Phase 3</td><td>Multi-exercise routines</td><td>session_exercises.sort_order supports N exercises per session. workout_plans table exists (0 rows). Add a routine builder.</td></tr>
+      <tr><td>Phase 3</td><td>Heart rate from wearable</td><td>progress_logs.metric is a user-defined enum. Add 'heart_rate' as a new metric value. No migration to session table needed.</td></tr>
+      <tr><td>Phase 3</td><td>Coach-assigned programs</td><td>coach_assignments + program_assignments tables exist (0 rows). Physical therapists can assign programs.</td></tr>
+      <tr><td>Phase 4</td><td>Insurance export PDF</td><td>progress_logs is append-only and fully dated. A PDF export of completed sessions is a simple query + wkhtmltopdf job.</td></tr>
+    </table>
+  </div>
+
+  <!-- LAUNCH CHECKLIST -->
+  <div class="section" id="launch">
+    <div class="sec-label">Section 7</div>
+    <h2>Launch Checklist — Before You Ship</h2>
+    <div class="info-box">
+      <div class="head">✅ Run through every item before marking this page production-ready</div>
+      <ul>
+        <li>[ ] session_exercises INSERT fires on every "Start Exercise" click</li>
+        <li>[ ] handle_session_completion trigger actually fires on PATCH /complete (test with real session)</li>
+        <li>[ ] Gemini API key confirmed ABSENT from all client-side JS bundles</li>
+        <li>[ ] MediaPipe WASM loaded lazily (not on page load) — check Network tab</li>
+        <li>[ ] Camera stream tracks stopped BEFORE exercise player renders</li>
+        <li>[ ] progress_logs has 3 new rows after completion (completion, duration, calories)</li>
+        <li>[ ] user_id in all server routes from req.user.id — grep codebase for body.user_id</li>
+        <li>[ ] exercise_media WHERE is_primary=true returns exactly 1 row per exercise</li>
+        <li>[ ] mood_before = 5 default captured on session create, mood_after on completion</li>
+        <li>[ ] All data-testid attributes present (run grep on component files)</li>
+        <li>[ ] No Supabase anon key in localStorage or sessionStorage</li>
+        <li>[ ] Speed control (1.0x) disabled or hidden — no video assets exist yet</li>
+        <li>[ ] exercise_restrictions checked before session create — blocked exercises return 409</li>
+        <li>[ ] Lottie JSON files inlined as script tags (not external file fetch)</li>
+        <li>[ ] Error state: camera permission denied → "Skip posture check" gracefully shown</li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<div class="toast" id="toast">Copied ✓</div>
+<script>
+function cp(btn){
+  const txt=btn.closest('.prompt-wrap').querySelector('pre').innerText;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const t=document.getElementById('toast');
+    t.classList.add('on');
+    setTimeout(()=>t.classList.remove('on'),1800);
+  });
+}
+</script>
+</body>
+</html>

@@ -77,7 +77,9 @@ router.get(
         category, 
         difficulty, 
         search, 
-        is_featured 
+        is_featured,
+        sortBy,
+        sortOrder
       } = req.query;
 
       const page = Math.max(1, parseInt(req.query.page as string || '1', 10));
@@ -110,8 +112,9 @@ router.get(
         query = query.eq('is_featured', is_featured === 'true');
       }
       if (search && typeof search === 'string' && search.trim() !== '') {
-        // Fallback assuming a generic `ilike` or built in FTS `textSearch`
-        query = query.ilike('name', `%${search.trim()}%`);
+        const cleanSearch = search.trim();
+        // Uses GIN trigram indexes on name and description for indexed OR searches
+        query = query.or(`name.ilike.%${cleanSearch}%,description.ilike.%${cleanSearch}%`);
       }
 
       // ── Plan Requirement Enforcement ──
@@ -123,11 +126,20 @@ router.get(
       query = query.in('min_plan_required', allowedPlans);
 
       // Apply Sorting & Range
-      query = query
-        .order('is_featured', { ascending: false })
-        .order('display_order', { ascending: true })
-        .order('name', { ascending: true })
-        .range(from, to);
+      const orderAsc = (sortOrder as string) === 'desc' ? false : true;
+      if (sortBy === 'duration_sec') {
+        query = query.order('duration_sec', { ascending: orderAsc });
+      } else if (sortBy === 'difficulty') {
+        query = query.order('difficulty', { ascending: orderAsc });
+      } else if (sortBy === 'name') {
+        query = query.order('name', { ascending: orderAsc });
+      } else {
+        query = query
+          .order('is_featured', { ascending: false })
+          .order('display_order', { ascending: true })
+          .order('name', { ascending: true });
+      }
+      query = query.range(from, to);
 
       // ── Execution ──
       const { data, count, error: dbError } = await query;

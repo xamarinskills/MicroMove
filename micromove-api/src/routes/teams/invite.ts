@@ -66,9 +66,10 @@ router.post(
     param('teamId').isUUID().withMessage('teamId must be a valid UUID'),
     body('email')
       .trim()
-      .normalizeEmail()
+      .normalizeEmail({ gmail_remove_dots: false })
       .isEmail()
       .withMessage('A valid email address is required'),
+
   ],
   handleValidationErrors,
   async (req: Request, res: Response, next: NextFunction) => {

@@ -61,6 +61,8 @@ router.patch(
     body('exercise_randomise').optional().isBoolean(),
     body('pain_areas').optional().isArray().withMessage('pain_areas must be an array'),
     body('pain_areas.*').optional().isString(),
+    body('posture_check_enabled').optional().isBoolean(),
+    body('always_skip_readiness').optional().isBoolean(),
   ],
   handleValidationErrors,
   async (req: Request, res: Response, next: NextFunction) => {
@@ -68,7 +70,18 @@ router.patch(
       const userId = req.user!.id;
 
       // ── SECURITY: Whitelist only exercise preference fields ──
-      const { preferred_categories, preferred_difficulty, preferred_difficulties, audio_coaching_enabled, reduce_motion, exercise_position, exercise_randomise, pain_areas } = req.body;
+      const {
+        preferred_categories,
+        preferred_difficulty,
+        preferred_difficulties,
+        audio_coaching_enabled,
+        reduce_motion,
+        exercise_position,
+        exercise_randomise,
+        pain_areas,
+        posture_check_enabled,
+        always_skip_readiness,
+      } = req.body;
 
       const incomingPrefs: Record<string, unknown> = {};
       if (preferred_categories !== undefined)    incomingPrefs.preferred_categories   = preferred_categories;
@@ -79,6 +92,8 @@ router.patch(
       if (exercise_position !== undefined)       incomingPrefs.exercise_position       = exercise_position;
       if (exercise_randomise !== undefined)      incomingPrefs.exercise_randomise      = exercise_randomise;
       if (pain_areas !== undefined)              incomingPrefs.pain_areas              = pain_areas;
+      if (posture_check_enabled !== undefined)   incomingPrefs.posture_check_enabled   = posture_check_enabled;
+      if (always_skip_readiness !== undefined)   incomingPrefs.always_skip_readiness   = always_skip_readiness;
 
       if (Object.keys(incomingPrefs).length === 0) {
         return error(res, 'No fields provided', 400, ErrorCodes.NO_FIELDS);
