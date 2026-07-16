@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -343,6 +343,25 @@ export default function ExerciseLibraryV2() {
   const { data: dashData } = useDashboard()
   const { safeExercises: userSafeQuery } = useConditions()
   const userSafeList = userSafeQuery?.data ?? []
+
+  // Derive sorted schedule items (UP NEXT first, then upcoming chronologically, then completed/skipped chronologically)
+  const sortedTodaySchedule = useMemo(() => {
+    const rawSchedule = dashData?.today_schedule || [];
+    if (rawSchedule.length === 0) return [];
+    
+    // Check if there is an active UP NEXT item
+    const hasUpNext = rawSchedule.some((item: any) => item.status === 'current');
+    if (!hasUpNext) {
+      // Default: chronologically ordered if no UP NEXT exists
+      return [...rawSchedule];
+    }
+
+    const upNextItems = rawSchedule.filter((item: any) => item.status === 'current');
+    const upcomingItems = rawSchedule.filter((item: any) => item.status === 'scheduled');
+    const pastItems = rawSchedule.filter((item: any) => item.status === 'completed' || item.status === 'skipped');
+
+    return [...upNextItems, ...upcomingItems, ...pastItems];
+  }, [dashData?.today_schedule]);
 
   // Recommended Tabs local state
   const [activeTab, setActiveTab] = useState<'all' | 'trending' | 'new' | 'favorites'>('all')
@@ -711,7 +730,7 @@ export default function ExerciseLibraryV2() {
           {/* Ambient drifting orb behind cards */}
           <div className="el-v2-ex-ambient-orb" />
 
-          {(dashData?.today_schedule || []).map((item: any, idx: number) => {
+          {sortedTodaySchedule.map((item: any, idx: number) => {
             const isCompleted = item.status === 'completed';
             const isSkipped = item.status === 'skipped';
             const isCurrent = item.status === 'current';
@@ -962,40 +981,74 @@ export default function ExerciseLibraryV2() {
 
           {/* Custom Sort Dropdown */}
           <div className="custom-dropdown" ref={dropdownRef}>
-            <button 
-              className="dropdown-trigger" 
+            <motion.button
+              className="dropdown-trigger"
               onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               aria-haspopup="listbox"
               aria-expanded={sortDropdownOpen}
             >
               <span>{currentOption.label}</span>
-              <ChevronDown className={`chevron-icon ${sortDropdownOpen ? 'open' : ''}`} size={16} />
-            </button>
+              <ChevronDown 
+                className="chevron-icon" 
+                size={16} 
+                style={{
+                  transform: sortDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)'
+                }}
+              />
+            </motion.button>
             <AnimatePresence>
               {sortDropdownOpen && (
                 <motion.ul 
                   className="dropdown-options"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
+                  initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.98, y: -4 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  role="listbox"
                 >
-                  {sortOptions.map((opt, i) => (
-                    <motion.li
-                      key={opt.value}
-                      initial={{ opacity: 0, x: -5 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.03 }}
-                      className={`dropdown-opt ${currentOption.value === opt.value ? 'selected' : ''}`}
-                      onClick={() => {
-                        setSortBy(opt.sortBy)
-                        setSortOrder(opt.sortOrder as 'asc' | 'desc')
-                        setSortDropdownOpen(false)
-                      }}
-                    >
-                      {opt.label}
-                    </motion.li>
-                  ))}
+                  {sortOptions.map((opt, i) => {
+                    const isSelected = currentOption.value === opt.value;
+                    return (
+                      <motion.li
+                        key={opt.value}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.03, duration: 0.2 }}
+                        className={`dropdown-opt ${isSelected ? 'selected' : ''}`}
+                        role="option"
+                        aria-selected={isSelected}
+                        tabIndex={0}
+                        onClick={() => {
+                          setSortBy(opt.sortBy)
+                          setSortOrder(opt.sortOrder as 'asc' | 'desc')
+                          setSortDropdownOpen(false)
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            setSortBy(opt.sortBy)
+                            setSortOrder(opt.sortOrder as 'asc' | 'desc')
+                            setSortDropdownOpen(false)
+                          }
+                        }}
+                      >
+                        <span>{opt.label}</span>
+                        {isSelected && (
+                          <motion.span 
+                            initial={{ scale: 0.5, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ duration: 0.2 }}
+                            style={{ color: 'var(--lime)', marginLeft: '8px', fontWeight: 'bold' }}
+                          >
+                            ✓
+                          </motion.span>
+                        )}
+                      </motion.li>
+                    );
+                  })}
                 </motion.ul>
               )}
             </AnimatePresence>
