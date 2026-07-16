@@ -1089,8 +1089,17 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
         status: 'Completed'
       };
 
-      // Map rest of todaySchedule items
-      const scheduleNodes = todaySchedule.map((s: any) => {
+      // Sort rest of todaySchedule items to match priorities (UP NEXT first, then upcoming, then completed/skipped)
+      const hasUpNext = todaySchedule.some((s: any) => s.status === 'current');
+      const sortedSchedule = hasUpNext 
+        ? [
+            ...todaySchedule.filter((s: any) => s.status === 'current'),
+            ...todaySchedule.filter((s: any) => s.status === 'scheduled'),
+            ...todaySchedule.filter((s: any) => s.status === 'completed' || s.status === 'skipped')
+          ]
+        : [...todaySchedule];
+
+      const scheduleNodes = sortedSchedule.map((s: any) => {
         let icon = '🏃';
         const nameLower = (s.exercise || '').toLowerCase();
         if (nameLower.includes('hydration') || nameLower.includes('water')) icon = '💧';
