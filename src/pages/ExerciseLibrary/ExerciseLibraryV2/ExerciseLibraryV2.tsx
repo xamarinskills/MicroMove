@@ -699,16 +699,104 @@ export default function ExerciseLibraryV2() {
 
       {/* ─── Full Width Sections Below Top Grid ─── */}
 
-      {/* Explore by Category */}
+      {/* Today's Schedule Exercise */}
       <div style={{ marginBottom: '32px' }}>
         <div className="el-v2-section-head">
-          <h3>Explore by Category</h3>
+          <h3>Today's Schedule Exercise</h3>
         </div>
-        <CategoryGrid
-          categories={categories.data ?? []}
-          activeCategory={category}
-          onSelectCategory={setCategory}
-        />
+        <div style={{ display: 'flex', gap: '16px', overflowX: 'auto', paddingBottom: '12px' }}>
+          {(dashData?.today_schedule || []).map((item: any, idx: number) => {
+            const isCompleted = item.status === 'completed';
+            const isSkipped = item.status === 'skipped';
+            const isCurrent = item.status === 'current';
+            
+            // Try to find the actual exercise detail from allExercises to get difficulty and category info
+            const matchedEx = allExercises.find((ex: any) => ex.name.toLowerCase() === item.exercise.toLowerCase());
+            
+            // Mapped status style variables
+            let badgeText = 'UPCOMING';
+            let badgeBg = 'rgba(255,255,255,0.06)';
+            let badgeColor = 'var(--muted)';
+            let borderStyle = '1px solid rgba(255,255,255,0.1)';
+            let pulseDot = null;
+
+            if (isCompleted) {
+              badgeText = 'COMPLETED';
+              badgeBg = 'rgba(200, 241, 53, 0.12)';
+              badgeColor = 'var(--lime)';
+            } else if (isSkipped) {
+              badgeText = 'SKIPPED';
+              badgeBg = 'rgba(239, 68, 68, 0.12)';
+              badgeColor = '#ef4444';
+            } else if (isCurrent) {
+              badgeText = 'UP NEXT';
+              badgeBg = 'rgba(53, 241, 200, 0.15)';
+              badgeColor = 'var(--accent-teal, #35f1c8)';
+              borderStyle = '2px solid var(--lime)';
+              pulseDot = <span className="sched-time-pulse" style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: '#35f1c8', marginRight: '6px' }} />;
+            }
+
+            return (
+              <motion.div
+                key={item.id || idx}
+                whileHover={{ scale: 1.02 }}
+                onClick={() => {
+                  if (matchedEx) {
+                    openExercise(matchedEx.id);
+                  }
+                }}
+                style={{
+                  minWidth: '220px',
+                  background: 'rgba(25, 27, 44, 0.6)',
+                  backdropFilter: 'blur(10px)',
+                  border: borderStyle,
+                  borderRadius: '16px',
+                  padding: '16px',
+                  cursor: matchedEx ? 'pointer' : 'default',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  height: '140px',
+                  position: 'relative'
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <span style={{ fontSize: '0.72rem', color: '#B4BBC8', fontFamily: 'monospace' }}>
+                      🕒 {item.time}
+                    </span>
+                    <span style={{
+                      fontSize: '0.65rem',
+                      fontWeight: 800,
+                      background: badgeBg,
+                      color: badgeColor,
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                      display: 'flex',
+                      alignItems: 'center'
+                    }}>
+                      {pulseDot}
+                      {badgeText}
+                    </span>
+                  </div>
+                  <h4 style={{ fontSize: '0.92rem', color: '#fff', fontWeight: 700, margin: '8px 0 4px', lineHeight: 1.2 }}>
+                    {item.exercise}
+                  </h4>
+                  {matchedEx && (
+                    <span style={{ fontSize: '0.68rem', color: 'var(--lime)', fontWeight: 600 }}>
+                      {matchedEx.difficulty.toUpperCase()} · {matchedEx.duration_sec}s
+                    </span>
+                  )}
+                </div>
+                {matchedEx && (
+                  <div style={{ textAlign: 'right', fontSize: '0.68rem', color: 'var(--muted)', fontWeight: 500 }}>
+                    Click to Start →
+                  </div>
+                )}
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Recommended Row with Custom Tab selectors */}

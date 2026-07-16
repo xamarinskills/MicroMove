@@ -122,20 +122,13 @@ describe('ExerciseLibraryV2 Component Tests', () => {
 
     // Wait for the main elements to load
     await waitFor(() => {
-      expect(screen.getByText("Explore by Category")).toBeInTheDocument()
+      expect(screen.getByText("Today's Schedule Exercise")).toBeInTheDocument()
       expect(screen.getByText("Recommended for You")).toBeInTheDocument()
       expect(screen.getByText("All Exercises")).toBeInTheDocument()
     })
   })
 
-  it('renders the visual Category Cards correctly', async () => {
-    renderWithProviders(<ExerciseLibraryV2 />)
 
-    await waitFor(() => {
-      expect(screen.getAllByText("Neck & Upper Back").length).toBeGreaterThanOrEqual(1)
-      expect(screen.getAllByText("Lower Back & Core").length).toBeGreaterThanOrEqual(1)
-    })
-  })
 
   it('renders the Today Recommendation hero banner with metrics', async () => {
     renderWithProviders(<ExerciseLibraryV2 />)
