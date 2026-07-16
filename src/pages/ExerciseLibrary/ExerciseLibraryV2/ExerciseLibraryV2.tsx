@@ -704,7 +704,13 @@ export default function ExerciseLibraryV2() {
         <div className="el-v2-section-head">
           <h3>Today's Schedule Exercise</h3>
         </div>
-        <div style={{ display: 'flex', gap: '16px', overflowX: 'auto', paddingBottom: '12px' }}>
+        <div
+          className="el-v2-rec-row"
+          style={{ position: 'relative' }}
+        >
+          {/* Ambient drifting orb behind cards */}
+          <div className="el-v2-ex-ambient-orb" />
+
           {(dashData?.today_schedule || []).map((item: any, idx: number) => {
             const isCompleted = item.status === 'completed';
             const isSkipped = item.status === 'skipped';
@@ -713,87 +719,76 @@ export default function ExerciseLibraryV2() {
             // Try to find the actual exercise detail from allExercises to get difficulty and category info
             const matchedEx = allExercises.find((ex: any) => ex.name.toLowerCase() === item.exercise.toLowerCase());
             
-            // Mapped status style variables
-            let badgeText = 'UPCOMING';
-            let badgeBg = 'rgba(255,255,255,0.06)';
-            let badgeColor = 'var(--muted)';
-            let borderStyle = '1px solid rgba(255,255,255,0.1)';
-            let pulseDot = null;
+            // Build virtual exercise structure to pass to CinematicExCard
+            const displayEx = matchedEx || {
+              id: item.id || `sched-${idx}`,
+              slug: item.exercise.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'stretch',
+              name: item.exercise,
+              description: 'Intelligent posture & stretch break',
+              category: { id: 'sched', slug: 'stretches', name: 'Schedule', icon: '⏰' },
+              difficulty: 'beginner' as const,
+              duration_sec: item.duration_secs || 90,
+              reps_default: null,
+              sets_default: null,
+              muscle_groups: ['Schedule Break'],
+              is_featured: false
+            };
 
+            const isFav = isFavourite(displayEx.id);
+
+            // Mapped status styling values
+            let badgeText = 'UPCOMING';
+            let badgeColor = 'var(--muted)';
+            let badgeBg = 'rgba(255,255,255,0.06)';
             if (isCompleted) {
               badgeText = 'COMPLETED';
-              badgeBg = 'rgba(200, 241, 53, 0.12)';
               badgeColor = 'var(--lime)';
+              badgeBg = 'rgba(200, 241, 53, 0.12)';
             } else if (isSkipped) {
               badgeText = 'SKIPPED';
-              badgeBg = 'rgba(239, 68, 68, 0.12)';
               badgeColor = '#ef4444';
+              badgeBg = 'rgba(239, 68, 68, 0.12)';
             } else if (isCurrent) {
               badgeText = 'UP NEXT';
-              badgeBg = 'rgba(53, 241, 200, 0.15)';
               badgeColor = 'var(--accent-teal, #35f1c8)';
-              borderStyle = '2px solid var(--lime)';
-              pulseDot = <span className="sched-time-pulse" style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: '#35f1c8', marginRight: '6px' }} />;
+              badgeBg = 'rgba(53, 241, 200, 0.15)';
             }
 
             return (
-              <motion.div
-                key={item.id || idx}
-                whileHover={{ scale: 1.02 }}
-                onClick={() => {
-                  if (matchedEx) {
-                    openExercise(matchedEx.id);
-                  }
-                }}
-                style={{
-                  minWidth: '220px',
-                  background: 'rgba(25, 27, 44, 0.6)',
-                  backdropFilter: 'blur(10px)',
-                  border: borderStyle,
-                  borderRadius: '16px',
-                  padding: '16px',
-                  cursor: matchedEx ? 'pointer' : 'default',
+              <div key={displayEx.id} style={{ position: 'relative' }}>
+                <div style={{
+                  position: 'absolute',
+                  top: '12px',
+                  right: '12px',
+                  zIndex: 10,
+                  fontSize: '0.65rem',
+                  fontWeight: 800,
+                  background: badgeBg,
+                  color: badgeColor,
+                  padding: '4px 10px',
+                  borderRadius: '100px',
+                  backdropFilter: 'blur(4px)',
+                  fontFamily: 'monospace',
+                  border: isCurrent ? '1px solid var(--lime)' : '1px solid rgba(255,255,255,0.1)',
                   display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  height: '140px',
-                  position: 'relative'
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#B4BBC8', fontFamily: 'monospace' }}>
-                      🕒 {item.time}
-                    </span>
-                    <span style={{
-                      fontSize: '0.65rem',
-                      fontWeight: 800,
-                      background: badgeBg,
-                      color: badgeColor,
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      display: 'flex',
-                      alignItems: 'center'
-                    }}>
-                      {pulseDot}
-                      {badgeText}
-                    </span>
-                  </div>
-                  <h4 style={{ fontSize: '0.92rem', color: '#fff', fontWeight: 700, margin: '8px 0 4px', lineHeight: 1.2 }}>
-                    {item.exercise}
-                  </h4>
-                  {matchedEx && (
-                    <span style={{ fontSize: '0.68rem', color: 'var(--lime)', fontWeight: 600 }}>
-                      {matchedEx.difficulty.toUpperCase()} · {matchedEx.duration_sec}s
-                    </span>
-                  )}
+                  alignItems: 'center',
+                  gap: '6px'
+                }}>
+                  {isCurrent && <span className="sched-time-pulse" style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: '#35f1c8' }} />}
+                  <span>🕒 {item.time}</span>
+                  <span>·</span>
+                  <span>{badgeText}</span>
                 </div>
-                {matchedEx && (
-                  <div style={{ textAlign: 'right', fontSize: '0.68rem', color: 'var(--muted)', fontWeight: 500 }}>
-                    Click to Start →
-                  </div>
-                )}
-              </motion.div>
+                <CinematicExCard
+                  exercise={displayEx}
+                  isFav={isFav}
+                  onFavToggle={toggleFavourite}
+                  onStart={openExercise}
+                  index={idx}
+                  nowPlaying={isCurrent}
+                  className={isCurrent ? 'center-focus' : 'side-focus'}
+                />
+              </div>
             );
           })}
         </div>
