@@ -8,6 +8,7 @@ import { api, ROUTES } from '../lib/api';
 import Cursor from './Cursor';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
+import PrintableReport from './PrintableReport';
 
 const MotionLink = motion(Link);
 
@@ -938,7 +939,8 @@ export default function AppLayout() {
         </div>
       )}
 
-
+      {/* Hidden printable wellness report matching attached designs */}
+      <PrintableReport dashboardData={dashboardData} />
     </div>
   );
 }
