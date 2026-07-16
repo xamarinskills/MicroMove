@@ -341,6 +341,9 @@ router.get(
             status = 'skipped'; // Past slots are treated as skipped if not explicitly completed in DB
           } else if (Math.abs(slotMinutes - nowMinutesTotal) <= 10) {
             status = 'current';
+          } else if (nowMinutesTotal < (startMinutesTotal + 0 * intervalMin) && i === 0) {
+            // If current time is before the work hours start, make the 1st exercise (i = 0) "UP NEXT" (current)
+            status = 'current';
           } else {
             status = 'scheduled';
           }
