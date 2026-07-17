@@ -49,7 +49,6 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
 
   // Formatting date range to match March 23-29, 2025
   const today = new Date()
-  const currentYear = today.getFullYear()
   const generatedDateStr = today.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -1114,4 +1113,3 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
     </div>
   )
 }
-
