@@ -62,15 +62,22 @@ export const qc = new QueryClient({
 // ---------------------------------------------------------------------------
 
 export const inv = {
-  dashboard:  () => qc.invalidateQueries({ queryKey: ['dashboard'] }),
-  exercises:  () => qc.invalidateQueries({ queryKey: ['exercises'] }),
+  dashboard: () => qc.invalidateQueries({ queryKey: ['dashboard'] }),
+  exercises: () => qc.invalidateQueries({ queryKey: ['exercises'] }),
   favourites: () => qc.invalidateQueries({ queryKey: ['exercise-favourites'] }),
-  schedule:   () => qc.invalidateQueries({ queryKey: ['schedule'] }),
+  schedule: () => qc.invalidateQueries({ queryKey: ['schedule'] }),
   conditions: () => qc.invalidateQueries({ queryKey: ['conditions'] }),
-  progress:   () => qc.invalidateQueries({ queryKey: ['progress'] }),
-  badges:     () => qc.invalidateQueries({ queryKey: ['badges'] }),
+  progress: () => qc.invalidateQueries({ queryKey: ['progress'] }),
+  badges: () => qc.invalidateQueries({ queryKey: ['badges'] }),
   challenges: () => qc.invalidateQueries({ queryKey: ['challenges'] }),
-  teams:      () => qc.invalidateQueries({ queryKey: ['teams'] }),
-  settings:   () => qc.invalidateQueries({ queryKey: ['settings'] }),
-  billing:    () => qc.invalidateQueries({ queryKey: ['billing'] }),
+  teams: () => qc.invalidateQueries({ queryKey: ['teams'] }),
+  settings: () => qc.invalidateQueries({ queryKey: ['settings'] }),
+  billing: () => qc.invalidateQueries({ queryKey: ['billing'] }),
+  /** Call this after any exercise completion to refresh all affected sections. */
+  allOnComplete: () => Promise.all([
+    qc.invalidateQueries({ queryKey: ['dashboard'] }),
+    qc.invalidateQueries({ queryKey: ['schedule'] }),
+    qc.invalidateQueries({ queryKey: ['progress'] }),
+    qc.invalidateQueries({ queryKey: ['badges'] }),
+  ]),
 };

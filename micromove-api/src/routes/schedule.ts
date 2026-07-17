@@ -97,12 +97,16 @@ router.post(
       .optional()
       .isISO8601()
       .withMessage('scheduled_at must be a valid ISO 8601 timestamp'),
+    body('completed_at')
+      .optional()
+      .isISO8601()
+      .withMessage('completed_at must be a valid ISO 8601 timestamp'),
   ],
   handleValidationErrors,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = req.user!.id;
-      const { exercise_id, status = 'scheduled', scheduled_at = new Date().toISOString() } = req.body;
+      const { exercise_id, status = 'scheduled', scheduled_at = new Date().toISOString(), completed_at } = req.body;
 
       const userClient = createClient(
         process.env.SUPABASE_URL!,
@@ -125,13 +129,14 @@ router.post(
       const durationMin = Math.max(1, Math.round((exercise.duration_sec || 120) / 60));
 
       // 2. Insert into scheduled_sessions
-      const sessionData = {
+      const sessionData: Record<string, unknown> = {
         user_id: userId,
         title: exercise.name,
         scheduled_at,
         duration_min: durationMin,
         status,
-        metadata: { exercise_id }
+        metadata: { exercise_id },
+        ...(completed_at ? { completed_at } : {}),
       };
 
       const { data: session, error: dbErr } = await userClient
