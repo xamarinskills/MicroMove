@@ -1674,7 +1674,7 @@ export default function Schedule() {
                   statusLabel = 'SKIPPED';
                   statusClass = 'skipped';
                 } else if (isCurrent) {
-                  statusLabel = 'UP NEXT';
+                  statusLabel = 'NEXT UP';
                   statusClass = 'current';
                 }
 
