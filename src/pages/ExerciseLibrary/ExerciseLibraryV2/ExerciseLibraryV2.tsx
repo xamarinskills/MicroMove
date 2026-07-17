@@ -771,7 +771,7 @@ export default function ExerciseLibraryV2() {
               badgeColor = '#ef4444';
               badgeBg = 'rgba(239, 68, 68, 0.12)';
             } else if (isCurrent) {
-              badgeText = 'UP NEXT';
+              badgeText = 'NEXT UP';
               badgeColor = 'var(--accent-teal, #35f1c8)';
               badgeBg = 'rgba(53, 241, 200, 0.15)';
             }
