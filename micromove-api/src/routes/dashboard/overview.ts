@@ -290,21 +290,16 @@ router.get(
 
 
       // 2. Format / Generate today's schedule dynamically
-      // Load exercises (with id) to rotate names and match by ID
+      // Load exercises to rotate names across slots
       const exercisesListRes = await supabaseAdmin
         .from('exercises')
-        .select('id, name, duration_sec')
+        .select('name, duration_sec')
         .eq('is_published', true)
         .order('display_order', { ascending: true });
       const dbExercises = exercisesListRes.data || [];
       const exerciseNames = dbExercises.length > 0
         ? dbExercises.map(ex => ex.name)
         : ['Chin Tucks + Shoulder Rolls', 'Wrist Extensor Stretch', 'Seated Cat-Cow', 'Hip Flexor Lunge', 'Wall Angels', 'Glute Squeezes', 'Neck Side Stretch'];
-      // Build name → id lookup for slot exercise IDs
-      const exerciseIdMap: Record<string, string> = {};
-      for (const ex of dbExercises) {
-        exerciseIdMap[ex.name.toLowerCase()] = ex.id;
-      }
 
       const settings = (settingsRes.data || {}) as any;
       const workStartStr = settings.work_start || '09:00';
@@ -352,31 +347,21 @@ router.get(
         const timeIso = slotDate.toISOString();
 
         // ── Match a DB session to this slot ────────────────────────────────
-        // Lookup the exercise ID assigned to this rotation slot
+        // Strategy: find the CLOSEST unmatched DB session (by local time) within
+        // ±90 minutes of this slot. Processing slots in chronological order and
+        // using matchedSessionIds ensures each session is assigned to exactly one
+        // slot — the one it is nearest to in time.
         const exerciseNameForSlot = exerciseNames[i % exerciseNames.length];
-        const exerciseIdForSlot   = exerciseIdMap[exerciseNameForSlot.toLowerCase()];
 
-        let matchingDbSession: typeof todaySessions[number] | undefined;
-
-        // Priority 1 — exact exercise_id match via session metadata (most reliable)
-        // Handles the case where the user clicked "Start" in ExercisePlayer or Library
-        if (exerciseIdForSlot) {
-          matchingDbSession = todaySessions.find(sess =>
-            !matchedSessionIds.has(sess.id) &&
-            (sess.metadata as any)?.exercise_id === exerciseIdForSlot
-          );
-        }
-
-        // Priority 2 — time-based match: session scheduled_at within ±60 min of slot
-        // Handles ad-hoc starts where exercise_id is not in metadata
-        if (!matchingDbSession) {
-          matchingDbSession = todaySessions.find(sess => {
-            if (matchedSessionIds.has(sess.id)) return false;
+        const matchingDbSession = todaySessions
+          .filter(sess => !matchedSessionIds.has(sess.id))
+          .map(sess => {
             const { hour, minute } = getLocalTimeParts(sess.scheduled_at, normalizedTz);
             const sessMinutes = hour * 60 + minute;
-            return Math.abs(sessMinutes - slotMinutes) <= 60;
-          });
-        }
+            return { sess, distance: Math.abs(sessMinutes - slotMinutes) };
+          })
+          .filter(({ distance }) => distance <= 90)
+          .sort((a, b) => a.distance - b.distance)[0]?.sess;
 
         // Mark matched session as used so it can't match a second slot
         if (matchingDbSession) matchedSessionIds.add(matchingDbSession.id);
