@@ -738,13 +738,19 @@ export default function ExerciseLibraryV2() {
             const isSkipped = item.status === 'skipped';
             const isCurrent = item.status === 'current';
 
-            // Try to find the actual exercise detail from allExercises to get difficulty and category info
-            const matchedEx = allExercises.find((ex: any) => ex.name.toLowerCase() === item.exercise.toLowerCase());
+            // Use slug/id from the schedule API directly (set by backend scheduler).
+            // Fall back to name-based match from paginated list only as last resort.
+            const schedExSlug: string | null = item.exercise_slug ?? null;
+            const schedExDbId: string | null = item.exercise_db_id ?? null;
+            const matchedEx = schedExDbId
+              ? allExercises.find((ex: any) => ex.id === schedExDbId)
+              : allExercises.find((ex: any) => ex.name.toLowerCase() === item.exercise.toLowerCase());
 
-            // Build virtual exercise structure to pass to CinematicExCard
+            // Build virtual exercise structure to pass to CinematicExCard.
+            // The "id" here is only used for favourites lookup \u2014 navigation uses schedExSlug.
             const displayEx = matchedEx || {
-              id: item.id || `sched-${idx}`,
-              slug: item.exercise.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'stretch',
+              id: schedExDbId || item.id || `sched-${idx}`,
+              slug: schedExSlug || item.exercise.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'stretch',
               name: item.exercise,
               description: 'Intelligent posture & stretch break',
               category: { id: 'sched', slug: 'stretches', name: 'Schedule', icon: '⏰' },
@@ -805,7 +811,7 @@ export default function ExerciseLibraryV2() {
                   exercise={displayEx}
                   isFav={isFav}
                   onFavToggle={toggleFavourite}
-                  onStart={openExercise}
+                  onStart={() => openExercise(displayEx.slug || displayEx.id)}
                   index={idx}
                   nowPlaying={isCurrent}
                   className={isCurrent ? 'center-focus' : 'side-focus'}

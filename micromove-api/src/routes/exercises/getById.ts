@@ -62,12 +62,15 @@ router.get(
     try {
       const exerciseId = req.params.id;
 
-      // Ensure the exercise ID is a valid UUID pattern to avoid db crashes
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(exerciseId)) {
-        return error(res, 'Invalid exercise ID format', 400, ErrorCodes.VALIDATION_ERROR);
+      // Determine whether the param is a UUID or a slug
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(exerciseId);
+      const isSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(exerciseId);
+
+      if (!isUuid && !isSlug) {
+        return error(res, 'Invalid exercise ID or slug format', 400, ErrorCodes.VALIDATION_ERROR);
       }
 
-      const { data: exercise, error: dbError } = await supabaseAnon
+      const query = supabaseAnon
         .from('exercises')
         .select(`
           *,
@@ -76,9 +79,11 @@ router.get(
           exercise_tags (
             tags (*)
           )
-        `)
-        .eq('id', exerciseId)
-        .single();
+        `);
+
+      const { data: exercise, error: dbError } = isUuid
+        ? await query.eq('id', exerciseId).single()
+        : await query.eq('slug', exerciseId).single();
 
       if (dbError || !exercise) {
         logger.error('Failed to fetch exercise by ID', { error: dbError, exerciseId });
@@ -89,6 +94,7 @@ router.get(
           ErrorCodes.NOT_FOUND
         );
       }
+
 
       // ── Plan Requirement Gate ──
       const userPlanWeight = req.user ? planWeights[req.user.plan] || 0 : 0;

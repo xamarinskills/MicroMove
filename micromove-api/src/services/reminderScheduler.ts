@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { env } from '@/config/env';
 import { logger } from '@/utils/logger';
 import { sendPushNotification } from '@/services/pushNotification';
+import { generateDailySchedule } from '@/services/scheduler';
 
 let reminderIntervalId: NodeJS.Timeout | null = null;
 
@@ -27,49 +28,90 @@ export async function processReminders(): Promise<void> {
     const userIds = Array.from(new Set(devices.map((d: any) => d.user_id)));
     if (userIds.length === 0) return;
 
-    logger.info(`Processing wellness reminders for ${userIds.length} active users`);
+    // 2. Fetch profiles for timezone lookup
+    const { data: profiles } = await supabaseAdmin
+      .from('profiles')
+      .select('id, timezone')
+      .in('id', userIds);
+
+    const timezoneMap = new Map((profiles || []).map((p: any) => [p.id, p.timezone || 'America/New_York']));
 
     const now = new Date();
 
     for (const userId of userIds) {
-      // Check for scheduled breaks around the current time (within ±5 minutes window)
-      const tenMinsAgo = new Date(now.getTime() - 5 * 60 * 1000).toISOString();
-      const tenMinsLater = new Date(now.getTime() + 5 * 60 * 1000).toISOString();
+      const tz = timezoneMap.get(userId) || 'America/New_York';
 
-      const { data: pendingBreaks } = await supabaseAdmin
-        .from('scheduled_sessions')
-        .select('id, title, scheduled_at, metadata')
-        .eq('user_id', userId)
-        .eq('status', 'scheduled')
-        .gte('scheduled_at', tenMinsAgo)
-        .lte('scheduled_at', tenMinsLater);
+      // Use the consolidated Scheduler Engine to check wellness breaks due
+      const schedule = await generateDailySchedule(userId, now, tz);
+      
+      // Find a slot starting within ±5 minutes of now that is scheduled/current and not yet notified
+      const dueSlot = schedule.find((slot: any) => {
+        if (slot.status !== 'scheduled' && slot.status !== 'current') return false;
+        
+        const slotTime = new Date(slot.time_iso).getTime();
+        const diffMs = Math.abs(slotTime - now.getTime());
+        if (diffMs > 5 * 60 * 1000) return false;
 
-      const dueBreaks = (pendingBreaks || []).filter(
-        (b: any) => !b.metadata?.notified
-      );
+        // If it's a real session, we can check the database session's metadata below.
+        // If it is virtual (gen-), it is definitely not notified yet.
+        return true;
+      });
 
-      if (dueBreaks.length > 0) {
-        const breakItem = dueBreaks[0];
-        logger.info(`Sending break reminder to user`, { userId, breakId: breakItem.id });
-        await sendPushNotification(
-          userId,
-          'Time for a MicroMove! 🧘‍♂️',
-          `Your scheduled break "${breakItem.title || 'Wellness Stretch'}" is starting now. Let's do it!`,
-          '/dashboard',
-          'break'
-        );
+      if (dueSlot) {
+        let shouldNotify = false;
+        let finalSessionId = dueSlot.id;
 
-        // Mark as notified in metadata to prevent repeat triggers
-        const updatedMetadata = {
-          ...(breakItem.metadata || {}),
-          notified: true,
-          notified_at: new Date().toISOString()
-        };
+        if (dueSlot.id.startsWith('gen-')) {
+          // Virtual slot: create a real session row first so we can record notified state
+          const { data: newSess, error: insertErr } = await supabaseAdmin
+            .from('scheduled_sessions')
+            .insert({
+              user_id: userId,
+              title: dueSlot.exercise,
+              status: 'scheduled',
+              scheduled_at: dueSlot.time_iso,
+              duration_min: Math.ceil(dueSlot.duration_secs / 60),
+              metadata: { notified: true, notified_at: now.toISOString() }
+            })
+            .select()
+            .single();
 
-        await supabaseAdmin
-          .from('scheduled_sessions')
-          .update({ metadata: updatedMetadata })
-          .eq('id', breakItem.id);
+          if (!insertErr && newSess) {
+            finalSessionId = newSess.id;
+            shouldNotify = true;
+          }
+        } else {
+          // Real slot: check metadata on the database row to prevent double notifications
+          const { data: dbSess } = await supabaseAdmin
+            .from('scheduled_sessions')
+            .select('metadata')
+            .eq('id', dueSlot.id)
+            .maybeSingle();
+
+          if (dbSess && !dbSess.metadata?.notified) {
+            shouldNotify = true;
+            const updatedMetadata = {
+              ...(dbSess.metadata || {}),
+              notified: true,
+              notified_at: now.toISOString()
+            };
+            await supabaseAdmin
+              .from('scheduled_sessions')
+              .update({ metadata: updatedMetadata })
+              .eq('id', dueSlot.id);
+          }
+        }
+
+        if (shouldNotify) {
+          logger.info(`Sending break reminder to user`, { userId, sessionId: finalSessionId });
+          await sendPushNotification(
+            userId,
+            'Time for a MicroMove! 🧘‍♂️',
+            `Your scheduled break "${dueSlot.exercise}" is starting now. Let's do it!`,
+            '/dashboard',
+            'break'
+          );
+        }
       }
 
       // ── 3. Hydration Reminders ──
