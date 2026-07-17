@@ -233,20 +233,23 @@ router.get(
           .eq('is_active', true),
 
         // History sessions (last 90 days completed)
+        // Note: completed_at may be null for quick-complete sessions from ExerciseLibrary;
+        // we include ALL sessions with status='completed' regardless of completed_at.
         supabaseAdmin
           .from('scheduled_sessions')
-          .select('completed_at, duration_min')
+          .select('completed_at, duration_min, scheduled_at')
           .eq('user_id', userId)
           .eq('status', 'completed')
-          .gte('completed_at', ninetyDaysAgo.toISOString()),
+          .gte('scheduled_at', ninetyDaysAgo.toISOString()),
 
         // Recent completed sessions (last 5)
+        // Order by completed_at DESC; use scheduled_at as fallback for null completed_at rows.
         supabaseAdmin
           .from('scheduled_sessions')
           .select('*')
           .eq('user_id', userId)
           .eq('status', 'completed')
-          .order('completed_at', { ascending: false })
+          .order('scheduled_at', { ascending: false })
           .limit(5)
       ]);
 
@@ -287,16 +290,21 @@ router.get(
 
 
       // 2. Format / Generate today's schedule dynamically
-      // Load exercises to rotate through them dynamically
+      // Load exercises (with id) to rotate names and match by ID
       const exercisesListRes = await supabaseAdmin
         .from('exercises')
-        .select('name, duration_sec')
+        .select('id, name, duration_sec')
         .eq('is_published', true)
         .order('display_order', { ascending: true });
       const dbExercises = exercisesListRes.data || [];
       const exerciseNames = dbExercises.length > 0
         ? dbExercises.map(ex => ex.name)
         : ['Chin Tucks + Shoulder Rolls', 'Wrist Extensor Stretch', 'Seated Cat-Cow', 'Hip Flexor Lunge', 'Wall Angels', 'Glute Squeezes', 'Neck Side Stretch'];
+      // Build name → id lookup for slot exercise IDs
+      const exerciseIdMap: Record<string, string> = {};
+      for (const ex of dbExercises) {
+        exerciseIdMap[ex.name.toLowerCase()] = ex.id;
+      }
 
       const settings = (settingsRes.data || {}) as any;
       const workStartStr = settings.work_start || '09:00';
@@ -324,6 +332,9 @@ router.get(
 
       const today_schedule = [];
       let pendingSessions = [];
+      // Track which DB sessions have already been matched to a slot so one session
+      // never inflates multiple slots to 'completed'.
+      const matchedSessionIds = new Set<string>();
 
       for (let i = 0; i < reminderCount; i++) {
         const slotMinutes = startMinutesTotal + i * intervalMin;
@@ -340,26 +351,35 @@ router.get(
         slotDate.setHours(slotHour, slotMin, 0, 0);
         const timeIso = slotDate.toISOString();
 
-        // Check if there is an existing database session for this slot.
-        // Priority order:
-        //  1. Exact time match (local-timezone aware) within ±10 minutes
-        //  2. Completed/in_progress session with matching exercise title within ±60 minutes
-        //     (handles early completions where scheduled_at = now, not the slot time)
+        // ── Match a DB session to this slot ────────────────────────────────
+        // Lookup the exercise ID assigned to this rotation slot
         const exerciseNameForSlot = exerciseNames[i % exerciseNames.length];
-        const matchingDbSession = todaySessions.find(sess => {
-          const { hour, minute } = getLocalTimeParts(sess.scheduled_at, normalizedTz);
-          const sessMinutes = hour * 60 + minute;
-          return Math.abs(sessMinutes - slotMinutes) <= 10;
-        }) ?? todaySessions.find(sess => {
-          // Fallback: match by title for completed/in_progress sessions within ±60 min
-          if (!['completed', 'in_progress'].includes(sess.status)) return false;
-          const title = (sess.title || '').toLowerCase();
-          const slotTitle = exerciseNameForSlot.toLowerCase();
-          if (!title.includes(slotTitle) && !slotTitle.includes(title)) return false;
-          const { hour, minute } = getLocalTimeParts(sess.scheduled_at, normalizedTz);
-          const sessMinutes = hour * 60 + minute;
-          return Math.abs(sessMinutes - slotMinutes) <= 60;
-        });
+        const exerciseIdForSlot   = exerciseIdMap[exerciseNameForSlot.toLowerCase()];
+
+        let matchingDbSession: typeof todaySessions[number] | undefined;
+
+        // Priority 1 — exact exercise_id match via session metadata (most reliable)
+        // Handles the case where the user clicked "Start" in ExercisePlayer or Library
+        if (exerciseIdForSlot) {
+          matchingDbSession = todaySessions.find(sess =>
+            !matchedSessionIds.has(sess.id) &&
+            (sess.metadata as any)?.exercise_id === exerciseIdForSlot
+          );
+        }
+
+        // Priority 2 — time-based match: session scheduled_at within ±60 min of slot
+        // Handles ad-hoc starts where exercise_id is not in metadata
+        if (!matchingDbSession) {
+          matchingDbSession = todaySessions.find(sess => {
+            if (matchedSessionIds.has(sess.id)) return false;
+            const { hour, minute } = getLocalTimeParts(sess.scheduled_at, normalizedTz);
+            const sessMinutes = hour * 60 + minute;
+            return Math.abs(sessMinutes - slotMinutes) <= 60;
+          });
+        }
+
+        // Mark matched session as used so it can't match a second slot
+        if (matchingDbSession) matchedSessionIds.add(matchingDbSession.id);
 
         // Determine status dynamically based on current time
         let status: 'completed' | 'skipped' | 'current' | 'scheduled' = 'scheduled';
@@ -417,15 +437,19 @@ router.get(
       endOfWeek.setDate(mondayDate.getDate() + 7);
 
       const weekSessions = (historySessionsRes.data || []).filter(sess => {
-        if (!sess.completed_at) return false;
-        const completedDate = new Date(sess.completed_at);
+        // Use completed_at if available, fall back to scheduled_at for sessions
+        // created via the quick-complete path (completed_at may be null)
+        const refDate = sess.completed_at || sess.scheduled_at;
+        if (!refDate) return false;
+        const completedDate = new Date(refDate);
         return completedDate >= startOfWeek && completedDate < endOfWeek;
       });
 
       const weekCompletedCounts: Record<string, number> = {};
       for (const sess of weekSessions) {
-        if (sess.completed_at) {
-          const dayStr = getLocalDateString(new Date(sess.completed_at), normalizedTz);
+        const refDate = sess.completed_at || sess.scheduled_at;
+        if (refDate) {
+          const dayStr = getLocalDateString(new Date(refDate), normalizedTz);
           weekCompletedCounts[dayStr] = (weekCompletedCounts[dayStr] || 0) + 1;
         }
       }

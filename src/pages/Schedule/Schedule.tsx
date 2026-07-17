@@ -813,12 +813,11 @@ export default function Schedule() {
     const dbSchedule = dashboardData?.today_schedule;
     if (dbSchedule && dbSchedule.length > 0) {
       const items = dbSchedule.map((s: any) => {
-        // Parse time_iso or time (e.g. "08:12 AM" or ISO string)
+        // Parse time from s.time (e.g. "09:00 AM") — this value is already in the
+        // user's local timezone as produced by the backend. Never use s.time_iso with
+        // getHours() because that returns UTC hours, not local hours.
         let min = startMin;
-        if (s.time_iso) {
-          const d = new Date(s.time_iso);
-          min = d.getHours() * 60 + d.getMinutes();
-        } else if (s.time) {
+        if (s.time) {
           const parts = s.time.match(/(\d+):(\d+)\s*(AM|PM)/i);
           if (parts) {
             let h = Number(parts[1]);
