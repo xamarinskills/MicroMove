@@ -186,6 +186,7 @@ router.get(
           .from('scheduled_sessions')
           .select('*')
           .eq('user_id', userId)
+          .neq('status', 'cancelled')          // ← exclude cancelled duplicates
           .gte('scheduled_at', rangeStart.toISOString())
           .lte('scheduled_at', rangeEnd.toISOString())
           .order('scheduled_at', { ascending: true }),
@@ -369,22 +370,39 @@ router.get(
         // Determine status dynamically based on current time
         let status: 'completed' | 'skipped' | 'current' | 'scheduled' = 'scheduled';
         if (matchingDbSession) {
-          // Map in_progress → current for UI display
           const raw = matchingDbSession.status as string;
-          status = raw === 'in_progress' ? 'current' : raw as any;
-        } else {
-          // Dynamic calculation if no matching DB session found
-          if (slotMinutes < nowMinutesTotal - 10) {
-            status = 'skipped'; // Past slots are treated as skipped if not explicitly completed in DB
-          } else if (Math.abs(slotMinutes - nowMinutesTotal) <= 10) {
+          if (raw === 'completed') {
+            status = 'completed';
+          } else if (raw === 'skipped') {
+            status = 'skipped';
+          } else if (raw === 'in_progress') {
             status = 'current';
-          } else if (nowMinutesTotal < (startMinutesTotal + 0 * intervalMin) && i === 0) {
-            // If current time is before the work hours start, make the 1st exercise (i = 0) "UP NEXT" (current)
+          } else {
+            // Unknown/unexpected status — derive from time like unmatched slots
+            if (slotMinutes < nowMinutesTotal - 10) {
+              status = 'skipped';
+            } else if (Math.abs(slotMinutes - nowMinutesTotal) <= Math.floor(intervalMin / 2)) {
+              status = 'current';
+            } else if (nowMinutesTotal < startMinutesTotal && i === 0) {
+              status = 'current';
+            } else {
+              status = 'scheduled';
+            }
+          }
+        } else {
+          // No matching DB session — derive status from current time vs slot time
+          if (slotMinutes < nowMinutesTotal - 10) {
+            status = 'skipped';
+          } else if (Math.abs(slotMinutes - nowMinutesTotal) <= Math.floor(intervalMin / 2)) {
+            status = 'current';
+          } else if (nowMinutesTotal < startMinutesTotal && i === 0) {
+            // Before work hours start — first slot is UP NEXT
             status = 'current';
           } else {
             status = 'scheduled';
           }
         }
+
 
         const item = {
           id: matchingDbSession?.id || `gen-${i}-${slotMinutes}`,
