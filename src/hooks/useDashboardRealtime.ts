@@ -94,8 +94,9 @@ export function useDashboardRealtime() {
         .channel(`sessions-${user_id}`)
         .on(
           'postgres_changes',
-          { event: 'UPDATE', schema: 'public', table: 'scheduled_sessions', filter: `user_id=eq.${user_id}` },
-          () => { inv.dashboard() }
+          // Listen for ALL events (INSERT for ExerciseLibrary quick-complete, UPDATE for ExercisePlayer full flow)
+          { event: '*', schema: 'public', table: 'scheduled_sessions', filter: `user_id=eq.${user_id}` },
+          () => { inv.allOnComplete() }
         )
         .subscribe(),
 

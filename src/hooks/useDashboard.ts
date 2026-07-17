@@ -18,7 +18,7 @@ export function useDashboard() {
   const main = useQuery<DashboardData>({
     queryKey: ['dashboard'],
     queryFn:  () => api.get<DashboardData>(ROUTES.DASH.main),
-    staleTime: 30_000,
+    staleTime: 5_000,   // 5 s — short window so post-completion refetch shows fresh data immediately
   })
 
   // ── Hydration Today ──────────────────────────────────────────────────────
