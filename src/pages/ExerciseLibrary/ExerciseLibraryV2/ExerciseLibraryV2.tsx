@@ -154,15 +154,18 @@ function ExerciseModal({ exerciseId, isOpen, onClose, onNext }: ExerciseModalPro
           completed_at: new Date().toISOString(),
         })
       } else if (exerciseId) {
+        const now = new Date().toISOString()
         return api.post(ROUTES.SCHED.sessions, {
           exercise_id: exerciseId,
           status: 'completed',
+          scheduled_at: now,
+          completed_at: now,
         })
       }
       return Promise.resolve()
     },
     onSuccess: () => {
-      inv.dashboard()
+      inv.allOnComplete()
       onClose()
     },
   })
@@ -348,7 +351,7 @@ export default function ExerciseLibraryV2() {
   const sortedTodaySchedule = useMemo(() => {
     const rawSchedule = dashData?.today_schedule || [];
     if (rawSchedule.length === 0) return [];
-    
+
     // Check if there is an active UP NEXT item
     const hasUpNext = rawSchedule.some((item: any) => item.status === 'current');
     if (!hasUpNext) {
@@ -418,7 +421,7 @@ export default function ExerciseLibraryV2() {
     { value: 'difficulty-asc', label: 'Sort: Difficulty (Beginner First)', sortBy: 'difficulty', sortOrder: 'asc' },
     { value: 'difficulty-desc', label: 'Sort: Difficulty (Advanced First)', sortBy: 'difficulty', sortOrder: 'desc' },
   ]
-  const currentOption = sortOptions.find(o => 
+  const currentOption = sortOptions.find(o =>
     o.sortBy === sortBy && o.sortOrder === sortOrder
   ) || sortOptions[0]
 
@@ -501,13 +504,13 @@ export default function ExerciseLibraryV2() {
           const viewportHeight = window.innerHeight
           const cardCenter = rect.top + rect.height / 2
           const distanceToViewportCenter = Math.abs(cardCenter - viewportHeight / 2)
-          
+
           const maxDistance = viewportHeight / 2 + rect.height / 2
           const factor = Math.min(1, distanceToViewportCenter / maxDistance)
 
           const scale = 1.01 - factor * 0.03
           const brightness = 1.05 - factor * 0.15
-          
+
           gsap.to(card, {
             scale: scale,
             filter: `brightness(${brightness})`,
@@ -734,10 +737,10 @@ export default function ExerciseLibraryV2() {
             const isCompleted = item.status === 'completed';
             const isSkipped = item.status === 'skipped';
             const isCurrent = item.status === 'current';
-            
+
             // Try to find the actual exercise detail from allExercises to get difficulty and category info
             const matchedEx = allExercises.find((ex: any) => ex.name.toLowerCase() === item.exercise.toLowerCase());
-            
+
             // Build virtual exercise structure to pass to CinematicExCard
             const displayEx = matchedEx || {
               id: item.id || `sched-${idx}`,
@@ -991,9 +994,9 @@ export default function ExerciseLibraryV2() {
               aria-expanded={sortDropdownOpen}
             >
               <span>{currentOption.label}</span>
-              <ChevronDown 
-                className="chevron-icon" 
-                size={16} 
+              <ChevronDown
+                className="chevron-icon"
+                size={16}
                 style={{
                   transform: sortDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                   transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)'
@@ -1002,7 +1005,7 @@ export default function ExerciseLibraryV2() {
             </motion.button>
             <AnimatePresence>
               {sortDropdownOpen && (
-                <motion.ul 
+                <motion.ul
                   className="dropdown-options"
                   initial={{ opacity: 0, scale: 0.96, y: 8 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -1037,7 +1040,7 @@ export default function ExerciseLibraryV2() {
                       >
                         <span>{opt.label}</span>
                         {isSelected && (
-                          <motion.span 
+                          <motion.span
                             initial={{ scale: 0.5, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             transition={{ duration: 0.2 }}
@@ -1092,15 +1095,15 @@ export default function ExerciseLibraryV2() {
 
           return (
             <div className="el-v2-pagination">
-              <button 
-                className="pagination-btn arrow-btn" 
+              <button
+                className="pagination-btn arrow-btn"
                 onClick={() => setPage((p: number) => Math.max(1, p - 1))}
                 disabled={page === 1}
                 aria-label="Previous page"
               >
                 <ChevronLeft size={16} />
               </button>
-              
+
               <div className="pagination-numbers">
                 {pageNumbers.map((num) => (
                   <button
@@ -1114,8 +1117,8 @@ export default function ExerciseLibraryV2() {
                 ))}
               </div>
 
-              <button 
-                className="pagination-btn arrow-btn" 
+              <button
+                className="pagination-btn arrow-btn"
                 onClick={() => setPage((p: number) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
                 aria-label="Next page"

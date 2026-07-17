@@ -66,6 +66,22 @@ router.get(
         }
       };
 
+      // Helper: get local hour + minute from an ISO timestamp in target timezone
+      const getLocalTimeParts = (isoStr: string, tz: string): { hour: number; minute: number } => {
+        try {
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz, hour: 'numeric', minute: 'numeric', hour12: false
+          }).formatToParts(new Date(isoStr));
+          return {
+            hour:   Number(parts.find(p => p.type === 'hour')?.value   ?? 0),
+            minute: Number(parts.find(p => p.type === 'minute')?.value ?? 0),
+          };
+        } catch {
+          const d = new Date(isoStr);
+          return { hour: d.getHours(), minute: d.getMinutes() };
+        }
+      };
+
       // Helper: choose activity icon based on exercise title keywords
       const getActivityIcon = (title: string): string => {
         const t = (title || '').toLowerCase();
@@ -324,17 +340,33 @@ router.get(
         slotDate.setHours(slotHour, slotMin, 0, 0);
         const timeIso = slotDate.toISOString();
 
-        // Check if there is an existing database session around this slot (within 10 minutes)
+        // Check if there is an existing database session for this slot.
+        // Priority order:
+        //  1. Exact time match (local-timezone aware) within ±10 minutes
+        //  2. Completed/in_progress session with matching exercise title within ±60 minutes
+        //     (handles early completions where scheduled_at = now, not the slot time)
+        const exerciseNameForSlot = exerciseNames[i % exerciseNames.length];
         const matchingDbSession = todaySessions.find(sess => {
-          const sessDate = new Date(sess.scheduled_at);
-          const sessMinutes = sessDate.getHours() * 60 + sessDate.getMinutes();
+          const { hour, minute } = getLocalTimeParts(sess.scheduled_at, normalizedTz);
+          const sessMinutes = hour * 60 + minute;
           return Math.abs(sessMinutes - slotMinutes) <= 10;
+        }) ?? todaySessions.find(sess => {
+          // Fallback: match by title for completed/in_progress sessions within ±60 min
+          if (!['completed', 'in_progress'].includes(sess.status)) return false;
+          const title = (sess.title || '').toLowerCase();
+          const slotTitle = exerciseNameForSlot.toLowerCase();
+          if (!title.includes(slotTitle) && !slotTitle.includes(title)) return false;
+          const { hour, minute } = getLocalTimeParts(sess.scheduled_at, normalizedTz);
+          const sessMinutes = hour * 60 + minute;
+          return Math.abs(sessMinutes - slotMinutes) <= 60;
         });
 
         // Determine status dynamically based on current time
         let status: 'completed' | 'skipped' | 'current' | 'scheduled' = 'scheduled';
         if (matchingDbSession) {
-          status = matchingDbSession.status as any;
+          // Map in_progress → current for UI display
+          const raw = matchingDbSession.status as string;
+          status = raw === 'in_progress' ? 'current' : raw as any;
         } else {
           // Dynamic calculation if no matching DB session found
           if (slotMinutes < nowMinutesTotal - 10) {
@@ -349,14 +381,11 @@ router.get(
           }
         }
 
-        // Rotate exercise names intelligently without repeating adjacent items
-        const exerciseName = exerciseNames[i % exerciseNames.length];
-
         const item = {
           id: matchingDbSession?.id || `gen-${i}-${slotMinutes}`,
           time: timeStr,
           time_iso: timeIso,
-          exercise: matchingDbSession?.title || exerciseName,
+          exercise: matchingDbSession?.title || exerciseNameForSlot,
           status: status,
           duration_secs: matchingDbSession ? (matchingDbSession.duration_min || 0) * 60 : 60,
           notification_type: 'break',

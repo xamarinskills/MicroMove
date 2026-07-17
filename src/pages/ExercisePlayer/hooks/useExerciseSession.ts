@@ -54,9 +54,9 @@ export function useExerciseSession(exerciseId: string | null) {
     return exercise?.steps_json?.length
       ? [...exercise.steps_json].sort((a, b) => a.order - b.order)
       : (exercise?.instructions ?? '')
-          .split('\n')
-          .filter(Boolean)
-          .map((text, i) => ({ text, order: i + 1 }))
+        .split('\n')
+        .filter(Boolean)
+        .map((text, i) => ({ text, order: i + 1 }))
   }, [exercise])
 
   const totalSecs = exercise?.duration_sec ?? 90
@@ -119,11 +119,11 @@ export function useExerciseSession(exerciseId: string | null) {
         // S12: derive step from cumulative boundaries (supports per-step durations)
         const newStep = stepBoundaries.length > 0
           ? Math.min(
-              stepBoundaries.findIndex(b => elapsed < b),
-              steps.length - 1
-            ).toString() === '-1'
-              ? steps.length - 1
-              : stepBoundaries.findIndex(b => elapsed < b)
+            stepBoundaries.findIndex(b => elapsed < b),
+            steps.length - 1
+          ).toString() === '-1'
+            ? steps.length - 1
+            : stepBoundaries.findIndex(b => elapsed < b)
           : Math.min(Math.floor(elapsed / secsPerStep), steps.length - 1)
         setCurrentStep(newStep < 0 ? steps.length - 1 : newStep)
         return prev - 1
@@ -231,7 +231,9 @@ export function useExerciseSession(exerciseId: string | null) {
       // Invalidate all dashboard-related caches so the UI reflects immediately
       // without waiting for their individual staleTime to expire
       qc.invalidateQueries({ queryKey: ['dashboard'] })
+      qc.invalidateQueries({ queryKey: ['schedule'] })
       qc.invalidateQueries({ queryKey: ['progress'] })
+      qc.invalidateQueries({ queryKey: ['badges'] })
       qc.invalidateQueries({ queryKey: ['exercise-favourites'] })
       qc.invalidateQueries({ queryKey: ['missions-today'] })
       qc.invalidateQueries({ queryKey: ['streak-calendar'] })
