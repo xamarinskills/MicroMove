@@ -4,6 +4,7 @@ import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
 import { logger } from '@/utils/logger';
+import { generateDailySchedule } from '@/services/scheduler';
 
 const router = Router();
 
@@ -66,21 +67,7 @@ router.get(
         }
       };
 
-      // Helper: get local hour + minute from an ISO timestamp in target timezone
-      const getLocalTimeParts = (isoStr: string, tz: string): { hour: number; minute: number } => {
-        try {
-          const parts = new Intl.DateTimeFormat('en-US', {
-            timeZone: tz, hour: 'numeric', minute: 'numeric', hour12: false
-          }).formatToParts(new Date(isoStr));
-          return {
-            hour:   Number(parts.find(p => p.type === 'hour')?.value   ?? 0),
-            minute: Number(parts.find(p => p.type === 'minute')?.value ?? 0),
-          };
-        } catch {
-          const d = new Date(isoStr);
-          return { hour: d.getHours(), minute: d.getMinutes() };
-        }
-      };
+
 
       // Helper: choose activity icon based on exercise title keywords
       const getActivityIcon = (title: string): string => {
@@ -290,147 +277,18 @@ router.get(
       const pain_from = painFromRes.data?.[0] ? Number(painFromRes.data[0].value) : 0;
 
 
-      // 2. Format / Generate today's schedule dynamically
-      // Load exercises to rotate names across slots
-      const exercisesListRes = await supabaseAdmin
-        .from('exercises')
-        .select('name, duration_sec')
-        .eq('is_published', true)
-        .order('display_order', { ascending: true });
-      const dbExercises = exercisesListRes.data || [];
-      const exerciseNames = dbExercises.length > 0
-        ? dbExercises.map(ex => ex.name)
-        : ['Chin Tucks + Shoulder Rolls', 'Wrist Extensor Stretch', 'Seated Cat-Cow', 'Hip Flexor Lunge', 'Wall Angels', 'Glute Squeezes', 'Neck Side Stretch'];
+      // 2. Generate daily schedule using the consolidated Scheduling Engine
+      const today_schedule = await generateDailySchedule(userId, now, normalizedTz);
 
-      const settings = (settingsRes.data || {}) as any;
-      const workStartStr = settings.work_start || '09:00';
-      const workEndStr = settings.work_end || '18:00';
-      const intervalMin = Number(settings.break_interval_min) || 45;
-
-      const [startHour, startMin] = workStartStr.split(':').map(Number);
-      const [endHour, endMin] = workEndStr.split(':').map(Number);
-      const startMinutesTotal = startHour * 60 + startMin;
-      const endMinutesTotal = endHour * 60 + endMin;
-
-      const totalWorkMinutes = endMinutesTotal - startMinutesTotal;
-      const reminderCount = Math.max(1, Math.floor(totalWorkMinutes / intervalMin));
-
-      // Fetch current hour/min in target timezone
-      const tzFormatter = new Intl.DateTimeFormat('en-US', {
-        timeZone: normalizedTz,
-        hour: 'numeric',
-        minute: 'numeric',
-        hour12: false
-      });
-      const tzTimeStr = tzFormatter.format(now);
-      const [nowHour, nowMin] = tzTimeStr.split(':').map(Number);
-      const nowMinutesTotal = nowHour * 60 + nowMin;
-
-      const today_schedule = [];
-      let pendingSessions = [];
-      // Track which DB sessions have already been matched to a slot so one session
-      // never inflates multiple slots to 'completed'.
-      const matchedSessionIds = new Set<string>();
-
-      for (let i = 0; i < reminderCount; i++) {
-        const slotMinutes = startMinutesTotal + i * intervalMin;
-        const slotHour = Math.floor(slotMinutes / 60) % 24;
-        const slotMin = slotMinutes % 60;
-
-        // Build time strings
-        const slotAmPm = slotHour >= 12 ? 'PM' : 'AM';
-        const displayHour = slotHour % 12 || 12;
-        const timeStr = `${String(displayHour).padStart(2, '0')}:${String(slotMin).padStart(2, '0')} ${slotAmPm}`;
-
-        // Create iso timestamp for today at slotTime
-        const slotDate = new Date(todayDate);
-        slotDate.setHours(slotHour, slotMin, 0, 0);
-        const timeIso = slotDate.toISOString();
-
-        // ── Match a DB session to this slot ────────────────────────────────
-        // Strategy: find the CLOSEST unmatched DB session (by local time) within
-        // ±90 minutes of this slot. Processing slots in chronological order and
-        // using matchedSessionIds ensures each session is assigned to exactly one
-        // slot — the one it is nearest to in time.
-        const exerciseNameForSlot = exerciseNames[i % exerciseNames.length];
-
-        const matchingDbSession = todaySessions
-          .filter(sess => !matchedSessionIds.has(sess.id))
-          .map(sess => {
-            const { hour, minute } = getLocalTimeParts(sess.scheduled_at, normalizedTz);
-            const sessMinutes = hour * 60 + minute;
-            return { sess, distance: Math.abs(sessMinutes - slotMinutes) };
-          })
-          .filter(({ distance }) => distance <= 90)
-          .sort((a, b) => a.distance - b.distance)[0]?.sess;
-
-        // Mark matched session as used so it can't match a second slot
-        if (matchingDbSession) matchedSessionIds.add(matchingDbSession.id);
-
-        // Determine status dynamically based on current time
-        let status: 'completed' | 'skipped' | 'current' | 'scheduled' = 'scheduled';
-        if (matchingDbSession) {
-          const raw = matchingDbSession.status as string;
-          if (raw === 'completed') {
-            status = 'completed';
-          } else if (raw === 'skipped') {
-            status = 'skipped';
-          } else if (raw === 'in_progress') {
-            status = 'current';
-          } else {
-            // Unknown/unexpected status — derive from time like unmatched slots
-            if (slotMinutes < nowMinutesTotal - 10) {
-              status = 'skipped';
-            } else if (Math.abs(slotMinutes - nowMinutesTotal) <= Math.floor(intervalMin / 2)) {
-              status = 'current';
-            } else if (nowMinutesTotal < startMinutesTotal && i === 0) {
-              status = 'current';
-            } else {
-              status = 'scheduled';
-            }
-          }
-        } else {
-          // No matching DB session — derive status from current time vs slot time
-          if (slotMinutes < nowMinutesTotal - 10) {
-            status = 'skipped';
-          } else if (Math.abs(slotMinutes - nowMinutesTotal) <= Math.floor(intervalMin / 2)) {
-            status = 'current';
-          } else if (nowMinutesTotal < startMinutesTotal && i === 0) {
-            // Before work hours start — first slot is UP NEXT
-            status = 'current';
-          } else {
-            status = 'scheduled';
-          }
-        }
-
-
-        const item = {
-          id: matchingDbSession?.id || `gen-${i}-${slotMinutes}`,
-          time: timeStr,
-          time_iso: timeIso,
-          exercise: matchingDbSession?.title || exerciseNameForSlot,
-          status: status,
-          duration_secs: matchingDbSession ? (matchingDbSession.duration_min || 0) * 60 : 60,
-          notification_type: 'break',
-          is_completed: status === 'completed',
-          is_skipped: status === 'skipped',
-          is_snoozed: false,
-          scheduled_at: timeIso,
-          completed_at: status === 'completed' ? timeIso : null
-        };
-
-        today_schedule.push(item);
-
-        if (status === 'scheduled' || status === 'current') {
-          pendingSessions.push({
-            id: item.id,
-            title: item.exercise,
-            description: 'Intelligent posture & stretch break',
-            scheduled_at: item.time_iso,
-            duration_secs: item.duration_secs
-          });
-        }
-      }
+      const pendingSessions = today_schedule
+        .filter(item => item.status === 'scheduled' || item.status === 'current')
+        .map(item => ({
+          id: item.id,
+          title: item.exercise,
+          description: 'Intelligent posture & stretch break',
+          scheduled_at: item.time_iso,
+          duration_secs: item.duration_secs
+        }));
 
       const next_session = pendingSessions.length > 0 ? pendingSessions[0] : null;
 
