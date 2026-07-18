@@ -234,7 +234,7 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
       >
         <div className="form-grp">
           <label className="form-lbl">Email Address</label>
-          <input className="form-inp" type="email" value={local?.profile?.email || "alex.kim@company.com"} readOnly />
+          <input className="form-inp" type="email" value={local?.profile?.email || user?.email || ''} readOnly />
           <div className="form-hint">A verification email will be sent if you change this.</div>
         </div>
         <div className="form-grp">

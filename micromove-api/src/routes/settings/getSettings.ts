@@ -76,6 +76,18 @@ router.get(
       }
       payload.profiles = payload.profile;
 
+      // Inject the real auth email — profiles table has no email column,
+      // the source of truth is auth.users.
+      try {
+        const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId);
+        if (authUser?.user?.email) {
+          payload.profile = { ...payload.profile, email: authUser.user.email };
+          payload.profiles = payload.profile;
+        }
+      } catch (_) {
+        // Non-fatal — email will be missing from profile but everything else loads fine
+      }
+
       const formatTime = (t: string | null) => {
         if (!t) return null;
         const match = t.match(/^(\d{2}:\d{2})/);
