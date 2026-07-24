@@ -726,8 +726,6 @@ export function ReadinessPanel({
                 </div>
               </div>
             )}
-          </>
-        )}
       </div>
 
       {/* Checklist */}
