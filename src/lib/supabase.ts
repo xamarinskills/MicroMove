@@ -19,6 +19,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON, {
     autoRefreshToken:   true,
     detectSessionInUrl: true,
     storageKey:         'micromove-auth',
+    lock:               async (_name: string, _acquireTimeout: number, fn: () => Promise<any>) => await fn(),
   },
   realtime: {
     params: { eventsPerSecond: 10 },
