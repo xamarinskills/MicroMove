@@ -888,7 +888,16 @@ export default function AppLayout() {
       <main className="dash-main">
         <Topbar displayName={displayName} scheduleCount={scheduleCount} timezone={settings?.profile?.timezone} />
         <div className="dash-content">
-          <Outlet />
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            style={{ width: '100%', minHeight: '100%' }}
+          >
+            <Outlet />
+          </motion.div>
         </div>
       </main>
 
