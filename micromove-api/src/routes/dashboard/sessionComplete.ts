@@ -146,7 +146,7 @@ router.patch(
       }
 
       // ── Asynchronously log progress metrics and award XP ────────────────────
-      const logsToInsert = [
+      const logsToInsert: any[] = [
         {
           user_id: userId,
           session_id: sessionId,
@@ -165,7 +165,20 @@ router.patch(
           notes: `Completed break: ${updated.title || 'Session'}`,
           recorded_at: resolvedCompletedAt
         }
-      ];
+      ]
+
+      // Log mood_after if provided (mood_before comes from the session start payload)
+      if (mood_after != null) {
+        logsToInsert.push({
+          user_id: userId,
+          session_id: sessionId,
+          metric: 'mood_after',
+          value: mood_after,
+          unit: 'score',
+          notes: `Post-session mood for: ${updated.title || 'Session'}`,
+          recorded_at: resolvedCompletedAt
+        })
+      };
 
       // Execute both insertions in background
       Promise.all([

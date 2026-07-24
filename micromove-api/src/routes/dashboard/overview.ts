@@ -516,7 +516,7 @@ router.get(
           pain_score,
           time_moved_minutes: todaySessions.filter(s => s.status === 'completed').reduce((acc, curr) => acc + (curr.duration_min || 0), 0),
           breaks_delta,
-          streak_is_best: (s.current_streak && s.longest_streak && s.current_streak >= s.longest_streak) ? true : false,
+          streak_is_best: (s.current_streak && s.longest_streak && s.current_streak > s.longest_streak) ? true : false,
           pain_from,
           time_goal_minutes
         },
