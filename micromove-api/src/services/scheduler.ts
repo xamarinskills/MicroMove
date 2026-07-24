@@ -78,7 +78,7 @@ export async function generateDailySchedule(
     const rangeEnd = new Date(startOfDay);
     rangeEnd.setDate(startOfDay.getDate() + 2);
 
-    const [onboardingRes, settingsRes, sessionsRes, hydrationGoalRes, hydrationLogsRes, exercisesRes] = await Promise.all([
+    const [onboardingRes, settingsRes, sessionsRes, hydrationLogsRes, exercisesRes] = await Promise.all([
       supabaseAdmin.from('user_onboarding').select('*').eq('id', userId).maybeSingle(),
       supabaseAdmin.from('user_settings').select('*').eq('id', userId).maybeSingle(),
       supabaseAdmin
@@ -89,7 +89,6 @@ export async function generateDailySchedule(
         .gte('scheduled_at', rangeStart.toISOString())
         .lte('scheduled_at', rangeEnd.toISOString())
         .order('scheduled_at', { ascending: true }),
-      supabaseAdmin.from('hydration_goals').select('*').eq('user_id', userId).maybeSingle(),
       supabaseAdmin
         .from('hydration_logs')
         .select('*')
@@ -181,51 +180,8 @@ export async function generateDailySchedule(
       }
     }
 
-    // 4. Generate hydration reminder slots
-    const hydrationGoal = hydrationGoalRes.data || { daily_goal_ml: 2000, glass_size_ml: 250 };
-    const goalMl = hydrationGoal.daily_goal_ml;
-    const glassSize = hydrationGoal.glass_size_ml;
-    const targetGlasses = Math.ceil(goalMl / glassSize);
-
-    // If explicit hydration reminder times are set, use them. Otherwise, space them out.
-    const customHydrationTimes = hydrationGoal.reminder_times || [];
-    if (customHydrationTimes.length > 0) {
-      for (const tStr of customHydrationTimes) {
-        const [h, m] = tStr.split(':').map(Number);
-        rawSlots.push({
-          timeMin: h * 60 + m,
-          type: 'hyd',
-          defaultTitle: 'Hydration Reminder',
-          exerciseSlug: null,
-          exerciseDbId: null,
-        });
-      }
-    } else if (onboarding.answers?.hydration_preference !== 'disabled') {
-      // Space targetGlasses hydration breaks evenly during work hours
-      const hydOffset = 60; // start 1 hour after work begins, end 1 hour before work ends
-      const firstHydMin = startMinutesTotal + hydOffset;
-      const lastHydMin = endMinutesTotal - hydOffset;
-      if (targetGlasses === 1) {
-        rawSlots.push({
-          timeMin: Math.round((startMinutesTotal + endMinutesTotal) / 2),
-          type: 'hyd',
-          defaultTitle: 'Hydration Reminder',
-          exerciseSlug: null,
-          exerciseDbId: null,
-        });
-      } else {
-        const spacing = (lastHydMin - firstHydMin) / (targetGlasses - 1);
-        for (let i = 0; i < targetGlasses; i++) {
-          rawSlots.push({
-            timeMin: Math.round(firstHydMin + i * spacing),
-            type: 'hyd',
-            defaultTitle: 'Hydration Reminder',
-            exerciseSlug: null,
-            exerciseDbId: null,
-          });
-        }
-      }
-    }
+    // 4. Hydration reminders are handled via notifications (processReminders in reminderScheduler.ts)
+    // and excluded from Today's Schedule timeline as per product specification.
 
     // Sort all slots chronologically
     rawSlots.sort((a, b) => a.timeMin - b.timeMin);
