@@ -96,6 +96,14 @@ export interface PainTrackerEntry {
 // Root dashboard response
 // ---------------------------------------------------------------------------
 
+export interface HydrationTelemetry {
+  today_intake_ml: number;
+  daily_goal_ml: number;
+  glasses_today: number;
+  target_glasses: number;
+  glass_size_ml: number;
+}
+
 export interface DashboardData {
   user:             DashboardUser
   stats:            DashboardStats
@@ -108,6 +116,7 @@ export interface DashboardData {
   today_schedule:   TodaySession[]
   recent_activity:  RecentActivity[]
   pain_tracker:     PainTrackerEntry[]
+  hydration?:       HydrationTelemetry
   widget_layout?:   string[]
 }
 
