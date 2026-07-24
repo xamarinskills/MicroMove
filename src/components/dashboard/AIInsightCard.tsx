@@ -1,11 +1,8 @@
-// src/components/dashboard/AIInsightCard.tsx
-// Body diagram + AI-powered pain area insights.
-// Shows risk bars per body zone. Body diagram SVG from assets.
-// AI icon + lottie thinking animation.
-
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'framer-motion';
 import { GlassCard } from '../ui/GlassCard';
+import { api } from '../../lib/api';
 import { staggerContainer, staggerItem } from '../../lib/motionTokens';
 import aiIcon from '../../assets/ai-icon.svg';
 import type { PainTrackerEntry } from '../../types/dashboard.types';
@@ -13,6 +10,13 @@ import type { PainTrackerEntry } from '../../types/dashboard.types';
 interface AIInsightCardProps {
   painTracker: PainTrackerEntry[];
   healthScore: number | null;
+}
+
+interface ServerInsight {
+  type: string;
+  icon: string;
+  title: string;
+  desc: string;
 }
 
 const TREND_CONFIG = {
@@ -81,7 +85,19 @@ function RiskBar({ entry }: { entry: PainTrackerEntry }) {
 export const AIInsightCard = React.memo(function AIInsightCard({ painTracker, healthScore }: AIInsightCardProps) {
   const hasData = painTracker.length > 0;
 
-  const aiInsight =
+  // ── 5.2: Fetch real AI Insights from backend ──────────────────────────────
+  const { data: insightsData, isLoading: isInsightsLoading } = useQuery<ServerInsight[]>({
+    queryKey: ['ai-insights'],
+    queryFn: async () => {
+      const res = await api.get<{ data: ServerInsight[] }>('/api/progress/ai-insights');
+      return res.data || [];
+    },
+    staleTime: 1000 * 60 * 5, // 5 minute cache
+  });
+
+  const primaryInsight = insightsData && insightsData.length > 0 ? insightsData[0] : null;
+
+  const fallbackText =
     !hasData
       ? "Log your pain levels to unlock AI body analysis."
       : healthScore && healthScore >= 75
@@ -127,7 +143,20 @@ export const AIInsightCard = React.memo(function AIInsightCard({ painTracker, he
         borderRadius: 'var(--dv2-radius-inner)',
         marginBottom: 16,
       }}>
-        💡 {aiInsight}
+        {isInsightsLoading ? (
+          <span>✨ Analyzing body data…</span>
+        ) : primaryInsight ? (
+          <div>
+            <div style={{ fontWeight: 600, color: 'var(--dv2-text)', marginBottom: 2 }}>
+              {primaryInsight.icon} {primaryInsight.title}
+            </div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--dv2-muted)' }}>
+              {primaryInsight.desc}
+            </div>
+          </div>
+        ) : (
+          <span>💡 {fallbackText}</span>
+        )}
       </div>
 
       {/* Pain zone bars */}

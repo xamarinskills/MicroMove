@@ -137,51 +137,55 @@ export function ReadinessPanel({
     }
   }, [])
 
+  const [permissionState, setPermissionState] = useState<'requesting' | 'granted' | 'denied'>('requesting')
+
   // ── Camera initialisation — writes stream into shared cameraRef ───────────
+  const startCamera = useCallback(async () => {
+    setPermissionState('requesting')
+    setCameraError(null)
+
+    // Reuse existing stream if parent already has one (e.g., after skip+restart)
+    if (cameraRef.current) {
+      if (videoRef.current) {
+        videoRef.current.srcObject = cameraRef.current
+        await videoRef.current.play().catch(() => {})
+        setCameraReady(true)
+        setPermissionState('granted')
+        onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
+      }
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          facingMode: 'user',
+        },
+        audio: false,
+      })
+      // Store in shared ref owned by parent
+      cameraRef.current = stream
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+        await videoRef.current.play()
+        setCameraReady(true)
+        setPermissionState('granted')
+        onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
+      }
+    } catch {
+      setPermissionState('denied')
+      setCameraError('Camera access denied in browser settings.')
+      onCoachMessageChange('No camera access — click "Skip Check" to proceed with your exercise.')
+    }
+  }, [cameraRef, onCoachMessageChange])
+
   useEffect(() => {
     let cancelled = false
-
-    async function startCamera() {
-      // Reuse existing stream if parent already has one (e.g., after skip+restart)
-      if (cameraRef.current) {
-        if (videoRef.current) {
-          videoRef.current.srcObject = cameraRef.current
-          await videoRef.current.play().catch(() => {})
-          setCameraReady(true)
-          onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
-        }
-        return
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-            facingMode: 'user',
-          },
-          audio: false,
-        })
-        if (cancelled) { stream.getTracks().forEach(t => t.stop()); return }
-        // Store in shared ref owned by parent
-        cameraRef.current = stream
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream
-          await videoRef.current.play()
-          setCameraReady(true)
-          onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
-        }
-      } catch {
-        if (!cancelled) {
-          setCameraError('Camera access denied. You can skip the readiness check.')
-          onCoachMessageChange('No camera access — click "Skip Check" to proceed.')
-        }
-      }
-    }
-
     startCamera()
     // Only stop the rAF loop — parent owns stream teardown
     return () => { cancelled = true; stopRaf() }
-  }, [cameraRef, stopRaf, onCoachMessageChange])
+  }, [startCamera, stopRaf])
 
   // ── MediaPipe lazy-load + evaluation loop ─────────────────────────────────
   useEffect(() => {
@@ -575,10 +579,34 @@ export function ReadinessPanel({
 
       {/* Camera feed */}
       <div className="ep-camera-wrap">
-        {cameraError ? (
-          <div className="ep-camera-error">
-            <div className="ep-camera-error-icon">📷</div>
-            <div>{cameraError}</div>
+        {cameraError || permissionState === 'denied' ? (
+          <div className="ep-camera-error" style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            padding: '24px 16px', textAlign: 'center', gap: '12px', background: 'rgba(7, 8, 13, 0.9)'
+          }}>
+            <div className="ep-camera-error-icon" style={{ fontSize: '2.5rem' }}>📷</div>
+            <div style={{ fontWeight: '700', fontSize: '1rem', color: 'var(--ep-text)' }}>
+              Camera Access Denied
+            </div>
+            <div style={{ fontSize: '0.82rem', color: 'var(--ep-muted)', maxWidth: '240px' }}>
+              {cameraError || 'Camera permission was denied. Allow camera access or skip the readiness check.'}
+            </div>
+            <div style={{ display: 'flex', gap: '8px', marginTop: '4px', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button
+                className="ep-btn ep-btn-primary"
+                onClick={startCamera}
+                style={{ fontSize: '0.8rem', padding: '8px 14px' }}
+              >
+                🔄 Try Again
+              </button>
+              <button
+                className="ep-btn ep-btn-ghost"
+                onClick={onSkip}
+                style={{ fontSize: '0.8rem', padding: '8px 14px' }}
+              >
+                Skip Check →
+              </button>
+            </div>
           </div>
         ) : (
           <>
