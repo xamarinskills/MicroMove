@@ -1459,6 +1459,27 @@
   font-size: 15px;
 }
 
+/* XP preview badge */
+.ep-idle-xp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ep-bg);
+  background: var(--ep-lime);
+  border-radius: 999px;
+  padding: 4px 14px;
+  box-shadow: 0 0 16px rgba(200, 241, 53, 0.35);
+  animation: ep-xp-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes ep-xp-pulse {
+  0%, 100% { box-shadow: 0 0 16px rgba(200, 241, 53, 0.35); }
+  50%       { box-shadow: 0 0 28px rgba(200, 241, 53, 0.60); }
+}
+
 /* ── Session Summary ─────────────────────────────────────────────────── */
 
 .ep-summary-screen {
@@ -1500,6 +1521,16 @@
 
 .ep-summary-confetti {
   font-size: 4rem;
+}
+
+.ep-summary-streak {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ep-warn);
+  background: rgba(241, 169, 53, 0.10);
+  border: 1px solid rgba(241, 169, 53, 0.25);
+  border-radius: 999px;
+  padding: 6px 16px;
 }
 
 .ep-summary-title {
