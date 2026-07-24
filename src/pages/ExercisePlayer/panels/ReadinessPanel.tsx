@@ -144,41 +144,67 @@ export function ReadinessPanel({
     setPermissionState('requesting')
     setCameraError(null)
 
-    // Reuse existing stream if parent already has one (e.g., after skip+restart)
+    // Clean up dead/stopped tracks if retrying
     if (cameraRef.current) {
-      if (videoRef.current) {
-        videoRef.current.srcObject = cameraRef.current
-        await videoRef.current.play().catch(() => {})
-        setCameraReady(true)
-        setPermissionState('granted')
-        onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
+      const tracks = cameraRef.current.getTracks()
+      const allActive = tracks.length > 0 && tracks.every(t => t.readyState === 'live')
+      if (!allActive) {
+        tracks.forEach(t => t.stop())
+        cameraRef.current = null
       }
-      return
     }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          facingMode: 'user',
-        },
-        audio: false,
-      })
-      // Store in shared ref owned by parent
-      cameraRef.current = stream
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream
+
+    let stream = cameraRef.current
+    if (!stream) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            facingMode: 'user',
+          },
+          audio: false,
+        })
+      } catch {
+        try {
+          // Fallback to basic video constraint if ideal resolution fails
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false,
+          })
+        } catch {
+          setPermissionState('denied')
+          setCameraError('Camera access was denied or device is unavailable.')
+          onCoachMessageChange('No camera access — click "Skip Check" to proceed with your exercise.')
+          return
+        }
+      }
+    }
+
+    // Store in shared ref owned by parent
+    cameraRef.current = stream
+
+    if (videoRef.current) {
+      videoRef.current.srcObject = stream
+      try {
         await videoRef.current.play()
-        setCameraReady(true)
-        setPermissionState('granted')
-        onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
+      } catch {
+        // play() error fallback
       }
-    } catch {
-      setPermissionState('denied')
-      setCameraError('Camera access denied in browser settings.')
-      onCoachMessageChange('No camera access — click "Skip Check" to proceed with your exercise.')
     }
+
+    setCameraReady(true)
+    setPermissionState('granted')
+    onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
   }, [cameraRef, onCoachMessageChange])
+
+  // Ensure stream stays bound to video element whenever camera is ready
+  useEffect(() => {
+    if (videoRef.current && cameraRef.current && videoRef.current.srcObject !== cameraRef.current) {
+      videoRef.current.srcObject = cameraRef.current
+      videoRef.current.play().catch(() => {})
+    }
+  }, [cameraReady, permissionState, cameraRef])
 
   useEffect(() => {
     let cancelled = false
@@ -578,23 +604,49 @@ export function ReadinessPanel({
       </div>
 
       {/* Camera feed */}
-      <div className="ep-camera-wrap">
-        {cameraError || permissionState === 'denied' ? (
+      <div className="ep-camera-wrap" style={{ position: 'relative' }}>
+        <video
+          ref={videoRef}
+          className="ep-camera-video"
+          autoPlay
+          playsInline
+          muted
+          aria-label="Camera feed for posture check"
+        />
+        <canvas ref={canvasRef} className="ep-camera-canvas" />
+
+        {!cameraReady && permissionState !== 'denied' && !cameraError && (
+          <div className="ep-camera-loading">
+            <div className="ep-spinner" />
+            <span>Starting camera…</span>
+          </div>
+        )}
+
+        {(cameraError || permissionState === 'denied') && (
           <div className="ep-camera-error" style={{
+            position: 'absolute', inset: 0, zIndex: 10,
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            padding: '24px 16px', textAlign: 'center', gap: '12px', background: 'rgba(7, 8, 13, 0.9)'
+            padding: '24px 16px', textAlign: 'center', gap: '12px', background: 'rgba(7, 8, 13, 0.93)',
+            borderRadius: '12px'
           }}>
             <div className="ep-camera-error-icon" style={{ fontSize: '2.5rem' }}>📷</div>
             <div style={{ fontWeight: '700', fontSize: '1rem', color: 'var(--ep-text)' }}>
-              Camera Access Denied
+              Camera Access Needed
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--ep-muted)', maxWidth: '240px' }}>
-              {cameraError || 'Camera permission was denied. Allow camera access or skip the readiness check.'}
+              {cameraError || 'Camera permission was denied or device is unavailable.'}
             </div>
             <div style={{ display: 'flex', gap: '8px', marginTop: '4px', flexWrap: 'wrap', justifyContent: 'center' }}>
               <button
                 className="ep-btn ep-btn-primary"
-                onClick={startCamera}
+                onClick={() => {
+                  if (cameraRef.current) {
+                    cameraRef.current.getTracks().forEach(t => t.stop())
+                    cameraRef.current = null
+                  }
+                  setCameraReady(false)
+                  startCamera()
+                }}
                 style={{ fontSize: '0.8rem', padding: '8px 14px' }}
               >
                 🔄 Try Again
@@ -608,23 +660,7 @@ export function ReadinessPanel({
               </button>
             </div>
           </div>
-        ) : (
-          <>
-            <video
-              ref={videoRef}
-              className="ep-camera-video"
-              autoPlay
-              playsInline
-              muted
-              aria-label="Camera feed for posture check"
-            />
-            <canvas ref={canvasRef} className="ep-camera-canvas" />
-            {!cameraReady && (
-              <div className="ep-camera-loading">
-                <div className="ep-spinner" />
-                <span>Starting camera…</span>
-              </div>
-            )}
+        )}
             {countdownNumber !== null && (
               <div className="ep-thumbs-up-overlay" style={{
                 position: 'absolute',
