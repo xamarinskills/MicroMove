@@ -13,7 +13,7 @@
   --ep-lime-glow: rgba(200, 241, 53, 0.20);
   --ep-text: #EDEFF5;
   --ep-muted: #9AA0AE;
-  --ep-muted2: #6C7282;
+  --ep-muted2: #9AA0AE; /* was #6C7282 — upgraded to pass WCAG AA 4.5:1 contrast */
   --ep-danger: #FF6B6B;
   --ep-warn: #F1A935;
   --ep-teal: #35F1C8;
@@ -2213,4 +2213,56 @@
   50% {
     opacity: 0.55;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ACCESSIBILITY — Added Phase 1
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1.7: Visible focus rings for keyboard navigation (WCAG 2.4.7) */
+.ep-shell :focus-visible,
+.ep-idle-screen :focus-visible,
+.ep-summary-screen :focus-visible,
+.ep-modal-backdrop :focus-visible {
+  outline: 2px solid var(--ep-lime);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Remove default outline for mouse users (only show on keyboard nav) */
+.ep-shell :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* 1.5: prefers-reduced-motion — respect user system preference (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  .ep-shell *,
+  .ep-shell *::before,
+  .ep-shell *::after,
+  .ep-idle-screen *,
+  .ep-summary-screen *,
+  .ep-modal-backdrop *,
+  .ep-loading-screen *,
+  .ep-confirm-backdrop * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── ConfirmModal specific styles ──────────────────────────────────────── */
+
+.ep-confirm-backdrop {
+  /* Inherits ep-modal-backdrop layout */
+}
+
+.ep-confirm-card {
+  max-width: 380px;
+  text-align: center;
+}
+
+.ep-confirm-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
 }

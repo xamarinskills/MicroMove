@@ -1,5 +1,6 @@
 import React from 'react'
 import { MuscleMap } from '../components/MuscleMap'
+import { MOOD_EMOJIS, MOOD_LABELS } from '../../../constants/mood'
 import type { Exercise, ExerciseStep } from '../../../hooks/useExercises'
 import type { SessionPhase } from '../hooks/useExerciseSession'
 
@@ -25,8 +26,7 @@ interface CoachPanelProps {
   onCancelCountdown:  () => void
 }
 
-const MOOD_EMOJIS = ['😣', '😕', '😐', '🙂', '😄']
-const MOOD_LABELS = ['Terrible', 'Bad', 'Okay', 'Good', 'Great']
+// MOOD_EMOJIS and MOOD_LABELS are imported from src/constants/mood.ts
 
 function fmt(s: number) {
   const m = Math.floor(s / 60)
@@ -78,10 +78,10 @@ export function CoachPanel({
           </button>
         </div>
 
-        <div className="ep-coach-bubble-lg">
-          <div className="ep-coach-avatar-lg">🤖</div>
+        <div className="ep-coach-bubble-lg" role="status" aria-live="polite">
+          <div className="ep-coach-avatar-lg" aria-hidden="true">🤖</div>
           <div className="ep-coach-message">
-            Great choice! 👏 Follow along with me. I'll guide you every step of the way.
+            {coachMessage || 'Great choice! 👏 Complete your readiness checks above, then press Start.'}
           </div>
         </div>
 
@@ -135,7 +135,7 @@ export function CoachPanel({
             ) : allPassed ? (
               '▶ Start Exercise'
             ) : (
-              '⏳ Waiting for AI Coach…'
+              'Complete checks above to start'
             )}
           </button>
         )}
