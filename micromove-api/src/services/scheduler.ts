@@ -122,25 +122,16 @@ export async function generateDailySchedule(
     const [endHour, endMin] = workEndStr.split(':').map(Number);
     const startMinutesTotal = startHour * 60 + startMin;
     const endMinutesTotal = endHour * 60 + endMin;
-    const totalWorkMinutes = endMinutesTotal - startMinutesTotal;
 
-    // 3. Spacing math for exercise slots
-    // Dynamic offset: first break starts 40 mins after start; last break finishes 40 mins before end.
-    // If work duration is too short (< 2 hours), scale offset to 15 mins.
-    const offset = totalWorkMinutes >= 120 ? 40 : 15;
-    const firstBreakMin = startMinutesTotal + offset;
-    const lastBreakMin = endMinutesTotal - offset;
-
-    const exerciseSlotsCount = Math.max(
-      1,
-      Math.floor((lastBreakMin - firstBreakMin) / intervalMin) + 1
-    );
+    // 3. Spacing & Lunch Pause math for exercise slots
+    // Default lunch window: 13:00–13:30 (1:00 PM – 1:30 PM)
+    const lunchStartMin = 13 * 60; // 780 mins
+    const lunchEndMin = 13 * 60 + 30; // 810 mins
 
     const userFitness = onboarding.fitness_level || 'beginner';
     
-    // Simple filter to prioritize exercises matching goals or pain areas
+    // Filter exercises matching fitness level
     const filteredExercises = dbExercises.filter(ex => {
-      // Exclude exercises that are too difficult
       if (userFitness === 'beginner' && ex.difficulty === 'advanced') return false;
       if (userFitness === 'intermediate' && ex.difficulty === 'advanced') return false;
       return true;
@@ -150,34 +141,33 @@ export async function generateDailySchedule(
 
     const rawSlots: Array<{ timeMin: number; type: 'ex' | 'hyd' | 'pos' | 'eye'; defaultTitle: string; exerciseSlug: string | null; exerciseDbId: string | null }> = [];
 
-    // Generate exercise slots — keep slug + DB id alongside each slot for frontend navigation
-    if (exerciseSlotsCount === 1) {
-      const ex = exercisePool[0];
+    // First break starts after one full interval (e.g. 09:00 + 45m = 09:45 AM)
+    let currentBreakMin = startMinutesTotal + intervalMin;
+    let exIdx = 0;
+
+    while (currentBreakMin <= endMinutesTotal - 15) {
+      // Pause during lunch window
+      if (currentBreakMin >= lunchStartMin && currentBreakMin < lunchEndMin) {
+        currentBreakMin = lunchEndMin + intervalMin;
+        if (currentBreakMin > endMinutesTotal - 15) break;
+      }
+
+      const ex = exercisePool[exIdx % exercisePool.length];
+      const name = ex?.name || 'Movement Break';
+      let type: 'ex' | 'pos' | 'eye' = 'ex';
+      if (name.toLowerCase().includes('posture')) type = 'pos';
+      else if (name.toLowerCase().includes('eye') || name.toLowerCase().includes('20-20-20')) type = 'eye';
+
       rawSlots.push({
-        timeMin: Math.round((startMinutesTotal + endMinutesTotal) / 2),
-        type: 'ex',
-        defaultTitle: ex?.name || 'Seated Stretch',
+        timeMin: currentBreakMin,
+        type,
+        defaultTitle: name,
         exerciseSlug: ex?.slug || null,
         exerciseDbId: ex?.id || null,
       });
-    } else {
-      const spacing = (lastBreakMin - firstBreakMin) / (exerciseSlotsCount - 1);
-      for (let i = 0; i < exerciseSlotsCount; i++) {
-        const timeMin = Math.round(firstBreakMin + i * spacing);
-        const ex = exercisePool[i % exercisePool.length];
-        const name = ex?.name || 'Movement Break';
-        let type: 'ex' | 'pos' | 'eye' = 'ex';
-        if (name.toLowerCase().includes('posture')) type = 'pos';
-        else if (name.toLowerCase().includes('eye') || name.toLowerCase().includes('20-20-20')) type = 'eye';
 
-        rawSlots.push({
-          timeMin,
-          type,
-          defaultTitle: name,
-          exerciseSlug: ex?.slug || null,
-          exerciseDbId: ex?.id || null,
-        });
-      }
+      exIdx++;
+      currentBreakMin += intervalMin;
     }
 
     // 4. Hydration reminders are handled via notifications (processReminders in reminderScheduler.ts)
