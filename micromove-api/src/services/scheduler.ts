@@ -302,15 +302,21 @@ export async function generateDailySchedule(
       });
     }
 
-    // 6. Enforce a SINGLE NEXT_UP slot
-    // Find the first slot in chronological order that is NOT completed and NOT skipped.
-    const nextUpIndex = schedule.findIndex(
-      s => s.status !== 'completed' && s.status !== 'skipped'
-    );
-
-    if (nextUpIndex !== -1) {
-      // Mark it as current (NEXT UP)
-      schedule[nextUpIndex].status = 'current';
+    // 6. Enforce STRICTLY SINGLE NEXT_UP (current) slot rule:
+    // Exactly ONE upcoming break can be "NEXT UP" (current) at any time (the earliest pending break).
+    // All subsequent pending breaks MUST be "scheduled" (UPCOMING).
+    let foundNextUp = false;
+    for (let idx = 0; idx < schedule.length; idx++) {
+      const slot = schedule[idx];
+      if (slot.status === 'completed' || slot.status === 'skipped') {
+        continue;
+      }
+      if (!foundNextUp) {
+        slot.status = 'current';
+        foundNextUp = true;
+      } else {
+        slot.status = 'scheduled';
+      }
     }
 
     return schedule;

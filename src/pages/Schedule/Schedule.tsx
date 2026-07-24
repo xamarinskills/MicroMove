@@ -1652,31 +1652,37 @@ export default function Schedule() {
             <div className="sched-list">
               <div className="sched-rail-glow" />
 
-              {previewItems.slice(0, 14).map((item, i) => {
-                const anyItem = item as any;
-                const isCurrent = anyItem.status ? anyItem.status === 'current' : i === currentReminderIndex;
-                const isCompleted = anyItem.status ? anyItem.status === 'completed' : i < currentReminderIndex;
-                const isUpcoming = anyItem.status ? anyItem.status === 'scheduled' : i > currentReminderIndex;
-                const isSkipped = anyItem.status === 'skipped';
+              {(() => {
+                const itemsSlice = previewItems.slice(0, 14);
+                const nextUpIdx = itemsSlice.findIndex((item: any) =>
+                  item.status ? (item.status !== 'completed' && item.status !== 'skipped') : true
+                );
 
-                const typeLabels: any = { ex: 'Exercise', pos: 'Posture', hyd: 'Hydration', eye: 'Eye Break', eod: 'Summary', dnd: 'Skipped' };
-                const typeEmoji: any = { ex: '🏃', pos: '🧘', hyd: '💧', eye: '👁️', eod: '☀️', dnd: '🔕' };
-                const typeEmojiHover: any = { ex: '💪', pos: '✨', hyd: '💦', eye: '👀', eod: '🌅', dnd: '🔕' };
-                const emoji = isSkipped ? '🔕' : (typeEmoji[item.type] || '⏰');
-                const emojiHover = isSkipped ? '🔕' : (typeEmojiHover[item.type] || '⏰');
+                return itemsSlice.map((item, i) => {
+                  const anyItem = item as any;
+                  const isCompleted = anyItem.status === 'completed';
+                  const isSkipped = anyItem.status === 'skipped';
+                  const isCurrent = !isCompleted && !isSkipped && i === nextUpIdx;
+                  const isUpcoming = !isCompleted && !isSkipped && !isCurrent;
 
-                let statusLabel = 'UPCOMING';
-                let statusClass = 'upcoming';
-                if (isCompleted) {
-                  statusLabel = 'COMPLETED';
-                  statusClass = 'completed';
-                } else if (isSkipped) {
-                  statusLabel = 'SKIPPED';
-                  statusClass = 'skipped';
-                } else if (isCurrent) {
-                  statusLabel = 'NEXT UP';
-                  statusClass = 'current';
-                }
+                  const typeLabels: any = { ex: 'Exercise', pos: 'Posture', hyd: 'Hydration', eye: 'Eye Break', eod: 'Summary', dnd: 'Skipped' };
+                  const typeEmoji: any = { ex: '🏃', pos: '🧘', hyd: '💧', eye: '👁️', eod: '☀️', dnd: '🔕' };
+                  const typeEmojiHover: any = { ex: '💪', pos: '✨', hyd: '💦', eye: '👀', eod: '🌅', dnd: '🔕' };
+                  const emoji = isSkipped ? '🔕' : (typeEmoji[item.type] || '⏰');
+                  const emojiHover = isSkipped ? '🔕' : (typeEmojiHover[item.type] || '⏰');
+
+                  let statusLabel = 'UPCOMING';
+                  let statusClass = 'upcoming';
+                  if (isCompleted) {
+                    statusLabel = 'COMPLETED';
+                    statusClass = 'completed';
+                  } else if (isSkipped) {
+                    statusLabel = 'SKIPPED';
+                    statusClass = 'skipped';
+                  } else if (isCurrent) {
+                    statusLabel = 'NEXT UP';
+                    statusClass = 'current';
+                  }
 
                 return (
                   <motion.div
@@ -1789,7 +1795,8 @@ export default function Schedule() {
                     </div>
                   </motion.div>
                 );
-              })}
+              });
+            })()}
 
               {previewItems.length > 14 && (
                 <div className="sched-item next-more-link" style={{ border: 'none', background: 'transparent' }}>
