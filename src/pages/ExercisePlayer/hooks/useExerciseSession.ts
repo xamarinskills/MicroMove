@@ -182,19 +182,26 @@ export function useExerciseSession(exerciseId: string | null) {
   // ── Create session + session_exercises ────────────────────────────────────
   // S1: startExercise is now optimistic — the timer starts immediately and the
   // API call fires in the background. onSuccess only records the sessionId.
+  // ── Create session + session_exercises ────────────────────────────────────
+  // S1: startExercise is now optimistic — the timer starts immediately and the
+  // API call fires in the background. onSuccess only records the sessionId.
   // onError shows a non-blocking toast (handled in ExercisePlayer.tsx).
   const startSessionMutation = useMutation({
     mutationFn: async () => {
+      const targetExerciseId = exercise?.id || exerciseId
+      if (!targetExerciseId) {
+        throw new Error('No exercise selected')
+      }
+
       // Parallelise both POSTs: create session row first, then session_exercises
-      // in parallel with any other setup work
       const session = await api.post<{ id: string }>(ROUTES.SCHED.sessions, {
-        exercise_id: exerciseId,
+        exercise_id: targetExerciseId,
         status: 'in_progress',
       })
 
       // Fire session_exercises insert without blocking the timer
       await api.post(ROUTES.SCHED.sessionExercises(session.id), {
-        exercise_id: exerciseId,
+        exercise_id: targetExerciseId,
         sort_order: 0,
         duration_sec: exercise?.duration_sec,
       })
@@ -212,12 +219,32 @@ export function useExerciseSession(exerciseId: string | null) {
   // ── Complete session ───────────────────────────────────────────────────────
   const completeMutation = useMutation({
     mutationFn: async ({ mood }: { mood: number | null }) => {
-      if (!sessionId) {
-        throw new Error('No active sessionId found. Cannot complete session.')
+      let activeSessionId = sessionId
+
+      // Fallback: If sessionId is not set yet (e.g. initial start mutation failed or timed out),
+      // create the session on-the-fly using the resolved exercise UUID
+      if (!activeSessionId) {
+        const targetExerciseId = exercise?.id || exerciseId
+        if (targetExerciseId) {
+          try {
+            const created = await api.post<{ id: string }>(ROUTES.SCHED.sessions, {
+              exercise_id: targetExerciseId,
+              status: 'in_progress',
+            })
+            activeSessionId = created.id
+            setSessionId(created.id)
+          } catch (err: any) {
+            console.warn('Failed to create fallback session before completion', err)
+          }
+        }
+      }
+
+      if (!activeSessionId) {
+        throw new Error('Could not create or locate an active session to save. Please try again.')
       }
 
       const result = await api.patch<{ xp_earned?: number }>(
-        ROUTES.DASH.completeSession(sessionId),
+        ROUTES.DASH.completeSession(activeSessionId),
         {
           completed_at: new Date().toISOString(),
           mood_after: mood,
