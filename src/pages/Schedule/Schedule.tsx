@@ -1812,74 +1812,87 @@ export default function Schedule() {
               )}
             </div>
 
-            <div className="preview-summary">
-              {/* Card 1: BREAKS */}
-              <AnimatedStatCard
-                label="BREAKS"
-                value={previewSummary.ex + previewSummary.eye}
-                goal={10}
-                particleColor="rgba(200,241,53,0.7)"
-                iconNode={
-                  <svg className="wh-inner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="5" r="2" fill="currentColor" />
-                    <path d="M8 12l2.5 1.5l1.5-2.5l3 2.5" />
-                    <path d="M5 20l4-3.5v-3l4-2.5l5 2" />
-                  </svg>
-                }
-              />
+            {/* Dynamic telemetry values from API & DB */}
+            {(() => {
+              const completedBreaksToday = dashboardData?.stats?.breaks_today ?? (previewSummary.ex + previewSummary.eye);
+              const breaksGoalTarget = dashboardData?.stats?.breaks_target ?? Number(local?.breaks_per_day) ?? 10;
+              const completedExercisesToday = dashboardData?.stats?.breaks_today ?? previewSummary.ex;
+              const exercisesGoalTarget = previewItems.filter((i: any) => i.type !== 'dnd').length || breaksGoalTarget;
+              const hydrationIntakeGlasses = dashboardData?.hydration?.glasses_today ?? 0;
+              const hydrationGoalGlasses = dashboardData?.hydration?.target_glasses ?? 8;
+              const currentStreakDays = dashboardData?.stats?.streak_days ?? 0;
 
-              {/* Card 2: EXERCISES */}
-              <AnimatedStatCard
-                label="EXERCISES"
-                value={previewSummary.ex}
-                goal={10}
-                particleColor="rgba(200,241,53,0.7)"
-                iconNode={
-                  <svg className="wh-inner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6.5 6.5h11M6.5 17.5h11M12 6.5v11M4 10h5M15 10h5M3 8v8M21 8v8" />
-                  </svg>
-                }
-              />
+              return (
+                <div className="preview-summary">
+                  {/* Card 1: BREAKS */}
+                  <AnimatedStatCard
+                    label="BREAKS"
+                    value={completedBreaksToday}
+                    goal={breaksGoalTarget}
+                    particleColor="rgba(200,241,53,0.7)"
+                    iconNode={
+                      <svg className="wh-inner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="5" r="2" fill="currentColor" />
+                        <path d="M8 12l2.5 1.5l1.5-2.5l3 2.5" />
+                        <path d="M5 20l4-3.5v-3l4-2.5l5 2" />
+                      </svg>
+                    }
+                  />
 
-              {/* Card 3: HYDRATION */}
-              <AnimatedStatCard
-                label="HYDRATION"
-                value={previewSummary.hyd}
-                goal={8}
-                particleColor="rgba(96,165,250,0.7)"
-                iconNode={
-                  <svg className="wh-inner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                  </svg>
-                }
-              />
+                  {/* Card 2: EXERCISES */}
+                  <AnimatedStatCard
+                    label="EXERCISES"
+                    value={completedExercisesToday}
+                    goal={exercisesGoalTarget}
+                    particleColor="rgba(200,241,53,0.7)"
+                    iconNode={
+                      <svg className="wh-inner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M6.5 6.5h11M6.5 17.5h11M12 6.5v11M4 10h5M15 10h5M3 8v8M21 8v8" />
+                      </svg>
+                    }
+                  />
 
-              {/* Card 4: STREAK */}
-              <AnimatedStatCard
-                label="STREAK"
-                value={7}
-                goal={7}
-                goalLabel="DAYS"
-                isStreak={true}
-                particleColor="rgba(255,153,0,0.7)"
-                iconNode={
-                  <svg className="wh-inner-svg flame-icon" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 2c0 0-4 3.5-4 7.5c0 2.2 1.8 4 4 4s4-1.8 4-4C16 5.5 12 2 12 2z" fill="url(#flameGrad)" />
-                    <path d="M12 6c0 0-2.5 2-2.5 4.5c0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5C14.5 8 12 6 12 6z" fill="url(#innerFlameGrad)" />
-                    <defs>
-                      <linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
-                        <stop offset="0%" stopColor="#FF3300" />
-                        <stop offset="100%" stopColor="#FFCC00" />
-                      </linearGradient>
-                      <linearGradient id="innerFlameGrad" x1="0" y1="1" x2="0" y2="0">
-                        <stop offset="0%" stopColor="#f1358c" />
-                        <stop offset="100%" stopColor="#FF9900" />
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                }
-              />
-            </div>
+                  {/* Card 3: HYDRATION */}
+                  <AnimatedStatCard
+                    label="HYDRATION"
+                    value={hydrationIntakeGlasses}
+                    goal={hydrationGoalGlasses}
+                    particleColor="rgba(96,165,250,0.7)"
+                    iconNode={
+                      <svg className="wh-inner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                      </svg>
+                    }
+                  />
+
+                  {/* Card 4: STREAK */}
+                  <AnimatedStatCard
+                    label="STREAK"
+                    value={currentStreakDays}
+                    goal={currentStreakDays || 1}
+                    goalLabel="DAYS"
+                    isStreak={true}
+                    particleColor="rgba(255,153,0,0.7)"
+                    iconNode={
+                      <svg className="wh-inner-svg flame-icon" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2c0 0-4 3.5-4 7.5c0 2.2 1.8 4 4 4s4-1.8 4-4C16 5.5 12 2 12 2z" fill="url(#flameGrad)" />
+                        <path d="M12 6c0 0-2.5 2-2.5 4.5c0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5C14.5 8 12 6 12 6z" fill="url(#innerFlameGrad)" />
+                        <defs>
+                          <linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
+                            <stop offset="0%" stopColor="#FF3300" />
+                            <stop offset="100%" stopColor="#FFCC00" />
+                          </linearGradient>
+                          <linearGradient id="innerFlameGrad" x1="0" y1="1" x2="0" y2="0">
+                            <stop offset="0%" stopColor="#f1358c" />
+                            <stop offset="100%" stopColor="#FF9900" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    }
+                  />
+                </div>
+              );
+            })()}
           </div>
 
         </div>

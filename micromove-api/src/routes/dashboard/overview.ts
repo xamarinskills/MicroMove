@@ -168,7 +168,7 @@ router.get(
       const ninetyDaysAgo = new Date(todayDate);
       ninetyDaysAgo.setDate(todayDate.getDate() - 90);
 
-      const [sessionsRes, painScoreRes, painFromRes, painTrendRes, userConditionsRes, historySessionsRes, recentCompletedRes] = await Promise.all([
+      const [sessionsRes, painScoreRes, painFromRes, painTrendRes, userConditionsRes, historySessionsRes, recentCompletedRes, hydrationGoalRes, hydrationLogsRes] = await Promise.all([
         supabaseAdmin
           .from('scheduled_sessions')
           .select('*')
@@ -238,8 +238,20 @@ router.get(
           .eq('user_id', userId)
           .eq('status', 'completed')
           .order('scheduled_at', { ascending: false })
-          .limit(5)
+          .limit(5),
+
+        // Hydration goal & today logs
+        supabaseAdmin.from('hydration_goals').select('*').eq('user_id', userId).maybeSingle(),
+        supabaseAdmin.from('hydration_logs').select('amount_ml, logged_at').eq('user_id', userId).gte('logged_at', rangeStart.toISOString())
       ]);
+
+      const hydGoalData = hydrationGoalRes?.data || { daily_goal_ml: 2000, glass_size_ml: 250 };
+      const hydLogsData = hydrationLogsRes?.data || [];
+      const todayHydLogs = hydLogsData.filter((log: any) => getLocalDateString(new Date(log.logged_at), normalizedTz) === todayStr);
+      const today_intake_ml = todayHydLogs.reduce((acc: number, log: any) => acc + (log.amount_ml || 0), 0);
+      const glass_size_ml = hydGoalData.glass_size_ml || 250;
+      const glasses_today = Math.floor(today_intake_ml / glass_size_ml);
+      const target_glasses = Math.ceil((hydGoalData.daily_goal_ml || 2000) / glass_size_ml);
 
       const allRangeSessions = sessionsRes.data || [];
 
@@ -539,6 +551,13 @@ router.get(
           completed: true
         })),
         pain_tracker,
+        hydration: {
+          today_intake_ml,
+          daily_goal_ml: hydGoalData.daily_goal_ml || 2000,
+          glasses_today,
+          target_glasses,
+          glass_size_ml
+        },
         widget_layout: settingsRes.data?.preferences?.widget_layout || ['mission-row', 'kpi-row', 'timeline-row', 'exercise-row', 'progress-row']
       };
 
