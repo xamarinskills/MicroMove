@@ -7,14 +7,15 @@ import { ReadinessPanel } from './panels/ReadinessPanel'
 import { PlayerPanel }    from './panels/PlayerPanel'
 import { CoachPanel }     from './panels/CoachPanel'
 import { FormCorrectionOverlay } from './components/FormCorrectionOverlay'
+import { ConfirmModal } from '../../components/ui/ConfirmModal'
 import { useExerciseSession } from './hooks/useExerciseSession'
 import { useFormCorrection }   from './hooks/useFormCorrection'
 import { speechEngine } from '../../services/ai/speechEngine'
 import { resolveExerciseImage } from './lib/media'
+import { MOOD_EMOJIS, MOOD_LABELS } from '../../constants/mood'
 import './ExercisePlayer.css'
 
-const MOOD_EMOJIS = ['😣', '😕', '😐', '🙂', '😄']
-const MOOD_LABELS = ['Terrible', 'Bad', 'Okay', 'Good', 'Great']
+// MOOD_EMOJIS and MOOD_LABELS are imported from src/constants/mood.ts
 
 export default function ExercisePlayer() {
   const { id } = useParams<{ id: string }>()
@@ -24,6 +25,13 @@ export default function ExercisePlayer() {
     queryKey: ['settings'],
     queryFn: () => api.get('/api/settings'),
     staleTime: 5 * 60_000,
+  })
+
+  // 1.11: read cached dashboard schedule to find the next pending exercise
+  const { data: dashCache } = useQuery<any>({
+    queryKey: ['dashboard'],
+    queryFn: () => api.get('/api/dashboard'),
+    staleTime: Infinity, // use whatever is already cached — no extra network call
   })
 
   const [coachMessage, setCoachMessage] = useState(
@@ -94,6 +102,8 @@ export default function ExercisePlayer() {
   const [modalMood, setModalMood] = useState<number | null>(null)
   const [allPassed, setAllPassed] = useState(false)
   const [voiceEnabled, setVoiceEnabled] = useState(() => !speechEngine.isMuted())
+  // 1.2: replaces window.confirm() with in-app styled modal
+  const [showSkipConfirm, setShowSkipConfirm] = useState(false)
 
   // S5: inline mood captured on the readiness screen (non-blocking)
   const [inlineMood, setInlineMood] = useState<number | null>(null)
@@ -218,11 +228,22 @@ export default function ExercisePlayer() {
     localStorage.setItem('consecutive_skips', String(skips))
     
     if (skips >= 2 && !settings?.exercises?.always_skip_readiness) {
-      if (window.confirm("Always skip the posture camera check in the future?")) {
-        updateSettingsMutation.mutate({ always_skip_readiness: true })
-      }
+      // Show in-app modal instead of window.confirm()
+      setShowSkipConfirm(true)
+      return
     }
     
+    skipReadiness()
+  }
+
+  const handleConfirmAlwaysSkip = () => {
+    setShowSkipConfirm(false)
+    updateSettingsMutation.mutate({ always_skip_readiness: true })
+    skipReadiness()
+  }
+
+  const handleDenyAlwaysSkip = () => {
+    setShowSkipConfirm(false)
     skipReadiness()
   }
 
@@ -375,7 +396,7 @@ export default function ExercisePlayer() {
                 src={imageUrl}
                 alt={exercise.name}
                 className="ep-idle-media"
-                loading="lazy"
+                loading="eager"
               />
             )}
 
@@ -462,13 +483,28 @@ export default function ExercisePlayer() {
 
             {/* Navigation CTAs */}
             <div className="ep-summary-actions">
-              <button
-                className="ep-btn ep-btn-primary"
-                onClick={() => navigate('/exercises')}
-                data-testid="summary-next-exercise-btn"
-              >
-                Continue Next Exercise →
-              </button>
+              {/* 1.11: navigate to next pending session or fall back to library */}
+              {(() => {
+                const nextSlot = (dashCache?.today_schedule ?? [])
+                  .find((s: any) => s.status === 'scheduled' && s.exercise_slug)
+                return nextSlot ? (
+                  <button
+                    className="ep-btn ep-btn-primary"
+                    onClick={() => navigate(`/exercise/${nextSlot.exercise_slug}/start`)}
+                    data-testid="summary-next-exercise-btn"
+                  >
+                    Next: {nextSlot.exercise_name || 'Next Exercise'} →
+                  </button>
+                ) : (
+                  <button
+                    className="ep-btn ep-btn-primary"
+                    onClick={() => navigate('/exercises')}
+                    data-testid="summary-next-exercise-btn"
+                  >
+                    Browse Exercise Library →
+                  </button>
+                )
+              })()}
               <button
                 className="ep-btn ep-btn-secondary"
                 onClick={() => navigate('/exercises')}
@@ -652,6 +688,19 @@ export default function ExercisePlayer() {
         <div className="ep-toast ep-toast-warn" role="status" aria-live="polite" data-testid="start-error-toast">
           <span>⚠️ Session tracking unavailable — exercise continuing. XP may not be recorded.</span>
         </div>
+      )}
+
+      {/* 1.2: In-app "always skip readiness?" modal — replaces window.confirm() */}
+      {showSkipConfirm && (
+        <ConfirmModal
+          title="Always Skip Camera Check?"
+          message="Skip the posture readiness check on every future exercise? You can re-enable it in Settings → Exercises."
+          confirmLabel="Yes, Always Skip"
+          cancelLabel="Just This Once"
+          onConfirm={handleConfirmAlwaysSkip}
+          onCancel={handleDenyAlwaysSkip}
+          data-testid="skip-readiness-confirm-modal"
+        />
       )}
     </>
   )

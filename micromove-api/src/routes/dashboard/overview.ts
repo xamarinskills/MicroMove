@@ -495,10 +495,7 @@ router.get(
               trend
             };
           })
-          : [
-            // Safe premium default fallback if no pain score logged yet
-            { id: '1', name: 'Neck & Shoulders', icon: '💆', score_before: 5, score_now: 2, reduction_pct: 60, trend: 'improving' }
-          ]
+          : [] // 1.9: return empty array — PainTracker will show "Log your pain levels..." empty state
       ) : [];
 
       const recentCompletedSessions = recentCompletedRes.data || [];
