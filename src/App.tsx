@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAuthStore } from './store/auth.store';
 import GlobalEffects from './components/effects/GlobalEffects';
 
@@ -59,6 +60,13 @@ const EBExercisePlayer  = withErrorBoundary(ExercisePlayer);
 export default function App() {
   const { user } = useAuthStore();
   const isAuthenticated = !!user;
+  const location = useLocation();
+
+  const pageVariants = {
+    initial: { opacity: 0, y: 10 },
+    animate: { opacity: 1, y: 0, transition: { duration: 0.18, ease: 'easeOut' } },
+    exit:    { opacity: 0, y: -6, transition: { duration: 0.12, ease: 'easeIn' } },
+  };
 
   return (
     <>
@@ -96,18 +104,29 @@ export default function App() {
         {/* ── Protected + AppLayout ── */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
-            <Route path="/dashboard"      element={<EBDashboard />} />
-            <Route path="/exercises"      element={<EBExercises />} />
-            <Route path="/schedule"       element={<EBSchedule />} />
-            <Route path="/pain-conditions" element={<EBConditions />} />
-            <Route path="/progress"       element={<EBProgress />} />
-            <Route path="/badges"         element={<EBBadges />} />
-            <Route path="/challenges"     element={<EBChallenges />} />
-            <Route path="/settings"       element={<EBSettings />} />
-            <Route path="/notifications"  element={<EBNotifications />} />
-
-            {/* Pro-only */}
-            <Route path="/team" element={<EBTeamAdmin />} />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={location.pathname}
+                variants={pageVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                style={{ width: '100%', height: '100%' }}
+              >
+                <Routes location={location}>
+                  <Route path="/dashboard"       element={<EBDashboard />} />
+                  <Route path="/exercises"       element={<EBExercises />} />
+                  <Route path="/schedule"        element={<EBSchedule />} />
+                  <Route path="/pain-conditions" element={<EBConditions />} />
+                  <Route path="/progress"        element={<EBProgress />} />
+                  <Route path="/badges"          element={<EBBadges />} />
+                  <Route path="/challenges"      element={<EBChallenges />} />
+                  <Route path="/settings"        element={<EBSettings />} />
+                  <Route path="/notifications"   element={<EBNotifications />} />
+                  <Route path="/team"            element={<EBTeamAdmin />} />
+                </Routes>
+              </motion.div>
+            </AnimatePresence>
           </Route>
         </Route>
 
