@@ -364,6 +364,11 @@ export default function ExercisePlayer() {
 
   // ── Idle state — show Begin button ────────────────────────────────────────
   if (phase === 'idle') {
+    // Derive XP from exercise metadata or estimate from duration
+    const xpPreview = exercise.metadata?.xp_reward
+      ?? exercise.metadata?.xp
+      ?? Math.round((exercise.duration_sec / 60) * 10)
+
     return (
       <>
         <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
@@ -378,7 +383,14 @@ export default function ExercisePlayer() {
               {voiceEnabled ? '🔊' : '🔇'}
             </button>
 
-            <div className="ep-idle-icon">{exercise.category?.icon ?? '💪'}</div>
+            {/* XP reward badge — motivational hook before starting */}
+            {xpPreview > 0 && (
+              <div className="ep-idle-xp-badge" aria-label={`Earn ${xpPreview} XP`}>
+                +{xpPreview} XP
+              </div>
+            )}
+
+            <div className="ep-idle-icon" aria-hidden="true">{exercise.category?.icon ?? '💪'}</div>
             <div className="ep-idle-category">{exercise.category?.name}</div>
             <h1 className="ep-idle-name">{exercise.name}</h1>
             <p className="ep-idle-desc">{exercise.description}</p>
@@ -388,6 +400,9 @@ export default function ExercisePlayer() {
               <span>📊 {exercise.difficulty}</span>
               {exercise.metadata?.calories > 0 && (
                 <span>🔥 {exercise.metadata.calories} kcal</span>
+              )}
+              {steps.length > 0 && (
+                <span>🔢 {steps.length} steps</span>
               )}
             </div>
 
@@ -433,6 +448,13 @@ export default function ExercisePlayer() {
             <p className="ep-summary-subtitle">
               You finished <strong>{exercise.name}</strong>
             </p>
+
+            {/* Streak callout — reinforces habit loop */}
+            {(dashCache?.streak?.current_streak ?? 0) > 0 && (
+              <div className="ep-summary-streak" aria-label={`${dashCache.streak.current_streak} day streak`}>
+                🔥 {dashCache.streak.current_streak} day streak — keep it going!
+              </div>
+            )}
 
             {/* Stats */}
             <div className="ep-summary-stats">
