@@ -8,7 +8,6 @@ interface Props {
   isPremium: boolean
 }
 
-const PLACEHOLDER = [55, 78, 89, 100, 67, 20, 20]
 
 export default function WeeklyChart({ weeklyData, monthlyData = [], threeMonthData = [], isPremium }: Props) {
   const [activeTab, setActiveTab] = useState('W')
@@ -86,14 +85,24 @@ export default function WeeklyChart({ weeklyData, monthlyData = [], threeMonthDa
       <div className="bar-chart">
         {isPremium && chartData.length > 0
           ? renderBars(chartData)
-          : PLACEHOLDER.map((h, i) => (
+          : isPremium
+          ? (
+            <div style={{ width: '100%', textAlign: 'center', padding: '24px 0', color: 'var(--muted)', fontSize: '0.85rem', gridColumn: '1 / -1' }}>
+              No breaks completed yet — finish your first session to see your chart.
+            </div>
+          )
+          : (
+            // Free user — honest empty columns under the blur overlay (no fake heights)
+            Array.from({ length: 7 }, (_, i) => (
               <div className="bar-col" key={i}>
                 <div className="bar-wrap">
-                  <div className="bar dim" style={{ height: `${h}%`, opacity: isPremium ? 1 : 0.3 }} />
+                  <div className="bar dim" style={{ height: '4%', opacity: 0.12 }} />
                 </div>
-                <div className="bar-day" style={{ opacity: 0.3 }}>—</div>
+                <div className="bar-day" style={{ opacity: 0.2 }}>—</div>
               </div>
-            ))}
+            ))
+          )
+        }
       </div>
 
       <div className="chart-legend">

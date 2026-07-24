@@ -2297,3 +2297,144 @@
   font-size: 2rem;
   margin-bottom: 8px;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS — Phase 3 (3.9)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1280px: compress panels slightly ──────────────────────────────────── */
+@media (max-width: 1280px) {
+  :root {
+    --ep-panel-w: 280px;
+    --ep-coach-w: 260px;
+  }
+}
+
+/* ── 1024px: collapse left readiness panel into off-canvas ─────────────── */
+@media (max-width: 1024px) {
+  :root {
+    --ep-panel-w: 0px;
+    --ep-coach-w: 240px;
+  }
+
+  .ep-shell {
+    grid-template-columns: 0 1fr var(--ep-coach-w);
+  }
+
+  /* Left panel slides off-screen — readiness skipped or modal */
+  .ep-left,
+  .ep-left-placeholder {
+    display: none;
+  }
+
+  /* Player gets more horizontal space */
+  .ep-center {
+    padding: 16px 20px;
+  }
+}
+
+/* ── 768px: full single-column stack (tablet portrait / large phone) ────── */
+@media (max-width: 768px) {
+  .ep-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    height: auto;
+    min-height: 100dvh;
+    overflow: auto;
+  }
+
+  .ep-left,
+  .ep-left-placeholder {
+    display: none;
+  }
+
+  /* Coach panel becomes a compact bottom bar */
+  .ep-right {
+    border-left: none;
+    border-top: 1px solid var(--ep-border);
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    gap: 10px;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Hide muscle map on small screens to save space */
+  .ep-muscle-wrap {
+    display: none;
+  }
+
+  .ep-center {
+    padding: 12px 16px;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Idle card full-width on mobile */
+  .ep-idle-card {
+    max-width: 100%;
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .ep-idle-screen {
+    padding: 16px;
+    align-items: flex-start;
+    padding-top: 40px;
+  }
+
+  /* Summary card full-width on mobile */
+  .ep-summary-card {
+    max-width: 100%;
+    padding: 32px 20px;
+    border-radius: 16px;
+  }
+
+  .ep-summary-screen {
+    padding: 16px;
+    align-items: flex-start;
+    padding-top: 40px;
+  }
+
+  /* Stack stats vertically on very small screens */
+  .ep-summary-stats {
+    gap: 10px;
+  }
+
+  .ep-stat-item {
+    min-width: 70px;
+    padding: 12px 8px;
+  }
+
+  /* Modal card full-width */
+  .ep-modal-card {
+    max-width: calc(100vw - 32px);
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+}
+
+/* ── 480px: smallest phones ──────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .ep-idle-name {
+    font-size: 22px;
+  }
+
+  .ep-idle-meta {
+    gap: 6px;
+  }
+
+  .ep-idle-meta span {
+    font-size: 11px;
+    padding: 3px 10px;
+  }
+
+  .ep-summary-title {
+    font-size: 26px;
+  }
+
+  .ep-stat-value {
+    font-size: 22px;
+  }
+}

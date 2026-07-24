@@ -21,6 +21,35 @@ export function useSettings() {
     queryFn: () => api.get('/api/settings'),
   });
 
+  // ── 3.10 + 3.11: Apply appearance settings to the DOM when they change ──────
+  // Font size scaling (3.10)
+  useEffect(() => {
+    const fontSizePx = local?.appearance?.font_size
+    if (!fontSizePx) return
+    // Apply to root so rem units scale everywhere
+    document.documentElement.style.fontSize = `${fontSizePx}px`
+  }, [local?.appearance?.font_size])
+
+  // System theme detection (3.11)
+  useEffect(() => {
+    const theme = local?.appearance?.theme
+    if (!theme) return
+
+    const applyTheme = (isDark: boolean) => {
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
+    }
+
+    if (theme === 'auto') {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)')
+      applyTheme(mq.matches)
+      const listener = (e: MediaQueryListEvent) => applyTheme(e.matches)
+      mq.addEventListener('change', listener)
+      return () => mq.removeEventListener('change', listener)
+    } else {
+      applyTheme(theme === 'dark')
+    }
+  }, [local?.appearance?.theme])
+
   // Deep clone to local when server state changes
   useEffect(() => {
     if (serverState) {
@@ -28,6 +57,7 @@ export function useSettings() {
       setDirtyMap({});
     }
   }, [serverState]);
+
 
   const updateField = (section: string, path: string, value: any) => {
     setLocal((prev: any) => {
