@@ -212,10 +212,8 @@ export function PlayerPanel({
             </div>
           )}
 
-          {/* Lottie / animated skeleton overlay for Phase 1 */}
-          <div className="ep-skeleton-overlay" aria-hidden="true">
-            <div className="ep-skeleton-person" />
-          </div>
+
+
         </div>
 
         {/* Center Overlay for Controls and Progress */}

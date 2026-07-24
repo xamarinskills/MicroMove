@@ -668,11 +668,12 @@ export function ReadinessPanel({
 
       {/* Checklist */}
       <div className="ep-checklist" role="list" aria-label="Posture readiness checks">
-        {checks.map((check) => (
+        {checks.map((check, idx) => (
           <div
             key={check.label}
             className={`ep-check-item${check.passed === true ? ' passed' : check.passed === false ? ' failed' : ''}`}
             role="listitem"
+            style={{ '--check-i': idx } as React.CSSProperties}
           >
             <span className="ep-check-icon" aria-hidden="true">
               {check.passed === null ? '○' : check.passed ? '✓' : '✗'}

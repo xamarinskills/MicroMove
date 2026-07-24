@@ -2438,3 +2438,148 @@
     font-size: 22px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PHASE 4 — Polish, Animations & Premium UX
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 4.1 XP Count-Up animation on Summary card ─────────────────────────── */
+.ep-stat-xp {
+  animation: ep-xp-count-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ep-xp-count-in {
+  from {
+    transform: scale(0.5) translateY(12px);
+    opacity: 0;
+  }
+  60% { transform: scale(1.15) translateY(-4px); opacity: 1; }
+  to  { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* ── 4.2 CSS Confetti particle burst ────────────────────────────────────── */
+.ep-summary-confetti {
+  position: relative;
+  display: inline-block;
+}
+
+.ep-summary-confetti::before,
+.ep-summary-confetti::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: ep-confetti-burst 0.8s ease-out both;
+}
+
+.ep-summary-confetti::before {
+  background: var(--ep-lime);
+  animation-delay: 0.05s;
+  --tx: -40px; --ty: -50px;
+}
+
+.ep-summary-confetti::after {
+  background: var(--ep-blue);
+  animation-delay: 0.1s;
+  --tx: 40px; --ty: -50px;
+}
+
+@keyframes ep-confetti-burst {
+  0%   { transform: translate(-50%,-50%) scale(0); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.2); opacity: 0; }
+}
+
+/* ── 4.6 Start CTA breathe glow when checks pass ───────────────────────── */
+.ep-start-cta:not(:disabled) {
+  animation: ep-start-breathe 2.5s ease-in-out infinite;
+}
+
+@keyframes ep-start-breathe {
+  0%, 100% { box-shadow: 0 0 12px rgba(200, 241, 53, 0.20); }
+  50%       { box-shadow: 0 0 32px rgba(200, 241, 53, 0.50); }
+}
+
+/* ── 4.7 Countdown pulse animation ─────────────────────────────────────── */
+.ep-countdown-num {
+  animation: ep-countdown-pulse 1s ease-in-out infinite;
+}
+
+@keyframes ep-countdown-pulse {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%       { transform: scale(1.18); opacity: 0.75; }
+}
+
+/* ── 4.8 Design token variables (radius + spacing scale) ───────────────── */
+:root {
+  --ep-radius-pill: 999px;
+  --ep-radius-lg:   14px;
+  --ep-radius-md:   12px;
+  --ep-radius-sm:   8px;
+  --ep-space-1:     8px;
+  --ep-space-2:     12px;
+  --ep-space-3:     16px;
+  --ep-space-4:     24px;
+  --ep-space-5:     32px;
+  --ep-space-6:     48px;
+}
+
+/* ── 4.9 Enhanced hover states ──────────────────────────────────────────── */
+.ep-step-card.clickable {
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.ep-step-card.clickable:hover {
+  background: var(--ep-panel2);
+  border-color: rgba(200, 241, 53, 0.25);
+  transform: translateY(-2px);
+}
+
+.ep-check-item {
+  transition: background 0.12s ease;
+}
+
+.ep-check-item:hover {
+  background: rgba(200, 241, 53, 0.04);
+}
+
+.ep-inline-mood-btn {
+  transition: transform 0.15s ease, background 0.12s ease;
+}
+
+.ep-inline-mood-btn:hover {
+  transform: scale(1.18);
+}
+
+.ep-back-btn {
+  transition: color 0.15s ease;
+}
+
+.ep-back-btn:hover {
+  color: var(--ep-lime);
+}
+
+/* ── 4.5 Checklist stagger-in animation ────────────────────────────────── */
+.ep-check-item {
+  animation: ep-check-fade-in 0.3s ease both;
+  animation-delay: calc(var(--check-i, 0) * 60ms);
+}
+
+@keyframes ep-check-fade-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Disable all Phase 4 animations for reduced-motion ─────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ep-stat-xp,
+  .ep-summary-confetti::before,
+  .ep-summary-confetti::after,
+  .ep-start-cta:not(:disabled),
+  .ep-countdown-num,
+  .ep-check-item {
+    animation: none !important;
+  }
+}
