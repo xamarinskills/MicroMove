@@ -7,6 +7,7 @@ import GlobalEffects from './components/effects/GlobalEffects';
 import AppLayout from './components/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary, { withErrorBoundary } from './components/ErrorBoundary';
+import TeamsBreakToast from './components/common/TeamsBreakToast';
 
 // ── Landing Page ────────────────────────────────────────────────────────────
 import LandingPage from './pages/LandingPage';
@@ -63,6 +64,7 @@ export default function App() {
   return (
     <>
       <GlobalEffects />
+      {isAuthenticated && <TeamsBreakToast />}
       <Routes>
         {/* Root — show Landing for guests, redirect authenticated users to dashboard */}
         <Route

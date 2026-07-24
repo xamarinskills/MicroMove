@@ -44,73 +44,63 @@ export async function processReminders(): Promise<void> {
       // Use the consolidated Scheduler Engine to check wellness breaks due
       const schedule = await generateDailySchedule(userId, now, tz);
       
-      // Find a slot starting within ±5 minutes of now that is scheduled/current and not yet notified
-      const dueSlot = schedule.find((slot: any) => {
-        if (slot.status !== 'scheduled' && slot.status !== 'current') return false;
-        
-        const slotTime = new Date(slot.time_iso).getTime();
-        const diffMs = Math.abs(slotTime - now.getTime());
-        if (diffMs > 5 * 60 * 1000) return false;
+      // ── MS Teams Style Pre-Alert (T-5m) and Start Alert (T-0m) ──
+      const nextSlot = schedule.find((slot: any) => slot.status === 'current' || slot.status === 'scheduled');
 
-        // If it's a real session, we can check the database session's metadata below.
-        // If it is virtual (gen-), it is definitely not notified yet.
-        return true;
-      });
+      if (nextSlot) {
+        const slotTimeMs = new Date(nextSlot.time_iso).getTime();
+        const diffMs = slotTimeMs - now.getTime();
+        const diffMins = diffMs / (1000 * 60);
 
-      if (dueSlot) {
-        let shouldNotify = false;
-        let finalSessionId = dueSlot.id;
-
-        if (dueSlot.id.startsWith('gen-')) {
-          // Virtual slot: create a real session row first so we can record notified state
-          const { data: newSess, error: insertErr } = await supabaseAdmin
-            .from('scheduled_sessions')
-            .insert({
-              user_id: userId,
-              title: dueSlot.exercise,
-              status: 'scheduled',
-              scheduled_at: dueSlot.time_iso,
-              duration_min: Math.ceil(dueSlot.duration_secs / 60),
-              metadata: { notified: true, notified_at: now.toISOString() }
-            })
-            .select()
-            .single();
-
-          if (!insertErr && newSess) {
-            finalSessionId = newSess.id;
-            shouldNotify = true;
-          }
-        } else {
-          // Real slot: check metadata on the database row to prevent double notifications
+        // Fetch DB metadata for session tracking
+        let sessionRow: any = null;
+        if (!nextSlot.id.startsWith('gen-')) {
           const { data: dbSess } = await supabaseAdmin
             .from('scheduled_sessions')
-            .select('metadata')
-            .eq('id', dueSlot.id)
+            .select('id, metadata')
+            .eq('id', nextSlot.id)
             .maybeSingle();
+          sessionRow = dbSess;
+        }
 
-          if (dbSess && !dbSess.metadata?.notified) {
-            shouldNotify = true;
-            const updatedMetadata = {
-              ...(dbSess.metadata || {}),
-              notified: true,
-              notified_at: now.toISOString()
-            };
+        const meta = sessionRow?.metadata || {};
+
+        // 1. T-5 Min Pre-Start Warning Alert (3 to 6 mins out)
+        if (diffMins >= 3 && diffMins <= 6 && !meta.pre_notified_5m) {
+          logger.info(`Sending MS Teams style T-5m pre-alert`, { userId, exercise: nextSlot.exercise });
+          await sendPushNotification(
+            userId,
+            'MicroMove in 5 minutes! ⏰',
+            `Your break "${nextSlot.exercise}" starts in 5 minutes. Get ready to stretch!`,
+            `/exercise/${nextSlot.exercise_slug || 'seated-cat-cow'}/start`,
+            'break_pre_alert'
+          );
+
+          if (sessionRow) {
             await supabaseAdmin
               .from('scheduled_sessions')
-              .update({ metadata: updatedMetadata })
-              .eq('id', dueSlot.id);
+              .update({ metadata: { ...meta, pre_notified_5m: true, pre_notified_at: now.toISOString() } })
+              .eq('id', sessionRow.id);
           }
         }
 
-        if (shouldNotify) {
-          logger.info(`Sending break reminder to user`, { userId, sessionId: finalSessionId });
+        // 2. T-0 Min Break Starting Now Alert (-2 to +2 mins out)
+        if (diffMins >= -2 && diffMins <= 2 && !meta.notified_0m) {
+          logger.info(`Sending MS Teams style T-0m start prompt`, { userId, exercise: nextSlot.exercise });
           await sendPushNotification(
             userId,
-            'Time for a MicroMove! 🧘‍♂️',
-            `Your scheduled break "${dueSlot.exercise}" is starting now. Let's do it!`,
-            '/dashboard',
+            'Time to Move! 🏃‍♂️',
+            `Your scheduled break "${nextSlot.exercise}" is starting now. Click to launch!`,
+            `/exercise/${nextSlot.exercise_slug || 'seated-cat-cow'}/start`,
             'break'
           );
+
+          if (sessionRow) {
+            await supabaseAdmin
+              .from('scheduled_sessions')
+              .update({ metadata: { ...meta, notified_0m: true, notified_at: now.toISOString() } })
+              .eq('id', sessionRow.id);
+          }
         }
       }
 
