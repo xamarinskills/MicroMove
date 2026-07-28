@@ -618,8 +618,8 @@ export function useFormCorrection({
 
   // ── Main rAF loop ───────────────────────────────────────────────────────────
   React.useEffect(() => {
-    const active = phase === 'playing' && postureCheckEnabled
-    if (!active || !poseRef.current || !cameraRef.current) return
+    const active = (phase === 'playing' || phase === 'paused') && postureCheckEnabled
+    if (!active || !cameraRef.current) return
 
     let cancelled = false
 
@@ -639,8 +639,7 @@ export function useFormCorrection({
     const tick = () => {
       if (cancelled) return
 
-      const pose = poseRef.current
-      if (!pose || video.readyState < 2) {
+      if (video.readyState < 2) {
         rafRef.current = requestAnimationFrame(tick)
         return
       }
@@ -659,6 +658,12 @@ export function useFormCorrection({
       ctx.scale(-1, 1)
       ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height)
       ctx.restore()
+
+      const pose = poseRef.current
+      if (!pose) {
+        rafRef.current = requestAnimationFrame(tick)
+        return
+      }
 
       try {
         const result = pose.detectForVideo(video, performance.now())

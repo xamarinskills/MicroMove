@@ -68,7 +68,7 @@ describe('ReadinessPanel', () => {
     onAllPassedChange: vi.fn(),
     cameraRef: {
       current: {
-        getTracks: () => [{ stop: vi.fn() }],
+        getTracks: () => [{ stop: vi.fn(), readyState: 'live' }],
       } as any
     },
     poseRef: { current: null } as any,

@@ -145,6 +145,10 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+beforeEach(() => {
+  localStorage.clear()
+})
+
 describe('ExercisePlayer Component Tests', () => {
   it('renders the initial idle screen with exercise metadata', async () => {
     renderWithProviders(<ExercisePlayer />)
@@ -233,6 +237,7 @@ describe('ExercisePlayer Component Tests', () => {
   })
 
   it('runs mood after selection and redirects to session summary with XP details', async () => {
+    localStorage.setItem('consecutive_skips', '0')
     renderWithProviders(<ExercisePlayer />)
 
     // Wait for idle screen first (real timers)
@@ -254,7 +259,7 @@ describe('ExercisePlayer Component Tests', () => {
     fireEvent.click(screen.getByTestId('readiness-skip-btn'))
 
     // Advance the timers to run down the 20s exercise duration
-    act(() => {
+    await act(async () => {
       vi.advanceTimersByTime(21000)
     })
 

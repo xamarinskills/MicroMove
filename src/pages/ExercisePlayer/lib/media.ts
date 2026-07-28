@@ -29,3 +29,26 @@ export function resolveExerciseImage(exercise?: Exercise): string {
     return ''
   }
 }
+
+/**
+ * Resolves the step image URL for a specific exercise step.
+ * Returns the matching step image URL from database media if found,
+ * otherwise falls back to the main exercise thumbnail URL.
+ *
+ * @param exercise The exercise object
+ * @param stepOrder 1-based step index (1, 2, 3...)
+ * @returns Image URL string for the step
+ */
+export function resolveStepImage(exercise?: Exercise, stepOrder?: number): string {
+  if (!exercise) return ''
+  if (stepOrder != null) {
+    const stepImg = exercise.media?.find(
+      (m) => m.type === 'image' && m.metadata?.step_order === stepOrder
+    )
+    if (stepImg?.url) {
+      return stepImg.url
+    }
+  }
+  return resolveExerciseImage(exercise)
+}
+

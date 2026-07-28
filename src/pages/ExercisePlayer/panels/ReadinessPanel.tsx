@@ -764,10 +764,13 @@ export function ReadinessPanel({
           <button
             className="ep-btn ep-btn-primary ep-start-cta"
             onClick={onReadyToStart}
-            disabled={!allPassed}
+            disabled={!cameraReady && permissionState === 'requesting' && !allPassed}
             data-testid="readiness-start-btn"
           >
-            {allPassed ? '▶ Start Exercise' : '⏳ Waiting for AI Coach…'}
+            {allPassed || cameraReady || permissionState === 'granted'
+              ? '▶ Start Exercise'
+              : '⏳ Waiting for AI Coach…'
+            }
           </button>
         )}
         {!allPassed && !cameraError && (

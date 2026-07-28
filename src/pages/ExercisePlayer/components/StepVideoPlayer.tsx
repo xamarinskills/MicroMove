@@ -8,8 +8,10 @@ interface StepVideoPlayerProps {
   currentStep:  number
   /** Whether the exercise timer is running (controls autoplay) */
   isRunning:    boolean
-  /** Fallback illustration src (shown when no video for this step) */
+  /** Fallback illustration or step image src (shown when no video for this step) */
   fallbackSrc?: string
+  /** Main exercise thumbnail (shown when step video and step image are both missing or fail) */
+  mainThumbnail?: string
   /** Optional CSS class for the host element */
   className?:   string
 }
@@ -17,53 +19,56 @@ interface StepVideoPlayerProps {
 /**
  * StepVideoPlayer
  *
- * Renders the exercise video that corresponds to the currently active step.
+ * Renders the exercise video or step image that corresponds to the currently active step.
  * When `isRunning` is true the video plays; when paused/complete it freezes.
- * Steps transition with a 200ms opacity crossfade to prevent flicker.
+ * Steps transition smoothly when the active step changes.
  *
- * Design decisions:
- * - Uses two <video> elements swapped with opacity so there is no blank
- *   frame during the step change (the old step fades out while the new one
- *   fades in underneath).
- * - muted + playsInline for autoplay policy compliance.
- * - loop per-step — when a short clip ends it loops until the timer advances.
+ * Fallback Chain for each step:
+ * 1. Step Video (`stepVideos` matching current step)
+ * 2. Step Image (`fallbackSrc`)
+ * 3. Main Exercise Thumbnail (`mainThumbnail`)
  */
 export function StepVideoPlayer({
   stepVideos,
   currentStep,
   isRunning,
   fallbackSrc,
+  mainThumbnail,
   className = '',
 }: StepVideoPlayerProps) {
-  const videoRef    = useRef<HTMLVideoElement>(null)
-  const prevRef     = useRef<HTMLVideoElement>(null)
-  const [fading, setFading]       = useState(false)
+  const videoRef  = useRef<HTMLVideoElement>(null)
+  const prevRef   = useRef<HTMLVideoElement>(null)
+
+  const [fading, setFading]         = useState(false)
+  const [videoError, setVideoError] = useState(false)
+  const [imgError, setImgError]     = useState(false)
   const prevStepRef = useRef<number>(-1)
 
   // Derive the URL for the current step (stepVideos is 0-indexed by step_order - 1)
   const getVideoUrl = (idx: number): string | null => {
+    if (!stepVideos || stepVideos.length === 0) return null
     // Try exact metadata.step_order match first
     const byOrder = stepVideos.find(v => (v.metadata?.step_order ?? -1) === idx + 1)
-    if (byOrder) return byOrder.url
+    if (byOrder?.url) return byOrder.url
     // Fallback: positional array access
     return stepVideos[idx]?.url ?? null
   }
 
-  const currentUrl = getVideoUrl(currentStep)
-  const [activeSrc, setActiveSrc] = useState(currentUrl ?? fallbackSrc ?? '')
+  const currentVideoUrl = getVideoUrl(currentStep)
+  const [activeSrc, setActiveSrc] = useState(currentVideoUrl ?? fallbackSrc ?? mainThumbnail ?? '')
 
-  // When the step changes: swap the sources with a crossfade
+  // Reset errors and swap sources whenever currentStep or fallbackSrc changes
   useEffect(() => {
-    if (prevStepRef.current === currentStep) return
-    const newUrl = getVideoUrl(currentStep) ?? fallbackSrc ?? ''
-    if (newUrl === activeSrc) {
-      prevStepRef.current = currentStep
+    setVideoError(false)
+    setImgError(false)
+
+    const newUrl = getVideoUrl(currentStep) ?? fallbackSrc ?? mainThumbnail ?? ''
+    if (prevStepRef.current === currentStep && newUrl === activeSrc) {
       return
     }
 
-    // Copy current video into the "prev" slot for the fade-out
-    if (prevRef.current && videoRef.current) {
-      prevRef.current.src    = activeSrc
+    if (prevRef.current && videoRef.current && currentVideoUrl) {
+      prevRef.current.src = activeSrc
       prevRef.current.style.opacity = '1'
     }
 
@@ -75,14 +80,15 @@ export function StepVideoPlayer({
       setFading(false)
       if (prevRef.current) prevRef.current.style.opacity = '0'
     }, 220)
+
     return () => clearTimeout(t)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStep])
+  }, [currentStep, fallbackSrc, mainThumbnail])
 
   // Play / pause control driven by isRunning
   useEffect(() => {
     const vid = videoRef.current
-    if (!vid) return
+    if (!vid || videoError) return
     if (isRunning) {
       vid.play().catch(() => {
         // Autoplay blocked — leave as paused; user can tap play on the control bar
@@ -90,18 +96,29 @@ export function StepVideoPlayer({
     } else {
       vid.pause()
     }
-  }, [isRunning, activeSrc])
+  }, [isRunning, activeSrc, videoError])
 
-  // If there is no video at all, render the static illustration
-  if (!currentUrl && !fallbackSrc) return null
+  const effectiveVideoUrl = !videoError ? currentVideoUrl : null
+  const effectiveImgSrc = !imgError ? (fallbackSrc || mainThumbnail) : mainThumbnail
 
-  if (!currentUrl) {
+  // If there is no video and no image src at all, return null
+  if (!effectiveVideoUrl && !effectiveImgSrc) return null
+
+  // Fallback to step image or main thumbnail if video is missing or errored
+  if (!effectiveVideoUrl) {
     return (
-      <img
-        src={fallbackSrc}
-        alt="Exercise illustration"
-        className={`ep-step-video ep-step-video--fallback ${className}`}
-      />
+      <div className={`ep-step-video-wrap ${className}`} aria-label={`Step ${currentStep + 1} image`}>
+        <img
+          key={`${currentStep}-${effectiveImgSrc}`}
+          src={effectiveImgSrc}
+          alt={`Step ${currentStep + 1} illustration`}
+          className={`ep-step-video ep-step-video--fallback ${className}`}
+          onError={() => setImgError(true)}
+        />
+        <div className="ep-step-video-badge" aria-hidden="true">
+          Step {currentStep + 1}
+        </div>
+      </div>
     )
   }
 
@@ -127,6 +144,7 @@ export function StepVideoPlayer({
         playsInline
         loop
         preload="auto"
+        onError={() => setVideoError(true)}
         style={{ opacity: fading ? 0 : 1, transition: 'opacity 0.22s ease' }}
       />
 
@@ -137,3 +155,4 @@ export function StepVideoPlayer({
     </div>
   )
 }
+
