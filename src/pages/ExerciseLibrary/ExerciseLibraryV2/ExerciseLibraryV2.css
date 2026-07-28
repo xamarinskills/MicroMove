@@ -523,19 +523,19 @@
   height: 200px;
   flex-shrink: 0;
   border-radius: 16px;
-  background: #141414;
+  background: linear-gradient(135deg, #181926 0%, #111118 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   position: relative;
   scroll-snap-align: center;
   perspective: 1200px;
   transform-style: preserve-3d;
   will-change: transform, box-shadow;
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-    border-color 0.3s;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
   cursor: pointer;
-  overflow: visible;
-  /* Prevent clipping 3D depth */
+  overflow: hidden;
+  isolation: isolate;
 }
 
 /* Now Playing Active State Card Lift */
@@ -545,14 +545,16 @@
 }
 
 .el-v2-ex-card:hover {
-  border-color: rgba(200, 240, 77, 0.35);
+  z-index: 25;
+  border-color: rgba(200, 240, 77, 0.75);
   transform: perspective(1000px) rotateX(var(--rotateX, 0deg)) rotateY(var(--rotateY, 0deg)) scale(1.02);
-  box-shadow: var(--shadowX, 0px) var(--shadowY, 15px) 30px rgba(0, 0, 0, 0.65);
-  transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+  box-shadow: var(--shadowX, 0px) var(--shadowY, 16px) 36px rgba(0, 0, 0, 0.75), 0 0 24px rgba(200, 240, 77, 0.25);
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, border-color 0.2s ease;
 }
 
 /* Ensure persistent lift if now playing is hovered */
 .el-v2-ex-card.now-playing-active:hover {
+  z-index: 25;
   transform: perspective(1000px) rotateX(var(--rotateX, 0deg)) rotateY(var(--rotateY, 0deg)) translateY(-4px) scale(1.02);
 }
 
@@ -564,6 +566,7 @@
   height: 100%;
   border-radius: 16px;
   overflow: hidden;
+  background: linear-gradient(135deg, #181926 0%, #111118 100%);
   transform: translateZ(30px);
   z-index: 1;
   pointer-events: none;
@@ -573,10 +576,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  clip-path: inset(10% 10% 10% 10%);
-  transform: scale(1.2);
-  transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.175, 1),
-    transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+  clip-path: inset(0% 0% 0% 0%);
+  transform: scale(1.05);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
 }
 
 .el-v2-ex-card.revealed .el-v2-ex-image-container img {
@@ -1902,15 +1904,16 @@ html.reduce-motion .el-v2-particle:nth-child(8) {
 
 /* Bento Card Base */
 .bento-card {
-  background: #111118;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(135deg, #181926 0%, #111118 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   position: relative;
-  overflow: visible;
+  overflow: hidden;
+  isolation: isolate;
   perspective: 1200px;
   transform-style: preserve-3d;
   will-change: transform, box-shadow;
-  transition: transform 0.1s ease-out, box-shadow 0.3s ease, border-color 0.3s;
+  transition: transform 0.15s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
   transform: perspective(1200px) rotateX(var(--rotateX, 0deg)) rotateY(var(--rotateY, 0deg)) scale(var(--scale, 1));
   box-shadow: var(--shadowX, 0px) var(--shadowY, 8px) 30px rgba(0, 0, 0, 0.4);
 }
@@ -1921,9 +1924,10 @@ html.reduce-motion .el-v2-particle:nth-child(8) {
 }
 
 .bento-card:hover {
-  border-color: #c8f04d;
-  --scale: 1.02;
-  box-shadow: var(--shadowX, 0px) var(--shadowY, 15px) 40px rgba(0, 0, 0, 0.6);
+  z-index: 25;
+  border-color: rgba(200, 240, 77, 0.75);
+  --scale: 1.025;
+  box-shadow: var(--shadowX, 0px) var(--shadowY, 16px) 40px rgba(0, 0, 0, 0.75), 0 0 24px rgba(200, 240, 77, 0.25);
 }
 
 /* Locked Card State */
@@ -1931,7 +1935,8 @@ html.reduce-motion .el-v2-particle:nth-child(8) {
   opacity: 0.65;
 }
 .bento-card.locked:hover {
-  border-color: rgba(255,255,255,0.1);
+  z-index: 25;
+  border-color: rgba(255,255,255,0.15);
   --scale: 1;
   box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.4);
 }

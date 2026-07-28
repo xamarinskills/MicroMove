@@ -48,6 +48,22 @@ interface Ripple {
   type: 'r1' | 'r2'
 }
 
+function resolveCardImage(exercise: Exercise): string {
+  const dbThumbnail = (exercise as any).media?.find((m: any) => m.type === 'thumbnail' && m.is_primary)
+    || (exercise as any).media?.find((m: any) => m.type === 'thumbnail')
+    || (exercise as any).media?.find((m: any) => m.is_primary)
+
+  if (dbThumbnail?.url) return dbThumbnail.url
+  if (exercise.slug) {
+    try {
+      return new URL(`../../../../assets/exercise-${exercise.slug}.png`, import.meta.url).href
+    } catch {
+      return ''
+    }
+  }
+  return ''
+}
+
 export default function CinematicExCard({
   exercise,
   isFav,
@@ -249,7 +265,7 @@ export default function CinematicExCard({
       {/* 1. Full Bleed Background Image (Parallax layer 30px) */}
       <div className="el-v2-ex-image-container">
         <img
-          src={new URL(`../../../../assets/exercise-${exercise.slug}.png`, import.meta.url).href}
+          src={resolveCardImage(exercise)}
           alt=""
           onError={(e) => {
             (e.target as HTMLElement).style.display = 'none'

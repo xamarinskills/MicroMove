@@ -46,6 +46,22 @@ interface Ripple {
   type: 'r1' | 'r2'
 }
 
+function resolveCardImage(exercise: Exercise): string {
+  const dbThumbnail = (exercise as any).media?.find((m: any) => m.type === 'thumbnail' && m.is_primary)
+    || (exercise as any).media?.find((m: any) => m.type === 'thumbnail')
+    || (exercise as any).media?.find((m: any) => m.is_primary)
+
+  if (dbThumbnail?.url) return dbThumbnail.url
+  if (exercise.slug) {
+    try {
+      return new URL(`../../../../assets/exercise-${exercise.slug}.png`, import.meta.url).href
+    } catch {
+      return ''
+    }
+  }
+  return ''
+}
+
 export default function BentoExerciseCard({
   exercise,
   size,
@@ -280,7 +296,7 @@ export default function BentoExerciseCard({
           <div className="bento-hero-img-container">
             <img
               className="hero-main-bg"
-              src={new URL(`../../../../assets/exercise-${exercise.slug}.png`, import.meta.url).href}
+              src={resolveCardImage(exercise)}
               alt=""
               onError={(e) => {
                 (e.target as HTMLElement).style.display = 'none'
@@ -389,7 +405,7 @@ export default function BentoExerciseCard({
           {/* Full Bleed Image (Reveal clip-path, Parallax layer 25px) */}
           <div className="bento-card-img-container" style={{ transform: 'translateZ(25px)' }}>
             <img
-              src={new URL(`../../../../assets/exercise-${exercise.slug}.png`, import.meta.url).href}
+              src={resolveCardImage(exercise)}
               alt=""
               onError={(e) => {
                 (e.target as HTMLElement).style.display = 'none'
