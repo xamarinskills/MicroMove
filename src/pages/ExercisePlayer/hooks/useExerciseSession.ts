@@ -72,6 +72,12 @@ export function useExerciseSession(exerciseId: string | null) {
       .sort((a, b) => (a.metadata!.step_order ?? 0) - (b.metadata!.step_order ?? 0))
   }, [exercise])
 
+  const stepImages = React.useMemo(() => {
+    return (exercise?.media ?? [])
+      .filter(m => m.type === 'image' && m.metadata?.step_order != null)
+      .sort((a, b) => (a.metadata!.step_order ?? 0) - (b.metadata!.step_order ?? 0))
+  }, [exercise])
+
   const hasStepVideos = stepVideos.length > 0
 
   // S12: Build cumulative step-time boundaries to support per-step durations.
@@ -102,6 +108,19 @@ export function useExerciseSession(exerciseId: string | null) {
     }
   }, [])
 
+  // Reset session state when navigating to a new exercise ID
+  React.useEffect(() => {
+    clearTimer()
+    setPhase('idle')
+    setSessionId(null)
+    setMoodBefore(null)
+    setMoodAfter(null)
+    setXpEarned(0)
+    setTimeLeft(0)
+    setIsRunning(false)
+    setCurrentStep(0)
+  }, [exerciseId, clearTimer])
+
   const startTimer = useCallback(() => {
     if (intervalRef.current) return
     setIsRunning(true)
@@ -117,15 +136,11 @@ export function useExerciseSession(exerciseId: string | null) {
         }
         const elapsed = totalSecs - (prev - 1)
         // S12: derive step from cumulative boundaries (supports per-step durations)
-        const newStep = stepBoundaries.length > 0
-          ? Math.min(
-            stepBoundaries.findIndex(b => elapsed < b),
-            steps.length - 1
-          ).toString() === '-1'
-            ? steps.length - 1
-            : stepBoundaries.findIndex(b => elapsed < b)
-          : Math.min(Math.floor(elapsed / secsPerStep), steps.length - 1)
-        setCurrentStep(newStep < 0 ? steps.length - 1 : newStep)
+        const stepIdx = stepBoundaries.length > 0
+          ? stepBoundaries.findIndex(b => elapsed < b)
+          : Math.floor(elapsed / secsPerStep)
+        const computedStep = stepIdx < 0 ? steps.length - 1 : Math.min(stepIdx, steps.length - 1)
+        setCurrentStep(computedStep)
         return prev - 1
       })
     }, 1000)
@@ -322,8 +337,9 @@ export function useExerciseSession(exerciseId: string | null) {
     totalSecs,
     secsPerStep,
 
-    // Task 3.4: step video data
+    // Task 3.4: step video & image data
     stepVideos,
+    stepImages,
     hasStepVideos,
 
     // Phase

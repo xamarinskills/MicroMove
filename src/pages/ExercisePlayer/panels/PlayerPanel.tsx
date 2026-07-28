@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import type { Exercise, ExerciseStep, ExerciseMedia } from '../../../hooks/useExercises'
 import type { SessionPhase } from '../hooks/useExerciseSession'
 import { StepVideoPlayer } from '../components/StepVideoPlayer'
-import { resolveExerciseImage } from '../lib/media'
+import { resolveExerciseImage, resolveStepImage } from '../lib/media'
 
 interface PlayerPanelProps {
   exercise: Exercise | undefined
@@ -75,24 +75,15 @@ export function PlayerPanel({
   const offset = CIRC * (1 - pct)
   const stroke = ringColor(pct)
 
-  const primaryMedia: ExerciseMedia | null =
-    exercise?.media?.find((m) => m.is_primary) ?? exercise?.media?.[0] ?? null
-
   const imageUrl = React.useMemo(() => {
     return resolveExerciseImage(exercise)
   }, [exercise])
 
-  const stepImages = React.useMemo(() => {
-    const imgs = exercise?.media?.filter((m) => m.type === 'image') || []
-    return [...imgs].sort((a, b) => (a.metadata?.step_order ?? 0) - (b.metadata?.step_order ?? 0))
-  }, [exercise])
-
   const activeFallbackSrc = React.useMemo(() => {
-    const stepImg = stepImages.find(img => img.metadata?.step_order === currentStep + 1)
-    return stepImg?.url || imageUrl
-  }, [stepImages, currentStep, imageUrl])
+    return resolveStepImage(exercise, currentStep + 1)
+  }, [exercise, currentStep])
 
-  const hasMedia = hasStepVideos || stepImages.length > 0
+  const hasMedia = hasStepVideos || exercise?.media?.some((m) => m.type === 'image') || !!imageUrl
 
   const calories = exercise?.metadata?.calories ?? 0
   const durationMin = exercise ? Math.ceil(exercise.duration_sec / 60) : 0
@@ -194,6 +185,7 @@ export function PlayerPanel({
               currentStep={currentStep}
               isRunning={isRunning}
               fallbackSrc={activeFallbackSrc}
+              mainThumbnail={imageUrl}
               className="ep-illustration-img"
             />
           ) : imageUrl ? (

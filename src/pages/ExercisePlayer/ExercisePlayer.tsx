@@ -282,7 +282,9 @@ export default function ExercisePlayer() {
   React.useEffect(() => {
     setModalMood(null)
     setAllPassed(false)
-  }, [phase])
+    setInlineMood(null)
+    setCoachMessage('Great choice! 👏 Complete your readiness check, then press Start.')
+  }, [id, phase])
 
   // Voice speech synthesis trigger for coach messages
   React.useEffect(() => {
@@ -507,8 +509,13 @@ export default function ExercisePlayer() {
             <div className="ep-summary-actions">
               {/* 1.11: navigate to next pending session or fall back to library */}
               {(() => {
-                const nextSlot = (dashCache?.today_schedule ?? [])
-                  .find((s: any) => s.status === 'scheduled' && s.exercise_slug)
+                const nextSlot = (dashCache?.today_schedule ?? []).find(
+                  (s: any) =>
+                    s.status === 'scheduled' &&
+                    s.exercise_slug &&
+                    s.exercise_slug !== exercise?.slug &&
+                    s.exercise_id !== exercise?.id
+                )
                 return nextSlot ? (
                   <button
                     className="ep-btn ep-btn-primary"
