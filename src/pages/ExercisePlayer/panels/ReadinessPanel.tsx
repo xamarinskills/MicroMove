@@ -17,6 +17,8 @@ interface ReadinessPanelProps {
   /** Shared refs owned by ExercisePlayer — camera stream survives phase changes */
   cameraRef: React.MutableRefObject<MediaStream | null>
   poseRef:   React.MutableRefObject<any>
+  /** Called once as soon as the camera stream goes live */
+  onCameraGranted?: () => void
 }
 
 interface CheckState {
@@ -107,6 +109,7 @@ export function ReadinessPanel({
   onAllPassedChange,
   cameraRef,
   poseRef,
+  onCameraGranted,
 }: ReadinessPanelProps) {
   const videoRef   = useRef<HTMLVideoElement>(null)
   const canvasRef  = useRef<HTMLCanvasElement>(null)
@@ -195,8 +198,9 @@ export function ReadinessPanel({
 
     setCameraReady(true)
     setPermissionState('granted')
+    onCameraGranted?.()                                           // notify parent
     onCoachMessageChange('Camera ready. Hold still for a quick posture check…')
-  }, [cameraRef, onCoachMessageChange])
+  }, [cameraRef, onCoachMessageChange, onCameraGranted])
 
   // Ensure stream stays bound to video element whenever camera is ready
   useEffect(() => {

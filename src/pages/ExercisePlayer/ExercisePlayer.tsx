@@ -101,53 +101,25 @@ export default function ExercisePlayer() {
 
   const [modalMood, setModalMood] = useState<number | null>(null)
   const [allPassed, setAllPassed] = useState(false)
+  /** True once the camera stream is live in ReadinessPanel */
+  const [cameraGranted, setCameraGranted] = useState(false)
   const [voiceEnabled, setVoiceEnabled] = useState(() => !speechEngine.isMuted())
   // 1.2: replaces window.confirm() with in-app styled modal
   const [showSkipConfirm, setShowSkipConfirm] = useState(false)
 
   // S5: inline mood captured on the readiness screen (non-blocking)
   const [inlineMood, setInlineMood] = useState<number | null>(null)
-  // S5: 3-2-1 auto-start countdown when all readiness checks pass
+  // Countdown displayed in CoachPanel (visual only — start is triggered by ReadinessPanel)
   const [countdown, setCountdown] = useState<number | null>(null)
-  const countdownRef = React.useRef<ReturnType<typeof setInterval> | null>(null)
 
-  // S5: Kick off countdown when allPassed transitions to true during readiness
+  // Clear countdown display whenever allPassed resets or phase leaves readiness
   React.useEffect(() => {
     if (phase !== 'readiness' || !allPassed) {
-      // Cancel any running countdown when checks un-pass or phase changes
-      if (countdownRef.current) {
-        clearInterval(countdownRef.current)
-        countdownRef.current = null
-      }
       setCountdown(null)
-      return
     }
-    setCountdown(3)
-    countdownRef.current = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev === null || prev <= 1) {
-          clearInterval(countdownRef.current!)
-          countdownRef.current = null
-          // Record inline mood then start the exercise
-          localStorage.setItem('consecutive_skips', '0')
-          submitMoodBefore(inlineMood)
-          startExercise()
-          return null
-        }
-        return prev - 1
-      })
-    }, 1000)
-    return () => {
-      if (countdownRef.current) clearInterval(countdownRef.current)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allPassed, phase])
 
   const cancelCountdown = useCallback(() => {
-    if (countdownRef.current) {
-      clearInterval(countdownRef.current)
-      countdownRef.current = null
-    }
     setCountdown(null)
     setAllPassed(false)
   }, [])
@@ -247,9 +219,12 @@ export default function ExercisePlayer() {
     skipReadiness()
   }
 
+  // Called by ReadinessPanel — both the manual button and the thumbs-up gesture
   const handleStartExercise = useCallback(() => {
+    localStorage.setItem('consecutive_skips', '0')
     submitMoodBefore(inlineMood)
     startExercise()
+    setCountdown(null)
   }, [submitMoodBefore, inlineMood, startExercise])
 
   const handleToggleVoice = () => {
@@ -282,6 +257,7 @@ export default function ExercisePlayer() {
   React.useEffect(() => {
     setModalMood(null)
     setAllPassed(false)
+    setCameraGranted(false)
     setInlineMood(null)
     setCoachMessage('Great choice! 👏 Complete your readiness check, then press Start.')
   }, [id, phase])
@@ -576,6 +552,7 @@ export default function ExercisePlayer() {
             onAllPassedChange={setAllPassed}
             cameraRef={sharedCameraRef}
             poseRef={sharedPoseRef}
+            onCameraGranted={() => setCameraGranted(true)}
           />
         ) : (phase === 'playing' || phase === 'paused') ? (
           <FormCorrectionOverlay
@@ -635,6 +612,7 @@ export default function ExercisePlayer() {
           onInlineMood={setInlineMood}
           countdown={countdown}
           onCancelCountdown={cancelCountdown}
+          cameraGranted={cameraGranted}
         />
       </div>
 

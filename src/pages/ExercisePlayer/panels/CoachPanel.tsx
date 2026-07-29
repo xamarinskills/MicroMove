@@ -24,6 +24,8 @@ interface CoachPanelProps {
   onInlineMood:       (mood: number) => void
   countdown:          number | null
   onCancelCountdown:  () => void
+  /** True once camera permission has been granted (enables Start even before allPassed) */
+  cameraGranted?:     boolean
 }
 
 // MOOD_EMOJIS and MOOD_LABELS are imported from src/constants/mood.ts
@@ -53,6 +55,7 @@ export function CoachPanel({
   onInlineMood,
   countdown,
   onCancelCountdown,
+  cameraGranted = false,
 }: CoachPanelProps) {
 
   const [selectedMood, setSelectedMood] = React.useState<number | null>(null)
@@ -127,15 +130,15 @@ export function CoachPanel({
           <button
             className="ep-btn ep-btn-primary ep-start-cta"
             onClick={onStart}
-            disabled={!allPassed || isStarting}
+            disabled={isStarting || (!cameraGranted && !allPassed)}
             data-testid="coach-start-btn"
           >
             {isStarting ? (
               <><div className="ep-spinner-sm" /> Starting…</>
-            ) : allPassed ? (
+            ) : cameraGranted || allPassed ? (
               '▶ Start Exercise'
             ) : (
-              'Complete checks above to start'
+              '⏳ Waiting for camera…'
             )}
           </button>
         )}
