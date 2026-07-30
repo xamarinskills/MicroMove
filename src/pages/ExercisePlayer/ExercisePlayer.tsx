@@ -581,6 +581,7 @@ export default function ExercisePlayer() {
           isRunning={isRunning}
           coachMessage={coachMessage}
           onPlay={startTimer}
+          onStartExercise={handleStartExercise}
           onPause={pauseTimer}
           onSkip={skipToComplete}
           onRewind={rewind10}
