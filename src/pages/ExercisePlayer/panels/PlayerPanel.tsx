@@ -15,6 +15,8 @@ interface PlayerPanelProps {
   isRunning: boolean
   coachMessage: string
   onPlay: () => void
+  /** Called when ▶ is clicked during readiness — initializes timeLeft before starting */
+  onStartExercise: () => void
   onPause: () => void
   onSkip: () => void
   onRewind: () => void
@@ -61,6 +63,7 @@ export function PlayerPanel({
   isRunning,
   coachMessage,
   onPlay,
+  onStartExercise,
   onPause,
   onSkip,
   onRewind,
@@ -254,8 +257,14 @@ export function PlayerPanel({
 
               <button
                 className={`ep-ctrl-btn ep-ctrl-main${isRunning ? ' ep-ctrl-pause' : ' ep-ctrl-play'}`}
-                onClick={isRunning ? onPause : onPlay}
-                aria-label={isRunning ? 'Pause exercise' : 'Play exercise'}
+                onClick={
+                  isRunning
+                    ? onPause
+                    : phase === 'readiness'
+                      ? onStartExercise   // ← properly initialises timeLeft before starting
+                      : onPlay            // ← resume after pause
+                }
+                aria-label={isRunning ? 'Pause exercise' : phase === 'readiness' ? 'Start exercise' : 'Resume exercise'}
                 data-testid="player-play-pause-btn"
               >
                 {isRunning ? '⏸' : '▶'}
