@@ -63,6 +63,8 @@ export function StepVideoPlayer({
     setImgError(false)
 
     const newUrl = getVideoUrl(currentStep) ?? fallbackSrc ?? mainThumbnail ?? ''
+
+    // Always update when step changes; only skip if same step AND same URL
     if (prevStepRef.current === currentStep && newUrl === activeSrc) {
       return
     }
@@ -83,7 +85,7 @@ export function StepVideoPlayer({
 
     return () => clearTimeout(t)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStep, fallbackSrc, mainThumbnail])
+  }, [currentStep, fallbackSrc, mainThumbnail, stepVideos])
 
   // Play / pause control driven by isRunning
   useEffect(() => {
