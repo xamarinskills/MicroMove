@@ -172,8 +172,8 @@ export function useExerciseSession(exerciseId: string | null) {
   // S6: Per-step navigation — jump directly to any step index
   const goToStep = useCallback((stepIndex: number) => {
     const clipped = Math.max(0, Math.min(stepIndex, steps.length - 1))
-    // Place the timer at the start of that step's time window
-    const newTimeLeft = totalSecs - clipped * secsPerStep
+    // Clamp minimum so jumping to last step never produces timeLeft=0
+    const newTimeLeft = Math.max(totalSecs - clipped * secsPerStep, Math.max(secsPerStep, 1))
     setTimeLeft(newTimeLeft)
     setCurrentStep(clipped)
   }, [totalSecs, secsPerStep, steps.length])
@@ -181,7 +181,9 @@ export function useExerciseSession(exerciseId: string | null) {
   const nextStep = useCallback(() => {
     setCurrentStep((prev) => {
       const next = Math.min(prev + 1, steps.length - 1)
-      setTimeLeft(totalSecs - next * secsPerStep)
+      // Clamp to at least secsPerStep so the last step never resolves to timeLeft=0
+      const newTimeLeft = Math.max(totalSecs - next * secsPerStep, Math.max(secsPerStep, 1))
+      setTimeLeft(newTimeLeft)
       return next
     })
   }, [totalSecs, secsPerStep, steps.length])
@@ -189,7 +191,8 @@ export function useExerciseSession(exerciseId: string | null) {
   const prevStep = useCallback(() => {
     setCurrentStep((prev) => {
       const next = Math.max(prev - 1, 0)
-      setTimeLeft(totalSecs - next * secsPerStep)
+      const newTimeLeft = Math.max(totalSecs - next * secsPerStep, Math.max(secsPerStep, 1))
+      setTimeLeft(newTimeLeft)
       return next
     })
   }, [totalSecs, secsPerStep])
