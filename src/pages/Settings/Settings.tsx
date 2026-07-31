@@ -187,6 +187,32 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
     }
   };
 
+  // Trigger production-grade Upcoming Exercise Pre-Alert Notification flow
+  // (Fires backend pre-alert push endpoint + browser notification + chime + toast)
+  const triggerUpcomingExerciseAlert = async () => {
+    try {
+      // 1. Dispatch push via backend API
+      api.post('/api/settings/notifications/test-upcoming-break', {}).catch(() => {});
+
+      // 2. Dispatch browser notification & audio chime
+      window.dispatchEvent(
+        new CustomEvent('trigger-qa-notification', {
+          detail: {
+            action: 'triggerBrowserNotification',
+            title: 'MicroMove in 5 minutes! ⏰',
+            message: 'Your upcoming break "Seated Cat-Cow" starts in 5 minutes. Get ready to stretch!',
+            icon: '⏰',
+            soundEnabled: true,
+          },
+        })
+      );
+
+      showToast('⏰ Upcoming Exercise Alert (5 Min Pre-Alert) triggered!');
+    } catch (err: any) {
+      showToast('❌ Upcoming exercise alert failed: ' + (err.message || 'Unknown error'));
+    }
+  };
+
   // Dispatch custom QA notification helper for testing suite
   const dispatchTestingSuiteEvent = (detail: {
     action?: string;
@@ -386,6 +412,7 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
               }}>Set Pro Plan</button>
               <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
               <button className="btn-sm-settings pri" onClick={triggerMicromoveBreak}>⏰ MICROMOVE BREAK ALERT</button>
+              <button className="btn-sm-settings pri" onClick={triggerUpcomingExerciseAlert}>⏰ UPCOMING EXERCISE ALERT</button>
               <button className="btn-sm-settings dev-danger" onClick={() => {
                 // Simulate 401 error by dispatching a custom event
                 fetch('/api/trigger-401').catch(() => {
@@ -408,7 +435,14 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
                   onClick={triggerMicromoveBreak}
                   title="Triggers full production break notification flow (Push, Browser Banner, Chime & Floating Widget)"
                 >
-                  ⏰ Break Alert
+                  ⏰ Break Alert (Now)
+                </button>
+                <button 
+                  className="btn-sm-settings pri" 
+                  onClick={triggerUpcomingExerciseAlert}
+                  title="Triggers upcoming exercise pre-alert notification (5 min warning)"
+                >
+                  ⏳ Upcoming Exercise (5m)
                 </button>
                 <button 
                   className="btn-sm-settings" 
