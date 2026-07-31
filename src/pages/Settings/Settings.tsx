@@ -3,6 +3,7 @@ import { useSettings } from '../../hooks/useSettings';
 import { useAuthStore } from '../../store/auth.store';
 import { supabase } from '../../lib/supabase';
 import { api } from '../../lib/api';
+import { SaveActionDock } from '../../components/SaveActionDock';
 import './Settings.css';
 
 /* ── Shared UI Components ── */
@@ -1991,18 +1992,12 @@ export default function SettingsPage() {
 
 
       {/* Save Bar */}
-      <div className={`save-bar ${isDirty ? 'show' : ''}`}>
-        <div className="sb-info">
-          <div className="sb-dot"></div>
-          <span>You have unsaved changes in {activeSection}</span>
-        </div>
-        <div className="sb-btns">
-          <button className="discard-btn" onClick={handleDiscard}>Discard</button>
-          <button className="save-btn" onClick={handleSave}>
-            <span>✓</span> Save Changes
-          </button>
-        </div>
-      </div>
+      <SaveActionDock
+        isDirty={isDirty}
+        onSave={handleSave}
+        onDiscard={handleDiscard}
+        label={`UNSAVED CHANGES IN ${activeSection.toUpperCase()}`}
+      />
 
       {/* Toast */}
       <div className={`settings-toast ${toast.show ? 'show' : ''}`}>
