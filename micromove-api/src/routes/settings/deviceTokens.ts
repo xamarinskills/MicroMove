@@ -242,4 +242,41 @@ router.post(
   }
 );
 
+/**
+ * @swagger
+ * /api/settings/notifications/test-upcoming-break:
+ *   post:
+ *     summary: Dispatch a test upcoming exercise pre-alert notification (5 min warning)
+ *     tags:
+ *       - Settings
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Test upcoming break pre-alert notification dispatched.
+ */
+router.post(
+  '/test-upcoming-break',
+  writeLimiter,
+  requireAuth,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+
+      logger.info('Test upcoming break pre-alert requested', { userId });
+      await sendPushNotification(
+        userId,
+        'MicroMove in 5 minutes! ⏰',
+        'Your upcoming break "Seated Cat-Cow" starts in 5 minutes. Get ready to stretch!',
+        '/exercise/seated-cat-cow/start',
+        'break_pre_alert'
+      );
+
+      return success(res, null, 'Test upcoming break pre-alert notification dispatched');
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
 export default router;
