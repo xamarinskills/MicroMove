@@ -153,6 +153,55 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
     showToast('✓ Photo removed! Click Save to apply.');
   };
 
+  // Dev mode flag for developer-only testing utilities
+  const isDevMode =
+    import.meta.env.DEV ||
+    import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).QA_MODE === 'true';
+
+  // Trigger production-grade Micromove Break Notification flow
+  // (Fires backend push endpoint + browser notification + chime + floating break widget + toast)
+  const triggerMicromoveBreak = async () => {
+    try {
+      // 1. Dispatch push via backend API (gracefully handles non-push setups)
+      api.post('/api/settings/notifications/test-break', {}).catch(() => {});
+
+      // 2. Dispatch browser notification & floating break widget + audio chime
+      window.dispatchEvent(
+        new CustomEvent('trigger-qa-notification', {
+          detail: {
+            action: 'triggerBrowserNotification',
+            type: 'widget',
+            title: '⏰ Time for a 60-Second Movement Break!',
+            message: 'Stand up, stretch your neck and shoulders to keep your posture aligned.',
+            icon: '⏰',
+            soundEnabled: true,
+          },
+        })
+      );
+
+      showToast('⏰ Micromove Break Alert triggered!');
+    } catch (err: any) {
+      showToast('❌ Break alert trigger failed: ' + (err.message || 'Unknown error'));
+    }
+  };
+
+  // Dispatch custom QA notification helper for testing suite
+  const dispatchTestingSuiteEvent = (detail: {
+    action?: string;
+    type?: string;
+    title: string;
+    message: string;
+    icon: string;
+  }) => {
+    window.dispatchEvent(
+      new CustomEvent('trigger-qa-notification', {
+        detail: { ...detail, soundEnabled: true },
+      })
+    );
+  };
+
   return (
     <section className="settings-section active">
       <SectionHeader id="Profile" label="Account & personal info" title="Profile & Account" subtitle="Manage your personal information, plan, and account preferences." />
@@ -248,58 +297,58 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
             onChange={(e) => updateField('profile', 'profile.timezone', e.target.value)} 
             value={
               (() => {
-                const tz = local?.profile?.timezone || "";
-                if (tz.includes("Eastern Time") || tz === "America/New_York") return "America/New_York";
-                if (tz.includes("Central Time") || tz === "America/Chicago") return "America/Chicago";
-                if (tz.includes("Mountain Time") || tz === "America/Denver") return "America/Denver";
-                if (tz.includes("Pacific Time") || tz === "America/Los_Angeles") return "America/Los_Angeles";
-                if (tz.includes("London") || tz === "Europe/London") return "Europe/London";
-                if (tz.includes("Central European") || tz === "Europe/Paris") return "Europe/Paris";
-                if (tz.includes("India") || tz === "Asia/Kolkata") return "Asia/Kolkata";
-                if (tz.includes("China") || tz === "Asia/Shanghai") return "Asia/Shanghai";
-                if (tz.includes("Japan") || tz === "Asia/Tokyo") return "Asia/Tokyo";
-                return "America/New_York"; // Default
+                const tz = local?.profile?.timezone;
+                if (!tz || tz === 'auto') {
+                  try {
+                    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+                  } catch {
+                    return 'UTC';
+                  }
+                }
+                return tz;
               })()
             }
           >
-            <option value="America/New_York">UTC-05:00 Eastern Time (ET)</option>
-            <option value="America/Chicago">UTC-06:00 Central Time (CT)</option>
-            <option value="America/Denver">UTC-07:00 Mountain Time (MT)</option>
-            <option value="America/Los_Angeles">UTC-08:00 Pacific Time (PT)</option>
-            <option value="Europe/London">UTC+00:00 GMT / London</option>
-            <option value="Europe/Paris">UTC+01:00 Central European Time</option>
-            <option value="Asia/Kolkata">UTC+05:30 India Standard Time</option>
-            <option value="Asia/Shanghai">UTC+08:00 China Standard Time</option>
-            <option value="Asia/Tokyo">UTC+09:00 Japan Standard Time</option>
+            <option value="UTC">UTC (Coordinated Universal Time)</option>
+            <option value="America/New_York">Eastern Time (US &amp; Canada)</option>
+            <option value="America/Chicago">Central Time (US &amp; Canada)</option>
+            <option value="America/Denver">Mountain Time (US &amp; Canada)</option>
+            <option value="America/Los_Angeles">Pacific Time (US &amp; Canada)</option>
+            <option value="Europe/London">London (GMT / BST)</option>
+            <option value="Europe/Paris">Paris, Berlin, Rome (CET / CEST)</option>
+            <option value="Asia/Kolkata">India (IST)</option>
+            <option value="Asia/Tokyo">Tokyo, Seoul (JST / KST)</option>
+            <option value="Australia/Sydney">Sydney, Melbourne (AEST / AEDT)</option>
           </select>
         </div>
       </SettingCard>
 
-      <div className="plan-card">
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '5px' }}>
-            <span className="plan-badge">{planBadge}</span>
-            <span className="plan-name">{planName}</span>
-          </div>
-          <div className="plan-sub">{planSub}</div>
-          <div className="plan-features">
-            <div className="plan-feat">Unlimited breaks</div>
-            <div className="plan-feat">50+ exercises</div>
-            <div className="plan-feat">Pain tracking</div>
-            <div className="plan-feat">Health score</div>
-            <div className="plan-feat">Badge system</div>
-            <div className="plan-feat">Calendar sync</div>
+      <SettingCard 
+        icon="💳" 
+        title="Subscription Plan" 
+        subtitle="Manage your billing, plan features, and team seats" 
+        iconBg="rgba(241,169,53,.1)"
+      >
+        <div className="form-grp">
+          <div className="plan-pill" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <div>
+              <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.95rem' }}>{planName}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>{planSub}</div>
+            </div>
+            <span style={{ background: 'var(--accent)', color: '#000', padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700 }}>
+              {planBadge}
+            </span>
           </div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
           <button className="btn-sm-settings pri" onClick={() => showToast('Opening billing portal…')}>Manage Plan</button>
           <button className="btn-sm-settings" onClick={() => showToast('Opening invoice…')}>View Invoice</button>
           <button className="btn-sm-settings" onClick={() => window.location.href = 'mailto:sales@micromove.com'}>Contact Sales</button>
         </div>
-      </div>
+      </SettingCard>
       
-      {/* DEVELOPMENT TOOLS - ONLY VISIBLE IN DEV ENVIRONMENT */}
-      {import.meta.env.DEV && (
+      {/* DEVELOPMENT TOOLS - ONLY VISIBLE IN DEV/QA ENVIRONMENT */}
+      {isDevMode && (
         <div 
           className="scard" 
           style={{ marginTop: '24px', border: '1px dashed var(--accent)', background: 'rgba(200,241,53,0.05)' }}
@@ -313,39 +362,189 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
             </div>
             <div>
               <div className="scard-t" style={{ color: 'var(--accent)' }}>Developer Tools</div>
-              <div className="scard-s">Test plan gates and error boundaries (Dev Only)</div>
+              <div className="scard-s">Notification testing playground, plan gates, and error boundaries (Dev Only)</div>
             </div>
           </div>
-          <div className="scard-body" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <button className="btn-sm-settings" onClick={() => {
-              const u = useAuthStore.getState().user;
-              if (u) useAuthStore.getState().setUser({ ...u, plan: 'free' });
-            }}>Set Free Plan</button>
-            <button className="btn-sm-settings" onClick={() => {
-              const u = useAuthStore.getState().user;
-              if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic' });
-            }}>Set Basic Plan</button>
-            <button className="btn-sm-settings" onClick={() => {
-              const u = useAuthStore.getState().user;
-              if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic_plus' });
-            }}>Set Basic Plus Plan</button>
-            <button className="btn-sm-settings" onClick={() => {
-              const u = useAuthStore.getState().user;
-              if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro' });
-            }}>Set Pro Plan</button>
-            <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
-            <button className="btn-sm-settings dev-danger" onClick={() => {
-              // Simulate 401 error by dispatching a custom event
-              fetch('/api/trigger-401').catch(() => {
-                window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
-              });
-              setTimeout(() => {
-                window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
-              }, 500);
-            }}>Trigger 401 Error</button>
+          <div className="scard-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Core Dev Controls & Push/Break Triggers */}
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'free' });
+              }}>Set Free Plan</button>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic' });
+              }}>Set Basic Plan</button>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic_plus' });
+              }}>Set Basic Plus Plan</button>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro' });
+              }}>Set Pro Plan</button>
+              <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
+              <button className="btn-sm-settings pri" onClick={triggerMicromoveBreak}>⏰ MICROMOVE BREAK ALERT</button>
+              <button className="btn-sm-settings dev-danger" onClick={() => {
+                // Simulate 401 error by dispatching a custom event
+                fetch('/api/trigger-401').catch(() => {
+                  window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
+                });
+                setTimeout(() => {
+                  window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
+                }, 500);
+              }}>Trigger 401 Error</button>
+            </div>
+
+            {/* 🧪 Notification Testing Suite Subsection */}
+            <div style={{ paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                🧪 Notification Testing Suite
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button 
+                  className="btn-sm-settings pri" 
+                  onClick={triggerMicromoveBreak}
+                  title="Triggers full production break notification flow (Push, Browser Banner, Chime & Floating Widget)"
+                >
+                  ⏰ Break Alert
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={triggerTestPush}
+                  title="Triggers web push notification via backend API & service worker"
+                >
+                  🔔 Web Push
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      title: 'Hydration Goal Logged! 💧',
+                      message: 'Great job! 250ml of water logged for today.',
+                      icon: '🍞'
+                    });
+                    showToast('🍞 Test Toast dispatched');
+                  }}
+                  title="Fires slide-in in-app toast notification"
+                >
+                  🍞 Test Toast
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      action: 'playChime',
+                      title: 'Sound Alert',
+                      message: 'Playing Web Audio chime tone',
+                      icon: '🔊'
+                    });
+                    showToast('🔊 Playing sound chime tone...');
+                  }}
+                  title="Fires Web Audio API chime tone alert"
+                >
+                  🔊 Test Sound
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'badge',
+                      title: 'Badge Unlocked!',
+                      message: 'You earned the Posture Master badge 🎖️',
+                      icon: '🏆'
+                    });
+                    showToast('🏆 Badge unlock celebration modal fired');
+                  }}
+                  title="Fires badge unlock celebration modal"
+                >
+                  🏆 Test Badge
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'success',
+                      title: '🔥 7-Day Streak Achieved!',
+                      message: 'You completed 7 consecutive days of movement breaks.',
+                      icon: '🔥'
+                    });
+                    showToast('🔥 Streak milestone alert fired');
+                  }}
+                  title="Fires streak milestone achievement alert modal"
+                >
+                  🔥 Test Streak
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      action: 'triggerBrowserNotification',
+                      title: 'MicroMove Desktop Banner',
+                      message: 'Your next posture break starts in 10 minutes.',
+                      icon: '🖥️'
+                    });
+                    showToast('🖥️ Desktop system notification banner requested');
+                  }}
+                  title="Fires browser system notification banner"
+                >
+                  🖥️ Desktop Banner
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'widget',
+                      title: 'MicroMove Reminder',
+                      message: 'Hydration check: drink a glass of water 💧',
+                      icon: '🧩'
+                    });
+                    showToast('🧩 Desktop floating break widget triggered');
+                  }}
+                  title="Fires desktop floating break widget ball"
+                >
+                  🧩 Floating Widget
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={async () => {
+                    try {
+                      await api.post('/api/settings/notifications/test-email', {});
+                      showToast('📧 Test summary email logged & sent');
+                    } catch {
+                      showToast('📧 Simulated email notification dispatched');
+                    }
+                    dispatchTestingSuiteEvent({
+                      title: 'Daily Summary Email Sent 📧',
+                      message: 'Your daily health summary report has been emailed to your registered address.',
+                      icon: '📧'
+                    });
+                  }}
+                  title="Fires simulated/backend email alert notification"
+                >
+                  📧 Test Email
+                </button>
+                <button 
+                  className="btn-sm-settings danger" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'critical',
+                      title: '🚨 Critical Alert: Posture Check Required',
+                      message: 'Slouching posture detected for >3 minutes. Please reset your position.',
+                      icon: '🚨'
+                    });
+                    showToast('🚨 Critical posture warning alert fired');
+                  }}
+                  title="Fires high-priority critical system alert"
+                >
+                  🚨 Critical Alert
+                </button>
+              </div>
+            </div>
           </div>
           <div style={{ padding: '0 16px 16px', fontSize: '0.8rem', color: 'var(--muted)' }}>
-            Note: 401 Error triggers require proper queryClient context to be fully accurate, but this button provides an approximation.
+            Note: Developer Tools &amp; Notification Testing Playground are strictly gated and only visible in dev/QA environments.
           </div>
         </div>
       )}

@@ -868,7 +868,7 @@ export default function AppLayout() {
         }, 10000);
       } else {
         // Show slide-in toast notification
-        setActiveQaNotification({ title, message, icon });
+        setActiveQaNotification({ title, message, icon, type });
         playChimeIfEnabled();
         setTimeout(() => {
           setActiveQaNotification(null);
@@ -903,7 +903,7 @@ export default function AppLayout() {
 
       {/* ─── Simulated Floating Toast Notification ─── */}
       {activeQaNotification && (
-        <div className="qa-toast-notification">
+        <div className={`qa-toast-notification${activeQaNotification.type === 'critical' ? ' critical' : ''}`}>
           <div className="qa-toast-icon">{activeQaNotification.icon}</div>
           <div className="qa-toast-content">
             <div className="qa-toast-title">{activeQaNotification.title}</div>
