@@ -4,7 +4,11 @@
 
 import { supabase } from './supabase';
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5001';
+const DEFAULT_PROD_API = 'https://micromove-api.vercel.app';
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const BASE = (rawApiUrl && rawApiUrl.trim() !== '')
+  ? rawApiUrl.trim()
+  : (import.meta.env.PROD ? DEFAULT_PROD_API : 'http://localhost:5001');
 
 // ---------------------------------------------------------------------------
 // Error class
@@ -49,13 +53,23 @@ async function request(method, path, body) {
     headers['Authorization'] = `Bearer ${session.access_token}`;
   }
 
-  const res = await fetch(BASE + path, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (err) {
+    throw new ApiError('ERR_NETWORK', err?.message || 'Failed to fetch', 0);
+  }
 
-  const json = await res.json();
+  let json;
+  try {
+    json = await res.json();
+  } catch {
+    throw new ApiError('ERR_INVALID_RESPONSE', 'Invalid JSON response from server', res.status);
+  }
 
   if (!json.success) {
     throw new ApiError(
