@@ -6,7 +6,6 @@ import { springToken, transitionFast } from '../lib/motionTokens';
 import { useAuthStore } from '../store/auth.store';
 import { api, ROUTES } from '../lib/api';
 import Cursor from './Cursor';
-import Sidebar from './Sidebar';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
 import PrintableReport from './PrintableReport';
@@ -59,6 +58,23 @@ const badgeVariants: Variants = {
   hover: (reduce: boolean) => reduce ? {} : { scale: 1.15, boxShadow: '0 0 14px rgba(241,53,140,0.95)', transition: springToken }
 };
 
+const NAV_MAIN = [
+  { icon: '📊', label: 'Dashboard', href: '/dashboard' },
+  { icon: '🏃', label: 'Exercises', href: '/exercises', badge: '50+' },
+  { icon: '📅', label: 'Schedule', href: '/schedule' },
+  { icon: '📈', label: 'Progress', href: '/progress' },
+];
+const NAV_WELLNESS = [
+  { icon: '😣', label: 'Pain Conditions', href: '/pain-conditions' },
+  { icon: '🏅', label: 'Badges', href: '/badges' },
+  { icon: '🏆', label: 'Challenges', href: '/challenges' },
+  { icon: '👥', label: 'Team', href: '/team' },
+];
+const NAV_ACCOUNT = [
+  { icon: '⚙️', label: 'Settings', href: '/settings' },
+  { icon: '💎', label: 'Upgrade', href: '/settings?tab=billing' },
+];
+
 const PAGE_HEADERS: Record<string, { title: string; sub: string }> = {
   '/schedule': { title: 'Schedule & Notifications', sub: 'Control exactly when, how, and how often MicroMove reminds you' },
   '/exercises': { title: 'Exercise Library', sub: '50+ exercises · stretch, strengthen, recover' },
@@ -69,6 +85,104 @@ const PAGE_HEADERS: Record<string, { title: string; sub: string }> = {
   '/notifications': { title: 'Notifications', sub: 'Your activity feed' },
   '/team': { title: 'Team Admin', sub: 'Manage your team' },
 };
+
+function NavSection({ label, items }: { label: string; items: typeof NAV_MAIN }) {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <div className="sb-section-label">{label}</div>
+      <ul className="sb-nav">
+        {items.map(item => (
+          <li key={item.label}>
+            <MotionLink
+              to={item.href}
+              className={pathname.startsWith(item.href) ? 'active' : ''}
+              whileHover={{ x: 4, background: 'rgba(200,241,53,0.08)' }}
+              whileTap={{ scale: 0.98 }}
+              transition={springToken}
+              style={{ position: 'relative' }}
+            >
+              {pathname.startsWith(item.href) && (
+                <motion.div
+                  layoutId="activeSidebarIndicator"
+                  className="active-sidebar-line"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                />
+              )}
+              <span className="nav-icon" style={{ position: 'relative', zIndex: 1 }}>{item.icon}</span>
+              <span style={{ position: 'relative', zIndex: 1 }}>{item.label}</span>
+              {item.badge && <span className="nav-badge" style={{ position: 'relative', zIndex: 1 }}>{item.badge}</span>}
+            </MotionLink>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Sidebar({ streakDays, displayName, plan }: {
+  streakDays: number; displayName: string; plan: string
+}) {
+  const initials = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase() : 'U';
+  const planLabel = plan ? plan.charAt(0).toUpperCase() + plan.slice(1) + ' Plan' : 'Free Plan';
+
+  return (
+    <aside className="sidebar">
+      <MotionLink
+        to="/"
+        className="sb-logo"
+        style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+        transition={transitionFast}
+      >
+        Micro<span>Move</span>
+      </MotionLink>
+
+      <motion.div
+        className="sb-streak-banner"
+        whileHover={{ scale: 1.02, y: -2, borderColor: 'rgba(200,241,53,0.35)', boxShadow: '0 8px 20px rgba(200,241,53,0.06)' }}
+        transition={springToken}
+      >
+        <div className="sb-streak-fire-container">
+          <div className="sb-streak-fire">🔥</div>
+          <span className="fire-ember ember-1"></span>
+          <span className="fire-ember ember-2"></span>
+          <span className="fire-ember ember-3"></span>
+          <span className="fire-ember ember-4"></span>
+        </div>
+        <div>
+          <div className="sb-streak-num streak-n">{streakDays}</div>
+          <div className="sb-streak-label">Day Streak</div>
+        </div>
+      </motion.div>
+
+      <NavSection label="Main" items={NAV_MAIN} />
+      <NavSection label="Wellness" items={NAV_WELLNESS} />
+      <NavSection label="Account" items={NAV_ACCOUNT} />
+
+      <div className="sb-bottom">
+        <motion.div
+          className="sb-user sb-user-premium"
+          whileHover={{ y: -2, scale: 1.01 }}
+          transition={springToken}
+        >
+          <motion.div
+            className="sb-avatar sb-av"
+            whileHover={{ scale: 1.1, rotate: 5 }}
+            transition={springToken}
+          >
+            {initials}
+          </motion.div>
+          <div>
+            <div className="sb-user-name sb-un">{displayName}</div>
+            <div className="sb-user-plan">{planLabel} ✦</div>
+          </div>
+        </motion.div>
+      </div>
+    </aside>
+  );
+}
 
 function getRelativeTime(date: Date): string {
   const now = new Date();
@@ -772,10 +886,8 @@ export default function AppLayout() {
       <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
       <Sidebar streakDays={streakDays} displayName={displayName} plan={plan} />
       <main className="dash-main">
-        {pathname !== '/team' && (
-          <Topbar displayName={displayName} scheduleCount={scheduleCount} timezone={settings?.profile?.timezone} />
-        )}
-        <div className={`dash-content${pathname === '/team' ? ' dash-content--no-topbar' : ''}`}>
+        <Topbar displayName={displayName} scheduleCount={scheduleCount} timezone={settings?.profile?.timezone} />
+        <div className="dash-content">
           <motion.div
             key={pathname}
             initial={{ opacity: 0, y: 8 }}
