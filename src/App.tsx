@@ -88,10 +88,10 @@ export default function App() {
         <Route path="/auth/reset-password"      element={<ResetPassword />} />
         <Route path="/pricing"                  element={<Pricing />} />
 
-        {/* ── Onboarding (auth required, no AppLayout) ── */}
+        {/* ── Auth-required, no AppLayout (full-screen immersive routes) ── */}
         <Route element={<ProtectedRoute />}>
           <Route path="/onboarding" element={<EBOnboarding />} />
-          {/* Exercise Player — full-screen immersive (no AppLayout sidebar) */}
+          {/* Exercise Player — full-screen immersive */}
           <Route path="/exercise/:id/start" element={<EBExercisePlayer />} />
         </Route>
 

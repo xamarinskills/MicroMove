@@ -1729,6 +1729,7 @@ export default function SettingsPage() {
   const [activeSection, setActiveSection] = useState('profile');
   const [toast, setToast] = useState({ show: false, msg: '' });
   const [confirm, setConfirm] = useState({ show: false, action: null, title: '', sub: '', btn: '' });
+  const [navOpen, setNavOpen] = useState(false);
   
   const {
     local,
@@ -1916,11 +1917,21 @@ export default function SettingsPage() {
         {/* Full-width topbar spanning settings-nav + content */}
         <div className="settings-topbar">
           <div className="tb-l">
+            <button
+              className="tb-hamburger"
+              onClick={() => setNavOpen(v => !v)}
+              aria-label="Open settings menu"
+              data-testid="settings-hamburger"
+            >
+              <span /><span /><span />
+            </button>
             <div className="tb-crumb">
               <span className="tb-app">MicroMove</span>
               <span className="tb-sep">/</span>
               <span>⚙️</span>
               <span className="tb-pg">Settings</span>
+              <span className="tb-sep tb-sep-mobile">/</span>
+              <span className="tb-pg tb-section-label">{navItems.find(n => n.id === activeSection)?.label}</span>
             </div>
           </div>
           <div className="tb-r">
@@ -1936,8 +1947,13 @@ export default function SettingsPage() {
         {/* The row below the topbar: nav + content side by side */}
         <div className="settings-body-row">
 
+          {/* Mobile nav overlay */}
+          {navOpen && (
+            <div className="settings-nav-overlay" onClick={() => setNavOpen(false)} />
+          )}
+
           {/* Inner settings navigation sidebar */}
-          <nav className="settings-nav">
+          <nav className={`settings-nav${navOpen ? ' nav-open' : ''}`}>
             {navItems.map((n, i) => {
               if (n.sec === 'head') return <div key={i} className="sn-head">{n.label}</div>;
               if (n.sec === 'div') return <div key={i} className="sn-divider"></div>;
@@ -1948,7 +1964,7 @@ export default function SettingsPage() {
                 <button
                   key={n.id}
                   className={`sn-item ${activeSection === n.id ? 'active' : ''}`}
-                  onClick={() => setActiveSection(n.id!)}
+                  onClick={() => { setActiveSection(n.id!); setNavOpen(false); }}
                 >
                   <span className="sn-ico">{n.icon}</span>
                   <span className="sn-lbl">{n.label}</span>

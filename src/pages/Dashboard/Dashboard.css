@@ -463,6 +463,14 @@
 /* ─── CONTENT ─── */
 .dash-content { padding: 28px 32px; }
 
+/* No-topbar variant — used by full-screen pages like Team Coming Soon */
+.dash-content--no-topbar {
+  padding: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 /* ─── LIVE BREAK BANNER ─── */
 .live-card {
   background: linear-gradient(135deg, rgba(200,241,53,0.08), rgba(200,241,53,0.02));

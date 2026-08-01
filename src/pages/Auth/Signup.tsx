@@ -7,7 +7,7 @@ import InputField from '../../components/auth/InputField';
 import SubmitButton from '../../components/auth/SubmitButton';
 import SocialButtons from '../../components/auth/SocialButtons';
 import PasswordStrength from '../../components/auth/PasswordStrength';
-import { api, ROUTES, ApiError } from '../../lib/api';
+import { supabase } from '../../lib/supabase';
 import ParticleBackground from '../../components/auth/ParticleBackground';
 import gsap from 'gsap';
 import SplitType from 'split-type';
@@ -221,14 +221,22 @@ export default function Signup() {
   };
 
   const { mutate: signup, isPending } = useMutation({
-    mutationFn: () => api.post(ROUTES.AUTH.signup, {
-      first_name: formData.first_name,
-      last_name: formData.last_name,
-      email: formData.email,
-      password: formData.password,
-      accept_terms: formData.accept_terms,
-      redirectUrl: window.location.origin,
-    }),
+    mutationFn: async () => {
+      const { data, error } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+        options: {
+          data: {
+            first_name: formData.first_name.trim(),
+            last_name: formData.last_name.trim(),
+            display_name: `${formData.first_name.trim()} ${formData.last_name.trim()}`,
+          },
+          emailRedirectTo: `${window.location.origin}/auth/verify-email`,
+        },
+      });
+      if (error) throw error;
+      return data;
+    },
     onSuccess: async () => {
       setIsSuccess(true);
 
@@ -238,62 +246,54 @@ export default function Signup() {
       navigate('/verify-email', { state: { email: formData.email } });
     },
     onError: (err: any) => {
-      if (err instanceof ApiError) {
-        if (err.status === 409) {
-          setGlobalError(
-            <span>
-              This email is already registered.{' '}
-              <button
-                type="button"
-                onClick={() => handleNavigation('/login')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'inherit',
-                  fontWeight: 700,
-                  textDecoration: 'underline',
-                  cursor: 'pointer',
-                  padding: 0,
-                  fontSize: 'inherit'
-                }}
-              >
-                Sign in
-              </button>
-              {' '}or{' '}
-              <button
-                type="button"
-                onClick={() => handleNavigation('/forgot-password')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'inherit',
-                  fontWeight: 700,
-                  textDecoration: 'underline',
-                  cursor: 'pointer',
-                  padding: 0,
-                  fontSize: 'inherit'
-                }}
-              >
-                reset your password
-              </button>
-              .
-            </span>
-          );
-        } else if (err.status === 422 && err.details) {
-          const fieldErrors: Record<string, string> = {};
-          err.details.forEach((d: any) => {
-            fieldErrors[d.field] = d.message;
-          });
-          setErrors(fieldErrors);
-        } else if (err.status === 429) {
-          setGlobalError(err.message || 'Too many attempts. Please wait a while and try again.');
-        } else {
-          setGlobalError(err.message || 'Signup failed. Please try again.');
-        }
-      } else if (err instanceof TypeError && err.message === 'Failed to fetch') {
-        setGlobalError('Unable to reach the server. Please check your connection and try again.');
+      const msg: string = err?.message?.toLowerCase() ?? '';
+
+      if (msg.includes('already registered') || msg.includes('user already exists') || msg.includes('email address is already')) {
+        setGlobalError(
+          <span>
+            This email is already registered.{' '}
+            <button
+              type="button"
+              onClick={() => handleNavigation('/login')}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'inherit',
+                fontWeight: 700,
+                textDecoration: 'underline',
+                cursor: 'pointer',
+                padding: 0,
+                fontSize: 'inherit'
+              }}
+            >
+              Sign in
+            </button>
+            {' '}or{' '}
+            <button
+              type="button"
+              onClick={() => handleNavigation('/forgot-password')}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'inherit',
+                fontWeight: 700,
+                textDecoration: 'underline',
+                cursor: 'pointer',
+                padding: 0,
+                fontSize: 'inherit'
+              }}
+            >
+              reset your password
+            </button>
+            .
+          </span>
+        );
+      } else if (msg.includes('password') && (msg.includes('short') || msg.includes('weak') || msg.includes('characters'))) {
+        setErrors({ password: err.message });
+      } else if (msg.includes('too many') || err?.status === 429) {
+        setGlobalError('Too many attempts. Please wait a while and try again.');
       } else {
-        setGlobalError('An unexpected error occurred. Please try again.');
+        setGlobalError(err?.message || 'Signup failed. Please try again.');
       }
     }
   });

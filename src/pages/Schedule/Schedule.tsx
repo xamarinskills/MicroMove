@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, animate as fmAnimate, useInView } from 'framer-motion';
 import { useScheduleSettings } from '../../hooks/useScheduleSettings';
 import { useDashboard } from '../../hooks/useDashboard';
+import { SaveActionDock } from '../../components/SaveActionDock';
 import './Schedule.css';
 
 /* ─── Section 3: Animated Notification Card ─── */
