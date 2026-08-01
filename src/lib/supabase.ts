@@ -3,15 +3,14 @@
 
 import { createClient } from '@supabase/supabase-js'
 
-const SUPABASE_URL  = (import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL) as string
-const SUPABASE_ANON = (import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) as string
+const DEFAULT_SUPABASE_URL  = 'https://yibuufuvvxdlltagsaex.supabase.co'
+const DEFAULT_SUPABASE_ANON = 'sb_publishable_Dkw5QhE2t3RTvzqfPK9EZA_2VxkY_wY'
 
-if (!SUPABASE_URL || !SUPABASE_ANON) {
-  throw new Error(
-    '[Supabase] Missing VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY or NEXT_PUBLIC_ equivalents.\n' +
-    'Add them to your .env file and restart the dev server.'
-  )
-}
+const rawUrl  = (import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL) as string
+const rawAnon = (import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) as string
+
+const SUPABASE_URL  = (rawUrl && rawUrl.trim() !== '') ? rawUrl.trim() : DEFAULT_SUPABASE_URL
+const SUPABASE_ANON = (rawAnon && rawAnon.trim() !== '') ? rawAnon.trim() : DEFAULT_SUPABASE_ANON
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON, {
   auth: {
@@ -27,3 +26,4 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON, {
 })
 
 export default supabase
+
