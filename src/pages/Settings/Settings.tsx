@@ -191,32 +191,6 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
     }
   };
 
-  // Trigger production-grade Upcoming Exercise Pre-Alert Notification flow
-  // (Fires backend pre-alert push endpoint + browser notification + chime + toast)
-  const triggerUpcomingExerciseAlert = async () => {
-    try {
-      // 1. Dispatch push via backend API
-      api.post('/api/settings/notifications/test-upcoming-break', {}).catch(() => {});
-
-      // 2. Dispatch browser notification & audio chime
-      window.dispatchEvent(
-        new CustomEvent('trigger-qa-notification', {
-          detail: {
-            action: 'triggerBrowserNotification',
-            title: 'MicroMove in 5 minutes! ⏰',
-            message: 'Your upcoming break "Seated Cat-Cow" starts in 5 minutes. Get ready to stretch!',
-            icon: '⏰',
-            soundEnabled: true,
-          },
-        })
-      );
-
-      showToast('⏰ Upcoming Exercise Alert (5 Min Pre-Alert) triggered!');
-    } catch (err: any) {
-      showToast('❌ Upcoming exercise alert failed: ' + (err.message || 'Unknown error'));
-    }
-  };
-
   // Dispatch custom QA notification helper for testing suite
   const dispatchTestingSuiteEvent = (detail: {
     action?: string;
@@ -416,7 +390,6 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
               }}>Set Pro Plan</button>
               <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
               <button className="btn-sm-settings pri" onClick={triggerMicromoveBreak}>⏰ MICROMOVE BREAK ALERT</button>
-              <button className="btn-sm-settings pri" onClick={triggerUpcomingExerciseAlert}>⏰ UPCOMING EXERCISE ALERT</button>
               <button className="btn-sm-settings dev-danger" onClick={() => {
                 // Simulate 401 error by dispatching a custom event
                 fetch('/api/trigger-401').catch(() => {
@@ -437,16 +410,127 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
                 <button 
                   className="btn-sm-settings pri" 
                   onClick={triggerMicromoveBreak}
-                  title="Triggers full production break notification flow (Push, Browser Banner, Chime & Floating Widget)"
+                  title="Fires bottom-right Micromove Break Alert card with Start Break Now + Snooze buttons"
                 >
-                  ⏰ Break Alert (Now)
+                  ⏰ Break Alert Card
                 </button>
                 <button 
-                  className="btn-sm-settings pri" 
-                  onClick={triggerUpcomingExerciseAlert}
-                  title="Triggers upcoming exercise pre-alert notification (5 min warning)"
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      title: '🪑 Posture Check Required',
+                      message: 'Sit up straight, roll your shoulders back & uncross your legs.',
+                      icon: '🪑'
+                    });
+                    showToast('🪑 Posture check reminder fired');
+                  }}
+                  title="Fires posture alignment check reminder toast"
                 >
-                  ⏳ Upcoming Exercise (5m)
+                  🪑 Posture Check
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'hydration',
+                      title: '💧 Hydration Reminder',
+                      message: 'Time to drink a glass of water (250ml) to stay focused.',
+                      icon: '💧'
+                    });
+                    showToast('💧 Hydration reminder toast fired');
+                  }}
+                  title="Fires hydration water break reminder toast"
+                >
+                  💧 Hydration Alert
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      title: '👁️ Eye Break 20-20-20',
+                      message: 'Look at an object 20 feet away for 20 seconds to rest your eyes.',
+                      icon: '👁️'
+                    });
+                    showToast('👁️ Eye break 20-20-20 reminder fired');
+                  }}
+                  title="Fires 20-20-20 eye strain protection reminder toast"
+                >
+                  👁️ Eye Break
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'streak',
+                      title: '🔥 Streak Risk Warning',
+                      message: 'Only 2 hours left in your work day! Complete 1 break to save your streak.',
+                      icon: '🔥'
+                    });
+                    showToast('🔥 Streak risk alert fired');
+                  }}
+                  title="Fires streak risk warning alert toast"
+                >
+                  🔥 Streak Risk
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'badge',
+                      title: 'Badge Unlocked!',
+                      message: 'You earned the Posture Master badge 🎖️',
+                      icon: '🏆'
+                    });
+                    showToast('🏆 Badge unlock celebration modal fired');
+                  }}
+                  title="Fires badge unlock celebration modal dialog"
+                >
+                  🏆 Badge Modal
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'success',
+                      title: '🎉 Break Completed!',
+                      message: 'Great job! 60s break logged & +25 XP earned.',
+                      icon: '🎉'
+                    });
+                    showToast('🎉 Exercise completion success modal fired');
+                  }}
+                  title="Fires exercise completion success modal dialog"
+                >
+                  🎉 Success Modal
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'widget',
+                      title: 'MicroMove Reminder',
+                      message: 'Movement break due: click ball to start 🏃',
+                      icon: '🧩'
+                    });
+                    showToast('🧩 Desktop floating break widget ball triggered');
+                  }}
+                  title="Fires desktop floating break widget ball"
+                >
+                  🧩 Floating Widget
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      action: 'triggerBrowserNotification',
+                      title: 'MicroMove Desktop Banner',
+                      message: 'Your next posture break starts in 10 minutes.',
+                      icon: '🖥️'
+                    });
+                    showToast('🖥️ Desktop system notification banner requested');
+                  }}
+                  title="Fires browser native system notification banner"
+                >
+                  🖥️ Desktop Banner
                 </button>
                 <button 
                   className="btn-sm-settings" 
@@ -454,20 +538,6 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
                   title="Triggers web push notification via backend API & service worker"
                 >
                   🔔 Web Push
-                </button>
-                <button 
-                  className="btn-sm-settings" 
-                  onClick={() => {
-                    dispatchTestingSuiteEvent({
-                      title: 'Hydration Goal Logged! 💧',
-                      message: 'Great job! 250ml of water logged for today.',
-                      icon: '🍞'
-                    });
-                    showToast('🍞 Test Toast dispatched');
-                  }}
-                  title="Fires slide-in in-app toast notification"
-                >
-                  🍞 Test Toast
                 </button>
                 <button 
                   className="btn-sm-settings" 
@@ -482,67 +552,7 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
                   }}
                   title="Fires Web Audio API chime tone alert"
                 >
-                  🔊 Test Sound
-                </button>
-                <button 
-                  className="btn-sm-settings" 
-                  onClick={() => {
-                    dispatchTestingSuiteEvent({
-                      type: 'badge',
-                      title: 'Badge Unlocked!',
-                      message: 'You earned the Posture Master badge 🎖️',
-                      icon: '🏆'
-                    });
-                    showToast('🏆 Badge unlock celebration modal fired');
-                  }}
-                  title="Fires badge unlock celebration modal"
-                >
-                  🏆 Test Badge
-                </button>
-                <button 
-                  className="btn-sm-settings" 
-                  onClick={() => {
-                    dispatchTestingSuiteEvent({
-                      type: 'success',
-                      title: '🔥 7-Day Streak Achieved!',
-                      message: 'You completed 7 consecutive days of movement breaks.',
-                      icon: '🔥'
-                    });
-                    showToast('🔥 Streak milestone alert fired');
-                  }}
-                  title="Fires streak milestone achievement alert modal"
-                >
-                  🔥 Test Streak
-                </button>
-                <button 
-                  className="btn-sm-settings" 
-                  onClick={() => {
-                    dispatchTestingSuiteEvent({
-                      action: 'triggerBrowserNotification',
-                      title: 'MicroMove Desktop Banner',
-                      message: 'Your next posture break starts in 10 minutes.',
-                      icon: '🖥️'
-                    });
-                    showToast('🖥️ Desktop system notification banner requested');
-                  }}
-                  title="Fires browser system notification banner"
-                >
-                  🖥️ Desktop Banner
-                </button>
-                <button 
-                  className="btn-sm-settings" 
-                  onClick={() => {
-                    dispatchTestingSuiteEvent({
-                      type: 'widget',
-                      title: 'MicroMove Reminder',
-                      message: 'Hydration check: drink a glass of water 💧',
-                      icon: '🧩'
-                    });
-                    showToast('🧩 Desktop floating break widget triggered');
-                  }}
-                  title="Fires desktop floating break widget ball"
-                >
-                  🧩 Floating Widget
+                  🔊 Sound Chime
                 </button>
                 <button 
                   className="btn-sm-settings" 
@@ -555,26 +565,26 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
                     }
                     dispatchTestingSuiteEvent({
                       title: 'Daily Summary Email Sent 📧',
-                      message: 'Your daily health summary report has been emailed to your registered address.',
+                      message: 'Your daily health summary report has been emailed to your address.',
                       icon: '📧'
                     });
                   }}
                   title="Fires simulated/backend email alert notification"
                 >
-                  📧 Test Email
+                  📧 Summary Email
                 </button>
                 <button 
                   className="btn-sm-settings danger" 
                   onClick={() => {
                     dispatchTestingSuiteEvent({
                       type: 'critical',
-                      title: '🚨 Critical Alert: Posture Check Required',
-                      message: 'Slouching posture detected for >3 minutes. Please reset your position.',
+                      title: '🚨 Critical Alert: Slouching Detected',
+                      message: 'Slouching posture detected for >3 minutes. Reset position immediately.',
                       icon: '🚨'
                     });
                     showToast('🚨 Critical posture warning alert fired');
                   }}
-                  title="Fires high-priority critical system alert"
+                  title="Fires high-priority critical system alert toast"
                 >
                   🚨 Critical Alert
                 </button>
@@ -862,18 +872,39 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
               <span>Test Badge Unlocked</span>
             </button>
             <button 
-              className="btn-qa-card qa-streak" 
-              onClick={() => dispatchTestEvent({ type: 'streak', title: '🔥 Streak Safe', message: 'Complete one more break today to keep your streak.', icon: '🔥' })}
+              className="btn-qa-card qa-posture" 
+              onClick={() => dispatchTestEvent({ title: '🪑 Posture Check Required', message: 'Sit up straight, roll your shoulders back & uncross your legs.', icon: '🪑' })}
             >
-              <span className="btn-qa-icon">🔥</span>
-              <span>Test Streak Reminder</span>
+              <span className="btn-qa-icon">🪑</span>
+              <span>Test Posture Check</span>
             </button>
             <button 
               className="btn-qa-card qa-hydration" 
-              onClick={() => dispatchTestEvent({ type: 'hydration', title: '💧 Drink Water', message: 'Stay hydrated.', icon: '💧' })}
+              onClick={() => dispatchTestEvent({ type: 'hydration', title: '💧 Drink Water', message: 'Time to drink a glass of water (250ml) to stay focused.', icon: '💧' })}
             >
               <span className="btn-qa-icon">💧</span>
               <span>Test Hydration Reminder</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-eyebreak" 
+              onClick={() => dispatchTestEvent({ title: '👁️ Eye Break 20-20-20', message: 'Look at an object 20 feet away for 20 seconds to rest your eyes.', icon: '👁️' })}
+            >
+              <span className="btn-qa-icon">👁️</span>
+              <span>Test Eye Break 20-20-20</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-streak" 
+              onClick={() => dispatchTestEvent({ type: 'streak', title: '🔥 Streak Risk Warning', message: 'Only 2 hours left in your work day! Complete 1 break to save streak.', icon: '🔥' })}
+            >
+              <span className="btn-qa-icon">🔥</span>
+              <span>Test Streak Risk Warning</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-badge" 
+              onClick={() => dispatchTestEvent({ type: 'badge' })}
+            >
+              <span className="btn-qa-icon">🏆</span>
+              <span>Test Badge Unlocked</span>
             </button>
             <button 
               className="btn-qa-card qa-success" 
@@ -881,6 +912,20 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
             >
               <span className="btn-qa-icon">🎉</span>
               <span>Test Success Modal</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-email" 
+              onClick={() => dispatchTestEvent({ title: 'Daily Summary Email Sent 📧', message: 'Your daily health summary report has been emailed to your address.', icon: '📧' })}
+            >
+              <span className="btn-qa-icon">📧</span>
+              <span>Test Summary Email</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-critical" 
+              onClick={() => dispatchTestEvent({ type: 'critical', title: '🚨 Critical Alert: Slouching Detected', message: 'Slouching posture detected for >3 minutes. Reset position immediately.', icon: '🚨' })}
+            >
+              <span className="btn-qa-icon">🚨</span>
+              <span>Test Critical Alert</span>
             </button>
           </div>
         </SettingCard>
