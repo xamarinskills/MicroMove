@@ -3,7 +3,7 @@
 .action-dock-wrapper {
   position: fixed;
   bottom: 24px;
-  left: calc(var(--sidebar-w, 260px) + (100vw - var(--sidebar-w, 260px)) / 2);
+  left: calc(var(--sidebar-w, 240px) + (100vw - var(--sidebar-w, 240px)) / 2);
   transform: translateX(-50%);
   z-index: 99;
   background: rgba(16, 23, 34, 0.65);
