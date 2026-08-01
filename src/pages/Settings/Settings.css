@@ -24,7 +24,7 @@
 .settings-wrapper {
   position: fixed;
   top: 0;
-  left: 230px;
+  left: 240px;
   right: 0;
   bottom: 0;
   display: flex;
@@ -98,6 +98,48 @@
 .tb-btn:hover {
   border-color: rgba(255, 255, 255, .14);
   color: var(--text);
+}
+
+/* Hamburger — hidden on desktop, visible on mobile */
+.tb-hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: border-color .2s, background .2s;
+}
+
+.tb-hamburger:hover {
+  border-color: rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .03);
+}
+
+.tb-hamburger span {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: var(--muted);
+  border-radius: 2px;
+  transition: background .2s;
+}
+
+.tb-hamburger:hover span {
+  background: var(--text);
+}
+
+/* Mobile section label — hidden on desktop */
+.tb-sep-mobile,
+.tb-section-label {
+  display: none;
 }
 
 /* The row below the topbar: nav + content side by side */
@@ -1431,13 +1473,86 @@
   padding: 1px 6px;
 }
 
-@media(max-width: 900px) {
+/* ═══════════════════════════════════
+   RESPONSIVE SYSTEM
+═══════════════════════════════════ */
+
+/* ─── 1280px: Reduce inner nav width slightly ─── */
+@media (max-width: 1280px) {
+  .settings-content {
+    padding: 24px 28px 80px;
+  }
+}
+
+/* ─── 1024px: Compact layout ─── */
+@media (max-width: 1024px) {
+  :root { --ssw: 200px; }
+
   .settings-nav {
-    display: none;
+    width: 200px;
   }
 
-  .save-bar {
-    left: 0;
+  .settings-main-area {
+    margin-left: 200px;
+  }
+
+  .settings-content {
+    padding: 22px 24px 80px;
+  }
+
+  .sec-title {
+    font-size: 1.6rem;
+  }
+}
+
+/* ─── 900px: Hide inner nav, show hamburger ─── */
+@media (max-width: 900px) {
+
+  /* Show hamburger button */
+  .tb-hamburger {
+    display: flex;
+  }
+
+  /* Show mobile section breadcrumb label */
+  .tb-sep-mobile,
+  .tb-section-label {
+    display: inline;
+  }
+
+  /* Settings nav becomes a slide-in drawer */
+  .settings-nav {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 240px; /* starts at AppSidebar right edge */
+    bottom: 0;
+    width: 260px;
+    z-index: 200;
+    /* Start offscreen to the left relative to its anchor */
+    transform: translateX(-110%);
+    transition: transform .3s cubic-bezier(.34, 1.1, .64, 1);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 16px 32px;
+  }
+
+  .settings-nav.nav-open {
+    transform: translateX(0);
+  }
+
+  /* Overlay behind the drawer */
+  .settings-nav-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    backdrop-filter: blur(4px);
+    z-index: 199;
+  }
+
+  /* Content expands to full width since nav is now a drawer */
+  .settings-main-area {
+    margin-left: 0;
   }
 
   .form-row {
@@ -1447,10 +1562,152 @@
   .theme-grid {
     grid-template-columns: 1fr 1fr;
   }
-}
 
-@media(max-width: 700px) {
+  .sec-title {
+    font-size: 1.5rem;
+  }
+
+  .settings-content {
+    padding: 20px 20px 80px;
+  }
+
+  /* Save bar full width */
   .save-bar {
     left: 0;
+  }
+}
+
+/* ─── 768px: AppSidebar hides — wrapper starts at left:0 ─── */
+@media (max-width: 768px) {
+  .settings-wrapper {
+    left: 0;
+  }
+
+  /* Nav drawer also starts from left edge since AppSidebar is hidden */
+  .settings-nav {
+    left: 0;
+    width: 280px;
+  }
+
+  .settings-topbar {
+    padding: 0 16px;
+    height: 60px;
+  }
+
+  .tb-crumb {
+    font-size: .77rem;
+  }
+
+  .settings-content {
+    padding: 16px 16px 80px;
+  }
+
+  .sec-title {
+    font-size: 1.35rem;
+  }
+
+  .sec-sub {
+    font-size: .82rem;
+    margin-bottom: 20px;
+  }
+
+  .scard-body {
+    padding: 14px 16px;
+  }
+
+  .avatar-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .avatar-btns {
+    flex-wrap: wrap;
+  }
+
+  .srow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .srow-r {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .notif-sched {
+    gap: 4px;
+  }
+
+  /* Topbar save button — compact label on small screens */
+  .tb-btn:last-child span:not(.kbd) {
+    display: none;
+  }
+
+  .theme-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .integ-card {
+    flex-wrap: wrap;
+  }
+
+  .conn-btn {
+    margin-left: 0;
+    margin-top: 8px;
+  }
+}
+
+/* ─── 480px: Very small screens ─── */
+@media (max-width: 480px) {
+  .settings-topbar {
+    padding: 0 12px;
+  }
+
+  .settings-content {
+    padding: 12px 12px 80px;
+  }
+
+  .sec-title {
+    font-size: 1.2rem;
+  }
+
+  .theme-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .scard-body {
+    padding: 12px;
+  }
+
+  .tb-r {
+    gap: 6px;
+  }
+
+  .tb-btn {
+    padding: 6px 10px;
+    font-size: .71rem;
+  }
+
+  .pill-sel {
+    gap: 4px;
+  }
+
+  .psel {
+    padding: 5px 10px;
+    font-size: .72rem;
+  }
+
+  .avatar-section {
+    padding: 12px;
+  }
+
+  .avatar-big {
+    width: 52px;
+    height: 52px;
+    font-size: 1.2rem;
   }
 }

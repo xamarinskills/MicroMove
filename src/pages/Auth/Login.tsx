@@ -6,7 +6,6 @@ import AuthSplitLayout from '../../components/auth/AuthSplitLayout';
 import InputField from '../../components/auth/InputField';
 import SubmitButton from '../../components/auth/SubmitButton';
 import SocialButtons from '../../components/auth/SocialButtons';
-import { api, ROUTES, ApiError } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import { useAuthStore } from '../../store/auth.store';
 import ParticleBackground from '../../components/auth/ParticleBackground';
@@ -179,41 +178,35 @@ export default function Login() {
   }
 
   const { mutate: signin, isPending } = useMutation({
-    mutationFn: () => api.post(ROUTES.AUTH.signin, { email, password }),
+    mutationFn: async () => {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      return data;
+    },
     onSuccess: async (data: any) => {
       setIsSuccess(true);
-      
+
       // Delay navigation to show success morph checkmark and glow burst
       await new Promise((resolve) => setTimeout(resolve, 800));
 
       useAuthStore.getState().setUser(data.user);
-      
-      // Supabase session set automatically via supabase.auth.setSession
-      await supabase.auth.setSession({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token
-      });
-      
       navigate('/dashboard');
     },
     onError: (err: any) => {
-      if (err instanceof ApiError) {
-        if (err.status === 401) {
-          setError('Email or password is incorrect');
-        } else if (err.status === 403 && err.details?.code === 'EMAIL_NOT_VERIFIED') {
-          setError('EMAIL_NOT_VERIFIED');
-          // Reset resend state for fresh attempt
-          setResendSent(false);
-          setResendError('');
-        } else if (err.status === 403 && err.details?.code === 'ACCOUNT_SUSPENDED') {
-          setError('Your account has been suspended. Contact support.');
-        } else if (err.status === 429) {
-          setError('Too many login attempts. Wait 15 minutes.');
-        } else {
-          setError(err.message || 'Login failed. Please try again.');
-        }
+      const msg: string = err?.message?.toLowerCase() ?? '';
+
+      if (msg.includes('invalid login credentials') || msg.includes('invalid password') || msg.includes('email not confirmed') === false && msg.includes('invalid')) {
+        setError('Email or password is incorrect');
+      } else if (msg.includes('email not confirmed')) {
+        setError('EMAIL_NOT_VERIFIED');
+        setResendSent(false);
+        setResendError('');
+      } else if (msg.includes('too many requests') || err?.status === 429) {
+        setError('Too many login attempts. Wait 15 minutes.');
+      } else if (err?.status === 403) {
+        setError('Your account has been suspended. Contact support.');
       } else {
-        setError('An unexpected error occurred.');
+        setError(err?.message || 'Login failed. Please try again.');
       }
     }
   });

@@ -11,14 +11,15 @@ export default function TeamsBreakToast() {
   const nextSession = dashData?.next_session;
   const todaySchedule = dashData?.today_schedule || [];
 
-  const activeSlot = todaySchedule.find(s => s.status === 'current') || todaySchedule.find(s => s.status === 'scheduled');
+  const activeSlot = todaySchedule.find((s: any) => s.status === 'in_progress' || s.status === 'scheduled');
 
-  if (!activeSlot || dismissedId === activeSlot.id) {
+  if (!activeSlot || dismissedId === (activeSlot as any).id) {
     return null;
   }
 
   // Compute countdown in minutes
-  const slotTimeMs = new Date(activeSlot.time_iso).getTime();
+  const timeIso = (activeSlot as any).time_iso || (activeSlot as any).scheduled_at || new Date().toISOString();
+  const slotTimeMs = new Date(timeIso).getTime();
   const diffMs = slotTimeMs - Date.now();
   const diffMins = Math.ceil(diffMs / (1000 * 60));
 
@@ -30,7 +31,7 @@ export default function TeamsBreakToast() {
   }
 
   const isStartingNow = diffMins <= 1;
-  const exerciseSlug = activeSlot.exercise_slug || 'seated-cat-cow';
+  const exerciseSlug = (activeSlot as any).exercise_slug || 'seated-cat-cow';
 
   return (
     <AnimatePresence>
