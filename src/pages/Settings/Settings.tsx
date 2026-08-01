@@ -168,14 +168,17 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
       // 1. Dispatch push via backend API (gracefully handles non-push setups)
       api.post('/api/settings/notifications/test-break', {}).catch(() => {});
 
-      // 2. Dispatch browser notification & floating break widget + audio chime
+      // 2. Dispatch break alert modal + audio chime
       window.dispatchEvent(
         new CustomEvent('trigger-qa-notification', {
           detail: {
-            action: 'triggerBrowserNotification',
-            type: 'widget',
-            title: '⏰ Time for a 60-Second Movement Break!',
-            message: 'Stand up, stretch your neck and shoulders to keep your posture aligned.',
+            action: 'triggerBreakAlert',
+            type: 'break_alert',
+            title: '⏰ MICROMOVE BREAK ALERT',
+            exerciseName: 'Physiological Sigh',
+            message: 'Break is starting now! Take 90 seconds to stretch & recharge.',
+            exerciseDuration: '90s',
+            exerciseSlug: 'physiological-sigh',
             icon: '⏰',
             soundEnabled: true,
           },
@@ -815,6 +818,21 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
           iconBg="rgba(200,241,53,.1)"
         >
           <div className="qa-grid">
+            <button 
+              className="btn-qa-card qa-break-alert" 
+              onClick={() => dispatchTestEvent({ 
+                type: 'break_alert', 
+                title: '⏰ MICROMOVE BREAK ALERT', 
+                exerciseName: 'Physiological Sigh', 
+                message: 'Break is starting now! Take 90 seconds to stretch & recharge.', 
+                exerciseDuration: '90s', 
+                exerciseSlug: 'physiological-sigh',
+                icon: '⏰' 
+              })}
+            >
+              <span className="btn-qa-icon">⏰</span>
+              <span>Test Break Alert Modal</span>
+            </button>
             <button 
               className="btn-qa-card qa-bell" 
               onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}
