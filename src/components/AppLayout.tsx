@@ -964,132 +964,137 @@ export default function AppLayout() {
         </div>
       )}
 
-      {/* ─── Simulated Micromove Break Alert Modal ─── */}
+      {/* ─── Simulated Micromove Break Alert Floating Popup (Bottom Right) ─── */}
       {showBreakAlertModal && (
-        <div className="confirm-ov open" style={{ zIndex: 10000 }} onClick={() => setShowBreakAlertModal(false)}>
-          <div
-            className="confirm-box break-alert-modal-box"
-            style={{
-              padding: '28px 32px',
-              textAlign: 'left',
-              maxWidth: '460px',
-              width: '92%',
-              background: '#0d1520',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              borderRadius: '20px',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(200, 241, 53, 0.08)'
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header row */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1.2rem' }}>⏰</span>
-                <span style={{
-                  color: 'var(--accent, #c8f135)',
-                  fontSize: '0.82rem',
-                  fontWeight: 800,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase'
-                }}>
-                  MICROMOVE BREAK ALERT
-                </span>
-              </div>
-              <button
-                onClick={() => setShowBreakAlertModal(false)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'rgba(255, 255, 255, 0.6)',
-                  fontSize: '1.3rem',
-                  cursor: 'pointer',
-                  padding: '2px 6px',
-                  borderRadius: '6px',
-                  transition: 'color 0.15s'
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#fff')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255, 255, 255, 0.6)')}
-              >
-                ✕
-              </button>
+        <div
+          className="break-alert-floating-card"
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            right: '24px',
+            zIndex: 10000,
+            padding: '22px 24px',
+            textAlign: 'left',
+            width: '420px',
+            maxWidth: 'calc(100vw - 32px)',
+            background: 'rgba(14, 21, 33, 0.94)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            border: '1px solid rgba(255, 255, 255, 0.14)',
+            borderRadius: '20px',
+            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(200, 241, 53, 0.1)',
+            animation: 'slideUpFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+        >
+          {/* Header row */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '1.15rem' }}>⏰</span>
+              <span style={{
+                color: 'var(--accent, #c8f135)',
+                fontSize: '0.78rem',
+                fontWeight: 800,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase'
+              }}>
+                MICROMOVE BREAK ALERT
+              </span>
             </div>
+            <button
+              onClick={() => setShowBreakAlertModal(false)}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'rgba(255, 255, 255, 0.6)',
+                fontSize: '1.2rem',
+                cursor: 'pointer',
+                padding: '2px 6px',
+                borderRadius: '6px',
+                lineHeight: 1,
+                transition: 'color 0.15s'
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = '#fff')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255, 255, 255, 0.6)')}
+            >
+              ✕
+            </button>
+          </div>
 
-            {/* Title */}
-            <h3 style={{
-              fontSize: '1.55rem',
-              fontWeight: 700,
-              color: '#ffffff',
-              margin: '0 0 8px 0',
-              lineHeight: 1.25
-            }}>
-              {breakAlertData?.exerciseName || 'Physiological Sigh'}
-            </h3>
+          {/* Title */}
+          <h3 style={{
+            fontSize: '1.4rem',
+            fontWeight: 700,
+            color: '#ffffff',
+            margin: '0 0 6px 0',
+            lineHeight: 1.25
+          }}>
+            {breakAlertData?.exerciseName || 'Physiological Sigh'}
+          </h3>
 
-            {/* Message */}
-            <p style={{
-              fontSize: '0.94rem',
-              color: 'rgba(255, 255, 255, 0.72)',
-              lineHeight: 1.55,
-              margin: '0 0 28px 0'
-            }}>
-              {breakAlertData?.message || 'Break is starting now! Take 90 seconds to stretch & recharge.'}
-            </p>
+          {/* Message */}
+          <p style={{
+            fontSize: '0.88rem',
+            color: 'rgba(255, 255, 255, 0.72)',
+            lineHeight: 1.5,
+            margin: '0 0 22px 0'
+          }}>
+            {breakAlertData?.message || 'Break is starting now! Take 90 seconds to stretch & recharge.'}
+          </p>
 
-            {/* Actions row */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <button
-                onClick={() => {
-                  setShowBreakAlertModal(false);
-                  navigate(`/exercise/${breakAlertData?.slug || 'physiological-sigh'}/start`);
-                }}
-                style={{
-                  flex: 1,
-                  background: 'var(--accent, #c8f135)',
-                  color: '#0a0f1d',
-                  fontSize: '0.92rem',
-                  fontWeight: 700,
-                  padding: '13px 20px',
-                  borderRadius: '9999px',
-                  border: 'none',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  boxShadow: '0 4px 18px rgba(200, 241, 53, 0.35)',
-                  transition: 'transform 0.15s, box-shadow 0.15s'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                  e.currentTarget.style.boxShadow = '0 6px 24px rgba(200, 241, 53, 0.5)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 4px 18px rgba(200, 241, 53, 0.35)';
-                }}
-              >
-                🏃 Start Break Now ({breakAlertData?.duration || '90s'})
-              </button>
+          {/* Actions row */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <button
+              onClick={() => {
+                setShowBreakAlertModal(false);
+                navigate(`/exercise/${breakAlertData?.slug || 'physiological-sigh'}/start`);
+              }}
+              style={{
+                flex: 1,
+                background: 'var(--accent, #c8f135)',
+                color: '#0a0f1d',
+                fontSize: '0.88rem',
+                fontWeight: 700,
+                padding: '11px 18px',
+                borderRadius: '9999px',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                boxShadow: '0 4px 16px rgba(200, 241, 53, 0.35)',
+                transition: 'transform 0.15s, box-shadow 0.15s'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-1px)';
+                e.currentTarget.style.boxShadow = '0 6px 22px rgba(200, 241, 53, 0.5)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 16px rgba(200, 241, 53, 0.35)';
+              }}
+            >
+              🏃 Start Break Now ({breakAlertData?.duration || '90s'})
+            </button>
 
-              <button
-                onClick={() => setShowBreakAlertModal(false)}
-                style={{
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  border: '1px solid rgba(255, 255, 255, 0.16)',
-                  color: '#f1f5f9',
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  padding: '13px 22px',
-                  borderRadius: '9999px',
-                  cursor: 'pointer',
-                  transition: 'background 0.15s'
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)')}
-              >
-                Snooze
-              </button>
-            </div>
+            <button
+              onClick={() => setShowBreakAlertModal(false)}
+              style={{
+                background: 'rgba(255, 255, 255, 0.08)',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                color: '#f1f5f9',
+                fontSize: '0.88rem',
+                fontWeight: 600,
+                padding: '11px 20px',
+                borderRadius: '9999px',
+                cursor: 'pointer',
+                transition: 'background 0.15s'
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)')}
+              onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)')}
+            >
+              Snooze
+            </button>
           </div>
         </div>
       )}
