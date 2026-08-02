@@ -133,8 +133,8 @@ export function createApp(): Application {
   }
 
   // ── 7. General Rate Limiter ─────────────────────────────────────────────
-  // Applied to all routes. Auth routes have their own stricter limiters.
-  app.use(generalLimiter);
+  // Applied to /api routes. Health check and api-docs are exempt.
+  app.use('/api', generalLimiter);
 
   // ── 8. Health Check ─────────────────────────────────────────────────────
   /**
