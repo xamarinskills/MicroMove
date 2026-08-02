@@ -25,8 +25,42 @@ export const swaggerOptions: swaggerJsdoc.Options = {
         },
       },
       schemas: {
-        ApiSuccess: { type: 'object' },
-        ApiError: { type: 'object' },
+        ApiSuccess: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean', example: true },
+            data: { type: 'object' },
+            message: { type: 'string', example: 'Operation completed successfully' },
+            timestamp: { type: 'string', format: 'date-time' }
+          }
+        },
+        ApiSuccessResponse: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean', example: true },
+            data: { type: 'object' },
+            message: { type: 'string', example: 'Operation completed successfully' },
+            timestamp: { type: 'string', format: 'date-time' }
+          }
+        },
+        ApiError: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean', example: false },
+            error: { type: 'string', example: 'Error message' },
+            code: { type: 'string', example: 'ERROR_CODE' },
+            timestamp: { type: 'string', format: 'date-time' }
+          }
+        },
+        ErrorResponse: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean', example: false },
+            error: { type: 'string', example: 'Error message' },
+            code: { type: 'string', example: 'ERROR_CODE' },
+            timestamp: { type: 'string', format: 'date-time' }
+          }
+        },
         Pagination: { type: 'object' },
         UserProfile: { type: 'object' },
         UserSettings: { type: 'object' },
