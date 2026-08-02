@@ -56,6 +56,7 @@ export default function ProgressPage() {
     healthTrend,
     heatmap,
     sessions,
+    badges,
     aiInsights
   } = useProgress();
 
@@ -192,7 +193,7 @@ export default function ProgressPage() {
             {/* Health Score (Teal Accent) */}
             <KineticStatCard
               label="Health Score"
-              value={overviewData?.health_score_current ?? 84}
+              value={overviewData?.health_score_current ?? 0}
               unit="/100"
               icon="💚"
               accentColor="#00ff88"
@@ -205,7 +206,7 @@ export default function ProgressPage() {
             {/* Movement Time (Blue Accent) */}
             <KineticStatCard
               label="Movement Time"
-              value={overviewData?.movement_time_hours ?? 9}
+              value={overviewData?.movement_time_hours ?? 0}
               unit="h 42m"
               icon="⚡"
               accentColor="#3b82f6"
@@ -286,15 +287,18 @@ export default function ProgressPage() {
 
           {/* Streak Timeline Progress card */}
           <StreakTimeline
-            currentStreak={overviewData?.current_streak || 7}
-            longestStreak={overviewData?.longest_streak || 23}
-            bestMonthName={overviewData?.best_month_name || 'May 2024'}
+            currentStreak={overviewData?.current_streak ?? 0}
+            longestStreak={overviewData?.longest_streak ?? 0}
+            bestMonthName={overviewData?.best_month_name ?? null}
           />
         </div>
 
         {/* Row 1: Milestone Badges (Full Width) */}
         <div style={{ width: '100%', marginBottom: '24px' }}>
-          <AchievementShowcase />
+          <AchievementShowcase
+            earnedBadges={badges.data?.earned ?? []}
+            inProgressBadges={badges.data?.in_progress ?? []}
+          />
         </div>
 
         {/* Row 2: AI Progress Insights & Break Category Breakdown side-by-side */}

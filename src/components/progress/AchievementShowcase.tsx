@@ -11,21 +11,35 @@ interface BadgeItem {
   prog?: number;
 }
 
-export default function AchievementShowcase() {
+interface AchievementShowcaseProps {
+  earnedBadges?: { id: string; name: string; description?: string; desc?: string; emoji?: string; emo?: string; earned_at?: string | null }[];
+  inProgressBadges?: { id: string; name: string; description?: string; desc?: string; emoji?: string; emo?: string; progress_pct?: number }[];
+}
+
+const ACCENT_CYCLE: BadgeItem['accent'][] = ['lime', 'teal', 'ember', 'purple', 'blue'];
+
+export default function AchievementShowcase({ earnedBadges = [], inProgressBadges = [] }: AchievementShowcaseProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true });
 
+  // Map real API data to internal BadgeItem format
   const badges: BadgeItem[] = [
-    { name: "Desk Breaker", desc: "Log your first active desktop desk break", earned: true, date: "1 Jul", icon: "🔨", accent: "lime" },
-    { name: "First Step", desc: "Complete 1 micro-break session successfully", earned: true, date: "21 Jun", icon: "🌱", accent: "teal" },
-    { name: "7-Day Streak", desc: "Maintain streak for 7 consecutive days", earned: false, icon: "🔥", accent: "ember", prog: 40 },
-    { name: "30-Day Streak", desc: "Maintain streak for 30 consecutive days", earned: false, icon: "👑", accent: "purple", prog: 15 },
-    { name: "Perfect Day", desc: "Hit all daily target break requirements", earned: false, icon: "⭐", accent: "blue", prog: 85 },
-    { name: "Posture Pro", desc: "Maintain perfect posture for 30 consecutive minutes", earned: false, icon: "🧘", accent: "blue", prog: 60 },
-    { name: "Stretch Master", desc: "Complete 50 stretching exercises", earned: false, icon: "🤸", accent: "purple", prog: 45 },
-    { name: "Hydration Hero", desc: "Log water intake during 10 micro-breaks", earned: false, icon: "💧", accent: "teal", prog: 20 },
-    { name: "Early Bird", desc: "Complete an exercise session before 9:00 AM", earned: false, icon: "🌅", accent: "ember", prog: 0 },
-    { name: "Night Owl", desc: "Complete an exercise session after 8:00 PM", earned: false, icon: "🌃", accent: "purple", prog: 10 }
+    ...earnedBadges.map((b, i) => ({
+      name: b.name,
+      desc: b.description || b.desc || '',
+      earned: true,
+      date: b.earned_at ? new Date(b.earned_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : undefined,
+      icon: b.emoji || b.emo || '🏅',
+      accent: ACCENT_CYCLE[i % ACCENT_CYCLE.length],
+    } as BadgeItem)),
+    ...inProgressBadges.map((b, i) => ({
+      name: b.name,
+      desc: b.description || b.desc || '',
+      earned: false,
+      icon: b.emoji || b.emo || '🔒',
+      accent: ACCENT_CYCLE[(earnedBadges.length + i) % ACCENT_CYCLE.length],
+      prog: b.progress_pct ?? 0,
+    } as BadgeItem)),
   ];
 
   // Helper to render SVGs for 3D metallic hexagons
@@ -141,9 +155,9 @@ export default function AchievementShowcase() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <h3 className="showcase-title" style={{ margin: 0 }}>Milestone Badges</h3>
           <div className="showcase-stats-badge" style={{ display: 'inline-flex', alignItems: 'center', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '100px', padding: '4px 12px', fontSize: '11px' }}>
-            <span className="stats-earned-count" style={{ color: '#facc15', fontWeight: 600 }}>2 earned</span>
+            <span className="stats-earned-count" style={{ color: '#facc15', fontWeight: 600 }}>{earnedBadges.length} earned</span>
             <span className="stats-divider" style={{ margin: '0 6px', opacity: 0.4 }}>·</span>
-            <span className="stats-progress-count" style={{ color: '#86efac' }}>21 in progress</span>
+            <span className="stats-progress-count" style={{ color: '#86efac' }}>{inProgressBadges.length} in progress</span>
           </div>
         </div>
       </div>

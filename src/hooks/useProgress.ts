@@ -133,7 +133,7 @@ export function useProgress() {
   // ── 5. Heatmap (16 weeks) ────────────────────────────────────────────────
   const heatmap = useQuery<SessionsResponse>({
     queryKey: ['progress', 'heatmap'],
-    queryFn: () => api.get(`${ROUTES.PROG.sessions}?group_by=date&from=16w`),
+    queryFn: () => api.get(`${ROUTES.PROG.sessions}?group_by=day&from=16w`),
     staleTime: 5 * 60 * 1000,
   });
 
