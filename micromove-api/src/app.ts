@@ -147,12 +147,12 @@ export function createApp(): Application {
    *       200:
    *         description: API is running
    */
-  app.get(['/health', '/api/health'], (_req: Request, res: Response) => {
+  app.get(['/health', '/api/health', '/'], (_req: Request, res: Response) => {
     if (envValidationError) {
       error(res, `Environment Validation Failed:\n${envValidationError}`, 500, ErrorCodes.INTERNAL_ERROR);
       return;
     }
-    success(res, { status: 'ok', version: '1.0.0', timestamp: new Date().toISOString() }, 'Healthy');
+    success(res, { status: 'ok', version: '1.0.0', timestamp: new Date().toISOString() }, 'MicroMove API is running');
   });
 
   // ── 9. API Routes ───────────────────────────────────────────────────────
