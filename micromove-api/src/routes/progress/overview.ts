@@ -203,7 +203,8 @@ router.get(
       const streakContribution = Math.min(current_streak / 7, 1) * 20;
       const painContribution = ((10 - avgPainCurrent) / 10) * 35;
       const consistencyContribution = (consistencyPctCurrent / 100) * 45;
-      const health_score_current = Math.max(10, Math.min(100, Math.round(consistencyContribution + painContribution + streakContribution)));
+      const isFreshUser = total_breaks === 0 && current_streak === 0 && painScoreCurrent === null && (!currentPainLogs || currentPainLogs.length === 0);
+      const health_score_current = isFreshUser ? 0 : Math.max(10, Math.min(100, Math.round(consistencyContribution + painContribution + streakContribution)));
 
       const targetBreaksPrev = 5 * daysElapsed;
       const consistencyPctPrev = Math.min(100, Math.round((prev_period_breaks / targetBreaksPrev) * 100));

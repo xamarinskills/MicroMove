@@ -4,23 +4,26 @@ import progressHero from '../../assets/progress/progress-hero.png';
 
 interface CinematicHeroProps {
   displayName: string;
+  healthScore?: number;
+  totalBreaks?: number;
 }
 
-export default function CinematicHero({ displayName }: CinematicHeroProps) {
+export default function CinematicHero({ displayName, healthScore = 0, totalBreaks = 0 }: CinematicHeroProps) {
   // ── Consistency % count-up ──
   const [pct, setPct] = useState(0);
   useEffect(() => {
     let start: number | null = null;
     const dur = 1400;
+    const targetPct = totalBreaks > 0 ? Math.min(100, Math.round((totalBreaks / 35) * 100)) : 0;
     const step = (ts: number) => {
       if (!start) start = ts;
       const progress = Math.min((ts - start) / dur, 1);
       const ease = 1 - Math.pow(1 - progress, 3);
-      setPct(Math.round(ease * 28));
+      setPct(Math.round(ease * targetPct));
       if (progress < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
-  }, []);
+  }, [totalBreaks]);
 
   // ── Typewriter for AI bubble ──
   const fullText = `Great job, ${displayName.split(' ')[0] || 'Sumit'}! Your body is responding well to your daily movement. Keep up the momentum!`;
@@ -120,7 +123,7 @@ export default function CinematicHero({ displayName }: CinematicHeroProps) {
               }}
               initial={{ pathLength: 0, opacity: 0.8 }}
               animate={{
-                pathLength: 0.84,
+                pathLength: healthScore > 0 ? healthScore / 100 : 0,
                 opacity: [0.8, 1.0, 0.8],
               }}
               transition={{
@@ -179,7 +182,7 @@ export default function CinematicHero({ displayName }: CinematicHeroProps) {
 
           {/* Center label — overlaid absolutely */}
           <div className="ch-gauge-center">
-            <span className="ch-gauge-number">84</span>
+            <span className="ch-gauge-number">{healthScore}</span>
             <span className="ch-gauge-label">Health Score</span>
             <span className="ch-gauge-heart">♥</span>
           </div>
@@ -192,10 +195,13 @@ export default function CinematicHero({ displayName }: CinematicHeroProps) {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.75, ease: [0.25, 1, 0.5, 1], delay: 0.15 }}
         >
-          <h2 className="ch-headline">Your Health Journey is Improving</h2>
+          <h2 className="ch-headline">{totalBreaks > 0 ? 'Your Health Journey is Improving' : 'Welcome to MicroMove'}</h2>
           <p className="ch-subline">
-            Your consistency this week increased by{' '}
-            <span className="ch-lime-pct">{pct}%</span>.
+            {totalBreaks > 0 ? (
+              <>Your consistency this week increased by <span className="ch-lime-pct">{pct}%</span>.</>
+            ) : (
+              <>Start your first micro-break to build your streak and track recovery.</>
+            )}
           </p>
 
           {/* AI bubble */}

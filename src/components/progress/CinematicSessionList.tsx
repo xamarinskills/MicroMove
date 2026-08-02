@@ -22,19 +22,7 @@ export default function CinematicSessionList({ sessionsList }: CinematicSessionL
 
   // Initialize state with sessionsList prop
   useEffect(() => {
-    if (sessionsList && sessionsList.length > 0) {
-      setSessionsState(sessionsList);
-    } else {
-      // Mock sessions if list is empty, to display beautiful cards
-      setSessionsState([
-        { id: 1, exercise_name: 'Levator Scapulae Stretch', category_name: 'Shoulders & Chest', category_slug: 'shoulders-chest', duration_sec: 60, completed_at: new Date(Date.now() - 1000 * 60 * 30).toISOString(), pain_zone: 'Neck' },
-        { id: 2, exercise_name: 'Box Breathing', category_name: 'Breathing & Mindset', category_slug: 'breathing', duration_sec: 120, completed_at: new Date(Date.now() - 1000 * 60 * 120).toISOString(), pain_zone: 'Chest' },
-        { id: 3, exercise_name: 'Seated Cat Cow', category_name: 'Lower Back & Core', category_slug: 'back-core', duration_sec: 90, completed_at: new Date(Date.now() - 1000 * 60 * 600).toISOString(), pain_zone: 'Lower Back' },
-        { id: 4, exercise_name: 'Hip 90-90 Stretch', category_name: 'Legs & Ankles', category_slug: 'legs-ankles', duration_sec: 150, completed_at: new Date(Date.now() - 1000 * 60 * 60 * 25).toISOString(), pain_zone: 'Hips' },
-        { id: 5, exercise_name: 'Twenty-Twenty-Twenty', category_name: 'Eyes & Focus', category_slug: 'eyes-focus', duration_sec: 20, completed_at: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(), pain_zone: 'Eyes' },
-        { id: 6, exercise_name: 'Wrist Circles', category_name: 'General', category_slug: 'general', duration_sec: 45, completed_at: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(), pain_zone: 'Wrists' }
-      ]);
-    }
+    setSessionsState(sessionsList || []);
   }, [sessionsList]);
 
   // Tab Filtering logic
@@ -43,18 +31,12 @@ export default function CinematicSessionList({ sessionsList }: CinematicSessionL
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const weekStart = todayStart - 7 * 24 * 60 * 60 * 1000;
 
-    const filtered = sessionsState.filter(s => {
+    return sessionsState.filter(s => {
       const time = new Date(s.completed_at).getTime();
       if (activeTab === 'today') return time >= todayStart;
       if (activeTab === 'week') return time >= weekStart;
       return true;
     });
-
-    // Fallback: if filtered results are empty, return the top 4 sessions so the list is never empty
-    if (filtered.length === 0) {
-      return sessionsState.slice(0, 4);
-    }
-    return filtered;
   };
 
   const filteredItems = getFilteredSessions();
@@ -130,8 +112,14 @@ export default function CinematicSessionList({ sessionsList }: CinematicSessionL
       {/* Row list wrapper */}
       <div className="sessions-scroll-wrapper">
         <div className="sessions-flex-list">
-          <AnimatePresence initial={false}>
-            {filteredItems.slice(0, 7).map((session, idx) => {
+          {filteredItems.length === 0 ? (
+            <div style={{ padding: '32px 16px', textAlign: 'center', color: 'rgba(255, 255, 255, 0.5)', fontSize: '14px' }}>
+              <span style={{ fontSize: '24px', display: 'block', marginBottom: '8px' }}>🧘</span>
+              No exercise sessions logged yet. Complete a micro-break to start building your history!
+            </div>
+          ) : (
+            <AnimatePresence initial={false}>
+              {filteredItems.slice(0, 7).map((session, idx) => {
               const isSimulated = session.isNew;
               return (
                 <motion.div
@@ -187,6 +175,7 @@ export default function CinematicSessionList({ sessionsList }: CinematicSessionL
               );
             })}
           </AnimatePresence>
+          )}
         </div>
       </div>
 
