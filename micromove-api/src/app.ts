@@ -44,6 +44,9 @@ export function createApp(): Application {
   const app = express();
   const isDev = env.NODE_ENV === 'development';
 
+  // Trust Vercel / reverse proxy headers for proper IP rate limiting
+  app.set('trust proxy', 1);
+
   // ── 1. Security Headers ─────────────────────────────────────────────────
   app.use(
     helmet({
