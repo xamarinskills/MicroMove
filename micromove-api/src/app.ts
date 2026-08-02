@@ -1,3 +1,4 @@
+import 'tsconfig-paths/register';
 import express, { Request, Response, NextFunction, Application } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -5,34 +6,34 @@ import hpp from 'hpp';
 import morgan from 'morgan';
 import mongoSanitize from 'express-mongo-sanitize';
 import swaggerUi from 'swagger-ui-express';
-import { env, envValidationError } from '@/config/env';
-import { swaggerSpec } from '@/config/swagger';
-import { errorHandler } from '@/middleware/errorHandler';
-import { generalLimiter } from '@/middleware/rateLimiter';
-import { success, error, ErrorCodes } from '@/utils/response';
-import { logger } from '@/utils/logger';
+import { env, envValidationError } from './config/env';
+import { swaggerSpec } from './config/swagger';
+import { errorHandler } from './middleware/errorHandler';
+import { generalLimiter } from './middleware/rateLimiter';
+import { success, error, ErrorCodes } from './utils/response';
+import { logger } from './utils/logger';
 
 // ─── Route Imports ────────────────────────────────────────────────────────────
 // Auth router is imported here; additional route groups (e.g. /api/breaks, /api/settings)
 // will be mounted the same way as the project grows.
-import authRouter from '@/routes/auth';
-import exercisesRouter from '@/routes/exercises';
-import conditionsRouter from '@/routes/conditions';
-import progressRouter from '@/routes/progress';
-import badgesRouter from '@/routes/badges';
-import challengesRouter from '@/routes/challenges';
-import dashboardRouter from '@/routes/dashboard';
-import teamsRouter from '@/routes/teams';
-import settingsRouter from '@/routes/settings';
-import scheduleRouter from '@/routes/schedule';
-import notificationsRouter from '@/routes/notifications';
-import billingRouter from '@/routes/billing';
-import webhooksRouter from '@/routes/webhooks';
-import integrationsRouter from '@/routes/integrations';
-import hydrationRouter from '@/routes/hydration';
-import xpRouter from '@/routes/xp';
-import missionsRouter from '@/routes/missions';
-import aiRouter from '@/routes/ai';
+import authRouter from './routes/auth';
+import exercisesRouter from './routes/exercises';
+import conditionsRouter from './routes/conditions';
+import progressRouter from './routes/progress';
+import badgesRouter from './routes/badges';
+import challengesRouter from './routes/challenges';
+import dashboardRouter from './routes/dashboard';
+import teamsRouter from './routes/teams';
+import settingsRouter from './routes/settings';
+import scheduleRouter from './routes/schedule';
+import notificationsRouter from './routes/notifications';
+import billingRouter from './routes/billing';
+import webhooksRouter from './routes/webhooks';
+import integrationsRouter from './routes/integrations';
+import hydrationRouter from './routes/hydration';
+import xpRouter from './routes/xp';
+import missionsRouter from './routes/missions';
+import aiRouter from './routes/ai';
 
 /**
  * Creates and configures the Express application.
@@ -200,3 +201,6 @@ export function createApp(): Application {
 
   return app;
 }
+
+export const app = createApp();
+export default app;
