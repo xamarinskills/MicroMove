@@ -1,4 +1,3 @@
-import 'tsconfig-paths/register';
 import express, { Request, Response, NextFunction, Application } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
