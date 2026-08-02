@@ -20,6 +20,13 @@
         "sb_secret_ftkCi8jMeKWAf4U3ZB2-Ew_gKSrGmtS"
       ],
       "type": "stdio"
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp-server@latest"
+      ]
     }
   }
 }
