@@ -4291,6 +4291,60 @@
         }
       }
     },
+    "/api/settings/notifications/test-break": {
+      "post": {
+        "summary": "Dispatch a test Micromove break notification",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Test break notification dispatched."
+          }
+        }
+      }
+    },
+    "/api/settings/notifications/test-email": {
+      "post": {
+        "summary": "Dispatch a test email notification",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Test email notification dispatched."
+          }
+        }
+      }
+    },
+    "/api/settings/notifications/test-upcoming-break": {
+      "post": {
+        "summary": "Dispatch a test upcoming exercise pre-alert notification (5 min warning)",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Test upcoming break pre-alert notification dispatched."
+          }
+        }
+      }
+    },
     "/api/settings": {
       "get": {
         "summary": "Get user settings and profile data",
