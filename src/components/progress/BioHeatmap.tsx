@@ -102,6 +102,9 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
   };
 
   const cells = generateGridCells();
+  const currentWeekCells = cells.slice(-7);
+  const activeCurrentWeekCount = currentWeekCells.filter(c => c.level > 0).length;
+  const weeklyPct = Math.round((activeCurrentWeekCount / 7) * 100);
 
   // 3. Axon connection detection helper
   const checkConnectedDown = (idx: number) => {

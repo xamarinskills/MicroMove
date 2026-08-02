@@ -342,10 +342,9 @@ export default function ExercisePlayer() {
 
   // ── Idle state — show Begin button ────────────────────────────────────────
   if (phase === 'idle') {
-    // Derive XP from exercise metadata or estimate from duration
-    const xpPreview = exercise.metadata?.xp_reward
-      ?? exercise.metadata?.xp
-      ?? Math.round((exercise.duration_sec / 60) * 10)
+    const meta = exercise.metadata as unknown as Record<string, unknown> | undefined
+    const rawXp = meta?.xp_reward ?? meta?.xp
+    const xpPreview = typeof rawXp === 'number' ? rawXp : Math.round((exercise.duration_sec / 60) * 10)
 
     return (
       <>
