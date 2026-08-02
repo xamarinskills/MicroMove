@@ -241,7 +241,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
                 fill="none"
                 strokeDasharray="251.2" // 2 * PI * 40
                 initial={{ strokeDashoffset: 251.2 }}
-                whileInView={{ strokeDashoffset: 251.2 * (1 - 0.78) }}
+                whileInView={{ strokeDashoffset: 251.2 * (1 - (weeklyPct / 100)) }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.5, ease: 'easeOut', delay: 0.3 }}
               />
@@ -249,7 +249,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
 
             <div className="target-gauge-center">
               <span className="tg-label">Weekly</span>
-              <span className="tg-percentage">78%</span>
+              <span className="tg-percentage">{weeklyPct}%</span>
             </div>
           </div>
         </div>
