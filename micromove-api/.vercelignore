@@ -2,12 +2,8 @@ node_modules
 logs
 coverage
 .env
-.env.*
+.env.local
 .vercel
-src
 e2e
-jest.config.ts
-tsconfig.json
-nodemon.json
 *.test.ts
 __tests__

@@ -6,9 +6,10 @@ import { supabase } from './supabase';
 
 const DEFAULT_PROD_API = 'https://micromove-api.vercel.app';
 const rawApiUrl = import.meta.env.VITE_API_URL;
+const isRemoteHost = typeof window !== 'undefined' && window.location && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
 const BASE = (rawApiUrl && rawApiUrl.trim() !== '')
   ? rawApiUrl.trim()
-  : (import.meta.env.PROD ? DEFAULT_PROD_API : 'http://localhost:5001');
+  : (import.meta.env.PROD || isRemoteHost ? DEFAULT_PROD_API : 'http://localhost:5001');
 
 // ---------------------------------------------------------------------------
 // Error class
