@@ -176,8 +176,16 @@ export function createApp(): Application {
   app.use('/api/ai', aiRouter);
 
   // ── 10. Swagger Docs ────────────────────────────────────────────────────
+  const swaggerCssUrl = 'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui.min.css';
+  const swaggerJsUrls = [
+    'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-bundle.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-standalone-preset.min.js'
+  ];
+
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
     customSiteTitle: 'MicroMove API Docs',
+    customCssUrl: swaggerCssUrl,
+    customJs: swaggerJsUrls,
     swaggerOptions: { persistAuthorization: true, docExpansion: 'list' }
   }));
   app.get('/api-docs.json', (_req: Request, res: Response) => res.json(swaggerSpec));
