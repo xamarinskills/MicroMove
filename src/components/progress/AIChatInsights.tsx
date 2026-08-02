@@ -22,27 +22,27 @@ interface MappedInsight {
   bg: string;
 }
 
-export default function AIChatInsights({ insightsList }: AIChatInsightsProps) {
+export default function AIChatInsights({ insightsList = [] }: AIChatInsightsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true, margin: "-100px" });
 
-  // Exactly the two insights requested by the user
-  const items: MappedInsight[] = [
+  const items: MappedInsight[] = insightsList.length > 0 ? (
+    insightsList.map(item => ({
+      title: item.title,
+      subtitle: item.type === 'win' ? 'achievement' : item.type === 'tip' ? 'tip' : 'insight',
+      body: item.desc,
+      type: item.type === 'tip' ? 'warning' : 'info',
+      color: item.type === 'win' ? '#4ade80' : item.type === 'tip' ? '#f97316' : '#3b82f6',
+      bg: item.type === 'win' ? 'rgba(74, 222, 128, 0.05)' : item.type === 'tip' ? 'rgba(249, 115, 22, 0.05)' : 'rgba(59, 130, 246, 0.05)'
+    }))
+  ) : [
     {
-      title: "Wednesday is your power day",
-      subtitle: "59% completion rate",
-      body: "You complete the highest percentage of your breaks on Wednesdays. Consider scheduling your key focus breaks on this day.",
+      title: "Welcome to AI Progress Insights",
+      subtitle: "getting started",
+      body: "Complete your daily movement breaks and exercises to generate personalized AI posture and behavior recommendations.",
       type: "info",
-      color: "#3b82f6", // Blue insight border
+      color: "#3b82f6",
       bg: "rgba(59, 130, 246, 0.05)"
-    },
-    {
-      title: "De Quervain's Tenosynovitis relief is lagging",
-      subtitle: "needs attention",
-      body: "You haven't completed any targeted exercises for your De Quervain's Tenosynovitis in the last 7 days. Try scheduling a quick neck or shoulder break today.",
-      type: "warning",
-      color: "#f97316", // Orange warning border
-      bg: "rgba(249, 115, 22, 0.05)"
     }
   ];
 

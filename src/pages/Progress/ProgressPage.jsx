@@ -137,7 +137,11 @@ export default function ProgressPage() {
       <div className="progress-page-content" style={{ position: 'relative', zIndex: 10 }}>
 
         {/* ── 1. Full Cinematic Hero Section ── */}
-        <CinematicHero displayName={displayName} />
+        <CinematicHero
+          displayName={displayName}
+          healthScore={overviewData?.health_score_current ?? 0}
+          totalBreaks={overviewData?.total_breaks ?? 0}
+        />
 
         {/* ── 3. KPI Strip with Kinetic Bio-Pods ── */}
         {overview.isLoading ? (

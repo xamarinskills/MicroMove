@@ -35,19 +35,18 @@ export default function HolographicDonut({ sessionsList }: HolographicDonutProps
       else mobility++; // fallback
     });
 
-    const isDemo = breathing === 0 && neck === 0 && back === 0 && legs === 0 && mobility === 0;
+    const total = breathing + neck + back + legs + mobility;
 
-    if (isDemo) {
+    if (total === 0) {
       return [
-        { name: 'Breathing', count: 6, pct: 35, color: '#c8ff00' },
-        { name: 'Neck & Shoulders', count: 1, pct: 6, color: '#00ff88' },
-        { name: 'Back & Core', count: 2, pct: 12, color: '#a855f7' },
-        { name: 'Legs & Circulation', count: 1, pct: 6, color: '#ff6b35' },
-        { name: 'Mobility & Joints', count: 7, pct: 41, color: '#3b82f6' }
+        { name: 'Breathing', count: 0, pct: 0, color: '#c8ff00' },
+        { name: 'Neck & Shoulders', count: 0, pct: 0, color: '#00ff88' },
+        { name: 'Back & Core', count: 0, pct: 0, color: '#a855f7' },
+        { name: 'Legs & Circulation', count: 0, pct: 0, color: '#ff6b35' },
+        { name: 'Mobility & Joints', count: 0, pct: 0, color: '#3b82f6' }
       ];
     }
 
-    const total = breathing + neck + back + legs + mobility;
     return [
       { name: 'Breathing', count: breathing, pct: Math.round((breathing / total) * 100), color: '#c8ff00' },
       { name: 'Neck & Shoulders', count: neck, pct: Math.round((neck / total) * 100), color: '#00ff88' },
@@ -58,7 +57,7 @@ export default function HolographicDonut({ sessionsList }: HolographicDonutProps
   };
 
   const rawSegments = aggregateData();
-  const totalBreaks = sessionsList.length === 0 ? 17 : sessionsList.length;
+  const totalBreaks = sessionsList.length;
 
   // 2. Count-up center value
   const [countVal, setCountVal] = useState(0);

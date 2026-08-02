@@ -77,18 +77,18 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
     }
   ];
 
-  // Resolve final percentage values from dynamic painData or defaults
-  const mappedParts = parts.map(part => {
-    // Look for matching item in API's painData
-    const matched = painData.find(item => {
-      const lowerName = item.name.toLowerCase();
-      return part.matchNames.some(keyword => lowerName.includes(keyword));
-    });
+    // Resolve final percentage values from dynamic painData or 100% healthy baseline
+    const mappedParts = parts.map(part => {
+      // Look for matching item in API's painData
+      const matched = painData.find(item => {
+        const lowerName = item.name.toLowerCase();
+        return part.matchNames.some(keyword => lowerName.includes(keyword));
+      });
 
-    // Translate 0-10 pain score to recovery percentage: (10 - current_score) * 10
-    const pct = matched
-      ? Math.round((10 - matched.score_current) * 10)
-      : part.defaultVal;
+      // Translate 0-10 pain score to recovery percentage: (10 - current_score) * 10, default 100%
+      const pct = matched
+        ? Math.round((10 - matched.score_current) * 10)
+        : 100;
 
     // Resolve status level: >= 70% Good (teal), >= 40% Fair (yellow/ember), < 40% Needs Attention
     let statusText: 'Good' | 'Fair' | 'Needs Attention' = 'Good';

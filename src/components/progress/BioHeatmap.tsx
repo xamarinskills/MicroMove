@@ -83,16 +83,10 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
       let level = 0;
       let count = 0;
 
-      if (isGridEmpty) {
-        const demo = getDemoData(i, dateKey);
-        level = demo.level;
-        count = demo.count;
-      } else {
-        const real = levelMap[dateKey];
-        if (real) {
-          level = real.level;
-          count = real.count;
-        }
+      const real = levelMap[dateKey];
+      if (real) {
+        level = real.level;
+        count = real.count;
       }
 
       cells.push({
