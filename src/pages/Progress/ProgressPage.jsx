@@ -17,7 +17,7 @@ import StreakTimeline from '../../components/progress/StreakTimeline';
 import AIChatInsights from '../../components/progress/AIChatInsights';
 import AchievementShowcase from '../../components/progress/AchievementShowcase';
 import CinematicSessionList from '../../components/progress/CinematicSessionList';
-import BodyRecovery from '../../components/progress/BodyRecovery';
+import BodyRecoveryMap from '../../components/progress/BodyRecoveryMap';
 import './Progress.css';
 
 /* ─── CountUp component ─── */
@@ -270,7 +270,7 @@ export default function ProgressPage() {
             whileHover={{ y: -2, borderColor: 'rgba(255, 255, 255, 0.1)' }}
           >
             <div style={{ filter: !isBasicPlus ? 'blur(6px)' : 'none', pointerEvents: !isBasicPlus ? 'none' : 'auto', transition: 'filter 0.3s' }}>
-              <BodyRecovery username={user?.display_name || user?.email?.split('@')[0] || 'USER'} />
+              <BodyRecoveryMap painData={painData} />
             </div>
             {!isBasicPlus && <UpgradeBanner featureName="Pain Improvements" requiredPlan="basic_plus" />}
           </motion.div>
