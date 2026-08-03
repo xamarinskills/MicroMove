@@ -187,8 +187,8 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
                         }),
                         level: cell.level,
                         count: cell.count,
-                        x: rect.left - parentRect.left + rect.width / 2,
-                        y: rect.top - parentRect.top - 6
+                        x: rect.left - parentRect.left - 60 + rect.width / 2,
+                        y: rect.top - parentRect.top - 60
                       });
                     }
                   }}
