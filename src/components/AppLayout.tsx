@@ -876,6 +876,87 @@ export default function AppLayout() {
     return () => window.removeEventListener('trigger-qa-notification', handleQaNotification);
   }, []);
 
+  // ── Automatic Break Alert Monitor (15m, 5m, 2m, and 0m before next break) ──
+  const triggeredAlertsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const todaySchedule = dashboardData?.today_schedule || [];
+    const nextSession =
+      dashboardData?.next_session ||
+      todaySchedule.find((s: any) => s.status === 'scheduled' || s.status === 'current');
+
+    if (!nextSession?.scheduled_at) return;
+
+    const sessionId = nextSession.id || nextSession.exercise_slug || 'next';
+    const rawScheduledAt = String(nextSession.scheduled_at).replace(' ', 'T');
+    const targetTime = new Date(rawScheduledAt).getTime();
+
+    if (isNaN(targetTime)) return;
+
+    const checkInterval = setInterval(() => {
+      const now = Date.now();
+      const diffMs = targetTime - now;
+      const diffSec = Math.floor(diffMs / 1000);
+
+      const exerciseName =
+        nextSession.exercise_name ||
+        nextSession.title ||
+        nextSession.exercise ||
+        'Physiological Sigh';
+      const slug = nextSession.exercise_slug || nextSession.slug || 'physiological-sigh';
+      const duration = `${nextSession.duration_sec || 90}s`;
+
+      const triggerAlert = (milestoneKey: string, alertMessage: string) => {
+        if (triggeredAlertsRef.current.has(milestoneKey)) return;
+        triggeredAlertsRef.current.add(milestoneKey);
+
+        setBreakAlertData({
+          exerciseName,
+          message: alertMessage,
+          duration,
+          slug,
+        });
+        setShowBreakAlertModal(true);
+
+        const cachedSoundEnabled = settings?.notifications?.sound_alerts !== false;
+        if (cachedSoundEnabled) {
+          playChime();
+        }
+      };
+
+      // 1. 15-Minute Alert (between 14m 30s and 15m 30s)
+      if (diffSec >= 870 && diffSec <= 930) {
+        triggerAlert(
+          `${sessionId}_15m`,
+          `Upcoming break in 15 minutes! Get ready to stretch & recharge.`
+        );
+      }
+      // 2. 5-Minute Alert (between 4m 30s and 5m 30s)
+      else if (diffSec >= 270 && diffSec <= 330) {
+        triggerAlert(
+          `${sessionId}_5m`,
+          `Upcoming break in 5 minutes! Get ready for your movement break.`
+        );
+      }
+      // 3. 2-Minute Alert (between 1m 30s and 2m 30s)
+      else if (diffSec >= 90 && diffSec <= 150) {
+        triggerAlert(
+          `${sessionId}_2m`,
+          `Upcoming break in 2 minutes! Almost time for your 90-second stretch.`
+        );
+      }
+      // 4. 0-Minute / Starting Now Alert (between -30s and 30s)
+      else if (diffSec >= -30 && diffSec <= 30) {
+        triggerAlert(
+          `${sessionId}_0m`,
+          `Break is starting now! Take 90 seconds to stretch & recharge.`
+        );
+      }
+    }, 1000);
+
+    return () => clearInterval(checkInterval);
+  }, [dashboardData, settings]);
+
 
   return (
     <div className="dashboard-layout">
@@ -1058,7 +1139,24 @@ export default function AppLayout() {
             </button>
 
             <button
-              onClick={() => setShowBreakAlertModal(false)}
+              onClick={async () => {
+                setShowBreakAlertModal(false);
+                const nextSess =
+                  dashboardData?.next_session ||
+                  (dashboardData?.today_schedule || []).find(
+                    (s: any) => s.status === 'scheduled' || s.status === 'current'
+                  );
+                if (nextSess?.id) {
+                  try {
+                    await api.patch(`/api/dashboard/sessions/${nextSess.id}/snooze`, {
+                      minutes: 10,
+                    });
+                    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+                  } catch (err) {
+                    console.error('Failed to snooze break alert:', err);
+                  }
+                }
+              }}
               style={{
                 background: 'rgba(255, 255, 255, 0.08)',
                 border: '1px solid rgba(255, 255, 255, 0.16)',
