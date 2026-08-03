@@ -398,27 +398,7 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
         </motion.div>
       </div>
 
-      {isExercises && (
-        <div className="el-v2-search" style={{ marginLeft: '32px', marginRight: 'auto', flex: '1', maxWidth: '420px' }}>
-          <span style={{ fontSize: '0.85rem' }}>🔍</span>
-          <input
-            type="text"
-            placeholder="Search exercises, routines..."
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchParams(prev => {
-                if (e.target.value) {
-                  prev.set('search', e.target.value);
-                } else {
-                  prev.delete('search');
-                }
-                return prev;
-              }, { replace: true });
-            }}
-          />
-          <kbd>⌘ K</kbd>
-        </div>
-      )}
+
 
       <div className="topbar-right">
         {isExercises ? (

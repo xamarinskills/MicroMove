@@ -3,6 +3,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/auth.store';
 import GlobalEffects from './components/effects/GlobalEffects';
 
+import ScrollToTop from './components/common/ScrollToTop';
+
 // Layouts
 import AppLayout from './components/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -63,6 +65,7 @@ export default function App() {
 
   return (
     <>
+      <ScrollToTop />
       <GlobalEffects />
       {isAuthenticated && <TeamsBreakToast />}
       <Routes>

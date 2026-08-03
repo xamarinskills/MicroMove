@@ -341,6 +341,19 @@ export default function ExerciseLibraryV2() {
     toggleFavourite,
   } = useExercises(12)
 
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
 
 
   const { data: dashData } = useDashboard()
@@ -964,8 +977,19 @@ export default function ExerciseLibraryV2() {
 
       {/* All Exercises Section */}
       <div id="all-exercises" style={{ marginBottom: '32px' }}>
-        <div className="el-v2-section-head">
-          <h3>All Exercises</h3>
+        <div className="el-v2-section-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '16px' }}>
+          <h3 style={{ margin: 0 }}>All Exercises</h3>
+          <div className="el-v2-search" style={{ margin: 0, flex: '1', maxWidth: '380px' }}>
+            <span style={{ fontSize: '0.85rem' }}>🔍</span>
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder="Search exercises, routines..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <kbd>⌘ K</kbd>
+          </div>
         </div>
         <div className="el-v2-filter-row">
           <motion.button
