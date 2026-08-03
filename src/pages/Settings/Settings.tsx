@@ -64,7 +64,7 @@ const SectionHeader = ({ id, label, title, subtitle }: any) => (
       <div className="sec-pill">{id}</div>
       <div className="sec-badge">{label}</div>
     </div>
-    <h1 className="sec-title">{title}</h1>
+    <h2 className="sec-title">{title}</h2>
     <p className="sec-sub">{subtitle}</p>
   </>
 );
