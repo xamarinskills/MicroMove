@@ -21,6 +21,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
   } | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const leftContentRef = useRef<HTMLDivElement>(null);
 
   // 1. Map real counts
   const levelMap: Record<string, { level: number; count: number }> = {};
@@ -148,7 +149,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
 
       <div className="heatmap-flex-layout">
         {/* Left: 7x24 Cell contribution grid */}
-        <div className="heatmap-left-content">
+        <div className="heatmap-left-content" ref={leftContentRef}>
           <div className="heatmap-grid-labels">
             <span>Sun</span>
             <span>Tue</span>
@@ -175,19 +176,21 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
                   whileHover={{ scale: 1.3, zIndex: 50 }}
                   onMouseEnter={(e) => {
                     const rect = e.currentTarget.getBoundingClientRect();
-                    const parentRect = containerRef.current?.getBoundingClientRect();
-                    setHoveredCell({
-                      dateStr: cell.date.toLocaleDateString(undefined, {
-                        weekday: 'short',
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric'
-                      }),
-                      level: cell.level,
-                      count: cell.count,
-                      x: rect.left - (parentRect?.left || 0) + 7,
-                      y: rect.top - (parentRect?.top || 0) - 48
-                    });
+                    const parentRect = leftContentRef.current?.getBoundingClientRect();
+                    if (parentRect) {
+                      setHoveredCell({
+                        dateStr: cell.date.toLocaleDateString(undefined, {
+                          weekday: 'short',
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric'
+                        }),
+                        level: cell.level,
+                        count: cell.count,
+                        x: rect.left - parentRect.left + rect.width / 2,
+                        y: rect.top - parentRect.top - 6
+                      });
+                    }
                   }}
                   onMouseLeave={() => setHoveredCell(null)}
                 />
@@ -200,14 +203,14 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
             {hoveredCell && (
               <motion.div
                 className="cell-tooltip-bubble"
-                initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                initial={{ opacity: 0, y: 4, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                exit={{ opacity: 0, y: 4, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
                 style={{
                   left: hoveredCell.x,
                   top: hoveredCell.y,
-                  transform: 'translateX(-50%)'
+                  transform: 'translate(-50%, -100%)'
                 }}
               >
                 <div className="cell-tooltip-inner">
