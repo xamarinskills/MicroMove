@@ -959,8 +959,9 @@
 }
 
 .recovery-image-wrap {
-  position: fixed;
-  height: 340px;
+  position: relative;
+  width: 100%;
+  max-width: 320px;
 }
 
 .recovery-joint-node {
@@ -2665,7 +2666,8 @@
 .recovery-image-wrap {
   position: relative;
   width: 100%;
-  max-width: 250px;
+  max-width: 320px;
+  margin: 0 auto;
 }
 
 .recovery-diagram-img {

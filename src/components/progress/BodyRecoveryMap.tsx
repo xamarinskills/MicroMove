@@ -27,7 +27,7 @@ interface BodyZone {
   defaultPct: number;
 }
 
-// Full 7 Body Zones Catalog
+// Anatomically Calibrated 7 Body Zones Catalog
 const BODY_ZONES: BodyZone[] = [
   {
     key: 'eyes',
@@ -35,8 +35,8 @@ const BODY_ZONES: BodyZone[] = [
     emoji: '👁️',
     matchNames: ['eye', 'vision', 'sight'],
     nodes: [
-      { top: '11%', left: '47%' },
-      { top: '11%', left: '53%' },
+      { top: '10.5%', left: '46%' },
+      { top: '10.5%', left: '54%' },
     ],
     defaultBefore: 7.0,
     defaultCurrent: 2.0,
@@ -47,7 +47,7 @@ const BODY_ZONES: BodyZone[] = [
     name: 'Tech Neck',
     emoji: '🦒',
     matchNames: ['neck', 'cervical', 'tech neck'],
-    nodes: [{ top: '16%', left: '50%' }],
+    nodes: [{ top: '16.5%', left: '50%' }],
     defaultBefore: 8.1,
     defaultCurrent: 2.4,
     defaultPct: 70,
@@ -58,8 +58,8 @@ const BODY_ZONES: BodyZone[] = [
     emoji: '🏋️',
     matchNames: ['shoulder', 'deltoid', 'trapezius', 'trap'],
     nodes: [
-      { top: '22%', left: '42%' },
-      { top: '22%', left: '58%' },
+      { top: '22.5%', left: '38%' },
+      { top: '22.5%', left: '62%' },
     ],
     defaultBefore: 6.8,
     defaultCurrent: 2.5,
@@ -70,7 +70,7 @@ const BODY_ZONES: BodyZone[] = [
     name: 'Lower Back',
     emoji: '🔥',
     matchNames: ['back', 'lumbar', 'spine', 'core'],
-    nodes: [{ top: '36%', left: '50%' }],
+    nodes: [{ top: '37.5%', left: '50%' }],
     defaultBefore: 6.5,
     defaultCurrent: 3.1,
     defaultPct: 52,
@@ -81,8 +81,8 @@ const BODY_ZONES: BodyZone[] = [
     emoji: '🧘',
     matchNames: ['hip', 'pelvis', 'glute', 'groin'],
     nodes: [
-      { top: '50%', left: '44%' },
-      { top: '50%', left: '56%' },
+      { top: '51.5%', left: '43%' },
+      { top: '51.5%', left: '57%' },
     ],
     defaultBefore: 7.5,
     defaultCurrent: 3.0,
@@ -94,8 +94,8 @@ const BODY_ZONES: BodyZone[] = [
     emoji: '🖱️',
     matchNames: ['wrist', 'carpal', 'hand', 'forearm'],
     nodes: [
-      { top: '48%', left: '33%' },
-      { top: '48%', left: '67%' },
+      { top: '48%', left: '30%' },
+      { top: '48%', left: '70%' },
     ],
     defaultBefore: 5.2,
     defaultCurrent: 3.8,
@@ -107,8 +107,8 @@ const BODY_ZONES: BodyZone[] = [
     emoji: '🦵',
     matchNames: ['leg', 'quad', 'hamstring', 'calf', 'knee', 'circulation'],
     nodes: [
-      { top: '70%', left: '44%' },
-      { top: '70%', left: '56%' },
+      { top: '71%', left: '42%' },
+      { top: '71%', left: '58%' },
     ],
     defaultBefore: 6.0,
     defaultCurrent: 2.1,
@@ -119,7 +119,7 @@ const BODY_ZONES: BodyZone[] = [
 export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps) {
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
 
-  // 1. Map predefined catalog against incoming painData or defaults
+  // 1. Map catalog against API painData or screenshot defaults
   const mappedZones = BODY_ZONES.map((zone) => {
     const matched = (painData || []).find((item) => {
       if (!item || typeof item.name !== 'string') return false;
@@ -151,7 +151,7 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
     };
   });
 
-  // 2. Future Scalability: Dynamically append extra custom conditions in painData not present in catalog
+  // 2. Future Scalability: Dynamically append extra custom conditions in painData not in default catalog
   const extraDynamicZones = (painData || [])
     .filter((item) => {
       if (!item || typeof item.name !== 'string') return false;
