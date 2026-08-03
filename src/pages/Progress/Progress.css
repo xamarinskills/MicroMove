@@ -1353,7 +1353,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-top: 16px;
+  margin-top: auto;
+  margin-bottom: auto;
+  width: 100%;
 }
 
 .heatmap-left-content {
@@ -1391,8 +1393,16 @@
   border-radius: 4px;
   cursor: pointer;
   position: relative;
-  transition: border-color 0.2s, background 0.2s;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
+  z-index: 1;
+}
+
+.bio-cell:hover {
+  transform: scale(1.45);
+  z-index: 20;
+  border-color: rgba(200, 255, 0, 0.9) !important;
+  box-shadow: 0 0 12px rgba(200, 255, 0, 0.8) !important;
 }
 
 .bio-cell.level-0 {
