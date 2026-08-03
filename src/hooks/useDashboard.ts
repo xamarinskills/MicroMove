@@ -32,7 +32,8 @@ export function useDashboard() {
   const missions = useQuery<any>({
     queryKey: ['missions-today'],
     queryFn:  () => api.get<any>(ROUTES.MISSIONS.today),
-    staleTime: 15_000,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   })
 
   const now = new Date()

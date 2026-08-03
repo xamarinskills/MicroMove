@@ -113,7 +113,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
         <div className="cover-logo">MicroMove</div>
         
         <div className="report-body">
-          <h1 className="cover-title">Weekly AI Wellness<br />Report</h1>
+          <h2 className="cover-title">Weekly AI Wellness<br />Report</h2>
           <p className="cover-subtitle">
             AI-generated posture, movement, pain, and habit intelligence for a healthier desk week.
           </p>

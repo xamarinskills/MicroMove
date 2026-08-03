@@ -346,7 +346,7 @@ export default function LeaderboardTab({ leaderboard, loading, error, myRankData
 
       {/* SECTION A: HERO */}
       <div className="arena-hero">
-        <h1 className="arena-title">Leaderboard</h1>
+        <h2 className="arena-title">Leaderboard</h2>
         <p className="arena-subtitle">
           <span className="arena-warriors">{leaderboard.length} warriors</span> competing in the hall of achievements
         </p>
