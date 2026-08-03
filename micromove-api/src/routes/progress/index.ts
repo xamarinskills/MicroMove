@@ -11,14 +11,12 @@ import addGoalRouter from './addGoal';
 import updateGoalRouter from './updateGoal';
 import getOnboardingRouter from './getOnboarding';
 import updateOnboardingRouter from './updateOnboarding';
-import bodyRecoveryRouter from './bodyRecovery';
 
 /**
  * Progress router barrel — mounts all progress sub-routes.
  * 
  * Final route table (relative to /api/progress):
  *   GET    /overview         (requireAuth)
- *   GET    /body-recovery    (requireAuth)
  *   GET    /sessions         (requireAuth)
  *   GET    /metrics          (requireAuth)
  *   POST   /metrics          (requireAuth)
@@ -31,7 +29,6 @@ import bodyRecoveryRouter from './bodyRecovery';
 const progressRouter = Router();
 
 progressRouter.use('/overview', overviewRouter);
-progressRouter.use('/body-recovery', bodyRecoveryRouter);
 progressRouter.use('/sessions', sessionsRouter);
 progressRouter.use('/ai-insights', aiInsightsRouter);
 

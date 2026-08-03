@@ -2759,104 +2759,98 @@
   justify-content: center;
 }
 
-.recovery-metrics-list {
+/* ── Screenshot-Style Body Recovery Rows ── */
+.rec-screenshot-row {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
-
-.recovery-bar-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 18px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.01);
-  background: rgba(255, 255, 255, 0.005);
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.01);
+  border: 1px solid rgba(255, 255, 255, 0.03);
   transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-sizing: border-box;
 }
 
-.recovery-bar-row:hover {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.06);
-}
-
-.recovery-bar-row.active-row-highlight {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border-color: rgba(255, 255, 255, 0.09) !important;
+.rec-screenshot-row:hover,
+.rec-screenshot-row.active-row-highlight {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(200, 255, 0, 0.2);
   transform: translateX(4px);
 }
 
-.rec-row-label {
+.rec-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.rec-row-left {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 120px;
 }
 
-.rec-dot-accent {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
+.rec-emoji {
+  font-size: 1.15rem;
+  line-height: 1;
 }
 
-.rec-part-name {
-  font-size: 0.85rem;
+.rec-name {
+  font-size: 0.95rem;
   font-weight: 700;
-  color: var(--text-secondary);
+  color: #ffffff;
+  letter-spacing: -0.01em;
 }
 
-.rec-bar-track {
-  flex: 1;
-  height: 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  overflow: hidden;
-  margin: 0 16px;
+.rec-row-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.rec-bar-fill {
-  height: 100%;
-  border-radius: 4px;
-}
-
-.rec-pct-text {
+.rec-score-before {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ff3b70;
+  text-decoration: line-through;
+  opacity: 0.9;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-primary);
-  width: 45px;
-  text-align: right;
 }
 
-.rec-status-pill {
-  font-size: 10px;
+.rec-score-current {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #c8ff00;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgba(200, 255, 0, 0.35);
+}
+
+.rec-pct-badge {
+  font-size: 0.78rem;
   font-weight: 700;
-  padding: 3px 10px;
+  color: #c8ff00;
+  background: rgba(200, 255, 0, 0.08);
+  border: 1px solid rgba(200, 255, 0, 0.3);
+  padding: 2px 10px;
   border-radius: 100px;
-  width: 95px;
-  text-align: center;
-  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
-.rec-status-pill.status-good {
-  background: rgba(0, 255, 136, 0.08);
-  color: #00ff88;
-  border: 1px solid rgba(0, 255, 136, 0.15);
+.rec-gradient-track {
+  width: 100%;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  overflow: hidden;
 }
 
-.rec-status-pill.status-fair {
-  background: rgba(255, 187, 0, 0.08);
-  color: #ffbb00;
-  border: 1px solid rgba(255, 187, 0, 0.15);
-}
-
-.rec-status-pill.status-attention {
-  background: rgba(255, 107, 53, 0.08);
-  color: #ff8f66;
-  border: 1px solid rgba(255, 107, 53, 0.15);
+.rec-gradient-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff3b70 0%, #ff9f43 50%, #c8ff00 100%);
+  box-shadow: 0 0 10px rgba(200, 255, 0, 0.3);
 }
 
 /* AI Recommendation Box */

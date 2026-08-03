@@ -18,7 +18,6 @@ import AIChatInsights from '../../components/progress/AIChatInsights';
 import AchievementShowcase from '../../components/progress/AchievementShowcase';
 import CinematicSessionList from '../../components/progress/CinematicSessionList';
 import BodyRecoveryMap from '../../components/progress/BodyRecoveryMap';
-import PainImprovements from '../../components/progress/PainImprovements';
 import './Progress.css';
 
 /* ─── CountUp component ─── */
@@ -276,11 +275,6 @@ export default function ProgressPage() {
             </div>
             {!isBasicPlus && <UpgradeBanner featureName="Pain Improvements" requiredPlan="basic_plus" />}
           </motion.div>
-
-          {/* Pain Improvements Analytics Card */}
-          <div className="grid-span-3">
-            <PainImprovements />
-          </div>
         </div>
 
         {/* ── 5. Secondary Row: Activity Heatmap + Streak History ── */}
