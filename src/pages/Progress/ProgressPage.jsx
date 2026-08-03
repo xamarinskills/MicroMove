@@ -18,6 +18,7 @@ import AIChatInsights from '../../components/progress/AIChatInsights';
 import AchievementShowcase from '../../components/progress/AchievementShowcase';
 import CinematicSessionList from '../../components/progress/CinematicSessionList';
 import BodyRecoveryMap from '../../components/progress/BodyRecoveryMap';
+import BodyRecovery from '../../components/progress/BodyRecovery';
 import './Progress.css';
 
 /* ─── CountUp component ─── */
@@ -260,9 +261,11 @@ export default function ProgressPage() {
             <CinematicBarChart data={weekData} targetValue={5} />
           )}
 
-          {/* Body Recovery Layout (Interactive HUD Silhouette + Joint Recovery list) */}
+        {/* ── 4b. Body Recovery Dual Panel (Map + Metrics Score Card Side-by-Side) ── */}
+        <div className="pg-body-recovery-side-by-side">
+          {/* Left: Body Recovery Map (Interactive HUD Silhouette) */}
           <motion.div
-            className="pg-card premium-card grid-span-3"
+            className="pg-card premium-card"
             onMouseMove={handleMouseMove}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -274,6 +277,22 @@ export default function ProgressPage() {
             </div>
             {!isBasicPlus && <UpgradeBanner featureName="Pain Improvements" requiredPlan="basic_plus" />}
           </motion.div>
+
+          {/* Right: Body Recovery Score & Metrics Card */}
+          <motion.div
+            className="pg-card premium-card"
+            onMouseMove={handleMouseMove}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...springToken, delay: 0.40 }}
+            whileHover={{ y: -2, borderColor: 'rgba(255, 255, 255, 0.1)' }}
+          >
+            <div style={{ filter: !isBasicPlus ? 'blur(6px)' : 'none', pointerEvents: !isBasicPlus ? 'none' : 'auto', transition: 'filter 0.3s', height: '100%' }}>
+              <BodyRecovery username={displayName} />
+            </div>
+            {!isBasicPlus && <UpgradeBanner featureName="Body Recovery Metrics" requiredPlan="basic_plus" />}
+          </motion.div>
+        </div>
         </div>
 
         {/* ── 5. Secondary Row: Activity Heatmap + Streak History ── */}
