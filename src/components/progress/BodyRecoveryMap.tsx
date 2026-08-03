@@ -4,12 +4,13 @@ import recoveryPanelCard from '../../assets/progress/recovery-panel-card.png';
 
 interface PainImprovement {
   name: string;
-  score_initial: number;
+  score_initial?: number;
+  score_before?: number;
   score_current: number;
 }
 
 interface BodyRecoveryMapProps {
-  painData: PainImprovement[];
+  painData?: PainImprovement[];
 }
 
 interface RecoveryPart {
@@ -80,7 +81,8 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
     // Resolve final percentage values from dynamic painData or 100% healthy baseline
     const mappedParts = parts.map(part => {
       // Look for matching item in API's painData
-      const matched = painData.find(item => {
+      const matched = (painData || []).find(item => {
+        if (!item || typeof item.name !== 'string') return false;
         const lowerName = item.name.toLowerCase();
         return part.matchNames.some(keyword => lowerName.includes(keyword));
       });
