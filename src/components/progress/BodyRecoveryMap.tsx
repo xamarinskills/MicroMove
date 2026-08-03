@@ -2,113 +2,111 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import recoveryPanelCard from '../../assets/progress/recovery-panel-card.png';
 
-interface PainImprovement {
+export interface PainImprovement {
+  emoji?: string;
   name: string;
   score_initial?: number;
   score_before?: number;
   score_current: number;
+  improvement_pct?: number;
 }
 
 interface BodyRecoveryMapProps {
   painData?: PainImprovement[];
 }
 
-interface RecoveryPart {
+interface BodyZone {
   key: string;
   name: string;
-  defaultVal: number;
-  color: string;
+  emoji: string;
   matchNames: string[];
   nodes: { top: string; left: string }[];
+  defaultBefore: number;
+  defaultCurrent: number;
+  defaultPct: number;
 }
 
+const BODY_ZONES: BodyZone[] = [
+  {
+    key: 'neck',
+    name: 'Tech Neck',
+    emoji: '🦒',
+    matchNames: ['neck', 'cervical'],
+    nodes: [{ top: '16%', left: '50%' }],
+    defaultBefore: 8.1,
+    defaultCurrent: 2.4,
+    defaultPct: 70,
+  },
+  {
+    key: 'back',
+    name: 'Lower Back',
+    emoji: '🔥',
+    matchNames: ['back', 'lumbar', 'core'],
+    nodes: [{ top: '38%', left: '50%' }],
+    defaultBefore: 6.5,
+    defaultCurrent: 3.1,
+    defaultPct: 52,
+  },
+  {
+    key: 'wrists',
+    name: 'Wrist / Carpal',
+    emoji: '🖱️',
+    matchNames: ['wrist', 'carpal', 'hand', 'forearm'],
+    nodes: [
+      { top: '48%', left: '33%' },
+      { top: '48%', left: '67%' },
+    ],
+    defaultBefore: 5.2,
+    defaultCurrent: 3.8,
+    defaultPct: 27,
+  },
+  {
+    key: 'eyes',
+    name: 'Eye Strain',
+    emoji: '👁️',
+    matchNames: ['eye', 'vision', 'shoulder'],
+    nodes: [
+      { top: '22%', left: '42%' },
+      { top: '22%', left: '58%' },
+    ],
+    defaultBefore: 7.0,
+    defaultCurrent: 2.0,
+    defaultPct: 71,
+  },
+];
+
 export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps) {
-  const [hoveredPart, setHoveredPart] = useState<string | null>(null);
+  const [hoveredZone, setHoveredZone] = useState<string | null>(null);
 
-  // 5 target body parts with default values requested in prompt
-  const parts: RecoveryPart[] = [
-    {
-      key: 'neck',
-      name: 'Neck',
-      defaultVal: 78,
-      color: '#a855f7',
-      matchNames: ['neck'],
-      nodes: [{ top: '16%', left: '50%' }]
-    },
-    {
-      key: 'shoulders',
-      name: 'Shoulders',
-      defaultVal: 65,
-      color: '#c8ff00',
-      matchNames: ['shoulder'],
-      nodes: [
-        { top: '22%', left: '42%' },
-        { top: '22%', left: '58%' }
-      ]
-    },
-    {
-      key: 'back',
-      name: 'Back',
-      defaultVal: 82,
-      color: '#00ff88',
-      matchNames: ['back', 'core'],
-      nodes: [{ top: '38%', left: '50%' }]
-    },
-    {
-      key: 'wrists',
-      name: 'Wrists',
-      defaultVal: 70,
-      color: '#00ff88',
-      matchNames: ['wrist', 'hand'],
-      nodes: [
-        { top: '48%', left: '33%' },
-        { top: '48%', left: '67%' }
-      ]
-    },
-    {
-      key: 'legs',
-      name: 'Legs',
-      defaultVal: 75,
-      color: '#00ff88',
-      matchNames: ['leg', 'circulation'],
-      nodes: [
-        { top: '70%', left: '44%' },
-        { top: '70%', left: '56%' }
-      ]
-    }
-  ];
+  // Map each zone to real API data if present, or fallback to screenshot defaults
+  const mappedZones = BODY_ZONES.map((zone) => {
+    const matched = (painData || []).find((item) => {
+      if (!item || typeof item.name !== 'string') return false;
+      const lowerName = item.name.toLowerCase();
+      return zone.matchNames.some((keyword) => lowerName.includes(keyword));
+    });
 
-    // Resolve final percentage values from dynamic painData or 100% healthy baseline
-    const mappedParts = parts.map(part => {
-      // Look for matching item in API's painData
-      const matched = (painData || []).find(item => {
-        if (!item || typeof item.name !== 'string') return false;
-        const lowerName = item.name.toLowerCase();
-        return part.matchNames.some(keyword => lowerName.includes(keyword));
-      });
+    const emoji = matched?.emoji || zone.emoji;
+    const name = matched?.name || zone.name;
+    const scoreBefore = matched?.score_before ?? matched?.score_initial ?? zone.defaultBefore;
+    const scoreCurrent = matched?.score_current ?? zone.defaultCurrent;
 
-      // Translate 0-10 pain score to recovery percentage: (10 - current_score) * 10, default 100%
-      const pct = matched
-        ? Math.round((10 - matched.score_current) * 10)
-        : 100;
-
-    // Resolve status level: >= 70% Good (teal), >= 40% Fair (yellow/ember), < 40% Needs Attention
-    let statusText: 'Good' | 'Fair' | 'Needs Attention' = 'Good';
-    let statusClass = 'status-good';
-
-    if (pct < 40) {
-      statusText = 'Needs Attention';
-      statusClass = 'status-attention';
-    } else if (pct < 70) {
-      statusText = 'Fair';
-      statusClass = 'status-fair';
+    let improvementPct = matched?.improvement_pct;
+    if (improvementPct === undefined) {
+      if (scoreBefore > 0) {
+        improvementPct = Math.max(0, Math.round(((scoreBefore - scoreCurrent) / scoreBefore) * 100));
+      } else {
+        improvementPct = zone.defaultPct;
+      }
     }
 
     return {
-      ...part,
-      percentage: pct,
-      statusText,
-      statusClass
+      ...zone,
+      emoji,
+      displayName: name,
+      scoreBefore,
+      scoreCurrent,
+      improvementPct,
     };
   });
 
@@ -125,82 +123,84 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
         </a>
       </div>
 
-      {/* Body & Data Columns Layout */}
+      {/* Main Grid: Visual Body Silhouette (Left) + Screenshot Progress Cards (Right) */}
       <div className="body-recovery-layout">
-        
-        {/* Left Side: Body Silhouette overlayed with joint nodes */}
+        {/* Left Side: Body Silhouette overlayed with HUD scanning nodes */}
         <div className="recovery-visual-side">
           <div className="recovery-image-wrap">
-            <img 
-              src={recoveryPanelCard} 
-              alt="Body recovery scanning illustration" 
-              className="recovery-diagram-img" 
+            <img
+              src={recoveryPanelCard}
+              alt="Body recovery scanning illustration"
+              className="recovery-diagram-img"
             />
-            
-            {/* Render HUD Nodes */}
-            {mappedParts.map(part => {
-              const isHovered = hoveredPart === part.key;
-              return part.nodes.map((node, nodeIdx) => (
+
+            {mappedZones.map((zone) => {
+              const isHovered = hoveredZone === zone.key;
+              return zone.nodes.map((node, nodeIdx) => (
                 <div
-                  key={`${part.key}-${nodeIdx}`}
+                  key={`${zone.key}-${nodeIdx}`}
                   className={`joint-node-glow ${isHovered ? 'active-hud-glow' : ''}`}
-                  style={{
-                    top: node.top,
-                    left: node.left,
-                    color: part.color,
-                    '--glow-color': part.color
-                  } as React.CSSProperties}
-                  onMouseEnter={() => setHoveredPart(part.key)}
-                  onMouseLeave={() => setHoveredPart(null)}
+                  style={
+                    {
+                      top: node.top,
+                      left: node.left,
+                      color: '#c8ff00',
+                      '--glow-color': '#c8ff00',
+                    } as React.CSSProperties
+                  }
+                  onMouseEnter={() => setHoveredZone(zone.key)}
+                  onMouseLeave={() => setHoveredZone(null)}
                 >
-                  <div className="core-node-dot" style={{ backgroundColor: part.color }} />
-                  <div className="pulse-glow-ring" style={{ borderColor: part.color }} />
+                  <div className="core-node-dot" style={{ backgroundColor: '#c8ff00' }} />
+                  <div className="pulse-glow-ring" style={{ borderColor: '#c8ff00' }} />
                 </div>
               ));
             })}
           </div>
         </div>
 
-        {/* Right Side: Progress Row Listing */}
+        {/* Right Side: Screenshot-Style Progress Bar Cards */}
         <div className="recovery-data-side">
           <div className="recovery-metrics-list">
-            {mappedParts.map(part => {
-              const isHovered = hoveredPart === part.key;
+            {mappedZones.map((zone) => {
+              const isHovered = hoveredZone === zone.key;
               return (
                 <div
-                  key={part.key}
-                  className={`recovery-bar-row ${isHovered ? 'active-row-highlight' : ''}`}
-                  onMouseEnter={() => setHoveredPart(part.key)}
-                  onMouseLeave={() => setHoveredPart(null)}
+                  key={zone.key}
+                  className={`rec-screenshot-row ${isHovered ? 'active-row-highlight' : ''}`}
+                  onMouseEnter={() => setHoveredZone(zone.key)}
+                  onMouseLeave={() => setHoveredZone(null)}
                 >
-                  {/* Label */}
-                  <div className="rec-row-label">
-                    <span 
-                      className="rec-dot-accent" 
-                      style={{ backgroundColor: part.color, boxShadow: `0 0 10px ${part.color}` }} 
-                    />
-                    <span className="rec-part-name">{part.name}</span>
+                  {/* Top Line: Emoji + Name on Left, Pink Strikethrough & Green Score & Pill Badge on Right */}
+                  <div className="rec-row-header">
+                    <div className="rec-row-left">
+                      <span className="rec-emoji">{zone.emoji}</span>
+                      <span className="rec-name">{zone.displayName}</span>
+                    </div>
+
+                    <div className="rec-row-right">
+                      <span className="rec-score-before">
+                        {zone.scoreBefore.toFixed(1)}
+                      </span>
+                      <span className="rec-score-current">
+                        {zone.scoreCurrent.toFixed(1)}
+                      </span>
+                      <span className="rec-pct-badge">
+                        ↓{zone.improvementPct}%
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Progress Bar Track & Fill */}
-                  <div className="rec-bar-track">
+                  {/* Bottom Line: Gradient Progress Bar Track & Animated Fill */}
+                  <div className="rec-gradient-track">
                     <motion.div
-                      className="rec-bar-fill"
-                      style={{ backgroundColor: part.color }}
+                      className="rec-gradient-fill"
                       initial={{ width: 0 }}
-                      whileInView={{ width: `${part.percentage}%` }}
+                      whileInView={{ width: `${zone.improvementPct}%` }}
                       viewport={{ once: true }}
-                      transition={{ duration: 1, ease: 'easeOut' }}
+                      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
                     />
                   </div>
-
-                  {/* Numeric Val */}
-                  <span className="rec-pct-text">{part.percentage}%</span>
-
-                  {/* Status Badge */}
-                  <span className={`rec-status-pill ${part.statusClass}`}>
-                    {part.statusText}
-                  </span>
                 </div>
               );
             })}
@@ -208,11 +208,11 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
         </div>
       </div>
 
-      {/* AI Recommendation Box */}
+      {/* AI Recommendation Footer */}
       <div className="rec-recommendation-box">
         <span className="rec-lightbulb-icon">💡</span>
         <div className="rec-tip-content">
-          <h5 className="rec-tip-title">AI Recommendation</h5>
+          <h5 className="rec-tip-title">AI RECOMMENDATION</h5>
           <p className="rec-tip-desc">Focus on shoulder and upper back exercises this week.</p>
         </div>
       </div>

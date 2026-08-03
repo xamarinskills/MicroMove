@@ -17,47 +17,39 @@ beforeAll(() => {
 });
 
 describe('BodyRecoveryMap Component', () => {
-  it('1. renders 100% Good baseline state for all 5 zones when painData is empty', () => {
+  it('1. renders screenshot condition cards with scores and improvement badges', () => {
     render(<BodyRecoveryMap painData={[]} />);
 
     expect(screen.getByText('Body Recovery')).toBeInTheDocument();
     expect(screen.getByText('Overview of your physical state by zone')).toBeInTheDocument();
 
-    expect(screen.getByText('Neck')).toBeInTheDocument();
-    expect(screen.getByText('Shoulders')).toBeInTheDocument();
-    expect(screen.getByText('Back')).toBeInTheDocument();
-    expect(screen.getByText('Wrists')).toBeInTheDocument();
-    expect(screen.getByText('Legs')).toBeInTheDocument();
+    expect(screen.getByText('Tech Neck')).toBeInTheDocument();
+    expect(screen.getByText('Lower Back')).toBeInTheDocument();
+    expect(screen.getByText('Wrist / Carpal')).toBeInTheDocument();
+    expect(screen.getByText('Eye Strain')).toBeInTheDocument();
 
-    const goodPills = screen.getAllByText('Good');
-    expect(goodPills).toHaveLength(5);
+    expect(screen.getByText('8.1')).toBeInTheDocument();
+    expect(screen.getByText('2.4')).toBeInTheDocument();
+    expect(screen.getByText('↓70%')).toBeInTheDocument();
   });
 
-  it('2. correctly binds painData score_current to recovery percentage and status text', () => {
+  it('2. correctly binds dynamic painData values when provided', () => {
     const mockPainData = [
-      { name: 'Neck strain', score_current: 2.2 }, // 78% Good
-      { name: 'Shoulder tightness', score_current: 5.5 }, // 45% Fair
-      { name: 'Wrist tendinitis', score_current: 7.5 }, // 25% Needs Attention
+      { emoji: '🦒', name: 'Tech Neck', score_before: 8.5, score_current: 1.7, improvement_pct: 80 },
+      { emoji: '🔥', name: 'Lower Back', score_before: 6.0, score_current: 2.4, improvement_pct: 60 },
     ];
 
     render(<BodyRecoveryMap painData={mockPainData} />);
 
-    // Neck: (10 - 2.2) * 10 = 78% Good
-    expect(screen.getByText('78%')).toBeInTheDocument();
-
-    // Shoulders: (10 - 5.5) * 10 = 45% Fair
-    expect(screen.getByText('45%')).toBeInTheDocument();
-    expect(screen.getByText('Fair')).toBeInTheDocument();
-
-    // Wrists: (10 - 7.5) * 10 = 25% Needs Attention
-    expect(screen.getByText('25%')).toBeInTheDocument();
-    expect(screen.getByText('Needs Attention')).toBeInTheDocument();
+    expect(screen.getByText('8.5')).toBeInTheDocument();
+    expect(screen.getByText('1.7')).toBeInTheDocument();
+    expect(screen.getByText('↓80%')).toBeInTheDocument();
   });
 
   it('3. highlights row on hover', () => {
     render(<BodyRecoveryMap painData={[]} />);
 
-    const neckRow = screen.getByText('Neck').closest('.recovery-bar-row');
+    const neckRow = screen.getByText('Tech Neck').closest('.rec-screenshot-row');
     expect(neckRow).not.toBeNull();
 
     if (neckRow) {
