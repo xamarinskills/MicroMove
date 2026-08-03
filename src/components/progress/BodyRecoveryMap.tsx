@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import recoveryPanelCard from '../../assets/progress/recovery-panel-card.png';
 
 export interface PainImprovement {
+  key?: string;
   emoji?: string;
   name: string;
   score_initial?: number;
@@ -26,26 +27,66 @@ interface BodyZone {
   defaultPct: number;
 }
 
+// Full 7 Body Zones Catalog
 const BODY_ZONES: BodyZone[] = [
+  {
+    key: 'eyes',
+    name: 'Eye Strain',
+    emoji: '👁️',
+    matchNames: ['eye', 'vision', 'sight'],
+    nodes: [
+      { top: '11%', left: '47%' },
+      { top: '11%', left: '53%' },
+    ],
+    defaultBefore: 7.0,
+    defaultCurrent: 2.0,
+    defaultPct: 71,
+  },
   {
     key: 'neck',
     name: 'Tech Neck',
     emoji: '🦒',
-    matchNames: ['neck', 'cervical'],
+    matchNames: ['neck', 'cervical', 'tech neck'],
     nodes: [{ top: '16%', left: '50%' }],
     defaultBefore: 8.1,
     defaultCurrent: 2.4,
     defaultPct: 70,
   },
   {
+    key: 'shoulders',
+    name: 'Shoulders',
+    emoji: '🏋️',
+    matchNames: ['shoulder', 'deltoid', 'trapezius', 'trap'],
+    nodes: [
+      { top: '22%', left: '42%' },
+      { top: '22%', left: '58%' },
+    ],
+    defaultBefore: 6.8,
+    defaultCurrent: 2.5,
+    defaultPct: 63,
+  },
+  {
     key: 'back',
     name: 'Lower Back',
     emoji: '🔥',
-    matchNames: ['back', 'lumbar', 'core'],
-    nodes: [{ top: '38%', left: '50%' }],
+    matchNames: ['back', 'lumbar', 'spine', 'core'],
+    nodes: [{ top: '36%', left: '50%' }],
     defaultBefore: 6.5,
     defaultCurrent: 3.1,
     defaultPct: 52,
+  },
+  {
+    key: 'hips',
+    name: 'Hip Tightness',
+    emoji: '🧘',
+    matchNames: ['hip', 'pelvis', 'glute', 'groin'],
+    nodes: [
+      { top: '50%', left: '44%' },
+      { top: '50%', left: '56%' },
+    ],
+    defaultBefore: 7.5,
+    defaultCurrent: 3.0,
+    defaultPct: 60,
   },
   {
     key: 'wrists',
@@ -61,24 +102,24 @@ const BODY_ZONES: BodyZone[] = [
     defaultPct: 27,
   },
   {
-    key: 'eyes',
-    name: 'Eye Strain',
-    emoji: '👁️',
-    matchNames: ['eye', 'vision', 'shoulder'],
+    key: 'legs',
+    name: 'Legs',
+    emoji: '🦵',
+    matchNames: ['leg', 'quad', 'hamstring', 'calf', 'knee', 'circulation'],
     nodes: [
-      { top: '22%', left: '42%' },
-      { top: '22%', left: '58%' },
+      { top: '70%', left: '44%' },
+      { top: '70%', left: '56%' },
     ],
-    defaultBefore: 7.0,
-    defaultCurrent: 2.0,
-    defaultPct: 71,
+    defaultBefore: 6.0,
+    defaultCurrent: 2.1,
+    defaultPct: 65,
   },
 ];
 
 export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps) {
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
 
-  // Map each zone to real API data if present, or fallback to screenshot defaults
+  // 1. Map predefined catalog against incoming painData or defaults
   const mappedZones = BODY_ZONES.map((zone) => {
     const matched = (painData || []).find((item) => {
       if (!item || typeof item.name !== 'string') return false;
@@ -110,6 +151,41 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
     };
   });
 
+  // 2. Future Scalability: Dynamically append extra custom conditions in painData not present in catalog
+  const extraDynamicZones = (painData || [])
+    .filter((item) => {
+      if (!item || typeof item.name !== 'string') return false;
+      const lowerName = item.name.toLowerCase();
+      return !BODY_ZONES.some((zone) =>
+        zone.matchNames.some((keyword) => lowerName.includes(keyword))
+      );
+    })
+    .map((item, idx) => {
+      const key = item.key || `custom-${idx}-${item.name.toLowerCase().replace(/\s+/g, '-')}`;
+      const scoreBefore = item.score_before ?? item.score_initial ?? 8.0;
+      const scoreCurrent = item.score_current ?? 3.0;
+      const improvementPct =
+        item.improvement_pct ??
+        Math.max(0, Math.round(((scoreBefore - scoreCurrent) / scoreBefore) * 100));
+
+      return {
+        key,
+        name: item.name,
+        emoji: item.emoji || '⚡',
+        matchNames: [item.name.toLowerCase()],
+        nodes: [{ top: `${30 + (idx * 10) % 50}%`, left: '50%' }],
+        defaultBefore: scoreBefore,
+        defaultCurrent: scoreCurrent,
+        defaultPct: improvementPct,
+        displayName: item.name,
+        scoreBefore,
+        scoreCurrent,
+        improvementPct,
+      };
+    });
+
+  const allDisplayZones = [...mappedZones, ...extraDynamicZones];
+
   return (
     <div className="body-recovery-panel">
       {/* Header */}
@@ -123,7 +199,7 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
         </a>
       </div>
 
-      {/* Main Grid: Visual Body Silhouette (Left) + Screenshot Progress Cards (Right) */}
+      {/* Main Layout: Visual Body Silhouette (Left) + Screenshot Progress Cards (Right) */}
       <div className="body-recovery-layout">
         {/* Left Side: Body Silhouette overlayed with HUD scanning nodes */}
         <div className="recovery-visual-side">
@@ -134,7 +210,7 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
               className="recovery-diagram-img"
             />
 
-            {mappedZones.map((zone) => {
+            {allDisplayZones.map((zone) => {
               const isHovered = hoveredZone === zone.key;
               return zone.nodes.map((node, nodeIdx) => (
                 <div
@@ -159,10 +235,10 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
           </div>
         </div>
 
-        {/* Right Side: Screenshot-Style Progress Bar Cards */}
+        {/* Right Side: Screenshot-Style Progress Bar Cards (Scrollable for future parameters) */}
         <div className="recovery-data-side">
           <div className="recovery-metrics-list">
-            {mappedZones.map((zone) => {
+            {allDisplayZones.map((zone) => {
               const isHovered = hoveredZone === zone.key;
               return (
                 <div
