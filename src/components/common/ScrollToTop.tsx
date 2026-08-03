@@ -8,7 +8,7 @@ import { useLocation } from 'react-router-dom';
  * document body, and any internal layout scroll containers.
  */
 export default function ScrollToTop() {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     // 1. Scroll window to top
@@ -35,7 +35,7 @@ export default function ScrollToTop() {
         container.scrollTop = 0;
       }
     });
-  }, [pathname, search]);
+  }, [pathname]);
 
   return null;
 }
