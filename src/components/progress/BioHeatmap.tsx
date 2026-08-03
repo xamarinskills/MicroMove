@@ -24,11 +24,38 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
 
   // 1. Map real counts
   const levelMap: Record<string, { level: number; count: number }> = {};
-  dailyCounts.forEach((item) => {
+  dailyCounts.forEach(item => {
     if (item.date) {
       levelMap[item.date] = { level: item.level, count: item.count };
     }
   });
+
+  const isGridEmpty =
+    Object.keys(levelMap).length === 0 ||
+    Object.values(levelMap).every(val => val.level === 0);
+
+  // Pseudo-random generator for mockup demo if no real entries exist
+  const getDemoData = (idx: number, dateKey: string) => {
+    const hash = (idx * 23 + idx * idx * 7) % 100;
+    let level = 0;
+    let count = 0;
+
+    if (hash >= 40 && hash < 65) {
+      level = 1;
+      count = 1;
+    } else if (hash >= 65 && hash < 82) {
+      level = 2;
+      count = 2;
+    } else if (hash >= 82 && hash < 93) {
+      level = 3;
+      count = 4;
+    } else if (hash >= 93) {
+      level = 4;
+      count = 6;
+    }
+
+    return { level, count };
+  };
 
   // 2. Generate 168 days Sunday-aligned ending on Saturday of current week
   const generateGridCells = () => {
@@ -67,7 +94,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
         date: cellDate,
         dateStr: dateKey,
         level,
-        count,
+        count
       });
     }
 
@@ -76,13 +103,13 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
 
   const cells = generateGridCells();
   const currentWeekCells = cells.slice(-7);
-  const activeCurrentWeekCount = currentWeekCells.filter((c) => c.level > 0).length;
+  const activeCurrentWeekCount = currentWeekCells.filter(c => c.level > 0).length;
   const weeklyPct = Math.round((activeCurrentWeekCount / 7) * 100);
 
-  // 3. Connection line helper between consecutive active days
+  // 3. Axon connection detection helper
   const checkConnectedDown = (idx: number) => {
     const currentCell = cells[idx];
-    const isRowEnd = idx % 7 === 6; // Saturday row
+    const isRowEnd = (idx % 7) === 6; // Saturday row
 
     if (isRowEnd || !currentCell || currentCell.level === 0) return false;
 
@@ -92,41 +119,13 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
 
   const getLevelLabel = (lvl: number) => {
     switch (lvl) {
-      case 0:
-        return 'No activity';
-      case 1:
-        return 'Light activity';
-      case 2:
-        return 'Moderate activity';
-      case 3:
-        return 'High activity';
-      case 4:
-        return 'Optimal activity';
-      default:
-        return '';
+      case 0: return 'None';
+      case 1: return 'Low';
+      case 2: return 'Medium';
+      case 3: return 'High';
+      case 4: return 'Very High';
+      default: return '';
     }
-  };
-
-  // 4. Cursor tracking handler to accurately position tooltip at exact cursor point
-  const handleCellMouseMove = (e: React.MouseEvent<HTMLDivElement>, cell: any) => {
-    if (!containerRef.current) return;
-    const containerRect = containerRef.current.getBoundingClientRect();
-
-    const x = e.clientX - containerRect.left;
-    const y = e.clientY - containerRect.top - 10; // 10px offset above cursor
-
-    setHoveredCell({
-      dateStr: cell.date.toLocaleDateString(undefined, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }),
-      level: cell.level,
-      count: cell.count,
-      x,
-      y,
-    });
   };
 
   return (
@@ -162,6 +161,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
               const isConnected = checkConnectedDown(idx);
               const row = idx % 7;
               const col = Math.floor(idx / 7);
+              // Stagger delay cascade
               const delay = (row + col) * 0.02;
 
               return (
@@ -173,27 +173,41 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
                   viewport={{ once: true }}
                   transition={{ duration: 0.3, delay, ease: 'easeOut' }}
                   whileHover={{ scale: 1.3, zIndex: 50 }}
-                  onMouseEnter={(e) => handleCellMouseMove(e, cell)}
-                  onMouseMove={(e) => handleCellMouseMove(e, cell)}
+                  onMouseEnter={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const parentRect = containerRef.current?.getBoundingClientRect();
+                    setHoveredCell({
+                      dateStr: cell.date.toLocaleDateString(undefined, {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                      }),
+                      level: cell.level,
+                      count: cell.count,
+                      x: rect.left - (parentRect?.left || 0) + 7,
+                      y: rect.top - (parentRect?.top || 0) - 48
+                    });
+                  }}
                   onMouseLeave={() => setHoveredCell(null)}
                 />
               );
             })}
           </div>
 
-          {/* Floating Dynamic Cell Tooltip anchored to exact cursor location */}
+          {/* Floating dynamic Cell Tooltip */}
           <AnimatePresence>
             {hoveredCell && (
               <motion.div
                 className="cell-tooltip-bubble"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.1 }}
+                initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                transition={{ duration: 0.15 }}
                 style={{
                   left: hoveredCell.x,
                   top: hoveredCell.y,
-                  transform: 'translate(-50%, -100%)',
+                  transform: 'translateX(-50%)'
                 }}
               >
                 <div className="cell-tooltip-inner">
@@ -230,7 +244,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
                 fill="none"
                 strokeDasharray="251.2" // 2 * PI * 40
                 initial={{ strokeDashoffset: 251.2 }}
-                whileInView={{ strokeDashoffset: 251.2 * (1 - weeklyPct / 100) }}
+                whileInView={{ strokeDashoffset: 251.2 * (1 - (weeklyPct / 100)) }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.5, ease: 'easeOut', delay: 0.3 }}
               />
