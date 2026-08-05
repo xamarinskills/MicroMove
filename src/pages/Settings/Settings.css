@@ -3,13 +3,12 @@
 ═══════════════════════════════════ */
 
 :root {
-  --app-sw: 240px;
-  /* width of AppSidebar — must match Dashboard.css */
   --ssw: 220px;
-  /* width of the Settings inner nav sidebar */
+  /* Settings inner nav width */
   --th: 58px;
   /* topbar height */
   --rad: 14px;
+  /* --sidebar-w is set dynamically by Sidebar.tsx on :root and .dashboard-layout */
 }
 
 /* ═══ PAGE SHELL ═══ */
@@ -24,7 +23,9 @@
 .settings-wrapper {
   position: fixed;
   top: 0;
-  left: 240px;
+  /* Tracks the collapsible sidebar width — set dynamically by Sidebar.tsx */
+  left: var(--sidebar-w, 72px);
+  transition: left 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   right: 0;
   bottom: 0;
   display: flex;
@@ -34,7 +35,7 @@
 
 /* TOPBAR — first child of settings-wrapper, spans full width */
 .settings-topbar {
-  height: 75px;
+  height: 70px;
   flex-shrink: 0;
   background: rgba(7, 8, 13, 0.88);
   backdrop-filter: blur(20px);
@@ -227,14 +228,14 @@
   min-height: 40px;
   max-height: 44px;
   border-radius: 10px;
-  cursor: none;
-  transition: background 0.2s, color 0.2s;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
   position: relative;
   margin-bottom: 2px;
   text-decoration: none;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.65);
   font-size: 0.84rem;
-  font-weight: 400;
+  font-weight: 450;
   width: 100%;
   text-align: left;
   background: none;
@@ -243,14 +244,14 @@
 }
 
 .sn-item:hover {
-  background: rgba(200, 241, 53, 0.07);
-  color: var(--text);
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.95);
 }
 
 /* Active: identical look to AppSidebar active */
 .sn-item.active {
-  background: rgba(200, 241, 53, 0.07);
-  color: var(--accent);
+  background: rgba(200, 245, 96, 0.12);
+  color: #c8f560;
   font-weight: 500;
 }
 
@@ -262,16 +263,17 @@
   top: 20%;
   bottom: 20%;
   width: 2.5px;
-  background: var(--accent);
+  background: #c8f560;
   border-radius: 0 2px 2px 0;
 }
 
-/* Icon — exact match of .sb-nav .nav-icon (no filter in main menu) */
+/* Icon — exact match of .sb-nav .nav-icon */
 .sn-ico {
   font-size: 1rem;
   width: 20px;
   text-align: center;
   flex-shrink: 0;
+  display: inline-block;
 }
 
 /* Label */
@@ -292,6 +294,22 @@
   color: var(--accent3);
   margin-left: auto;
   flex-shrink: 0;
+}
+
+/* Chevron */
+.sn-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.4);
+  margin-left: 4px;
+}
+
+.sn-item.active .sn-chevron {
+  color: #c8f560;
 }
 
 /* Group spacer — matches .sb-nav margin-bottom: 24px between nav groups */
@@ -487,7 +505,7 @@
   position: absolute;
 }
 
-.tog input:focus-visible + .tog-sl {
+.tog input:focus-visible+.tog-sl {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1486,7 +1504,9 @@
 
 /* ─── 1024px: Compact layout ─── */
 @media (max-width: 1024px) {
-  :root { --ssw: 200px; }
+  :root {
+    --ssw: 200px;
+  }
 
   .settings-nav {
     width: 200px;
@@ -1525,13 +1545,15 @@
     flex-direction: column;
     position: fixed;
     top: 0;
-    left: 240px; /* starts at AppSidebar right edge */
+    /* Anchors to the current sidebar edge — stays correct when sidebar collapses */
+    left: var(--sidebar-w, 72px);
+    transition: left 0.3s cubic-bezier(0.25, 1, 0.5, 1);
     bottom: 0;
     width: 260px;
     z-index: 200;
     /* Start offscreen to the left relative to its anchor */
     transform: translateX(-110%);
-    transition: transform .3s cubic-bezier(.34, 1.1, .64, 1);
+    transition: transform .3s cubic-bezier(.34, 1.1, .64, 1), left 0.3s cubic-bezier(0.25, 1, 0.5, 1);
     border-right: 1px solid var(--border);
     overflow-y: auto;
     padding: 20px 16px 32px;

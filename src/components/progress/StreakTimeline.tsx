@@ -185,21 +185,28 @@ export default function StreakTimeline({
                         >
                           <div className="pill-icon-container" style={{ position: 'relative' }}>
                             <span className="pill-icon">🔥</span>
-                            {isInView && [...Array(3)].map((_, i) => (
+                            {/* Bioluminescent floating ember sparks */}
+                            {[...Array(12)].map((_, i) => (
                               <motion.span
                                 key={i}
                                 className="floating-ember-spark"
-                                initial={{ y: 0, x: 0, opacity: 0.8, scale: 1 }}
+                                initial={{ y: 2, x: 0, opacity: 0.9, scale: 1 }}
                                 animate={{
-                                  y: -18 - Math.random() * 8,
-                                  x: (Math.random() - 0.5) * 10,
+                                  y: -18 - (i % 2 === 0 ? 6 : 10),
+                                  x: (i % 2 === 0 ? 1 : -1) * (4 + i * 3),
                                   opacity: 0,
-                                  scale: 0.4
+                                  scale: 0.3,
                                 }}
                                 transition={{
                                   repeat: Infinity,
-                                  duration: 1.1 + Math.random() * 0.6,
-                                  delay: i * 0.28
+                                  duration: 1.2 + i * 0.25,
+                                  delay: i * 0.25,
+                                  ease: 'easeOut',
+                                }}
+                                style={{
+                                  left: '50%',
+                                  bottom: '25px',
+                                  zIndex: 3,
                                 }}
                               />
                             ))}
@@ -251,21 +258,27 @@ export default function StreakTimeline({
           <div className="pill-icon-container" style={{ position: 'relative' }}>
             <span className="pill-icon">🔥</span>
             {/* Bioluminescent floating ember sparks */}
-            {isInView && [...Array(4)].map((_, i) => (
+            {[...Array(12)].map((_, i) => (
               <motion.span
                 key={i}
                 className="floating-ember-spark"
-                initial={{ y: 0, x: 0, opacity: 0.8, scale: 1 }}
+                initial={{ y: 2, x: 0, opacity: 0.9, scale: 1 }}
                 animate={{
-                  y: -24 - Math.random() * 12,
-                  x: (Math.random() - 0.5) * 16,
+                  y: -18 - (i % 2 === 0 ? 6 : 10),
+                  x: (i % 2 === 0 ? 1 : -1) * (4 + i * 3),
                   opacity: 0,
-                  scale: 0.5
+                  scale: 0.3,
                 }}
                 transition={{
                   repeat: Infinity,
-                  duration: 1.2 + Math.random() * 0.8,
-                  delay: i * 0.3
+                  duration: 1.2 + i * 0.25,
+                  delay: i * 0.25,
+                  ease: 'easeOut',
+                }}
+                style={{
+                  left: '50%',
+                  bottom: '20px',
+                  zIndex: 3,
                 }}
               />
             ))}

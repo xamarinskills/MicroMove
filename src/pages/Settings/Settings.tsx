@@ -1,10 +1,193 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { useSettings } from '../../hooks/useSettings';
 import { useAuthStore } from '../../store/auth.store';
 import { supabase } from '../../lib/supabase';
 import { api } from '../../lib/api';
 import { SaveActionDock } from '../../components/SaveActionDock';
 import './Settings.css';
+
+/* ── Animated Settings Navigation Data & Helper Components ── */
+
+interface NavItemConfig {
+  id: string;
+  icon: string;
+  label: string;
+  badge?: string;
+}
+
+const NAV_SECTIONS_CONFIG: { title: string; items: NavItemConfig[] }[] = [
+  {
+    title: 'Preferences',
+    items: [
+      { id: 'profile', icon: '👤', label: 'Profile & Account' },
+      { id: 'notifications', icon: '🔔', label: 'Notifications' },
+      { id: 'schedule', icon: '📅', label: 'Schedule & Breaks' },
+      { id: 'exercises', icon: '🏋️', label: 'Exercise Preferences' },
+    ],
+  },
+  {
+    title: 'Personalisation',
+    items: [
+      { id: 'appearance', icon: '🎨', label: 'Appearance' },
+      { id: 'accessibility', icon: '♿', label: 'Accessibility' },
+    ],
+  },
+  {
+    title: 'System',
+    items: [
+      { id: 'integrations', icon: '🔗', label: 'Integrations' },
+      { id: 'security', icon: '🔐', label: 'Security' },
+      { id: 'privacy', icon: '🛡️', label: 'Privacy & Data', badge: '!' },
+    ],
+  },
+];
+
+const EMOJI_HOVER_VARIANTS: Record<string, any> = {
+  profile: {
+    hover: { scale: [1, 1.2, 1], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  notifications: {
+    hover: { rotate: [0, -12, 10, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  schedule: {
+    hover: { y: [0, -4, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  exercises: {
+    hover: {
+      scale: [1, 1.15, 1],
+      filter: ['brightness(1)', 'brightness(1.2)', 'brightness(1)'],
+      transition: { type: 'spring', stiffness: 400, damping: 15 },
+    },
+  },
+  appearance: {
+    hover: { rotate: [0, 20, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  accessibility: {
+    hover: {
+      scale: [1, 1.1, 1],
+      opacity: [1, 0.75, 1],
+      transition: { type: 'spring', stiffness: 400, damping: 15 },
+    },
+  },
+  integrations: {
+    hover: { rotate: [0, 180, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  security: {
+    hover: { rotate: [0, -8, 8, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  privacy: {
+    hover: { scale: [1, 1.12, 1], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+};
+
+function SettingsNavItem({
+  item,
+  sectionIndex,
+  itemIndex,
+  isActive,
+  isDirty,
+  onClick,
+}: {
+  item: NavItemConfig;
+  sectionIndex: number;
+  itemIndex: number;
+  isActive: boolean;
+  isDirty: boolean;
+  onClick: () => void;
+}) {
+  const [isHovered, setIsHovered] = useState(false);
+  const iconVariant = EMOJI_HOVER_VARIANTS[item.id] || { hover: { scale: 1.1 } };
+
+  return (
+    <motion.button
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        type: 'spring',
+        stiffness: 120,
+        damping: 22,
+        delay: sectionIndex * 0.12 + (itemIndex + 1) * 0.04,
+      }}
+      className={`sn-item ${isActive ? 'active' : ''}`}
+      onClick={onClick}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      whileHover="hover"
+      whileTap={{ scale: 0.98 }}
+    >
+      <motion.span className="sn-ico" variants={iconVariant}>
+        {item.icon}
+      </motion.span>
+      <span className="sn-lbl">{item.label}</span>
+
+      {isDirty && (
+        <span
+          className="sn-dirty-dot"
+          style={{
+            width: 6,
+            height: 6,
+            background: 'var(--accent)',
+            borderRadius: '50%',
+            marginLeft: 'auto',
+            marginRight: item.badge ? '8px' : '0',
+          }}
+        />
+      )}
+
+      {item.badge && (
+        <motion.span
+          className="sn-badge"
+          variants={
+            item.id === 'privacy'
+              ? { hover: { y: [0, -4, 0], scale: [1, 1.25, 1], transition: { type: 'spring', stiffness: 400, damping: 15 } } }
+              : undefined
+          }
+        >
+          {item.badge}
+        </motion.span>
+      )}
+
+      <motion.span
+        className="sn-chevron"
+        initial={{ opacity: 0, x: 6 }}
+        animate={isHovered || isActive ? { opacity: 1, x: 0 } : { opacity: 0, x: 6 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+      >
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </motion.span>
+    </motion.button>
+  );
+}
+
+function SettingsNavHeader({ title, sectionIndex }: { title: string; sectionIndex: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        type: 'spring',
+        stiffness: 120,
+        damping: 22,
+        delay: sectionIndex * 0.12,
+      }}
+      className="sn-head"
+    >
+      {title}
+    </motion.div>
+  );
+}
 
 /* ── Shared UI Components ── */
 
@@ -2017,25 +2200,29 @@ export default function SettingsPage() {
 
           {/* Inner settings navigation sidebar */}
           <nav className={`settings-nav${navOpen ? ' nav-open' : ''}`}>
-            {navItems.map((n, i) => {
-              if (n.sec === 'head') return <div key={i} className="sn-head">{n.label}</div>;
-              if (n.sec === 'div') return <div key={i} className="sn-divider"></div>;
-              
-              const isSectionDirty = dirtyMap[n.id!];
-              
-              return (
-                <button
-                  key={n.id}
-                  className={`sn-item ${activeSection === n.id ? 'active' : ''}`}
-                  onClick={() => { setActiveSection(n.id!); setNavOpen(false); }}
-                >
-                  <span className="sn-ico">{n.icon}</span>
-                  <span className="sn-lbl">{n.label}</span>
-                  {isSectionDirty && <span className="sn-dirty-dot" style={{ width: 6, height: 6, background: 'var(--accent)', borderRadius: '50%', marginLeft: 'auto', marginRight: n.badge ? '8px' : '0' }}></span>}
-                  {n.badge && <span className="sn-badge">{n.badge}</span>}
-                </button>
-              );
-            })}
+            {NAV_SECTIONS_CONFIG.map((sec, sIdx) => (
+              <React.Fragment key={sec.title}>
+                {sIdx > 0 && <div className="sn-divider" />}
+                <SettingsNavHeader title={sec.title} sectionIndex={sIdx} />
+                {sec.items.map((item, iIdx) => {
+                  const isSectionDirty = dirtyMap[item.id];
+                  return (
+                    <SettingsNavItem
+                      key={item.id}
+                      item={item}
+                      sectionIndex={sIdx}
+                      itemIndex={iIdx}
+                      isActive={activeSection === item.id}
+                      isDirty={!!isSectionDirty}
+                      onClick={() => {
+                        setActiveSection(item.id);
+                        setNavOpen(false);
+                      }}
+                    />
+                  );
+                })}
+              </React.Fragment>
+            ))}
           </nav>
 
           {/* Main content area */}
