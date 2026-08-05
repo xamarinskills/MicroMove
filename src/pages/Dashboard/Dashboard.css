@@ -6,7 +6,7 @@
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
-  --sidebar-w: 240px;
+  --sidebar-w: 72px;
   --card2: #161924;
   --accent4: #F1A935;
 }
@@ -172,12 +172,13 @@
 
 /* ─── MAIN AREA ─── */
 .dash-main {
-  margin-left: var(--sidebar-w);
-  width: calc(100% - var(--sidebar-w));
-  max-width: calc(100% - var(--sidebar-w));
+  margin-left: var(--sidebar-w, 72px);
+  width: calc(100% - var(--sidebar-w, 72px));
+  max-width: calc(100% - var(--sidebar-w, 72px));
   min-width: 0;
   min-height: 100vh;
   box-sizing: border-box;
+  transition: margin-left 0.3s cubic-bezier(0.25, 1, 0.5, 1), width 0.3s cubic-bezier(0.25, 1, 0.5, 1), max-width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 /* ─── TOP BAR ─── */

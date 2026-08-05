@@ -9,6 +9,7 @@ import Cursor from './Cursor';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
 import PrintableReport from './PrintableReport';
+import PremiumSidebar from './Sidebar';
 
 const MotionLink = motion(Link);
 
@@ -120,7 +121,8 @@ function NavSection({ label, items }: { label: string; items: typeof NAV_MAIN })
   );
 }
 
-function Sidebar({ streakDays, displayName, plan }: {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function LegacySidebar({ streakDays, displayName, plan }: {
   streakDays: number; displayName: string; plan: string
 }) {
   const initials = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase() : 'U';
@@ -219,6 +221,9 @@ function getHourInTimezone(timezone?: string): number {
 
 function Topbar({ displayName, scheduleCount, timezone }: { displayName: string; scheduleCount: number; timezone?: string }) {
   const location = useLocation();
+  if (location.pathname.startsWith('/settings')) {
+    return null;
+  }
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -961,7 +966,7 @@ export default function AppLayout() {
   return (
     <div className="dashboard-layout">
       <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
-      <Sidebar streakDays={streakDays} displayName={displayName} plan={plan} />
+      <PremiumSidebar streakDays={streakDays} />
       <main className="dash-main">
         <Topbar displayName={displayName} scheduleCount={scheduleCount} timezone={settings?.profile?.timezone} />
         <div className="dash-content">
