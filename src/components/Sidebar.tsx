@@ -633,6 +633,7 @@ export default function Sidebar({ activeRoute, streakDays }: SidebarProps) {
       {/* ── DESKTOP: fixed collapsible sidebar ── */}
       {!isMobile && (
         <motion.aside
+          className="sidebar"
           animate={{ width: isOpen ? EXPANDED_W : COLLAPSED_W }}
           transition={SPRING_SIDEBAR}
           style={{ position: 'fixed', top: 0, left: 0, bottom: 0, zIndex: 50, minHeight: '100vh', overflow: 'hidden', willChange: 'width', ...GLASS_STYLES }}

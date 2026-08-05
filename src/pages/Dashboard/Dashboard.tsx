@@ -1528,24 +1528,85 @@ const PLACEHOLDER_6M = [
   { label: 'May', breaks: 130 }, { label: 'Jun', breaks: 118 },
 ]
 
-function WeeklyProgressCard({ weeklyData, monthlyData = [], sixMonthData = [] }: { weeklyData: any[]; monthlyData?: any[]; sixMonthData?: any[] }) {
+function WeeklyProgressCard({
+  weeklyData,
+  monthlyData = [],
+  sixMonthData = [],
+  painTracker = [],
+  stats,
+}: {
+  weeklyData: any[];
+  monthlyData?: any[];
+  sixMonthData?: any[];
+  painTracker?: any[];
+  stats?: any;
+}) {
   const [period, setPeriod] = useState<Period>('W')
 
-  const weeklyPoints = weeklyData.map(d => ({ label: d.day, breaks: d.breaks }))
-  const monthlyPoints = monthlyData.length > 0 ? monthlyData.map(d => ({ label: d.day, breaks: d.breaks })) : PLACEHOLDER_MONTHLY
-  const sixMonthPoints = sixMonthData.length > 0 ? sixMonthData.map(d => ({ label: d.day, breaks: d.breaks })) : PLACEHOLDER_6M
+  const weeklyPoints = weeklyData.map(d => ({
+    label: d.day,
+    breaks: d.breaks,
+    target: d.target || 9,
+    healthGained: d.health_gained ?? (d.breaks > 0 ? Math.round((d.breaks / Math.max(d.target || 9, 1)) * 24) : 0),
+    painReducedPct: d.pain_reduction_pct ?? (d.breaks > 0 ? Math.min(30, Math.round((d.breaks / Math.max(d.target || 9, 1)) * 18)) : 0),
+  }))
+
+  const monthlyPoints = monthlyData.length > 0
+    ? monthlyData.map(d => ({
+      label: d.day,
+      breaks: d.breaks,
+      target: d.target || 63,
+      healthGained: d.health_gained ?? (d.breaks > 0 ? Math.round((d.breaks / Math.max(d.target || 63, 1)) * 168) : 0),
+      painReducedPct: d.pain_reduction_pct ?? (d.breaks > 0 ? Math.min(30, Math.round((d.breaks / Math.max(d.target || 63, 1)) * 25)) : 0),
+    }))
+    : PLACEHOLDER_MONTHLY.map(d => ({
+      ...d,
+      target: 45,
+      healthGained: Math.round((d.breaks / 45) * 168),
+      painReducedPct: Math.min(30, Math.round((d.breaks / 45) * 25)),
+    }))
+
+  const sixMonthPoints = sixMonthData.length > 0
+    ? sixMonthData.map(d => ({
+      label: d.day,
+      breaks: d.breaks,
+      target: d.target || 270,
+      healthGained: d.health_gained ?? (d.breaks > 0 ? Math.round((d.breaks / Math.max(d.target || 270, 1)) * 720) : 0),
+      painReducedPct: d.pain_reduction_pct ?? (d.breaks > 0 ? Math.min(40, Math.round((d.breaks / Math.max(d.target || 270, 1)) * 30)) : 0),
+    }))
+    : PLACEHOLDER_6M.map(d => ({
+      ...d,
+      target: 135,
+      healthGained: Math.round((d.breaks / 135) * 720),
+      painReducedPct: Math.min(40, Math.round((d.breaks / 135) * 30)),
+    }))
 
   const chartData = period === 'M' ? monthlyPoints : period === '6M' ? sixMonthPoints : weeklyPoints
   const color = period === '6M' ? '#35F1C8' : period === 'M' ? '#F1A935' : '#C8F135'
 
   const totalBreaks = chartData.reduce((s, d) => s + d.breaks, 0)
   const timeMoved = Math.round(totalBreaks * 1.5)
-  const painReduced = '-18%'
   const calories = Math.round(totalBreaks * 8.75)
 
-  // Custom styled Tooltip matching target image
+  let overallPainReduction = 0
+  if (painTracker && painTracker.length > 0 && painTracker[0].reduction_pct != null) {
+    overallPainReduction = Math.max(0, painTracker[0].reduction_pct)
+  } else if (stats?.pain_from && stats?.pain_score && stats.pain_from > 0) {
+    overallPainReduction = Math.max(0, Math.round(((stats.pain_from - stats.pain_score) / stats.pain_from) * 100))
+  } else if (totalBreaks > 0) {
+    overallPainReduction = Math.min(35, Math.round(totalBreaks * 0.35))
+  }
+  const painReduced = `-${overallPainReduction}%`
+
+  // Custom styled Tooltip matching target image with dynamic data
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
+      const dataPoint = payload[0].payload || {}
+      const breaksVal = payload[0].value ?? 0
+      const targetVal = dataPoint.target || (period === 'M' ? 63 : period === '6M' ? 270 : 9)
+      const healthVal = dataPoint.healthGained ?? (breaksVal > 0 ? Math.round((breaksVal / Math.max(targetVal, 1)) * 24) : 0)
+      const painVal = dataPoint.painReducedPct ?? (breaksVal > 0 ? Math.min(30, Math.round((breaksVal / Math.max(targetVal, 1)) * 18)) : 0)
+
       return (
         <div style={{
           background: '#161924',
@@ -1557,9 +1618,9 @@ function WeeklyProgressCard({ weeklyData, monthlyData = [], sixMonthData = [] }:
           boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
         }}>
           <div style={{ color: 'var(--dv2-muted)', fontWeight: 600, marginBottom: 4 }}>{label}</div>
-          <div style={{ color: 'var(--dv2-text)', fontWeight: 700 }}>{payload[0].value} Breaks</div>
-          <div style={{ color: 'var(--dv2-accent-teal)', fontWeight: 600, marginTop: 2 }}>+24 Health</div>
-          <div style={{ color: 'var(--dv2-accent-pink)', fontWeight: 600 }}>-18% Pain</div>
+          <div style={{ color: 'var(--dv2-text)', fontWeight: 700 }}>{breaksVal} Breaks</div>
+          <div style={{ color: 'var(--dv2-accent-teal)', fontWeight: 600, marginTop: 2 }}>+{healthVal} Health</div>
+          <div style={{ color: 'var(--dv2-accent-pink)', fontWeight: 600 }}>-{painVal}% Pain</div>
         </div>
       );
     }
@@ -1947,7 +2008,7 @@ export default function Dashboard() {
                     <div className="dv2-row-bottom" style={{ marginTop: 10 }}>
                       <div style={{ position: 'relative', height: '100%' }}>
                         <div style={{ filter: !isPremium ? 'blur(4px)' : 'none', pointerEvents: !isPremium ? 'none' : 'auto', height: '100%' }}>
-                          <WeeklyProgressCard weeklyData={weekly} monthlyData={monthly} sixMonthData={sixMonth} />
+                          <WeeklyProgressCard weeklyData={weekly} monthlyData={monthly} sixMonthData={sixMonth} painTracker={painTrack} stats={stats} />
                         </div>
                         {!isPremium && <UpgradeBanner featureName="Weekly Progress" requiredPlan="basic" />}
                       </div>

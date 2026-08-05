@@ -345,7 +345,9 @@ router.get(
           breaks,
           target: breaks_target,
           is_today,
-          is_future
+          is_future,
+          health_gained: breaks > 0 ? Math.round((breaks / Math.max(breaks_target, 1)) * 24) : 0,
+          pain_reduction_pct: breaks > 0 ? Math.min(25, Math.round((breaks / Math.max(breaks_target, 1)) * 18)) : 0,
         });
       }
 
@@ -380,7 +382,9 @@ router.get(
           breaks: weekCompleted,
           target: targetForWeek,
           is_today: w === 0,
-          is_future: false
+          is_future: false,
+          health_gained: weekCompleted > 0 ? Math.round((weekCompleted / Math.max(targetForWeek, 1)) * 168) : 0,
+          pain_reduction_pct: weekCompleted > 0 ? Math.min(30, Math.round((weekCompleted / Math.max(targetForWeek, 1)) * 25)) : 0,
         });
       }
 
@@ -409,7 +413,9 @@ router.get(
           breaks: monthCompleted,
           target: targetForMonth,
           is_today: m === 0,
-          is_future: false
+          is_future: false,
+          health_gained: monthCompleted > 0 ? Math.round((monthCompleted / Math.max(targetForMonth, 1)) * 720) : 0,
+          pain_reduction_pct: monthCompleted > 0 ? Math.min(40, Math.round((monthCompleted / Math.max(targetForMonth, 1)) * 30)) : 0,
         });
       }
       const three_month_progress = six_month_progress.slice(-3);

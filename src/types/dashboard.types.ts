@@ -41,12 +41,14 @@ export interface NextSession {
 }
 
 export interface WeeklyProgress {
-  day:       string    // "Mon" | "Tue" etc.
-  value:     number    // 0–100 percentage of target
-  breaks:    number    // actual count
-  target:    number
-  is_today:  boolean
-  is_future: boolean
+  day:                string    // "Mon" | "Tue" etc.
+  value:              number    // 0–100 percentage of target
+  breaks:             number    // actual count
+  target:             number
+  is_today:           boolean
+  is_future:          boolean
+  health_gained?:     number    // dynamic health points earned
+  pain_reduction_pct?: number   // dynamic pain reduction %
 }
 
 export interface HealthScore {
