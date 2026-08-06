@@ -14,6 +14,7 @@ import { api, ROUTES } from '../../lib/api'
 import PainTracker from '../../components/dashboard/PainTracker'
 import UpgradeBanner from '../../components/UpgradeBanner'
 import { SkeletonBox } from '../../components/Skeletons'
+import { FocusScoreModal } from '../../components/dashboard/FocusScoreModal'
 
 import heroCharacter from '../../assets/hero-character.png'
 import bodyDiagramBackNeon from '../../assets/body-diagram-back-neon.png'
@@ -839,12 +840,23 @@ function MiniProgressRing({
 
 // ── KPI Card ──────────────────────────────────────────────────────────────────
 function KpiCard({
-  name, value, sub, subClass, fillColor, fillPct, tag, rawValue, maxVal, actionButton
+  name, value, sub, subClass, fillColor, fillPct, tag, rawValue, maxVal, actionButton, onClick
 }: {
-  name: string; value: string; sub: string; subClass?: string; fillColor: string; fillPct: number; tag?: string; rawValue?: number; maxVal?: number; actionButton?: React.ReactNode
+  name: string; value: string; sub: string; subClass?: string; fillColor: string; fillPct: number; tag?: string; rawValue?: number; maxVal?: number; actionButton?: React.ReactNode; onClick?: () => void
 }) {
   return (
-    <div className="dv2-kpi-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'space-between', minHeight: 160 }}>
+    <div
+      onClick={onClick}
+      className="dv2-kpi-card"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        justifyContent: 'space-between',
+        minHeight: 160,
+        cursor: onClick ? 'pointer' : 'default',
+      }}
+    >
       <div className="dv2-kpi-top">
         <div className="dv2-kpi-name">{name}</div>
         {tag && <div className="dv2-kpi-tag today">{tag}</div>}
@@ -1859,6 +1871,7 @@ function DashboardSkeleton() {
 // ══ MAIN DASHBOARD ═══════════════════════════════════════════════════════════
 export default function Dashboard() {
   const navigate = useNavigate()
+  const [isFocusModalOpen, setIsFocusModalOpen] = useState(false)
   const {
     data, isLoading, isError, refetch,
     isPremium, isBasicPlus,
@@ -1869,6 +1882,7 @@ export default function Dashboard() {
     completeMission,
     aiInsight,
     focusData,
+    focusScoreData,
     logFocusBreak,
   } = useDashboard()
 
@@ -1924,8 +1938,10 @@ export default function Dashboard() {
               const targetBreaks = focusData?.breaks_scheduled && focusData.breaks_scheduled > 0
                 ? focusData.breaks_scheduled
                 : (stats?.breaks_target ?? 5);
-              const currentFocusScore = focusData?.focus_score ?? 100;
               const completedBreaksCount = focusData?.breaks_completed ?? (stats?.breaks_today ?? 0);
+              const currentFocusScore = focusScoreData?.focus_score ?? (focusData?.focus_score ?? 88);
+              const focusColor = focusScoreData?.color ?? 'var(--dv2-accent-purple)';
+              const focusSub = focusScoreData?.category_label ?? `${completedBreaksCount}/${targetBreaks} breaks`;
 
               return (
                 <div key="kpi-row">
@@ -1969,13 +1985,14 @@ export default function Dashboard() {
                     <KpiCard
                       name="Focus Score"
                       value={`${currentFocusScore}%`}
-                      sub={`${completedBreaksCount}/${targetBreaks} breaks`}
+                      sub={focusSub}
                       subClass="pos"
-                      fillColor="var(--dv2-accent-purple)"
+                      fillColor={focusColor}
                       fillPct={currentFocusScore}
                       rawValue={currentFocusScore}
                       maxVal={100}
                       tag="Today"
+                      onClick={() => setIsFocusModalOpen(true)}
                     />
                     <StreakWeekCard streakDays={stats?.streak_days ?? 6} completedDates={completedDates ?? []} />
                   </div>
@@ -2057,6 +2074,9 @@ export default function Dashboard() {
           status: a.status ?? 'completed',
         }))}
       />
+
+      {/* Focus Score Breakdown Modal */}
+      <FocusScoreModal isOpen={isFocusModalOpen} onClose={() => setIsFocusModalOpen(false)} />
     </div>
   )
 }

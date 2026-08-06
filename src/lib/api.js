@@ -135,6 +135,8 @@ export const ROUTES = {
     aiInsightRefresh:        '/api/dashboard/ai-insight/refresh',
     focusToday:              '/api/dashboard/focus/today',
     focusLogBreak:           '/api/dashboard/focus/log-break',
+    focusScore:              (period = 'today') => `/api/dashboard/focus/score?period=${period}`,
+    focusScoreBreakdown:     (period = 'today') => `/api/dashboard/focus/score/breakdown?period=${period}`,
   },
 
   EX: {
