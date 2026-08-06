@@ -847,9 +847,14 @@ function KpiCard({
 }: {
   name: string; value: string; sub: string; subClass?: string; fillColor: string; fillPct: number; tag?: string; rawValue?: number; maxVal?: number; actionButton?: React.ReactNode; onClick?: () => void
 }) {
+  const reduceMotion = useReducedMotion()
+
   return (
-    <div
+    <motion.div
       onClick={onClick}
+      whileHover={reduceMotion ? {} : { y: -6, scale: 1.01, borderColor: `${fillColor}60`, boxShadow: `0 12px 30px ${fillColor}20` }}
+      whileTap={reduceMotion ? {} : { scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 350, damping: 22 }}
       className="dv2-kpi-card"
       style={{
         display: 'flex',
@@ -858,6 +863,7 @@ function KpiCard({
         justifyContent: 'space-between',
         minHeight: 160,
         cursor: onClick ? 'pointer' : 'default',
+        willChange: 'transform',
       }}
     >
       <div className="dv2-kpi-top">
@@ -877,7 +883,7 @@ function KpiCard({
         <span className={subClass} style={{ fontSize: '0.7rem', fontWeight: 600 }}>{sub}</span>
         {actionButton}
       </div>
-    </div>
+    </motion.div>
   )
 }
 
@@ -930,8 +936,15 @@ function StreakWeekCard({ streakDays, completedDates }: { streakDays: number; co
     )
   }
 
+  const reduceMotion = useReducedMotion()
+
   return (
-    <div className="dv2-streak-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+    <motion.div
+      whileHover={reduceMotion ? {} : { y: -6, scale: 1.01, borderColor: 'rgba(200,241,53,0.3)', boxShadow: '0 12px 30px rgba(200,241,53,0.15)' }}
+      transition={{ type: 'spring', stiffness: 350, damping: 22 }}
+      className="dv2-streak-card"
+      style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', willChange: 'transform' }}
+    >
       <div className="dv2-streak-top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span className="dv2-streak-icon">🔥</span>
@@ -1008,7 +1021,7 @@ function StreakWeekCard({ streakDays, completedDates }: { streakDays: number; co
           {period === '6m' && renderSixMonthsSummary()}
         </motion.div>
       </AnimatePresence>
-    </div>
+    </motion.div>
   )
 }
 
@@ -1682,17 +1695,26 @@ function WeeklyProgressCard({
     <div className="dv2-progress-card">
       <div className="dv2-progress-header">
         <div className="dv2-progress-title">Weekly Progress</div>
-        <div style={{ display: 'flex', gap: 4 }}>
+        <div style={{ display: 'flex', gap: 4, position: 'relative' }}>
           {(['W', 'M', '6M'] as Period[]).map(p => (
-            <button key={p} onClick={() => setPeriod(p)} style={{
-              padding: '3px 10px',
-              borderRadius: 'var(--dv2-radius-pill)',
-              border: period === p ? `1px solid ${color}` : '1px solid var(--dv2-glass-border)',
-              background: period === p ? `${color}18` : 'transparent',
-              color: period === p ? color : 'var(--dv2-muted)',
-              fontWeight: 600, fontSize: '0.68rem', cursor: 'pointer',
-              transition: 'all 0.15s',
-            }}>{p === 'W' ? 'This Week' : p}</button>
+            <motion.button
+              key={p}
+              onClick={() => setPeriod(p)}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.94 }}
+              style={{
+                position: 'relative',
+                padding: '3px 10px',
+                borderRadius: 'var(--dv2-radius-pill)',
+                border: period === p ? `1px solid ${color}` : '1px solid var(--dv2-glass-border)',
+                background: period === p ? `${color}18` : 'transparent',
+                color: period === p ? color : 'var(--dv2-muted)',
+                fontWeight: 600, fontSize: '0.68rem', cursor: 'pointer',
+                transition: 'color 0.15s, border-color 0.15s',
+              }}
+            >
+              {p === 'W' ? 'This Week' : p}
+            </motion.button>
           ))}
         </div>
       </div>
@@ -1950,24 +1972,50 @@ export default function Dashboard() {
   const monthly = (data as any)?.monthly_progress ?? []
   const sixMonth = (data as any)?.six_month_progress ?? []
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08,
+        delayChildren: 0.1,
+      },
+    },
+  }
+
+  const rowVariants = {
+    hidden: { opacity: 0, y: 18 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.5,
+        ease: [0.22, 1, 0.36, 1] as any,
+      },
+    },
+  }
+
   return (
     <div className="dv2-dashboard" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* HERO HEADER */}
       <HeroSection data={data} hydrationData={hydrationData} onOpenHealthModal={() => setIsHealthModalOpen(true)} />
 
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24, paddingLeft: 0, margin: 0 }}>
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        style={{ display: 'flex', flexDirection: 'column', gap: 24, paddingLeft: 0, margin: 0 }}
+      >
         {layout.map((rowId) => {
           switch (rowId) {
             case 'mission-row':
               return (
-                <div key="mission-row">
+                <motion.div key="mission-row" variants={rowVariants}>
                   <div className="dv2-row-mission">
                     <MissionCard missions={missionsData} onComplete={(type) => completeMission.mutate(type)} />
                     <NextBreakCard session={nextSess} painTracker={painTrack} breaksToday={stats?.breaks_today ?? 0} onSnooze={() => refetch()} onStartBreak={() => navigate('/schedule')} />
-
                   </div>
-                </div>
+                </motion.div>
               )
             case 'kpi-row':
               const hData = hydrationData ?? { total_ml: 0, glasses_count: 0, goal_ml: 2000, glass_size: 250, goal_glasses: 8, pct: 0, goal_met: false }
@@ -1984,7 +2032,7 @@ export default function Dashboard() {
               const focusSub = focusScoreData?.category_label ?? `${completedBreaksCount}/${targetBreaks} breaks`;
 
               return (
-                <div key="kpi-row">
+                <motion.div key="kpi-row" variants={rowVariants}>
                   <div className="dv2-row-kpi">
                     <KpiCard name="Breaks Completed" value={`${stats?.breaks_today ?? 3}/${stats?.breaks_target ?? 5}`} sub={`${Math.round(((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100)}% of goal`} fillColor="var(--dv2-accent)" fillPct={((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100} rawValue={stats?.breaks_today ?? 3} maxVal={stats?.breaks_target ?? 5} tag="Today" />
                     <KpiCard name="Pain Reduction" value={`-${realPainReduction}%`} sub="↓ vs yesterday" subClass="pos" fillColor="var(--dv2-accent-pink)" fillPct={Math.min(100, Math.max(10, realPainReduction))} rawValue={realPainReduction} maxVal={100} tag="Today" />
@@ -2036,11 +2084,11 @@ export default function Dashboard() {
                     />
                     <StreakWeekCard streakDays={stats?.streak_days ?? 6} completedDates={completedDates ?? []} />
                   </div>
-                </div>
+                </motion.div>
               )
             case 'timeline-row':
               return (
-                <div key="timeline-row">
+                <motion.div key="timeline-row" variants={rowVariants}>
                   <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                     <div style={{ flex: 1.1, minWidth: 300 }}>
                       <ActivityTimeline activities={activities} nextSession={nextSess} todaySchedule={todaySched} />
@@ -2052,11 +2100,11 @@ export default function Dashboard() {
                       {!isBasicPlus && <UpgradeBanner featureName="AI Health Insight" requiredPlan="basic_plus" />}
                     </div>
                   </div>
-                </div>
+                </motion.div>
               )
             case 'exercise-row':
               return (
-                <div key="exercise-row">
+                <motion.div key="exercise-row" variants={rowVariants}>
                   <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                     <div style={{ flex: 1, minWidth: 280 }}>
                       <FeaturedExercise />
@@ -2065,11 +2113,11 @@ export default function Dashboard() {
                       <RecentActivitySection activities={activities} isLoading={isLoading} isError={isError} refetch={refetch} />
                     </div>
                   </div>
-                </div>
+                </motion.div>
               )
             case 'progress-row':
               return (
-                <div key="progress-row">
+                <motion.div key="progress-row" variants={rowVariants}>
                   <div>
                     <div className="dv2-section-label">Progress & Achievements</div>
                     <div className="dv2-row-bottom" style={{ marginTop: 10 }}>
@@ -2082,13 +2130,13 @@ export default function Dashboard() {
                       <RecentBadges />
                     </div>
                   </div>
-                </div>
+                </motion.div>
               )
             default:
               return null
           }
         })}
-      </div>
+      </motion.div>
 
 
       {/* SECTION 6: MOTTO BANNER */}
