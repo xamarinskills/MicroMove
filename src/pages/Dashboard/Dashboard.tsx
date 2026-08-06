@@ -1357,7 +1357,7 @@ function RecentActivitySection({ activities, isLoading, isError, refetch }: { ac
                     {act.title || act.exercise || 'Movement Break'}
                   </div>
                   <div style={{ fontSize: '0.65rem', color: 'var(--dv2-muted)' }}>
-                    {act.meta || '90s Duration'} • {act.time || 'Today'}
+                    {act.meta || '90s'} • {act.time}
                   </div>
                 </div>
               </div>
