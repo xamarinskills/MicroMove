@@ -106,6 +106,15 @@ router.get(
         return '\ud83c\udfc3';
       };
 
+      // Helper: format duration_min integer to human-readable string
+      const formatDuration = (durationMin: number | null | undefined): string => {
+        if (!durationMin || durationMin <= 0) return '90s';
+        const totalSec = Math.round(durationMin * 60);
+        if (totalSec < 60) return `${totalSec}s`;
+        if (totalSec < 120) return '1 min';
+        return `${durationMin} min`;
+      };
+
       // 1. Fetch profile, user streak, and user settings
       const [profileRes, streakRes, settingsRes] = await Promise.all([
         supabaseAdmin.from('profiles').select('*').eq('id', userId).single(),
@@ -321,6 +330,7 @@ router.get(
         .map(item => ({
           id: item.id,
           title: item.exercise,
+          exercise_slug: item.exercise_slug,
           description: 'Intelligent posture & stretch break',
           scheduled_at: item.time_iso,
           duration_secs: item.duration_secs
@@ -466,20 +476,18 @@ router.get(
       const consistency_pct = Math.round((activeDays.size / 7) * 100);
       const avg_breaks_day = activeDays.size > 0 ? Math.round((total7DaysSessions / activeDays.size) * 10) / 10 : 0;
 
-      const last7DaysPainRes = await supabaseAdmin
-        .from('progress_logs')
-        .select('value')
-        .eq('user_id', userId)
-        .eq('metric', 'pain_score')
-        .gte('recorded_at', sevenDaysAgo.toISOString());
+      const last7DaysPainLogs = (painTrendRes.data || []).filter(row => {
+        if (!row.recorded_at) return false;
+        return new Date(row.recorded_at) >= sevenDaysAgo;
+      });
 
       let pain_avg = 2; // Default healthy baseline
-      if (last7DaysPainRes.data && last7DaysPainRes.data.length > 0) {
-        const sum = last7DaysPainRes.data.reduce((acc, curr) => {
+      if (last7DaysPainLogs.length > 0) {
+        const sum = last7DaysPainLogs.reduce((acc, curr) => {
           const val = Number(curr.value);
           return acc + (isNaN(val) ? 0 : val);
         }, 0);
-        pain_avg = Math.round((sum / last7DaysPainRes.data.length) * 10) / 10;
+        pain_avg = Math.round((sum / last7DaysPainLogs.length) * 10) / 10;
       }
 
       const streakContribution = Math.min((s.current_streak || 0) / 7, 1) * 20;
@@ -488,14 +496,35 @@ router.get(
       const rawHealthScore = Math.round(consistencyContribution + painContribution + streakContribution);
       const computedScore = Math.max(10, Math.min(100, rawHealthScore));
 
+      // Compute prior-7-day score to get a real week-over-week delta
+      const fourteenDaysAgo = new Date(todayDate);
+      fourteenDaysAgo.setDate(todayDate.getDate() - 14);
+      const prior7DaysSessions = (historySessionsRes.data || []).filter(sess => {
+        const ref = sess.completed_at || sess.scheduled_at;
+        if (!ref) return false;
+        const d = new Date(ref);
+        return d >= fourteenDaysAgo && d < sevenDaysAgo;
+      });
+      const priorActiveDays = new Set<string>();
+      for (const sess of prior7DaysSessions) {
+        const ref = sess.completed_at || sess.scheduled_at;
+        if (ref) priorActiveDays.add(getLocalDateString(new Date(ref), normalizedTz));
+      }
+      const prior_consistency_pct = Math.round((priorActiveDays.size / 7) * 100);
+      const priorScore = Math.max(10, Math.min(100, Math.round(
+        (prior_consistency_pct / 100) * 45 + painContribution + streakContribution
+      )));
+      const change_this_week = computedScore - priorScore;
+
       const health_score = isBasicPlus ? {
         score: computedScore,
-        change_this_week: 5,
+        change_this_week,
         consistency_pct,
         avg_breaks_day,
         pain_avg,
         streak_days: s.current_streak || 0
       } : null;
+
 
       // 5. Pain trend chart data
       const pain_trend = isBasicPlus ? (painTrendRes.data || []).map(row => ({
@@ -582,7 +611,7 @@ router.get(
             icon: getActivityIcon(sess.title || ''),
             icon_color: 'green',
             title: sess.title,
-            meta: `${sess.duration_min || 1.5} min`,
+            meta: formatDuration(sess.duration_min),
             time: formatRelativeActivityTime(sess.completed_at || sess.scheduled_at, normalizedTz),
             time_iso: sess.completed_at || sess.scheduled_at,
             completed: true
