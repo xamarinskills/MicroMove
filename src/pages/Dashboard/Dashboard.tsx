@@ -510,12 +510,12 @@ function HeroSection({ data, hydrationData, onOpenHealthModal }: { data: any; hy
           onClick={onOpenHealthModal}
           style={{ cursor: onOpenHealthModal ? 'pointer' : 'default' }}
           animate={{
-            scale: [1, 1.025, 1],
+            scale: [1, 1.03, 1],
           }}
           transition={{
-            duration: 8,
+            duration: 4,
             repeat: Infinity,
-            ease: 'easeInOut'
+            ease: [0.4, 0, 0.2, 1]
           }}
         >
           <svg width="140" height="140" viewBox="0 0 140 140">
@@ -531,7 +531,7 @@ function HeroSection({ data, hydrationData, onOpenHealthModal }: { data: any; hy
               strokeDasharray={circumference}
               initial={{ strokeDashoffset: circumference }}
               animate={{ strokeDashoffset: dashOffset }}
-              transition={{ duration: 1.2, ease: 'easeOut', delay: 0.8 }}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] as any, delay: 0.8 }}
               transform="rotate(-90 70 70)"
             />
             <defs>
@@ -1232,7 +1232,7 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
                 strokeLinecap="round"
                 initial={reduceMotion ? false : { pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 1.5, ease: 'easeInOut' }}
+                transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] as any }}
                 style={{ filter: 'drop-shadow(0 0 8px rgba(200,241,53,0.5))' }}
               />
             </svg>

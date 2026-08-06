@@ -17,6 +17,16 @@
   --text-secondary: #6b7280;
   --text-muted: rgba(255, 255, 255, 0.35);
 
+  /* ── Motion & Animation Tokens ── */
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);      /* Elecctro micro-interactions */
+  --ease-dramatic: cubic-bezier(0.16, 1, 0.3, 1);  /* NetEase reveals */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1); /* Gamification rewards */
+
+  --duration-micro: 200ms;   /* Hover states */
+  --duration-standard: 400ms; /* Card transitions */
+  --duration-dramatic: 800ms; /* Section reveals */
+  --duration-ambient: 4000ms; /* Background loops */
+
   /* ── Existing global tokens (unchanged) ── */
   --bg: #080909;
   --surface: #0F1118;
