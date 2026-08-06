@@ -15,6 +15,7 @@ import PainTracker from '../../components/dashboard/PainTracker'
 import UpgradeBanner from '../../components/UpgradeBanner'
 import { SkeletonBox } from '../../components/Skeletons'
 import { FocusScoreModal } from '../../components/dashboard/FocusScoreModal'
+import { HealthScoreModal } from '../../components/dashboard/HealthScoreModal'
 
 import heroCharacter from '../../assets/hero-character.png'
 import bodyDiagramBackNeon from '../../assets/body-diagram-back-neon.png'
@@ -178,7 +179,7 @@ function HealthOrb({ score }: { score: number | null }) {
 }
 
 // ── Hero Section ──────────────────────────────────────────────────────────────
-function HeroSection({ data, hydrationData }: { data: any; hydrationData: any }) {
+function HeroSection({ data, hydrationData, onOpenHealthModal }: { data: any; hydrationData: any; onOpenHealthModal?: () => void }) {
   const stats = data?.stats
   const healthScore = data?.health_score?.score ?? null
   // Use real health score for circumference — only fallback if truly null (new user)
@@ -506,6 +507,8 @@ function HeroSection({ data, hydrationData }: { data: any; hydrationData: any })
       >
         <motion.div
           className="hscore-overlay"
+          onClick={onOpenHealthModal}
+          style={{ cursor: onOpenHealthModal ? 'pointer' : 'default' }}
           animate={{
             scale: [1, 1.025, 1],
           }}
@@ -1235,6 +1238,20 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
 
 // ── Restored Recent Activity Section ──────────────────────────────────────────
 function RecentActivitySection({ activities, isLoading, isError, refetch }: { activities: any[]; isLoading?: boolean; isError?: boolean; refetch?: () => void }) {
+  const [filter, setFilter] = useState<'all' | 'stretch' | 'posture' | 'eye'>('all');
+
+  const filteredActivities = React.useMemo(() => {
+    if (!activities) return [];
+    if (filter === 'all') return activities;
+    return activities.filter(act => {
+      const name = (act.title || act.exercise || '').toLowerCase();
+      if (filter === 'stretch') return name.includes('stretch') || name.includes('cat-cow') || name.includes('extension');
+      if (filter === 'posture') return name.includes('posture') || name.includes('chin') || name.includes('shoulder');
+      if (filter === 'eye') return name.includes('eye') || name.includes('blink') || name.includes('20-20');
+      return true;
+    });
+  }, [activities, filter]);
+
   return (
     <div className="dv2-recent-activity-card" style={{
       background: 'var(--dv2-card)',
@@ -1259,6 +1276,28 @@ function RecentActivitySection({ activities, isLoading, isError, refetch }: { ac
         </Link>
       </div>
 
+      <div style={{ display: 'flex', gap: 6 }}>
+        {(['all', 'stretch', 'posture', 'eye'] as const).map(f => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            style={{
+              padding: '3px 10px',
+              borderRadius: 'var(--dv2-radius-pill)',
+              border: filter === f ? '1px solid var(--dv2-accent)' : '1px solid var(--dv2-glass-border)',
+              background: filter === f ? 'rgba(200,241,53,0.12)' : 'transparent',
+              color: filter === f ? 'var(--dv2-accent)' : 'var(--dv2-muted)',
+              fontSize: '0.65rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.15s',
+            }}
+          >
+            {f === 'all' ? 'All' : f === 'stretch' ? 'Stretches' : f === 'posture' ? 'Posture' : 'Eye Care'}
+          </button>
+        ))}
+      </div>
+
       {isLoading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <SkeletonBox width="100%" height="48px" style={{ borderRadius: 8 }} />
@@ -1269,13 +1308,13 @@ function RecentActivitySection({ activities, isLoading, isError, refetch }: { ac
           Unable to load recent activity.{' '}
           <button onClick={refetch} style={{ background: 'none', border: 'underline', color: 'var(--dv2-accent)', cursor: 'pointer' }}>Retry</button>
         </div>
-      ) : !activities || activities.length === 0 ? (
+      ) : !filteredActivities || filteredActivities.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--dv2-muted)', fontSize: '0.8rem' }}>
-          🏃 No activity recorded today yet. Start a 90s break to track your progress!
+          🏃 No activity recorded for this filter. Start a 90s break to track your progress!
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {activities.slice(0, 4).map((act, idx) => (
+          {filteredActivities.slice(0, 4).map((act, idx) => (
             <motion.div
               key={act.id || idx}
               initial={{ opacity: 0, x: -10 }}
@@ -1872,6 +1911,7 @@ function DashboardSkeleton() {
 export default function Dashboard() {
   const navigate = useNavigate()
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false)
+  const [isHealthModalOpen, setIsHealthModalOpen] = useState(false)
   const {
     data, isLoading, isError, refetch,
     isPremium, isBasicPlus,
@@ -1913,7 +1953,7 @@ export default function Dashboard() {
   return (
     <div className="dv2-dashboard" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* HERO HEADER */}
-      <HeroSection data={data} hydrationData={hydrationData} />
+      <HeroSection data={data} hydrationData={hydrationData} onOpenHealthModal={() => setIsHealthModalOpen(true)} />
 
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24, paddingLeft: 0, margin: 0 }}>
@@ -2077,6 +2117,9 @@ export default function Dashboard() {
 
       {/* Focus Score Breakdown Modal */}
       <FocusScoreModal isOpen={isFocusModalOpen} onClose={() => setIsFocusModalOpen(false)} />
+
+      {/* Health Score Breakdown Modal */}
+      <HealthScoreModal isOpen={isHealthModalOpen} onClose={() => setIsHealthModalOpen(false)} healthScoreData={data?.health_score} />
     </div>
   )
 }
