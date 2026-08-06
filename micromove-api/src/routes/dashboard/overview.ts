@@ -5,6 +5,7 @@ import { requireAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
 import { logger } from '@/utils/logger';
 import { generateDailySchedule } from '@/services/scheduler';
+import { calculateWellnessScore } from '@/services/wellnessScoreService';
 
 const router = Router();
 
@@ -544,6 +545,9 @@ router.get(
 
       const recentCompletedSessions = recentCompletedRes.data || [];
 
+      // Compute weighted Estimated Wellness Improvement Score (Pain Reduction KPI)
+      const wellnessScoreData = await calculateWellnessScore(userId, normalizedTz);
+
       // 7. Construct final dashboard payload
       const data = {
         user: {
@@ -558,12 +562,14 @@ router.get(
           breaks_target,
           streak_days: s.current_streak || 0,
           pain_score,
+          pain_reduction_score: wellnessScoreData.score,
           time_moved_minutes: todaySessions.filter(s => s.status === 'completed').reduce((acc, curr) => acc + (curr.duration_min || 0), 0),
           breaks_delta,
           streak_is_best: (s.current_streak && s.longest_streak && s.current_streak > s.longest_streak) ? true : false,
           pain_from,
           time_goal_minutes
         },
+        pain_reduction_kpi: wellnessScoreData,
         next_session,
         weekly_progress: isPremium ? weekly_progress : [],
         monthly_progress: isPremium ? monthly_progress : [],
