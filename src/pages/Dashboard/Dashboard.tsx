@@ -708,8 +708,9 @@ function MissionCard({ missions, onComplete }: {
 }
 
 // ── Next Break Countdown ──────────────────────────────────────────────────────
-function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBreak, onSnooze }: { session: any; painTracker?: any[]; breaksToday?: number; onStartBreak?: () => void; onSnooze?: () => void }) {
+function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBreak, onSnooze }: { session: any; painTracker?: any[]; breaksToday?: number; onStartBreak?: (sess?: any) => void; onSnooze?: () => void }) {
   const [timeStr, setTimeStr] = useState('--:--')
+  const [remainingSecs, setRemainingSecs] = useState<number | null>(null)
   const [isSnoozing, setIsSnoozing] = useState(false)
 
   const handleSnooze = async () => {
@@ -726,7 +727,10 @@ function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBrea
   }
 
   useEffect(() => {
-    if (!session?.scheduled_at) return
+    if (!session?.scheduled_at) {
+      setRemainingSecs(null)
+      return
+    }
     const tick = () => {
       // Normalize space to T for cross-browser parsing (e.g. Safari)
       const dateStr = String(session.scheduled_at).replace(' ', 'T');
@@ -734,10 +738,14 @@ function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBrea
 
       if (isNaN(targetTime)) {
         setTimeStr('--:--');
+        setRemainingSecs(null);
         return;
       }
 
       const diff = targetTime - Date.now();
+      const secDiff = Math.floor(diff / 1000);
+      setRemainingSecs(secDiff);
+
       if (diff <= 0) { setTimeStr('Now!'); return }
 
       const h = Math.floor(diff / 3600000);
@@ -757,6 +765,14 @@ function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBrea
 
   const exerciseName = session?.exercise ?? session?.title ?? '';
   const imageToShow = getExerciseRegionImage(exerciseName, painTracker);
+
+  // Dynamic button label & state
+  let buttonText = '▶ Start Break Now';
+  if (remainingSecs !== null && remainingSecs > 300) {
+    buttonText = '▶ Start Early';
+  } else if (remainingSecs !== null && remainingSecs > 0 && remainingSecs <= 300) {
+    buttonText = '⏰ Break Due Soon';
+  }
 
   return (
     <div className="dv2-next-break-card">
@@ -789,8 +805,8 @@ function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBrea
               + Schedule a Break Now
             </Link>
           ) : (
-            <button className="dv2-start-break-btn" onClick={onStartBreak}>
-              ▶ Start Break Now
+            <button className="dv2-start-break-btn" onClick={() => onStartBreak?.(session)}>
+              {buttonText}
             </button>
           )}
         </div>
@@ -2013,7 +2029,24 @@ export default function Dashboard() {
                 <motion.div key="mission-row" variants={rowVariants}>
                   <div className="dv2-row-mission">
                     <MissionCard missions={missionsData} onComplete={(type) => completeMission.mutate(type)} />
-                    <NextBreakCard session={nextSess} painTracker={painTrack} breaksToday={stats?.breaks_today ?? 0} onSnooze={() => refetch()} onStartBreak={() => navigate('/schedule')} />
+                    <NextBreakCard
+                      session={nextSess}
+                      painTracker={painTrack}
+                      breaksToday={stats?.breaks_today ?? 0}
+                      onSnooze={() => refetch()}
+                      onStartBreak={(sess) => {
+                        const targetSession = sess || nextSess;
+                        const slug = targetSession?.exercise_slug || targetSession?.slug || 'seated-cat-cow';
+                        if (targetSession?.id) {
+                          api.patch(ROUTES.DASH.startSession(targetSession.id), {}).catch(() => {});
+                        }
+                        if (slug) {
+                          navigate(`/exercise/${slug}/start`);
+                        } else {
+                          navigate('/schedule');
+                        }
+                      }}
+                    />
                   </div>
                 </motion.div>
               )
