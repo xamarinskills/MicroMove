@@ -143,6 +143,7 @@ export const ROUTES = {
     list:       '/api/exercises',
     categories: '/api/exercises/categories',
     favourites: '/api/exercises/favourites',
+    featured:   '/api/exercises/featured',
     /** @param {string} id */
     detail:    (id) => `/api/exercises/${id}`,
     /** @param {string} id */
