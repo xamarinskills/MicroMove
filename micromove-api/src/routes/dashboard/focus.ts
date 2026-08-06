@@ -4,6 +4,7 @@ import { requireAuth } from '@/middleware/auth';
 import { generalLimiter, writeLimiter } from '@/middleware/rateLimiter';
 import { supabaseAdmin } from '@/config/supabase';
 import { logger } from '@/utils/logger';
+import { calculateFocusScore } from '@/services/focusScoreService';
 
 const router = Router();
 
@@ -229,6 +230,45 @@ router.post(
       }
 
       return success(res, ended, 'Focus session ended');
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
+ * GET /api/dashboard/focus/score
+ * Returns dynamic weighted Focus Score (Break 40%, On-Time 20%, Exercise 15%, Hydration 10%, Eye Care 10%, Streak 5%)
+ */
+router.get(
+  '/score',
+  generalLimiter,
+  requireAuth,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+      const period = (req.query.period as any) || 'today';
+      const breakdown = await calculateFocusScore(userId, period);
+      return success(res, breakdown, 'Focus score calculated successfully');
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
+ * GET /api/dashboard/focus/score/breakdown
+ */
+router.get(
+  '/score/breakdown',
+  generalLimiter,
+  requireAuth,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+      const period = (req.query.period as any) || 'today';
+      const breakdown = await calculateFocusScore(userId, period);
+      return success(res, breakdown, 'Focus score breakdown retrieved');
     } catch (err) {
       return next(err);
     }

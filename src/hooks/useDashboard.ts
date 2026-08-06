@@ -63,10 +63,16 @@ export function useDashboard() {
     staleTime: 60_000,
   })
 
-  // ── Focus Session Today ──────────────────────────────────────────────────
+  // ── Focus Session Today & Focus Score ──────────────────────────────────
   const focusToday = useQuery<any>({
     queryKey: ['dashboard', 'focus-today'],
     queryFn:  () => api.get<any>(ROUTES.DASH.focusToday),
+    staleTime: 15_000,
+  })
+
+  const focusScoreQuery = useQuery<any>({
+    queryKey: ['dashboard', 'focus-score', 'today'],
+    queryFn:  () => api.get<any>(ROUTES.DASH.focusScore('today')),
     staleTime: 15_000,
   })
 
@@ -93,6 +99,7 @@ export function useDashboard() {
       api.post(ROUTES.DASH.focusLogBreak, { status }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['dashboard', 'focus-today'] })
+      qc.invalidateQueries({ queryKey: ['dashboard', 'focus-score'] })
       qc.invalidateQueries({ queryKey: ['missions-today'] })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
     }
@@ -136,6 +143,7 @@ export function useDashboard() {
     // AI Insight & Focus
     aiInsight:     aiInsight.data ?? null,
     focusData:     focusToday.data ?? null,
+    focusScoreData: focusScoreQuery.data ?? null,
     aiInsightRefetch: aiInsight.refetch,
 
     // Mutations
@@ -157,4 +165,12 @@ export function useDashboard() {
     completedDates,
     streakData,
   } as const
+}
+
+export function useFocusScore(period: string = 'today') {
+  return useQuery<any>({
+    queryKey: ['dashboard', 'focus-score', period],
+    queryFn:  () => api.get<any>(ROUTES.DASH.focusScore(period)),
+    staleTime: 15_000,
+  })
 }
