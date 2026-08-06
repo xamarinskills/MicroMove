@@ -67,6 +67,30 @@ router.get(
         }
       };
 
+      // Helper function to format relative timestamp for activity history (e.g. "Today at 2:30 PM", "Yesterday at 11:15 AM")
+      const formatRelativeActivityTime = (rawTimestamp: string | Date | null | undefined, timeZone: string): string => {
+        if (!rawTimestamp) return 'Today';
+        const date = new Date(rawTimestamp);
+        if (isNaN(date.getTime())) return 'Today';
+
+        const todayStr = getLocalDateString(now, timeZone);
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        const yesterdayStr = getLocalDateString(yesterday, timeZone);
+
+        const dateStr = getLocalDateString(date, timeZone);
+        const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone });
+
+        if (dateStr === todayStr) {
+          return `Today at ${timeStr}`;
+        } else if (dateStr === yesterdayStr) {
+          return `Yesterday at ${timeStr}`;
+        } else {
+          const monthDay = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone });
+          return `${monthDay} at ${timeStr}`;
+        }
+      };
+
 
 
       // Helper: choose activity icon based on exercise title keywords
@@ -230,15 +254,15 @@ router.get(
           .eq('status', 'completed')
           .gte('scheduled_at', ninetyDaysAgo.toISOString()),
 
-        // Recent completed sessions (last 5)
+        // Recent completed sessions (last 10)
         // Order by completed_at DESC; use scheduled_at as fallback for null completed_at rows.
         supabaseAdmin
           .from('scheduled_sessions')
           .select('*')
           .eq('user_id', userId)
           .eq('status', 'completed')
-          .order('scheduled_at', { ascending: false })
-          .limit(5),
+          .order('completed_at', { ascending: false, nullsFirst: false })
+          .limit(10),
 
         // Hydration goal & today logs
         supabaseAdmin.from('hydration_goals').select('*').eq('user_id', userId).maybeSingle(),
@@ -546,16 +570,23 @@ router.get(
         health_score,
         pain_trend,
         today_schedule,
-        recent_activity: recentCompletedSessions.map(sess => ({
-          id: sess.id,
-          icon: getActivityIcon(sess.title || ''),
-          icon_color: 'green',
-          title: sess.title,
-          meta: `${sess.duration_min} min`,
-          time: new Date(sess.completed_at || sess.scheduled_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: normalizedTz }),
-          time_iso: sess.completed_at || sess.scheduled_at,
-          completed: true
-        })),
+        recent_activity: recentCompletedSessions
+          .slice()
+          .sort((a, b) => {
+            const timeA = new Date(a.completed_at || a.scheduled_at || 0).getTime();
+            const timeB = new Date(b.completed_at || b.scheduled_at || 0).getTime();
+            return timeB - timeA;
+          })
+          .map(sess => ({
+            id: sess.id,
+            icon: getActivityIcon(sess.title || ''),
+            icon_color: 'green',
+            title: sess.title,
+            meta: `${sess.duration_min || 1.5} min`,
+            time: formatRelativeActivityTime(sess.completed_at || sess.scheduled_at, normalizedTz),
+            time_iso: sess.completed_at || sess.scheduled_at,
+            completed: true
+          })),
         pain_tracker,
         hydration: {
           today_intake_ml,
