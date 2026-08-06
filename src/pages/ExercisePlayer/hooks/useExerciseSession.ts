@@ -273,6 +273,8 @@ export function useExerciseSession(exerciseId: string | null) {
     onSuccess: (data) => {
       setXpEarned(data?.xp_earned ?? 25)
       setPhase('summary')
+      // Log break completion to focus_sessions to keep Focus Score synced
+      api.post(ROUTES.DASH.focusLogBreak, { status: 'completed' }).catch(() => {})
       // Invalidate all dashboard-related caches so the UI reflects immediately
       // without waiting for their individual staleTime to expire
       qc.invalidateQueries({ queryKey: ['dashboard'] })

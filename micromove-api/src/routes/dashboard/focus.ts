@@ -37,13 +37,21 @@ router.get(
 
       // Auto-start a session if none exists
       if (!session) {
+        const { data: settings } = await supabaseAdmin
+          .from('user_settings')
+          .select('daily_break_goal')
+          .eq('id', userId)
+          .maybeSingle();
+
+        const breakGoal = settings?.daily_break_goal || 5;
+
         const { data: newSession, error: createErr } = await supabaseAdmin
           .from('focus_sessions')
           .insert({
             user_id: userId,
             start_time: new Date().toISOString(),
             breaks_completed: 0,
-            breaks_scheduled: 0,
+            breaks_scheduled: breakGoal,
             focus_score: 100
           })
           .select()
@@ -148,7 +156,8 @@ router.post(
       }
 
       const newCompleted = session.breaks_completed + completedInc;
-      const newScheduled = session.breaks_scheduled + scheduledInc;
+      const baseScheduled = session.breaks_scheduled > 0 ? session.breaks_scheduled : 5;
+      const newScheduled = Math.max(baseScheduled, newCompleted);
       const newScore = Math.max(0, Math.min(100, Math.round((newCompleted / newScheduled) * 100)));
 
       const { data: updated, error: updateErr } = await supabaseAdmin

@@ -1917,11 +1917,21 @@ export default function Dashboard() {
               )
             case 'kpi-row':
               const hData = hydrationData ?? { total_ml: 0, glasses_count: 0, goal_ml: 2000, glass_size: 250, goal_glasses: 8, pct: 0, goal_met: false }
+              const realPainReduction = stats?.pain_from && stats?.pain_score != null && stats.pain_from > 0
+                ? Math.max(0, Math.round(((stats.pain_from - stats.pain_score) / stats.pain_from) * 100))
+                : (painTrack?.[0]?.reduction_pct ?? 28);
+
+              const targetBreaks = focusData?.breaks_scheduled && focusData.breaks_scheduled > 0
+                ? focusData.breaks_scheduled
+                : (stats?.breaks_target ?? 5);
+              const currentFocusScore = focusData?.focus_score ?? 100;
+              const completedBreaksCount = focusData?.breaks_completed ?? (stats?.breaks_today ?? 0);
+
               return (
                 <div key="kpi-row">
                   <div className="dv2-row-kpi">
                     <KpiCard name="Breaks Completed" value={`${stats?.breaks_today ?? 3}/${stats?.breaks_target ?? 5}`} sub={`${Math.round(((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100)}% of goal`} fillColor="var(--dv2-accent)" fillPct={((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100} rawValue={stats?.breaks_today ?? 3} maxVal={stats?.breaks_target ?? 5} tag="Today" />
-                    <KpiCard name="Pain Reduction" value={stats?.pain_score != null ? `-${Math.max(0, Math.round(28 - stats.pain_score * 2))}%` : '-28%'} sub="↓ vs yesterday" subClass="pos" fillColor="var(--dv2-accent-pink)" fillPct={28} rawValue={28} maxVal={100} tag="Today" />
+                    <KpiCard name="Pain Reduction" value={`-${realPainReduction}%`} sub="↓ vs yesterday" subClass="pos" fillColor="var(--dv2-accent-pink)" fillPct={Math.min(100, Math.max(10, realPainReduction))} rawValue={realPainReduction} maxVal={100} tag="Today" />
                     <KpiCard
                       name="Hydration"
                       value={`${hData.glasses_count}/${hData.goal_glasses}`}
@@ -1958,12 +1968,12 @@ export default function Dashboard() {
                     />
                     <KpiCard
                       name="Focus Score"
-                      value={focusData?.focus_score != null ? `${focusData.focus_score}%` : (hScore != null ? `${Math.min(99, Math.round(hScore * 0.9))}%` : '60%')}
-                      sub={focusData?.breaks_scheduled != null ? `${focusData.breaks_completed}/${focusData.breaks_scheduled} breaks` : "↑ Improving"}
+                      value={`${currentFocusScore}%`}
+                      sub={`${completedBreaksCount}/${targetBreaks} breaks`}
                       subClass="pos"
                       fillColor="var(--dv2-accent-purple)"
-                      fillPct={focusData?.focus_score ?? (hScore ? Math.min(99, Math.round(hScore * 0.9)) : 60)}
-                      rawValue={focusData?.focus_score ?? (hScore ? Math.min(99, Math.round(hScore * 0.9)) : 60)}
+                      fillPct={currentFocusScore}
+                      rawValue={currentFocusScore}
                       maxVal={100}
                       tag="Today"
                     />
