@@ -9,7 +9,6 @@ import {
 } from 'recharts'
 
 import { useDashboard } from '../../hooks/useDashboard'
-import { useQuery } from '@tanstack/react-query'
 import { useBadges } from '../../hooks/useBadges'
 import { api, ROUTES } from '../../lib/api'
 import PainTracker from '../../components/dashboard/PainTracker'
@@ -710,7 +709,6 @@ function MissionCard({ missions, onComplete }: {
 
 // ── Next Break Countdown ──────────────────────────────────────────────────────
 function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBreak, onSnooze }: { session: any; painTracker?: any[]; breaksToday?: number; onStartBreak?: () => void; onSnooze?: () => void }) {
-  const navigate = useNavigate()
   const [timeStr, setTimeStr] = useState('--:--')
   const [isSnoozing, setIsSnoozing] = useState(false)
 
@@ -791,16 +789,7 @@ function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBrea
               + Schedule a Break Now
             </Link>
           ) : (
-            <button
-              className="dv2-start-break-btn"
-              onClick={() => {
-                if (session?.exercise_slug) {
-                  navigate(`/exercise/${session.exercise_slug}/start`);
-                } else if (onStartBreak) {
-                  onStartBreak();
-                }
-              }}
-            >
+            <button className="dv2-start-break-btn" onClick={onStartBreak}>
               ▶ Start Break Now
             </button>
           )}
@@ -1038,7 +1027,6 @@ function StreakWeekCard({ streakDays, completedDates }: { streakDays: number; co
 
 // ── Interactive Timeline Node Item with Cursor Repulsion & Idle Float ────────
 function TimelineNodeItem({ node, index }: { node: any; index: number }) {
-  const navigate = useNavigate()
   const reduceMotion = useReducedMotion()
   const [offset, setOffset] = useState({ x: 0, y: 0 })
 
@@ -1062,12 +1050,6 @@ function TimelineNodeItem({ node, index }: { node: any; index: number }) {
     setOffset({ x: 0, y: 0 })
   }
 
-  const handleClick = () => {
-    if (node.exercise_slug) {
-      navigate(`/exercise/${node.exercise_slug}/start`)
-    }
-  }
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -1078,7 +1060,6 @@ function TimelineNodeItem({ node, index }: { node: any; index: number }) {
       <motion.div
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        onClick={handleClick}
         animate={
           offset.x !== 0 || offset.y !== 0
             ? { x: offset.x, y: offset.y, scale: 1.12 }
@@ -1103,7 +1084,7 @@ function TimelineNodeItem({ node, index }: { node: any; index: number }) {
           border: '2px solid rgba(255,255,255,0.2)',
           boxShadow: node.type === 'done' ? '0 0 16px rgba(200,241,53,0.4)' : '0 4px 14px rgba(0,0,0,0.4)',
           fontSize: '1.4rem',
-          cursor: node.exercise_slug ? 'pointer' : 'default',
+          cursor: 'pointer',
         }}
       >
         {node.icon}
@@ -1123,9 +1104,11 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
   const reduceMotion = useReducedMotion()
 
   const nodes = React.useMemo<any[]>(() => {
-    // If todaySchedule is present, map directly from it in chronological order!
+    // If todaySchedule is present, map directly from it!
     if (todaySchedule && todaySchedule.length > 0) {
+      // Build start node
       const firstSlot = todaySchedule[0];
+      const startAmPm = firstSlot.time.includes('PM') ? 'PM' : 'AM';
       const startNode = {
         icon: '💼',
         label: 'Work Session Started',
@@ -1134,7 +1117,17 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
         status: 'Completed'
       };
 
-      const scheduleNodes = todaySchedule.map((s: any) => {
+      // Sort rest of todaySchedule items to match priorities (UP NEXT first, then upcoming, then completed/skipped)
+      const hasUpNext = todaySchedule.some((s: any) => s.status === 'current');
+      const sortedSchedule = hasUpNext 
+        ? [
+            ...todaySchedule.filter((s: any) => s.status === 'current'),
+            ...todaySchedule.filter((s: any) => s.status === 'scheduled'),
+            ...todaySchedule.filter((s: any) => s.status === 'completed' || s.status === 'skipped')
+          ]
+        : [...todaySchedule];
+
+      const scheduleNodes = sortedSchedule.map((s: any) => {
         let icon = '🏃';
         const nameLower = (s.exercise || '').toLowerCase();
         if (nameLower.includes('hydration') || nameLower.includes('water')) icon = '💧';
@@ -1157,12 +1150,11 @@ function ActivityTimeline({ activities, nextSession, todaySchedule }: { activiti
           label: s.exercise || 'Movement Break',
           time: s.time,
           type,
-          exercise_slug: s.exercise_slug,
           status: s.status === 'completed' ? 'Completed' : s.status === 'skipped' ? 'Skipped' : s.status === 'current' ? 'Up Next' : 'Scheduled'
         };
       });
 
-      return [startNode, ...scheduleNodes];
+      return [startNode, ...scheduleNodes]; // Render the full list dynamically!
     }
 
     // Fallback simulation
@@ -1497,26 +1489,45 @@ function AIInsightCard({
               );
             })
           ) : (
-            <div style={{ textAlign: 'center', padding: '12px 0' }}>
-              <div style={{ fontSize: '1.6rem', opacity: 0.25, marginBottom: 8 }}>🧠</div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--dv2-text)', opacity: 0.6, marginBottom: 4 }}>
-                No conditions tracked yet
-              </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--dv2-muted)', lineHeight: 1.5 }}>
-                Add your pain conditions to see<br />your body risk analysis here.
-              </div>
-              <a
-                href="/pain-conditions"
-                style={{
-                  display: 'inline-block', marginTop: 10,
-                  fontSize: '0.72rem', fontWeight: 700,
-                  color: 'var(--dv2-accent-teal)', textDecoration: 'none',
-                  letterSpacing: '0.03em',
-                }}
+            <>
+              <div
+                onMouseEnter={() => setHoveredRegion('neck')}
+                onMouseLeave={() => setHoveredRegion(null)}
+                style={{ display: 'flex', flexDirection: 'column', gap: 4, cursor: 'pointer' }}
               >
-                Add Conditions →
-              </a>
-            </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 600 }}>
+                  <span style={{ color: 'var(--dv2-text)' }}>Neck</span>
+                  <span style={{ color: 'var(--dv2-accent-pink)' }}>High Risk 78%</span>
+                </div>
+                <div style={{ height: 5, background: 'rgba(255,255,255,0.06)', borderRadius: 100, overflow: 'hidden' }}>
+                  <motion.div
+                    initial={reduceMotion ? false : { width: 0 }}
+                    animate={{ width: '78%' }}
+                    transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1] }}
+                    style={{ height: '100%', borderRadius: 100, background: 'linear-gradient(90deg, #F1A935, #F1358C)' }}
+                  />
+                </div>
+              </div>
+
+              <div
+                onMouseEnter={() => setHoveredRegion('shoulders')}
+                onMouseLeave={() => setHoveredRegion(null)}
+                style={{ display: 'flex', flexDirection: 'column', gap: 4, cursor: 'pointer' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 600 }}>
+                  <span style={{ color: 'var(--dv2-text)' }}>Shoulders</span>
+                  <span style={{ color: 'var(--dv2-accent-amber)' }}>Medium Risk 54%</span>
+                </div>
+                <div style={{ height: 5, background: 'rgba(255,255,255,0.06)', borderRadius: 100, overflow: 'hidden' }}>
+                  <motion.div
+                    initial={reduceMotion ? false : { width: 0 }}
+                    animate={{ width: '54%' }}
+                    transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1] }}
+                    style={{ height: '100%', borderRadius: 100, background: 'linear-gradient(90deg, #F1A935, #F1C835)' }}
+                  />
+                </div>
+              </div>
+            </>
           )}
         </div>
       </div>
@@ -1638,9 +1649,7 @@ function WeeklyProgressCard({
   const color = period === '6M' ? '#35F1C8' : period === 'M' ? '#F1A935' : '#C8F135'
 
   const totalBreaks = chartData.reduce((s, d) => s + d.breaks, 0)
-  const timeMoved = (period === 'W' && stats?.time_moved_minutes != null && stats.time_moved_minutes > 0)
-    ? stats.time_moved_minutes
-    : Math.round(totalBreaks * 1.5)
+  const timeMoved = Math.round(totalBreaks * 1.5)
   const calories = Math.round(totalBreaks * 8.75)
 
   let overallPainReduction = 0
@@ -1753,43 +1762,14 @@ function WeeklyProgressCard({
 }
 
 // ── Featured Exercise ─────────────────────────────────────────────────────────
-function FeaturedExercise() {
-  const navigate = useNavigate()
-  const reduceMotion = useReducedMotion()
-
-  const { data: featured, isLoading } = useQuery<any>({
-    queryKey: ['featured-exercise'],
-    queryFn: () => api.get<any>(ROUTES.EX.featured),
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: 1,
-  })
-
-  // Format duration_sec to readable string
-  const formatExerciseDuration = (durationSec: number | null | undefined): string => {
-    if (!durationSec || durationSec <= 0) return '90s'
-    if (durationSec < 60) return `${durationSec}s`
-    if (durationSec < 120) return '1 min'
-    return `${Math.round(durationSec / 60)} min`
-  }
-
-  if (isLoading) {
-    return <SkeletonBox width="100%" height="280px" style={{ borderRadius: 16 }} />
-  }
-
-  // Get a fallback image based on category or default
-  const getFallbackImage = (name?: string, category?: string) => {
-    const n = (name || '').toLowerCase()
-    const c = (category || '').toLowerCase()
-    if (n.includes('shoulder') || c.includes('shoulder')) return exShoulder
-    if (n.includes('cervical') || n.includes('neck') || c.includes('neck')) return exCervical
-    return exSigh
-  }
-
-  const exerciseName = featured?.name ?? 'Shoulder Blade Squeeze'
-  const exerciseSlug = featured?.slug ?? 'shoulder-blade-squeeze'
-  const exerciseDuration = formatExerciseDuration(featured?.duration_sec)
-  const exerciseCategory = featured?.category ?? 'Posture Relief'
-  const exerciseImg = featured?.thumbnail_url ?? getFallbackImage(featured?.name, featured?.category)
+function FeaturedExercise({ onStart }: { onStart?: () => void }) {
+  const exercises = [
+    { name: 'Shoulder Blade Squeeze', img: exShoulder },
+    { name: 'Cervical Rotation', img: exCervical },
+    { name: 'Physiological Sigh', img: exSigh },
+  ]
+  const [idx, setIdx] = useState(0)
+  const ex = exercises[idx]
 
   return (
     <div className="dv2-exercise-card" style={{
@@ -1798,12 +1778,7 @@ function FeaturedExercise() {
       padding: 20, overflow: 'hidden'
     }}>
       {/* Background Image */}
-      <img
-        src={exerciseImg}
-        onError={(e) => { (e.target as HTMLImageElement).src = exSigh }}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }}
-        alt={exerciseName}
-      />
+      <img src={ex.img} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }} alt={ex.name} />
       {/* Dark overlay gradient */}
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(7,8,13,0.95) 0%, rgba(7,8,13,0.4) 60%, rgba(7,8,13,0) 100%)', zIndex: 1 }} />
 
@@ -1818,21 +1793,35 @@ function FeaturedExercise() {
       {/* Content */}
       <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <div style={{ fontFamily: 'var(--dv2-font-display)', fontSize: '1.15rem', fontWeight: 800, color: 'var(--dv2-text)', letterSpacing: '-0.01em' }}>
-          {exerciseName}
+          {ex.name}
         </div>
         <div style={{ fontSize: '0.7rem', color: 'var(--dv2-muted)', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 500 }}>
-          <span>⏱️ {exerciseDuration} Duration</span>
+          <span>⏱️ 90s Duration</span>
           <span>•</span>
-          <span>⚡ {exerciseCategory}</span>
+          <span>⚡ Posture Relief</span>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: 12 }}>
+        {/* Bottom bar with dots on left and right-aligned small animated premium button */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
+          {/* Dots */}
+          <div style={{ display: 'flex', gap: 6 }}>
+            {exercises.map((_, i) => (
+              <button key={i} onClick={() => setIdx(i)} style={{
+                width: i === idx ? 16 : 6, height: 6,
+                borderRadius: 100, border: 'none',
+                background: i === idx ? 'var(--dv2-accent)' : 'rgba(255,255,255,0.25)',
+                cursor: 'pointer', transition: 'all 0.25s',
+              }} />
+            ))}
+          </div>
+
+          {/* Small animated premium right-aligned button */}
           <motion.button
             whileHover={{ scale: 1.05, boxShadow: '0 8px 24px rgba(200,241,53,0.5)' }}
             whileTap={{ scale: 0.95 }}
-            animate={reduceMotion ? {} : { boxShadow: ['0 0 10px rgba(200,241,53,0.25)', '0 0 22px rgba(200,241,53,0.5)', '0 0 10px rgba(200,241,53,0.25)'] }}
+            animate={{ boxShadow: ['0 0 10px rgba(200,241,53,0.25)', '0 0 22px rgba(200,241,53,0.5)', '0 0 10px rgba(200,241,53,0.25)'] }}
             transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-            onClick={() => navigate(`/exercise/${exerciseSlug}/start`)}
+            onClick={onStart}
             style={{
               background: 'linear-gradient(135deg, var(--dv2-accent), #9DF135)',
               color: '#07080D',
@@ -1857,25 +1846,29 @@ function FeaturedExercise() {
   )
 }
 
-
-
 // ── Recent Badges ─────────────────────────────────────────────────────────────
 function RecentBadges() {
   const { userBadges, catalogue, totalEarned } = useBadges()
   const earnedList = userBadges.data?.earned ?? []
   const catalogueList = catalogue.data ?? []
 
-  // Only show real earned badges — no fake placeholders
-  const badgesToDisplay = earnedList.slice(0, 3).map((eb) => {
-    const cat = catalogueList.find((c) => c.id === eb.badge_id || c.name === eb.name)
-    return {
-      title: eb.name || cat?.name || 'Achievement',
-      desc: cat?.description || `${eb.points ?? cat?.points ?? 50} XP earned`,
-      emoji: cat?.emoji || '🏆',
-    }
-  })
+  // Combine earned badges with catalogue data
+  const badgesToDisplay = earnedList.length > 0
+    ? earnedList.slice(0, 3).map((eb) => {
+      const cat = catalogueList.find((c) => c.id === eb.badge_id || c.name === eb.name)
+      return {
+        title: eb.name || cat?.name || 'Achievement',
+        desc: cat?.description || `${eb.points ?? cat?.points ?? 50} XP earned`,
+        emoji: cat?.emoji || '🏆',
+      }
+    })
+    : [
+      { title: 'On Track', desc: '5 sessions this week', lottie: lottieOnTrack },
+      { title: 'Hydration Pro', desc: 'Logged 6/6 glasses', lottie: lottieHydration },
+      { title: 'Streak Master', desc: '6 days active', lottie: lottieStreak },
+    ]
 
-  const displayCount = totalEarned
+  const displayCount = totalEarned > 0 ? totalEarned : 3
 
   return (
     <div className="dv2-badges-card" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -1885,46 +1878,36 @@ function RecentBadges() {
           <div className="dv2-badges-count">{displayCount} Unlocked</div>
         </div>
 
-        {badgesToDisplay.length === 0 ? (
-          <div style={{
-            textAlign: 'center',
-            padding: '20px 0',
-            color: 'var(--dv2-muted)',
-            fontSize: '0.78rem',
-            lineHeight: 1.5,
-          }}>
-            <div style={{ fontSize: '1.8rem', marginBottom: 8, opacity: 0.4 }}>🏅</div>
-            <div style={{ fontWeight: 600, color: 'var(--dv2-text)', opacity: 0.7 }}>No badges yet</div>
-            <div style={{ fontSize: '0.68rem', marginTop: 4 }}>Complete your first break to earn one!</div>
-          </div>
-        ) : (
-          <div className="dv2-badges-grid" style={{ marginTop: 10 }}>
-            {badgesToDisplay.map((b, i) => (
-              <motion.div
-                key={i}
-                whileHover={{ scale: 1.05 }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: '10px 12px',
-                  background: 'rgba(255,255,255,0.02)',
-                  border: '1px solid rgba(255,255,255,0.05)',
-                  borderRadius: 12,
-                  position: 'relative',
-                }}
-              >
-                <div style={{ width: 38, height: 38, flexShrink: 0, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="dv2-badges-grid" style={{ marginTop: 10 }}>
+          {badgesToDisplay.map((b, i) => (
+            <motion.div
+              key={i}
+              whileHover={{ scale: 1.05 }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '10px 12px',
+                background: 'rgba(255,255,255,0.02)',
+                border: '1px solid rgba(255,255,255,0.05)',
+                borderRadius: 12,
+                position: 'relative',
+              }}
+            >
+              <div style={{ width: 38, height: 38, flexShrink: 0, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {(b as any).lottie ? (
+                  <Lottie animationData={(b as any).lottie} loop={true} style={{ width: '100%', height: '100%' }} />
+                ) : (
                   <div style={{ fontSize: '1.5rem' }}>{(b as any).emoji || '🏆'}</div>
-                </div>
-                <div>
-                  <div style={{ fontFamily: 'var(--dv2-font-body)', fontWeight: 700, fontSize: '0.78rem', color: 'var(--dv2-text)' }}>{b.title}</div>
-                  <div style={{ fontSize: '0.65rem', color: 'var(--dv2-muted)' }}>{b.desc}</div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        )}
+                )}
+              </div>
+              <div>
+                <div style={{ fontFamily: 'var(--dv2-font-body)', fontWeight: 700, fontSize: '0.78rem', color: 'var(--dv2-text)' }}>{b.title}</div>
+                <div style={{ fontSize: '0.65rem', color: 'var(--dv2-muted)' }}>{b.desc}</div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -2036,25 +2019,29 @@ export default function Dashboard() {
               )
             case 'kpi-row':
               const hData = hydrationData ?? { total_ml: 0, glasses_count: 0, goal_ml: 2000, glass_size: 250, goal_glasses: 8, pct: 0, goal_met: false }
-              const realPainReduction = stats?.pain_from && stats?.pain_score != null && stats.pain_from > 0
-                ? Math.max(0, Math.round(((stats.pain_from - stats.pain_score) / stats.pain_from) * 100))
-                : (painTrack?.[0]?.reduction_pct ?? 0);
+              const painReductionKpi = (data as any)?.pain_reduction_kpi ?? {
+                score: (stats as any)?.pain_reduction_score ?? 0,
+                trend_vs_yesterday: '0%',
+                label: 'Estimated Wellness Improvement'
+              };
+              const realPainReduction = painReductionKpi.score;
+              const painTrendSub = painReductionKpi.trend_vs_yesterday && painReductionKpi.trend_vs_yesterday !== '0%'
+                ? `▲ ${painReductionKpi.trend_vs_yesterday} vs yesterday`
+                : 'Estimated Wellness Score';
 
               const targetBreaks = focusData?.breaks_scheduled && focusData.breaks_scheduled > 0
                 ? focusData.breaks_scheduled
                 : (stats?.breaks_target ?? 5);
               const completedBreaksCount = focusData?.breaks_completed ?? (stats?.breaks_today ?? 0);
-              const currentFocusScore = focusScoreData?.focus_score ?? focusData?.focus_score ?? 0;
+              const currentFocusScore = focusScoreData?.focus_score ?? (focusData?.focus_score ?? 88);
               const focusColor = focusScoreData?.color ?? 'var(--dv2-accent-purple)';
-              const focusSub = currentFocusScore === 0
-                ? 'Complete a break to start'
-                : (focusScoreData?.category_label ?? `${completedBreaksCount}/${targetBreaks} breaks`);
+              const focusSub = focusScoreData?.category_label ?? `${completedBreaksCount}/${targetBreaks} breaks`;
 
               return (
                 <motion.div key="kpi-row" variants={rowVariants}>
                   <div className="dv2-row-kpi">
                     <KpiCard name="Breaks Completed" value={`${stats?.breaks_today ?? 3}/${stats?.breaks_target ?? 5}`} sub={`${Math.round(((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100)}% of goal`} fillColor="var(--dv2-accent)" fillPct={((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100} rawValue={stats?.breaks_today ?? 3} maxVal={stats?.breaks_target ?? 5} tag="Today" />
-                    <KpiCard name="Pain Reduction" value={realPainReduction === 0 ? 'Track Pain' : `-${realPainReduction}%`} sub={realPainReduction === 0 ? 'Log pain to start' : '↓ vs yesterday'} subClass={realPainReduction > 0 ? 'pos' : ''} fillColor="var(--dv2-accent-pink)" fillPct={Math.min(100, Math.max(0, realPainReduction))} rawValue={realPainReduction} maxVal={100} tag="Today" />
+                    <KpiCard name="Pain Reduction" value={`${realPainReduction}%`} sub={painTrendSub} subClass="pos" fillColor="var(--dv2-accent-pink)" fillPct={Math.min(100, Math.max(0, realPainReduction))} rawValue={realPainReduction} maxVal={100} tag="Today" />
                     <KpiCard
                       name="Hydration"
                       value={`${hData.glasses_count}/${hData.goal_glasses}`}
@@ -2172,8 +2159,8 @@ export default function Dashboard() {
           streakDays: stats?.streak_days ?? 0,
           healthScore: hScore,
           breaksToday: stats?.breaks_today ?? 0,
-          plan: data?.user?.plan ?? 'free',
-          conditions: (painTrack ?? []).map((p: any) => p.name).filter(Boolean),
+          plan: (data as any)?.plan ?? 'free',
+          conditions: [],
         }}
         recentWorkouts={activities.slice(0, 5).map((a: any) => ({
           exercise: a.exercise_name ?? a.title ?? 'Movement Break',
