@@ -108,20 +108,26 @@ export function NextBreakStatusCard({
   // ── Determine Current 5-State Mode ─────────────────────────────────────────
   let mode: BreakStateMode = 'disabled';
 
-  if (!session && (breaksToday >= targetBreaks || (breaksToday > 0 && !session))) {
-    mode = 'all-done'; // State 5
-  } else if (!session) {
-    mode = 'disabled'; // Disabled fallback
-  } else if (remainingSecs !== null) {
-    if (remainingSecs < -600) {
-      mode = 'recovery'; // State 4 (>10 mins overdue)
-    } else if (remainingSecs <= 0) {
-      mode = 'start-now'; // State 3 (Hero CTA)
-    } else if (remainingSecs <= 300) {
-      mode = 'due-soon'; // State 2 (≤ 5 mins)
-    } else {
-      mode = 'start-early'; // State 1 (> 5 mins)
+  if (session && remainingSecs !== null) {
+    if (remainingSecs > 300) {
+      // 1. 🕒 Start Early if countdown > 300s (> 5 mins)
+      mode = 'start-early';
+    } else if (remainingSecs > 0 && remainingSecs <= 300) {
+      // 2. ⏰ Break Due Soon if 0 < Δ ≤ 300s (≤ 5 mins)
+      mode = 'due-soon';
+    } else if (remainingSecs <= 0 && remainingSecs >= -600) {
+      // 3. ▶️ Start Break Now if Δ ≤ 0s (up to 10 mins overdue)
+      mode = 'start-now';
+    } else if (remainingSecs < -600) {
+      // 4. 🌿 Recovery Mode if overdue by > 10 mins (Δ < -600s)
+      mode = 'recovery';
     }
+  } else if (!session && breaksToday >= targetBreaks) {
+    // 5. 🎉 All Done! if (!session && breaksToday >= targetBreaks)
+    mode = 'all-done';
+  } else {
+    // 6. Disabled fallback: 🚀 Mission Standby
+    mode = 'disabled';
   }
 
   // Trigger celebration confetti on State 5 load (once)
@@ -199,8 +205,8 @@ export function NextBreakStatusCard({
       icon: <Sparkles style={{ width: 14, height: 14, color: '#F59E0B' }} />,
     },
     'disabled': {
-      buttonText: 'No Active Break',
-      subtitle: 'Syncing break schedule...',
+      buttonText: '🚀 Mission Standby',
+      subtitle: 'No active movement session scheduled.',
       accentColor: '#64748B',
       glowColor: 'transparent',
       icon: <ShieldCheck style={{ width: 14, height: 14, color: '#64748B' }} />,
@@ -330,29 +336,29 @@ export function NextBreakStatusCard({
 
           {/* ── Dynamic Action Button ────────────────────────────────────────── */}
           <div style={{ marginTop: 4, position: 'relative' }}>
-            {mode === 'disabled' && !session && breaksToday === 0 ? (
-              <Link
-                to="/schedule"
+            {mode === 'disabled' ? (
+              <button
+                disabled
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
                   width: '100%',
                   padding: '12px 20px',
                   borderRadius: 100,
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
-                  color: '#FFFFFF',
-                  fontSize: '0.8rem',
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  color: 'var(--dv2-muted, #5A6478)',
+                  fontSize: '0.82rem',
                   fontWeight: 700,
-                  textDecoration: 'none',
-                  transition: 'all 0.2s ease',
+                  cursor: 'not-allowed',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  opacity: 0.6,
                 }}
               >
-                <span>+ Schedule a Break Now</span>
-                <ArrowRight style={{ width: 14, height: 14 }} />
-              </Link>
+                <ShieldCheck style={{ width: 16, height: 16, color: '#5A6478' }} />
+                <span>🚀 Mission Standby</span>
+              </button>
             ) : mode === 'all-done' ? (
               <button
                 disabled
