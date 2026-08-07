@@ -18,6 +18,7 @@ import { FocusScoreModal } from '../../components/dashboard/FocusScoreModal'
 import { HealthScoreModal } from '../../components/dashboard/HealthScoreModal'
 import { Play, Activity, Droplets, Target } from 'lucide-react'
 import EmptyStateKpiGrid, { KpiEmptyCard, EmptyKpiCardData } from '../../components/dashboard/EmptyStateKpiGrid'
+import { NextBreakStatusCard } from '../../components/dashboard/NextBreakStatusCard'
 
 import heroCharacter from '../../assets/hero-character.png'
 import bodyDiagramBackNeon from '../../assets/body-diagram-back-neon.png'
@@ -709,116 +710,19 @@ function MissionCard({ missions, onComplete }: {
   )
 }
 
-// ── Next Break Countdown ──────────────────────────────────────────────────────
-function NextBreakCard({ session, painTracker = [], breaksToday = 0, onStartBreak, onSnooze }: { session: any; painTracker?: any[]; breaksToday?: number; onStartBreak?: (sess?: any) => void; onSnooze?: () => void }) {
-  const [timeStr, setTimeStr] = useState('--:--')
-  const [remainingSecs, setRemainingSecs] = useState<number | null>(null)
-  const [isSnoozing, setIsSnoozing] = useState(false)
-
-  const handleSnooze = async () => {
-    if (!session?.id || isSnoozing) return
-    setIsSnoozing(true)
-    try {
-      await api.patch(ROUTES.DASH.snoozeSession(session.id), { minutes: 10 })
-      if (onSnooze) onSnooze()
-    } catch (err) {
-      console.error('Failed to snooze session:', err)
-    } finally {
-      setIsSnoozing(false)
-    }
-  }
-
-  useEffect(() => {
-    if (!session?.scheduled_at) {
-      setRemainingSecs(null)
-      return
-    }
-    const tick = () => {
-      // Normalize space to T for cross-browser parsing (e.g. Safari)
-      const dateStr = String(session.scheduled_at).replace(' ', 'T');
-      const targetTime = new Date(dateStr).getTime();
-
-      if (isNaN(targetTime)) {
-        setTimeStr('--:--');
-        setRemainingSecs(null);
-        return;
-      }
-
-      const diff = targetTime - Date.now();
-      const secDiff = Math.floor(diff / 1000);
-      setRemainingSecs(secDiff);
-
-      if (diff <= 0) { setTimeStr('Now!'); return }
-
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-
-      if (h > 0) {
-        setTimeStr(`${h}h ${m}m ${s}s`);
-      } else {
-        setTimeStr(`${m}:${String(s).padStart(2, '0')}`);
-      }
-    }
-    tick()
-    const id = setInterval(tick, 1000)
-    return () => clearInterval(id)
-  }, [session])
-
-  const exerciseName = session?.exercise ?? session?.title ?? '';
-  const imageToShow = getExerciseRegionImage(exerciseName, painTracker);
-
-  // Dynamic button label & state
-  let buttonText = '▶ Start Break Now';
-  if (remainingSecs !== null && remainingSecs > 300) {
-    buttonText = '▶ Start Early';
-  } else if (remainingSecs !== null && remainingSecs > 0 && remainingSecs <= 300) {
-    buttonText = '⏰ Break Due Soon';
-  }
-
+// ── Next Break Status System ──────────────────────────────────────────────────
+function NextBreakCard({ session, painTracker = [], breaksToday = 0, targetBreaks = 5, onStartBreak, onSnooze }: { session: any; painTracker?: any[]; breaksToday?: number; targetBreaks?: number; onStartBreak?: (sess?: any) => void; onSnooze?: () => void }) {
   return (
-    <div className="dv2-next-break-card">
-      <div className="dv2-next-break-glow" />
-      <div className="dv2-next-break-header">
-        <div className="dv2-next-break-label">Next Break In</div>
-        <button className="dv2-snooze-btn" onClick={handleSnooze} disabled={isSnoozing || !session}>
-          {isSnoozing ? 'Snoozing...' : 'Snooze 10m'}
-        </button>
-      </div>
-
-      <div className="dv2-next-break-content-layout">
-        <div className="dv2-next-break-left-col">
-          <div className={`dv2-countdown ${!session ? 'no-session' : ''}`}>
-            {session ? timeStr : 'All done!'}
-          </div>
-
-          {session && (
-            <div className="dv2-next-exercise-name">
-              Up next: <strong>{exerciseName || 'Shoulder Blade Squeeze'}</strong>
-            </div>
-          )}
-
-          {!session && breaksToday === 0 ? (
-            <Link
-              to="/schedule"
-              className="live-btn"
-              style={{ textDecoration: 'none', marginTop: 8, display: 'block', textAlign: 'center' }}
-            >
-              + Schedule a Break Now
-            </Link>
-          ) : (
-            <button className="dv2-start-break-btn" onClick={() => onStartBreak?.(session)}>
-              {buttonText}
-            </button>
-          )}
-        </div>
-
-        <div className="dv2-body-silhouette">
-          <img src={imageToShow} alt="Spine Stress Diagram" style={{ objectFit: 'contain' }} />
-        </div>
-      </div>
-    </div>
-  )
+    <NextBreakStatusCard
+      session={session}
+      painTracker={painTracker}
+      breaksToday={breaksToday}
+      targetBreaks={targetBreaks}
+      onStartBreak={onStartBreak}
+      onSnooze={onSnooze}
+      getExerciseRegionImage={getExerciseRegionImage}
+    />
+  );
 }
 
 // ── Mini Progress Ring for KPIs ───────────────────────────────────────────────

@@ -59,6 +59,7 @@ export function KpiEmptyCard({ card, onAction }: { card: EmptyKpiCardData; onAct
   return (
     <motion.div
       ref={cardRef}
+      className="dv2-kpi-card"
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
