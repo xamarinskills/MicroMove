@@ -16,7 +16,8 @@ import UpgradeBanner from '../../components/UpgradeBanner'
 import { SkeletonBox } from '../../components/Skeletons'
 import { FocusScoreModal } from '../../components/dashboard/FocusScoreModal'
 import { HealthScoreModal } from '../../components/dashboard/HealthScoreModal'
-import EmptyStateKpiGrid from '../../components/dashboard/EmptyStateKpiGrid'
+import { Play, Activity, Droplets, Target } from 'lucide-react'
+import EmptyStateKpiGrid, { KpiEmptyCard, EmptyKpiCardData } from '../../components/dashboard/EmptyStateKpiGrid'
 
 import heroCharacter from '../../assets/hero-character.png'
 import bodyDiagramBackNeon from '../../assets/body-diagram-back-neon.png'
@@ -2071,78 +2072,148 @@ export default function Dashboard() {
               const focusColor = focusScoreData?.color ?? 'var(--dv2-accent-purple)';
               const focusSub = focusScoreData?.category_label ?? `${completedBreaksCount}/${targetBreaks} breaks`;
 
-              const hasNoRecordsToday = completedBreaksCount === 0 && (hData.total_ml ?? 0) === 0 && realPainReduction === 0;
+              const breaksEmptyCardData: EmptyKpiCardData = {
+                id: 'breaks-empty',
+                badge: 'Rest Telemetry',
+                title: 'No Rest Recorded',
+                subtext: 'Take your first break today to replenish focus.',
+                ctaText: 'Log a Quick Break',
+                accentColor: '#10B981',
+                glowColor: 'rgba(16, 185, 129, 0.15)',
+                icon: <Play className="h-3 w-3" />,
+                type: 'breaks',
+              };
 
-              if (hasNoRecordsToday) {
-                return (
-                  <motion.div key="kpi-row-empty" variants={rowVariants}>
-                    <EmptyStateKpiGrid
-                      onLogBreak={() => {
-                        if (nextSess?.exercise_slug) {
-                          navigate(`/exercise/${nextSess.exercise_slug}/start`);
-                        } else {
-                          navigate('/schedule');
-                        }
-                      }}
-                      onStartAssessment={() => navigate('/pain-conditions')}
-                      onLogHydration={() => logHydration.mutate(undefined)}
-                      onBeginFocus={() => setIsFocusModalOpen(true)}
-                    />
-                  </motion.div>
-                );
-              }
+              const painEmptyCardData: EmptyKpiCardData = {
+                id: 'pain-empty',
+                badge: 'Body Analytics',
+                title: 'No Pain Telemetry',
+                subtext: 'Check in body comfort level.',
+                ctaText: 'Start Assessment',
+                accentColor: '#6366F1',
+                glowColor: 'rgba(99, 102, 241, 0.15)',
+                icon: <Activity className="h-3 w-3" />,
+                type: 'pain',
+              };
+
+              const hydrationEmptyCardData: EmptyKpiCardData = {
+                id: 'hydration-empty',
+                badge: 'Vital Intake',
+                title: 'Hydration Inactive',
+                subtext: 'Track fluid intake for mental acuity.',
+                ctaText: 'Log Water Intake',
+                accentColor: '#06B6D4',
+                glowColor: 'rgba(6, 182, 212, 0.15)',
+                icon: <Droplets className="h-3 w-3" />,
+                type: 'hydration',
+              };
+
+              const focusEmptyCardData: EmptyKpiCardData = {
+                id: 'focus-empty',
+                badge: 'Cognitive Mode',
+                title: 'Focus Offline',
+                subtext: 'Start a deep-work session to score focus.',
+                ctaText: 'Begin Focus Session',
+                accentColor: '#F59E0B',
+                glowColor: 'rgba(245, 158, 11, 0.15)',
+                icon: <Target className="h-3 w-3" />,
+                type: 'focus',
+              };
 
               return (
                 <motion.div key="kpi-row" variants={rowVariants}>
                   <div className="dv2-row-kpi">
-                    <KpiCard name="Breaks Completed" value={`${completedBreaksCount}/${targetBreaks}`} sub={`${Math.round((completedBreaksCount / targetBreaks) * 100)}% of goal`} fillColor="var(--dv2-accent)" fillPct={(completedBreaksCount / targetBreaks) * 100} rawValue={completedBreaksCount} maxVal={targetBreaks} tag="Today" />
-                    <KpiCard name="Pain Reduction" value={`${realPainReduction}%`} sub={painTrendSub} subClass="pos" fillColor="var(--dv2-accent-pink)" fillPct={Math.min(100, Math.max(0, realPainReduction))} rawValue={realPainReduction} maxVal={100} tag="Today" />
-                    <KpiCard
-                      name="Hydration"
-                      value={`${hData.glasses_count}/${hData.goal_glasses}`}
-                      sub={`💧 ${hData.total_ml} ml logged`}
-                      fillColor="var(--dv2-accent-teal)"
-                      fillPct={hData.pct}
-                      rawValue={hData.glasses_count}
-                      maxVal={hData.goal_glasses}
-                      tag="Today"
-                      actionButton={
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            logHydration.mutate(undefined)
-                          }}
-                          style={{
-                            background: 'rgba(255,255,255,0.06)',
-                            border: '1px solid rgba(255,255,255,0.1)',
-                            borderRadius: 6,
-                            padding: '2px 8px',
-                            fontSize: '0.62rem',
-                            color: 'var(--dv2-text)',
-                            cursor: 'pointer',
-                            fontFamily: 'var(--dv2-font-body)',
-                            fontWeight: 700,
-                            marginTop: 2,
-                            transition: 'all 0.15s'
-                          }}
-                          disabled={logHydration.isPending}
-                        >
-                          {logHydration.isPending ? 'Logging...' : '+ Glass'}
-                        </button>
-                      }
-                    />
-                    <KpiCard
-                      name="Focus Score"
-                      value={`${currentFocusScore}%`}
-                      sub={focusSub}
-                      subClass="pos"
-                      fillColor={focusColor}
-                      fillPct={currentFocusScore}
-                      rawValue={currentFocusScore}
-                      maxVal={100}
-                      tag="Today"
-                      onClick={() => setIsFocusModalOpen(true)}
-                    />
+                    {/* Card 1: Breaks Completed */}
+                    {completedBreaksCount === 0 ? (
+                      <KpiEmptyCard
+                        card={breaksEmptyCardData}
+                        onAction={() => {
+                          if (nextSess?.exercise_slug) {
+                            navigate(`/exercise/${nextSess.exercise_slug}/start`);
+                          } else {
+                            navigate('/schedule');
+                          }
+                        }}
+                      />
+                    ) : (
+                      <KpiCard name="Breaks Completed" value={`${completedBreaksCount}/${targetBreaks}`} sub={`${Math.round((completedBreaksCount / targetBreaks) * 100)}% of goal`} fillColor="var(--dv2-accent)" fillPct={(completedBreaksCount / targetBreaks) * 100} rawValue={completedBreaksCount} maxVal={targetBreaks} tag="Today" />
+                    )}
+
+                    {/* Card 2: Pain Reduction */}
+                    {realPainReduction <= 1 ? (
+                      <KpiEmptyCard
+                        card={painEmptyCardData}
+                        onAction={() => navigate('/pain-conditions')}
+                      />
+                    ) : (
+                      <KpiCard name="Pain Reduction" value={`${realPainReduction}%`} sub={painTrendSub} subClass="pos" fillColor="var(--dv2-accent-pink)" fillPct={Math.min(100, Math.max(0, realPainReduction))} rawValue={realPainReduction} maxVal={100} tag="Today" />
+                    )}
+
+                    {/* Card 3: Hydration */}
+                    {hData.glasses_count === 0 ? (
+                      <KpiEmptyCard
+                        card={hydrationEmptyCardData}
+                        onAction={() => logHydration.mutate(undefined)}
+                      />
+                    ) : (
+                      <KpiCard
+                        name="Hydration"
+                        value={`${hData.glasses_count}/${hData.goal_glasses}`}
+                        sub={`💧 ${hData.total_ml} ml logged`}
+                        fillColor="var(--dv2-accent-teal)"
+                        fillPct={hData.pct}
+                        rawValue={hData.glasses_count}
+                        maxVal={hData.goal_glasses}
+                        tag="Today"
+                        actionButton={
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              logHydration.mutate(undefined)
+                            }}
+                            style={{
+                              background: 'rgba(255,255,255,0.06)',
+                              border: '1px solid rgba(255,255,255,0.1)',
+                              borderRadius: 6,
+                              padding: '2px 8px',
+                              fontSize: '0.62rem',
+                              color: 'var(--dv2-text)',
+                              cursor: 'pointer',
+                              fontFamily: 'var(--dv2-font-body)',
+                              fontWeight: 700,
+                              marginTop: 2,
+                              transition: 'all 0.15s'
+                            }}
+                            disabled={logHydration.isPending}
+                          >
+                            {logHydration.isPending ? 'Logging...' : '+ Glass'}
+                          </button>
+                        }
+                      />
+                    )}
+
+                    {/* Card 4: Focus Score */}
+                    {completedBreaksCount === 0 ? (
+                      <KpiEmptyCard
+                        card={focusEmptyCardData}
+                        onAction={() => setIsFocusModalOpen(true)}
+                      />
+                    ) : (
+                      <KpiCard
+                        name="Focus Score"
+                        value={`${currentFocusScore}%`}
+                        sub={focusSub}
+                        subClass="pos"
+                        fillColor={focusColor}
+                        fillPct={currentFocusScore}
+                        rawValue={currentFocusScore}
+                        maxVal={100}
+                        tag="Today"
+                        onClick={() => setIsFocusModalOpen(true)}
+                      />
+                    )}
+
+                    {/* Card 5: Streak Week Card */}
                     <StreakWeekCard streakDays={stats?.streak_days ?? 6} completedDates={completedDates ?? []} />
                   </div>
                 </motion.div>
