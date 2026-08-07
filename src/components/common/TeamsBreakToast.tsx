@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDashboard } from '../../hooks/useDashboard';
+import { slugifyExerciseName } from '../../utils/slugify';
 
 export default function TeamsBreakToast() {
   const navigate = useNavigate();
@@ -31,7 +32,8 @@ export default function TeamsBreakToast() {
   }
 
   const isStartingNow = diffMins <= 1;
-  const exerciseSlug = (activeSlot as any).exercise_slug || 'seated-cat-cow';
+  const exerciseName = (activeSlot as any).exercise || (activeSlot as any).title || (activeSlot as any).exercise_name || '';
+  const exerciseSlug = (activeSlot as any).exercise_slug || (activeSlot as any).slug || slugifyExerciseName(exerciseName);
 
   return (
     <AnimatePresence>
