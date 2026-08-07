@@ -19,6 +19,7 @@ import { HealthScoreModal } from '../../components/dashboard/HealthScoreModal'
 import { Play, Activity, Droplets, Target } from 'lucide-react'
 import EmptyStateKpiGrid, { KpiEmptyCard, EmptyKpiCardData } from '../../components/dashboard/EmptyStateKpiGrid'
 import { NextBreakStatusCard } from '../../components/dashboard/NextBreakStatusCard'
+import { slugifyExerciseName } from '../../utils/slugify'
 
 import heroCharacter from '../../assets/hero-character.png'
 import bodyDiagramBackNeon from '../../assets/body-diagram-back-neon.png'
@@ -1945,7 +1946,9 @@ export default function Dashboard() {
                       onSnooze={() => refetch()}
                       onStartBreak={(sess) => {
                         const targetSession = sess || nextSess;
-                        const slug = targetSession?.exercise_slug || targetSession?.slug || 'seated-cat-cow';
+                        const exerciseTitle = targetSession?.exercise || targetSession?.title || targetSession?.exercise_name || targetSession?.name || '';
+                        const rawSlug = targetSession?.exercise_slug || targetSession?.slug;
+                        const slug = rawSlug || slugifyExerciseName(exerciseTitle);
                         if (targetSession?.id) {
                           api.patch(ROUTES.DASH.startSession(targetSession.id), {}).catch(() => {});
                         }

@@ -10,6 +10,7 @@ import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
 import PrintableReport from './PrintableReport';
 import PremiumSidebar from './Sidebar';
+import { slugifyExerciseName } from '../utils/slugify';
 
 const MotionLink = motion(Link);
 
