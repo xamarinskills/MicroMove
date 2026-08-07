@@ -711,10 +711,11 @@ function MissionCard({ missions, onComplete }: {
 }
 
 // ── Next Break Status System ──────────────────────────────────────────────────
-function NextBreakCard({ session, painTracker = [], breaksToday = 0, targetBreaks = 5, onStartBreak, onSnooze }: { session: any; painTracker?: any[]; breaksToday?: number; targetBreaks?: number; onStartBreak?: (sess?: any) => void; onSnooze?: () => void }) {
+function NextBreakCard({ session, todaySchedule = [], painTracker = [], breaksToday = 0, targetBreaks = 5, onStartBreak, onSnooze }: { session: any; todaySchedule?: any[]; painTracker?: any[]; breaksToday?: number; targetBreaks?: number; onStartBreak?: (sess?: any) => void; onSnooze?: () => void }) {
   return (
     <NextBreakStatusCard
       session={session}
+      todaySchedule={todaySchedule}
       painTracker={painTracker}
       breaksToday={breaksToday}
       targetBreaks={targetBreaks}
@@ -1937,8 +1938,10 @@ export default function Dashboard() {
                     <MissionCard missions={missionsData} onComplete={(type) => completeMission.mutate(type)} />
                     <NextBreakCard
                       session={nextSess}
+                      todaySchedule={data?.today_schedule}
                       painTracker={painTrack}
                       breaksToday={stats?.breaks_today ?? 0}
+                      targetBreaks={stats?.breaks_target ?? 5}
                       onSnooze={() => refetch()}
                       onStartBreak={(sess) => {
                         const targetSession = sess || nextSess;

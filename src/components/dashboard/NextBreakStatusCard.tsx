@@ -24,6 +24,7 @@ export type BreakStateMode =
 
 interface NextBreakStatusCardProps {
   session: any;
+  todaySchedule?: any[];
   painTracker?: any[];
   breaksToday?: number;
   targetBreaks?: number;
@@ -34,6 +35,7 @@ interface NextBreakStatusCardProps {
 
 export function NextBreakStatusCard({
   session,
+  todaySchedule = [],
   painTracker = [],
   breaksToday = 0,
   targetBreaks = 5,
@@ -106,6 +108,10 @@ export function NextBreakStatusCard({
   }, [session]);
 
   // ── Determine Current 5-State Mode ─────────────────────────────────────────
+  const hasCompletedSessions = Array.isArray(todaySchedule)
+    ? todaySchedule.some((s: any) => s.status === 'completed')
+    : false;
+
   let mode: BreakStateMode = 'disabled';
 
   if (session && remainingSecs !== null) {
@@ -122,11 +128,11 @@ export function NextBreakStatusCard({
       // 4. 🌿 Recovery Mode if overdue by > 10 mins (Δ < -600s)
       mode = 'recovery';
     }
-  } else if (!session && breaksToday >= targetBreaks) {
-    // 5. 🎉 All Done! if (!session && breaksToday >= targetBreaks)
+  } else if (!session && (breaksToday > 0 || hasCompletedSessions || (targetBreaks > 0 && breaksToday >= targetBreaks))) {
+    // 5. 🎉 All Done! if no active upcoming session AND user completed breaks today
     mode = 'all-done';
   } else {
-    // 6. Disabled fallback: 🚀 Mission Standby
+    // 6. Disabled fallback: 🚀 Mission Standby if no active session and 0 breaks completed today
     mode = 'disabled';
   }
 
