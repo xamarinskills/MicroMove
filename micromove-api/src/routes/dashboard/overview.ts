@@ -256,11 +256,11 @@ router.get(
           .eq('status', 'completed')
           .gte('scheduled_at', ninetyDaysAgo.toISOString()),
 
-        // Recent completed sessions (last 10)
+        // Recent completed sessions (last 10) — select explicit fields including metadata for exercise enrichment
         // Order by completed_at DESC; use scheduled_at as fallback for null completed_at rows.
         supabaseAdmin
           .from('scheduled_sessions')
-          .select('*')
+          .select('id, title, completed_at, scheduled_at, duration_min, metadata')
           .eq('user_id', userId)
           .eq('status', 'completed')
           .order('completed_at', { ascending: false, nullsFirst: false })
@@ -545,6 +545,33 @@ router.get(
 
       const recentCompletedSessions = recentCompletedRes.data || [];
 
+      // Enrich recentCompletedSessions with exercise data via metadata.exercise_id (99.5% coverage)
+      const exerciseIdsForRecent = recentCompletedSessions
+        .map((s: any) => s.metadata?.exercise_id)
+        .filter(Boolean) as string[];
+
+      const sessionIdsForXp = recentCompletedSessions.map((s: any) => s.id);
+
+      let exerciseEnrichMap: Record<string, any> = {};
+      let xpEnrichMap: Record<string, number> = {};
+
+      if (exerciseIdsForRecent.length > 0) {
+        const [exEnrichRes, xpEnrichRes] = await Promise.all([
+          supabaseAdmin
+            .from('exercises')
+            .select('id, slug, duration_sec, difficulty, category:exercise_categories(name, icon)')
+            .in('id', exerciseIdsForRecent),
+          supabaseAdmin
+            .from('xp_transactions')
+            .select('source_id, amount')
+            .in('source_id', sessionIdsForXp)
+            .eq('reason', 'session_complete'),
+        ]);
+
+        (exEnrichRes.data || []).forEach((e: any) => { exerciseEnrichMap[e.id] = e; });
+        (xpEnrichRes.data || []).forEach((x: any) => { xpEnrichMap[x.source_id] = x.amount; });
+      }
+
       // Compute weighted Estimated Wellness Improvement Score (Pain Reduction KPI)
       const wellnessScoreData = await calculateWellnessScore(userId, normalizedTz);
 
@@ -585,16 +612,29 @@ router.get(
             const timeB = new Date(b.completed_at || b.scheduled_at || 0).getTime();
             return timeB - timeA;
           })
-          .map(sess => ({
-            id: sess.id,
-            icon: getActivityIcon(sess.title || ''),
-            icon_color: 'green',
-            title: sess.title,
-            meta: `${sess.duration_min || 1.5} min`,
-            time: formatRelativeActivityTime(sess.completed_at || sess.scheduled_at, normalizedTz),
-            time_iso: sess.completed_at || sess.scheduled_at,
-            completed: true
-          })),
+          .map(sess => {
+            const exerciseId = sess.metadata?.exercise_id as string | undefined;
+            const exData = exerciseId ? exerciseEnrichMap[exerciseId] : null;
+            const cat = Array.isArray(exData?.category) ? exData.category[0] : exData?.category;
+            return {
+              id: sess.id,
+              icon: getActivityIcon(sess.title || ''),
+              icon_color: 'green',
+              title: sess.title,
+              meta: `${sess.duration_min || 1} min`,
+              time: formatRelativeActivityTime(sess.completed_at || sess.scheduled_at, normalizedTz),
+              time_iso: sess.completed_at || sess.scheduled_at,
+              completed: true,
+              // Enriched exercise fields
+              exercise_id:   exerciseId || null,
+              exercise_slug: exData?.slug || null,
+              duration_sec:  exData?.duration_sec ?? (sess.duration_min ? sess.duration_min * 60 : 120),
+              difficulty:    exData?.difficulty || 'beginner',
+              category_name: cat?.name || 'Stretch',
+              category_icon: cat?.icon || '💪',
+              xp_earned:     xpEnrichMap[sess.id] ?? 200,
+            };
+          }),
         pain_tracker,
         hydration: {
           today_intake_ml,
