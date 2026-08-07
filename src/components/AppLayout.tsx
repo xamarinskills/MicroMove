@@ -851,7 +851,7 @@ export default function AppLayout() {
           exerciseName: customEvent.detail?.exerciseName || 'Physiological Sigh',
           message: customEvent.detail?.message || 'Break is starting now! Take 90 seconds to stretch & recharge.',
           duration: customEvent.detail?.exerciseDuration || '90s',
-          slug: customEvent.detail?.exerciseSlug || 'physiological-sigh',
+          slug: customEvent.detail?.exerciseSlug || slugifyExerciseName(customEvent.detail?.exerciseName || 'Physiological Sigh'),
         });
         setShowBreakAlertModal(true);
         playChimeIfEnabled();
@@ -908,7 +908,7 @@ export default function AppLayout() {
         nextSession.title ||
         nextSession.exercise ||
         'Physiological Sigh';
-      const slug = nextSession.exercise_slug || nextSession.slug || 'physiological-sigh';
+      const slug = nextSession.exercise_slug || nextSession.slug || slugifyExerciseName(exerciseName);
       const duration = `${nextSession.duration_sec || 90}s`;
 
       const triggerAlert = (milestoneKey: string, alertMessage: string) => {
@@ -1112,7 +1112,8 @@ export default function AppLayout() {
             <button
               onClick={() => {
                 setShowBreakAlertModal(false);
-                navigate(`/exercise/${breakAlertData?.slug || 'physiological-sigh'}/start`);
+                const targetSlug = breakAlertData?.slug || slugifyExerciseName(breakAlertData?.exerciseName || 'seated-cat-cow');
+                navigate(`/exercise/${targetSlug}/start`);
               }}
               style={{
                 flex: 1,
