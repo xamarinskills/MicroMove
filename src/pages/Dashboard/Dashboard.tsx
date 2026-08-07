@@ -16,6 +16,7 @@ import UpgradeBanner from '../../components/UpgradeBanner'
 import { SkeletonBox } from '../../components/Skeletons'
 import { FocusScoreModal } from '../../components/dashboard/FocusScoreModal'
 import { HealthScoreModal } from '../../components/dashboard/HealthScoreModal'
+import EmptyStateKpiGrid from '../../components/dashboard/EmptyStateKpiGrid'
 
 import heroCharacter from '../../assets/hero-character.png'
 import bodyDiagramBackNeon from '../../assets/body-diagram-back-neon.png'
@@ -2065,15 +2066,36 @@ export default function Dashboard() {
               const targetBreaks = focusData?.breaks_scheduled && focusData.breaks_scheduled > 0
                 ? focusData.breaks_scheduled
                 : (stats?.breaks_target ?? 5);
-              const completedBreaksCount = focusData?.breaks_completed ?? (stats?.breaks_today ?? 0);
+              const completedBreaksCount = (stats as any)?.breaks_today ?? focusData?.breaks_completed ?? 0;
               const currentFocusScore = focusScoreData?.focus_score ?? (focusData?.focus_score ?? 88);
               const focusColor = focusScoreData?.color ?? 'var(--dv2-accent-purple)';
               const focusSub = focusScoreData?.category_label ?? `${completedBreaksCount}/${targetBreaks} breaks`;
 
+              const hasNoRecordsToday = completedBreaksCount === 0 && (hData.total_ml ?? 0) === 0 && realPainReduction === 0;
+
+              if (hasNoRecordsToday) {
+                return (
+                  <motion.div key="kpi-row-empty" variants={rowVariants}>
+                    <EmptyStateKpiGrid
+                      onLogBreak={() => {
+                        if (nextSess?.exercise_slug) {
+                          navigate(`/exercise/${nextSess.exercise_slug}/start`);
+                        } else {
+                          navigate('/schedule');
+                        }
+                      }}
+                      onStartAssessment={() => navigate('/pain-conditions')}
+                      onLogHydration={() => logHydration.mutate(undefined)}
+                      onBeginFocus={() => setIsFocusModalOpen(true)}
+                    />
+                  </motion.div>
+                );
+              }
+
               return (
                 <motion.div key="kpi-row" variants={rowVariants}>
                   <div className="dv2-row-kpi">
-                    <KpiCard name="Breaks Completed" value={`${stats?.breaks_today ?? 3}/${stats?.breaks_target ?? 5}`} sub={`${Math.round(((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100)}% of goal`} fillColor="var(--dv2-accent)" fillPct={((stats?.breaks_today ?? 3) / (stats?.breaks_target ?? 5)) * 100} rawValue={stats?.breaks_today ?? 3} maxVal={stats?.breaks_target ?? 5} tag="Today" />
+                    <KpiCard name="Breaks Completed" value={`${completedBreaksCount}/${targetBreaks}`} sub={`${Math.round((completedBreaksCount / targetBreaks) * 100)}% of goal`} fillColor="var(--dv2-accent)" fillPct={(completedBreaksCount / targetBreaks) * 100} rawValue={completedBreaksCount} maxVal={targetBreaks} tag="Today" />
                     <KpiCard name="Pain Reduction" value={`${realPainReduction}%`} sub={painTrendSub} subClass="pos" fillColor="var(--dv2-accent-pink)" fillPct={Math.min(100, Math.max(0, realPainReduction))} rawValue={realPainReduction} maxVal={100} tag="Today" />
                     <KpiCard
                       name="Hydration"
