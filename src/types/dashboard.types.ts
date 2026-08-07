@@ -74,14 +74,22 @@ export interface TodaySession {
 }
 
 export interface RecentActivity {
-  id:          string
-  icon:        string
-  icon_color:  string
-  title:       string
-  meta:        string
-  time:        string   // "9:02 AM"
-  time_iso?:   string
-  completed:   boolean
+  id:             string
+  icon:           string
+  icon_color:     string
+  title:          string
+  meta:           string
+  time:           string    // e.g. "Today at 2:30 PM"
+  time_iso?:      string    // ISO 8601 timestamp
+  completed:      boolean
+  // Enriched exercise fields (populated when metadata.exercise_id is available)
+  exercise_id?:   string | null
+  exercise_slug?: string | null
+  duration_sec?:  number
+  difficulty?:    'beginner' | 'intermediate' | 'advanced'
+  category_name?: string
+  category_icon?: string
+  xp_earned?:     number
 }
 
 export interface PainTrackerEntry {

@@ -683,30 +683,22 @@ export default function ExerciseLibraryV2() {
     return allExercises.slice(0, 5)
   })()
 
-  // ── Completed recently logic (deriving from sessions) ──
-  const completedRecently = (() => {
+  // ── Completed recently (uses enriched API fields — no name-matching) ──
+  const completedRecently = useMemo(() => {
     const recent = dashData?.recent_activity ?? []
-    if (recent.length > 0) {
-      return recent
-        .map(activity => {
-          const matched = allExercises.find(e => e.name.toLowerCase() === activity.title?.toLowerCase())
-          if (matched) return matched
-          // Return a placeholder exercise if not matched in the current query subset
-          return {
-            id: activity.id,
-            slug: activity.title?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'stretch',
-            name: activity.title || 'Completed Session',
-            duration_sec: 120, // default 2 minutes
-            difficulty: 'beginner' as const,
-            category: { id: '', slug: '', name: 'Stretch', icon: '💪' },
-            muscle_groups: ['Full Body'],
-            is_featured: false
-          }
-        })
-    }
-    // Fallback to mockup items if no database records are found
-    return allExercises.slice(0, 6)
-  })()
+    if (recent.length === 0) return []
+
+    // Deduplicate by exercise_slug (keep only the most recent completion per exercise)
+    const seen = new Set<string>()
+    return recent
+      .filter(activity => {
+        const key = activity.exercise_slug || activity.title?.toLowerCase().trim()
+        if (!key || seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      .slice(0, 8)
+  }, [dashData?.recent_activity])
 
   return (
     <div className="el-v2">
@@ -909,70 +901,99 @@ export default function ExerciseLibraryV2() {
             View all
           </span>
         </div>
-        <motion.div
-          className="el-v2-done-row"
-          variants={staggerContainer}
-          initial="hidden"
-          animate="show"
-        >
-          {completedRecently.map((c, idx) => (
-            <motion.div
-              key={`${c.id}-${idx}`}
-              variants={staggerItem}
-              className="el-v2-done-card"
-              whileHover={{
-                y: -6,
-                scale: 1.03,
-                borderColor: 'var(--lime)',
-                boxShadow: '0 8px 24px rgba(200, 241, 53, 0.12)'
-              }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 350, damping: 22 }}
-              style={{ position: 'relative', overflow: 'hidden' }}
-            >
-              {/* Background Image Overlay */}
-              <img
-                src={new URL(`../../../../assets/exercise-${c.slug}.png`, import.meta.url).href}
-                alt=""
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  opacity: 0.25,
-                  zIndex: 0
-                }}
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-              />
 
-              {/* Fallback Icon behind text */}
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '40%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  fontSize: '3rem',
-                  opacity: 0.08,
-                  pointerEvents: 'none',
-                  zIndex: 0
-                }}
-              >
-                {c.category?.icon || '💪'}
-              </span>
+        {completedRecently.length === 0 ? (
+          <div className="el-v2-done-empty">
+            <span>🏃</span>
+            <p>No completed exercises yet.<br />Start your first break!</p>
+          </div>
+        ) : (
+          <motion.div
+            className="el-v2-done-row"
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+          >
+            {completedRecently.map((c, idx) => {
+              const slug = c.exercise_slug || c.title?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'stretch'
+              const difficultyLabel = c.difficulty
+                ? c.difficulty.charAt(0).toUpperCase() + c.difficulty.slice(1)
+                : 'Beginner'
+              const xpLabel = `+${c.xp_earned ?? 200} XP`
 
-              <div className="el-v2-done-check" style={{ zIndex: 1 }}>✓</div>
-              <div style={{ zIndex: 1, position: 'relative' }}>
-                <div className="name">{c.name}</div>
-                <div className="meta">{fmt(c.duration_sec)} · Easy</div>
-                <div className="xp">{c.slug.includes('sigh') || c.slug.includes('breath') ? '+40 XP' : '+60 XP'}</div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+              return (
+                <motion.div
+                  key={`${c.id}-${idx}`}
+                  variants={staggerItem}
+                  className="el-v2-done-card"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Replay ${c.title}`}
+                  data-testid={`done-card-${idx}`}
+                  onClick={() => navigate(`/exercise/${slug}/start`)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') navigate(`/exercise/${slug}/start`)
+                  }}
+                  whileHover={{
+                    y: -6,
+                    scale: 1.03,
+                    borderColor: 'var(--lime)',
+                    boxShadow: '0 8px 24px rgba(200, 241, 53, 0.12)'
+                  }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: 'spring', stiffness: 350, damping: 22 }}
+                  style={{ position: 'relative', overflow: 'hidden', cursor: 'pointer' }}
+                >
+                  {/* Background Image Overlay */}
+                  <img
+                    src={new URL(`../../../../assets/exercise-${slug}.png`, import.meta.url).href}
+                    alt=""
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      opacity: 0.25,
+                      zIndex: 0
+                    }}
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none'
+                    }}
+                  />
+
+                  {/* Fallback Category Icon */}
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '40%',
+                      left: '50%',
+                      transform: 'translate(-50%, -50%)',
+                      fontSize: '3rem',
+                      opacity: 0.08,
+                      pointerEvents: 'none',
+                      zIndex: 0
+                    }}
+                  >
+                    {c.category_icon || '💪'}
+                  </span>
+
+                  <div className="el-v2-done-check" style={{ zIndex: 1 }}>✓</div>
+                  <div style={{ zIndex: 1, position: 'relative' }}>
+                    <div className="name">{c.title}</div>
+                    <div className="meta">
+                      {c.duration_sec ? fmt(c.duration_sec) : c.meta} · {difficultyLabel}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
+                      <div className="xp">{xpLabel}</div>
+                      <div style={{ fontSize: '9px', color: 'var(--muted)', opacity: 0.7, lineHeight: 1 }}>{c.time}</div>
+                    </div>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </motion.div>
+        )}
       </div>
 
       {/* All Exercises Section */}
