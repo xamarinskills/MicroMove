@@ -57,7 +57,13 @@ export default function ProgressPage() {
     heatmap,
     sessions,
     badges,
-    aiInsights
+    period,
+    setPeriod,
+    sessionFilter,
+    setSessionFilter,
+    aiInsights,
+    trendRange,
+    setTrendRange
   } = useProgress();
 
   const overviewData = overview.data;
@@ -118,10 +124,28 @@ export default function ProgressPage() {
   // ── 4. Map Heatmap Cells ──
   const dailyCounts = heatmap.data?.daily_counts || [];
 
+  // ── 5. Real Sparklines from 7-day bar data ──
+  const realSparkline = weekData.map(d => d.v);
+  const hasRealSparkline = realSparkline.some(v => v > 0);
+  const flatSparkline = [1, 1, 1, 1, 1, 1, 1]; // neutral flat line when no data
 
+  // ── 6. Real Trend % for Total Breaks ──
+  const prevBreaks = overviewData?.prev_period_breaks ?? 0;
+  const currBreaks = overviewData?.total_breaks ?? 0;
+  const breakTrendPct = prevBreaks > 0
+    ? Math.round(((currBreaks - prevBreaks) / prevBreaks) * 100)
+    : null;
+  const breakTrendText = breakTrendPct !== null
+    ? `${Math.abs(breakTrendPct)}% vs last period`
+    : 'No previous data';
+  const breakTrendDir = breakTrendPct === null ? 'neutral' : breakTrendPct >= 0 ? 'up' : 'down';
 
   // ── 7. Map AI Insights ──
   const insightsList = aiInsights.data || [];
+
+  // ── 8. Dynamic Body Recovery AI tip ──
+  const bodyAiTip = insightsList.find(i => i.type === 'tip')?.desc
+    || 'Focus on the highlighted body zones to reduce pain and improve recovery this week.';
 
 
   return (
@@ -143,6 +167,22 @@ export default function ProgressPage() {
           totalBreaks={overviewData?.total_breaks ?? 0}
         />
 
+        {/* ── 2. Period Selector ── */}
+        <div className="progress-period-row">
+          <span className="period-row-label">Showing data for:</span>
+          <select
+            className="period-sel"
+            value={period}
+            onChange={e => setPeriod(e.target.value)}
+            data-testid="progress-period-selector"
+          >
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+            <option value="3m">Last 3 Months</option>
+            <option value="year">This Year</option>
+          </select>
+        </div>
+
         {/* ── 3. KPI Strip with Kinetic Bio-Pods ── */}
         {overview.isLoading ? (
           <div className="biopod-strip-container">
@@ -162,10 +202,10 @@ export default function ProgressPage() {
               value={overviewData?.total_breaks ?? 0}
               icon="🟢"
               accentColor="#c8ff00"
-              sparklinePoints={[15, 25, 20, 32, 28, 35, 42]}
-              trendDirection="up"
-              trendText="18%"
-              trendColorClass="trend-lime"
+              sparklinePoints={hasRealSparkline ? realSparkline : flatSparkline}
+              trendDirection={breakTrendDir}
+              trendText={breakTrendText}
+              trendColorClass={breakTrendDir === 'down' ? 'trend-ember' : 'trend-lime'}
             />
 
             {/* Current Streak (Ember Accent) */}
@@ -184,7 +224,7 @@ export default function ProgressPage() {
             {/* Pain Score (Purple Accent) */}
             <KineticStatCard
               label="Pain Score"
-              value={overviewData?.pain_score_current !== null && overviewData?.pain_score_current !== undefined ? overviewData.pain_score_current.toFixed(1) : '3.2'}
+              value={overviewData?.pain_score_current != null ? overviewData.pain_score_current.toFixed(1) : '—'}
               unit="/10"
               icon="💜"
               accentColor="#a855f7"
@@ -236,6 +276,8 @@ export default function ProgressPage() {
               <NarrativeTrendChart
                 healthDataPoints={healthTrend.data?.data_points || []}
                 painDataPoints={painTrend.data?.data_points || []}
+                trendRange={trendRange}
+                onRangeChange={setTrendRange}
               />
             </div>
           )}
@@ -271,7 +313,7 @@ export default function ProgressPage() {
             whileHover={{ y: -2, borderColor: 'rgba(255, 255, 255, 0.1)' }}
           >
             <div style={{ filter: !isBasicPlus ? 'blur(6px)' : 'none', pointerEvents: !isBasicPlus ? 'none' : 'auto', transition: 'filter 0.3s' }}>
-              <BodyRecoveryMap painData={painData} />
+              <BodyRecoveryMap painData={painData} aiTip={bodyAiTip} />
             </div>
             {!isBasicPlus && <UpgradeBanner featureName="Pain Improvements" requiredPlan="basic_plus" />}
           </motion.div>
@@ -346,7 +388,11 @@ export default function ProgressPage() {
             <SkeletonBox width="100%" height="48px" />
           </div>
         ) : (
-          <CinematicSessionList sessionsList={sessionsList} />
+          <CinematicSessionList
+            sessionsList={sessionsList}
+            activeTab={sessionFilter}
+            onTabChange={setSessionFilter}
+          />
         )}
 
       </div>

@@ -49,7 +49,7 @@ router.get(
       const userId = req.user!.id;
       const { metric, from, to } = req.query;
 
-      const validMetrics = ['weight_kg', 'reps', 'sets', 'duration_sec', 'distance_m', 'mobility_score', 'pain_score', 'custom'];
+      const validMetrics = ['weight_kg', 'reps', 'sets', 'duration_sec', 'distance_m', 'mobility_score', 'pain_score', 'health_score', 'custom'];
       if (metric && !validMetrics.includes(metric as string)) {
          return success(res, {
             logs: [],

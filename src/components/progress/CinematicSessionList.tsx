@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface SessionItem {
@@ -9,37 +9,36 @@ interface SessionItem {
   duration_sec: number;
   completed_at: string;
   pain_zone?: string;
-  isNew?: boolean;
 }
 
 interface CinematicSessionListProps {
   sessionsList: SessionItem[];
+  activeTab?: 'today' | 'week' | 'all';
+  onTabChange?: (tab: 'today' | 'week' | 'all') => void;
 }
 
-export default function CinematicSessionList({ sessionsList }: CinematicSessionListProps) {
-  const [activeTab, setActiveTab] = useState<'today' | 'week' | 'all'>('all');
-  const [sessionsState, setSessionsState] = useState<SessionItem[]>([]);
+export default function CinematicSessionList({
+  sessionsList,
+  activeTab: activeTabProp,
+  onTabChange
+}: CinematicSessionListProps) {
+  const [internalTab, setInternalTab] = useState<'today' | 'week' | 'all'>('all');
+  const [visibleCount, setVisibleCount] = useState(7);
 
-  // Initialize state with sessionsList prop
-  useEffect(() => {
-    setSessionsState(sessionsList || []);
-  }, [sessionsList]);
-
-  // Tab Filtering logic
-  const getFilteredSessions = () => {
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const weekStart = todayStart - 7 * 24 * 60 * 60 * 1000;
-
-    return sessionsState.filter(s => {
-      const time = new Date(s.completed_at).getTime();
-      if (activeTab === 'today') return time >= todayStart;
-      if (activeTab === 'week') return time >= weekStart;
-      return true;
-    });
+  // Use controlled prop if provided, else internal state
+  const activeTab = activeTabProp ?? internalTab;
+  const handleTabChange = (tab: 'today' | 'week' | 'all') => {
+    if (onTabChange) {
+      onTabChange(tab);
+    } else {
+      setInternalTab(tab);
+    }
+    setVisibleCount(7); // reset pagination on tab switch
   };
 
-  const filteredItems = getFilteredSessions();
+  // Since tabs now trigger a real API refetch, sessionsList already contains
+  // only the filtered results. Show all items passed in (no client-side filter needed).
+  const filteredItems = sessionsList || [];
 
   // Helper to map category colors
   const getCategoryTagClass = (slug: string) => {
@@ -55,29 +54,6 @@ export default function CinematicSessionList({ sessionsList }: CinematicSessionL
     }
   };
 
-  // Simulate completion of a new session
-  const handleSimulateCompletion = () => {
-    const exercises = [
-      { name: 'Physiological Sigh', cat: 'Breathing & Mindset', slug: 'breathing', dur: 30, zone: 'Lungs' },
-      { name: 'Shoulder Blade Squeeze', cat: 'Shoulders & Chest', slug: 'shoulders-chest', dur: 60, zone: 'Upper Back' },
-      { name: 'Seated Ankle Pumps', cat: 'Legs & Ankles', slug: 'legs-ankles', dur: 90, zone: 'Ankles' },
-      { name: 'Near-Far Focus Reset', cat: 'Eyes & Focus', slug: 'eyes-focus', dur: 20, zone: 'Eyes' }
-    ];
-
-    const pick = exercises[Math.floor(Math.random() * exercises.length)];
-    const newSession: SessionItem = {
-      id: 'sim-' + Date.now(),
-      exercise_name: pick.name,
-      category_name: pick.cat,
-      category_slug: pick.slug,
-      duration_sec: pick.dur,
-      completed_at: new Date().toISOString(),
-      pain_zone: pick.zone,
-      isNew: true
-    };
-
-    setSessionsState(prev => [newSession, ...prev]);
-  };
 
   return (
     <div className="cinematic-sessions-panel premium-card">
@@ -89,18 +65,14 @@ export default function CinematicSessionList({ sessionsList }: CinematicSessionL
         </div>
         
         <div className="sessions-header-controls">
-          {/* Simulate Action */}
-          <button className="simulate-session-btn" onClick={handleSimulateCompletion}>
-            ⚡ Simulate Completion
-          </button>
-
           {/* Tabs */}
           <div className="sessions-filter-tabs">
             {(['today', 'week', 'all'] as const).map(tab => (
               <button
                 key={tab}
                 className={`session-tab-btn ${activeTab === tab ? 'tab-active' : ''}`}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => handleTabChange(tab)}
+                data-testid={`session-tab-${tab}`}
               >
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>
@@ -119,22 +91,20 @@ export default function CinematicSessionList({ sessionsList }: CinematicSessionL
             </div>
           ) : (
             <AnimatePresence initial={false}>
-              {filteredItems.slice(0, 7).map((session, idx) => {
-              const isSimulated = session.isNew;
-              return (
+              {filteredItems.slice(0, visibleCount).map((session, idx) => (
                 <motion.div
                   key={session.id}
                   layoutId={String(session.id)}
-                  initial={isSimulated ? { opacity: 0, x: 50, scale: 0.95 } : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{
                     type: 'spring',
                     stiffness: 140,
                     damping: 15,
-                    delay: isSimulated ? 0 : idx * 0.04
+                    delay: idx * 0.04
                   }}
-                  className={`session-glass-row ${isSimulated ? 'row-new-flash' : ''}`}
+                  className="session-glass-row"
                 >
                   {/* Exercise Name */}
                   <div className="session-col-exercise">
@@ -172,18 +142,26 @@ export default function CinematicSessionList({ sessionsList }: CinematicSessionL
                     </div>
                   </div>
                 </motion.div>
-              );
-            })}
+              )}
           </AnimatePresence>
           )}
         </div>
       </div>
 
-      {/* Footer info */}
+      {/* Footer info + Load More */}
       <div className="sessions-footer">
         <span className="sessions-footer-count">
-          Showing {Math.min(filteredItems.length, 7)} of {sessionsState.length} sessions logged
+          Showing {Math.min(filteredItems.length, visibleCount)} of {filteredItems.length} sessions
         </span>
+        {filteredItems.length > visibleCount && (
+          <button
+            className="sessions-load-more-btn"
+            onClick={() => setVisibleCount(c => c + 7)}
+            data-testid="sessions-load-more"
+          >
+            Load more
+          </button>
+        )}
       </div>
     </div>
   );
