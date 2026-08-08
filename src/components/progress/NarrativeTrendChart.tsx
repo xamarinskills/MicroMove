@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import {
   ResponsiveContainer,
@@ -20,14 +20,16 @@ interface DataPoint {
 interface NarrativeTrendChartProps {
   healthDataPoints: { date?: string; week_label?: string; value: number }[];
   painDataPoints: { date?: string; week_label?: string; value: number }[];
+  trendRange?: '7d' | '30d' | '90d' | '1y';
+  onRangeChange?: (range: '7d' | '30d' | '90d' | '1y') => void;
 }
 
 export default function NarrativeTrendChart({
   healthDataPoints,
-  painDataPoints
+  painDataPoints,
+  trendRange = '90d',
+  onRangeChange
 }: NarrativeTrendChartProps) {
-  const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d' | '1y'>('90d');
-  
   // Viewport detection for draw animation
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true });
@@ -64,13 +66,13 @@ export default function NarrativeTrendChart({
 
   const mergedData = mergeData();
 
-  // Filter based on selected range
+  // Filter based on selected range (client-side slice for responsiveness while fetch is in flight)
   const getFilteredData = () => {
     let limit = 90;
-    if (timeRange === '7d') limit = 7;
-    else if (timeRange === '30d') limit = 30;
-    else if (timeRange === '90d') limit = 90;
-    else if (timeRange === '1y') limit = 90; // All available 90 days
+    if (trendRange === '7d') limit = 7;
+    else if (trendRange === '30d') limit = 30;
+    else if (trendRange === '90d') limit = 90;
+    else if (trendRange === '1y') limit = mergedData.length; // Show all data returned
 
     return mergedData.slice(-limit);
   };
@@ -187,16 +189,16 @@ export default function NarrativeTrendChart({
           <h3 className="chart-title">Health & Pain Trend</h3>
         </div>
 
-        {/* Time range selector */}
+        {/* Time range selector — triggers real re-fetch via onRangeChange */}
         <div className="chart-toggle-group">
           {(['7d', '30d', '90d', '1y'] as const).map(range => {
             const label = range === '7d' ? '7 Days' : range === '30d' ? '30 Days' : range === '90d' ? '90 Days' : '1 Year';
-            const isActive = timeRange === range;
+            const isActive = trendRange === range;
             return (
               <button
                 key={range}
                 className={`toggle-btn ${isActive ? 'is-active' : 'is-inactive'}`}
-                onClick={() => setTimeRange(range)}
+                onClick={() => onRangeChange?.(range)}
               >
                 {label}
               </button>

@@ -236,11 +236,14 @@ router.get(
       const per_day_min = Math.round(totalDurationMin / daysElapsed);
 
       // ── 8. Compute Best Month Name ──
+      const oneYearAgo = new Date();
+      oneYearAgo.setDate(now.getDate() - 365);
       const { data: allHistorySessions } = await userClient
         .from('scheduled_sessions')
         .select('scheduled_at')
         .eq('user_id', userId)
-        .eq('status', 'completed');
+        .eq('status', 'completed')
+        .gte('scheduled_at', oneYearAgo.toISOString());
 
       const monthCounts: Record<string, number> = {};
       (allHistorySessions || []).forEach((s: any) => {

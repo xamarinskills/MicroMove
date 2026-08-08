@@ -35,28 +35,6 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
     Object.keys(levelMap).length === 0 ||
     Object.values(levelMap).every(val => val.level === 0);
 
-  // Pseudo-random generator for mockup demo if no real entries exist
-  const getDemoData = (idx: number, dateKey: string) => {
-    const hash = (idx * 23 + idx * idx * 7) % 100;
-    let level = 0;
-    let count = 0;
-
-    if (hash >= 40 && hash < 65) {
-      level = 1;
-      count = 1;
-    } else if (hash >= 65 && hash < 82) {
-      level = 2;
-      count = 2;
-    } else if (hash >= 82 && hash < 93) {
-      level = 3;
-      count = 4;
-    } else if (hash >= 93) {
-      level = 4;
-      count = 6;
-    }
-
-    return { level, count };
-  };
 
   // 2. Generate 168 days Sunday-aligned ending on Saturday of current week
   const generateGridCells = () => {
@@ -197,6 +175,28 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
               );
             })}
           </div>
+
+          {/* Empty state overlay — shown when user has no activity yet */}
+          {isGridEmpty && (
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              background: 'rgba(5, 5, 8, 0.7)',
+              backdropFilter: 'blur(2px)',
+              borderRadius: '8px',
+              pointerEvents: 'none',
+            }}>
+              <span style={{ fontSize: '28px' }}>🌱</span>
+              <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.6)', fontWeight: 500 }}>
+                Complete your first break to start your streak
+              </span>
+            </div>
+          )}
 
           {/* Floating dynamic Cell Tooltip */}
           <AnimatePresence>

@@ -102,6 +102,16 @@ export interface SessionRow {
 export function useProgress() {
   const [period, setPeriod] = useState<Period>('month');
   const [sessionFilter, setSessionFilter] = useState<SessionFilter>('today');
+  const [trendRange, setTrendRange] = useState<'7d' | '30d' | '90d' | '1y'>('90d');
+
+  // Map time range selector values to API from-param values
+  const trendFromParam: Record<string, string> = {
+    '7d': '7d',
+    '30d': '30d',
+    '90d': '90d',
+    '1y': '365d',
+  };
+  const trendFrom = trendFromParam[trendRange] || '90d';
 
   // ── 1. Overview (period-sensitive) ──────────────────────────────────────
   const overview = useQuery<ProgressOverview>({
@@ -118,15 +128,15 @@ export function useProgress() {
 
   // ── 3. Pain trend (90 days) ──────────────────────────────────────────────
   const painTrend = useQuery<MetricsResponse>({
-    queryKey: ['progress', 'pain-trend'],
-    queryFn: () => api.get(`${ROUTES.PROG.metrics}?metric=pain_score&from=90d`),
+    queryKey: ['progress', 'pain-trend', trendRange],
+    queryFn: () => api.get(`${ROUTES.PROG.metrics}?metric=pain_score&from=${trendFrom}`),
     staleTime: 10 * 60 * 1000,
   });
 
-  // ── 4. Health trend (90 days) ────────────────────────────────────────────
+  // ── 4. Health trend ───────────────────────────────────────────────────
   const healthTrend = useQuery<MetricsResponse>({
-    queryKey: ['progress', 'health-trend'],
-    queryFn: () => api.get(`${ROUTES.PROG.metrics}?metric=health_score&from=90d`),
+    queryKey: ['progress', 'health-trend', trendRange],
+    queryFn: () => api.get(`${ROUTES.PROG.metrics}?metric=health_score&from=${trendFrom}`),
     staleTime: 10 * 60 * 1000,
   });
 
@@ -137,11 +147,16 @@ export function useProgress() {
     staleTime: 5 * 60 * 1000,
   });
 
-  // ── 6. Recent sessions ───────────────────────────────────────────────────
+  // ── 6. Recent sessions (filter-sensitive) ───────────────────────────────
+  const sessionFromParam: Record<string, string> = {
+    today: '&from=today',
+    week: '&from=7d',
+    all: '',
+  };
   const sessions = useQuery<SessionsResponse>({
     queryKey: ['progress', 'sessions', sessionFilter],
     queryFn: () =>
-      api.get(`${ROUTES.PROG.sessions}?status=completed&limit=20`),
+      api.get(`${ROUTES.PROG.sessions}?status=completed&limit=20${sessionFromParam[sessionFilter] || ''}`),
   });
 
   // ── 7. Badges (milestones) ───────────────────────────────────────────────
@@ -174,6 +189,8 @@ export function useProgress() {
     setPeriod,
     sessionFilter,
     setSessionFilter,
+    trendRange,
+    setTrendRange,
 
     // Queries
     overview,
