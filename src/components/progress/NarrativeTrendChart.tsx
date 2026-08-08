@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import {
   ResponsiveContainer,
@@ -20,16 +20,14 @@ interface DataPoint {
 interface NarrativeTrendChartProps {
   healthDataPoints: { date?: string; week_label?: string; value: number }[];
   painDataPoints: { date?: string; week_label?: string; value: number }[];
-  trendRange?: '7d' | '30d' | '90d' | '1y';
-  onRangeChange?: (range: '7d' | '30d' | '90d' | '1y') => void;
 }
 
 export default function NarrativeTrendChart({
   healthDataPoints,
-  painDataPoints,
-  trendRange = '90d',
-  onRangeChange
+  painDataPoints
 }: NarrativeTrendChartProps) {
+  const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d' | '1y'>('90d');
+
   // Viewport detection for draw animation
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true });
@@ -66,13 +64,13 @@ export default function NarrativeTrendChart({
 
   const mergedData = mergeData();
 
-  // Filter based on selected range (client-side slice for responsiveness while fetch is in flight)
+  // Filter based on selected range
   const getFilteredData = () => {
     let limit = 90;
-    if (trendRange === '7d') limit = 7;
-    else if (trendRange === '30d') limit = 30;
-    else if (trendRange === '90d') limit = 90;
-    else if (trendRange === '1y') limit = mergedData.length; // Show all data returned
+    if (timeRange === '7d') limit = 7;
+    else if (timeRange === '30d') limit = 30;
+    else if (timeRange === '90d') limit = 90;
+    else if (timeRange === '1y') limit = 90; // All available 90 days
 
     return mergedData.slice(-limit);
   };
@@ -82,7 +80,7 @@ export default function NarrativeTrendChart({
   // Find crossover intersection point (visually: health Y aligns with pain Y * 10)
   const findCrossover = (): { x: string; y: number } | null => {
     if (chartData.length < 2) return null;
-    
+
     for (let i = 0; i < chartData.length - 1; i++) {
       const p1 = chartData[i];
       const p2 = chartData[i + 1];
@@ -189,16 +187,16 @@ export default function NarrativeTrendChart({
           <h3 className="chart-title">Health & Pain Trend</h3>
         </div>
 
-        {/* Time range selector — triggers real re-fetch via onRangeChange */}
+        {/* Time range selector */}
         <div className="chart-toggle-group">
           {(['7d', '30d', '90d', '1y'] as const).map(range => {
             const label = range === '7d' ? '7 Days' : range === '30d' ? '30 Days' : range === '90d' ? '90 Days' : '1 Year';
-            const isActive = trendRange === range;
+            const isActive = timeRange === range;
             return (
               <button
                 key={range}
                 className={`toggle-btn ${isActive ? 'is-active' : 'is-inactive'}`}
-                onClick={() => onRangeChange?.(range)}
+                onClick={() => setTimeRange(range)}
               >
                 {label}
               </button>
@@ -225,7 +223,7 @@ export default function NarrativeTrendChart({
             </defs>
 
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.03)" vertical={false} />
-            
+
             <XAxis
               dataKey="name"
               tickLine={false}
