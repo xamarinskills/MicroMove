@@ -14,7 +14,6 @@ export interface PainImprovement {
 
 interface BodyRecoveryMapProps {
   painData?: PainImprovement[];
-  aiTip?: string;
 }
 
 interface BodyZone {
@@ -117,7 +116,7 @@ const BODY_ZONES: BodyZone[] = [
   },
 ];
 
-export default function BodyRecoveryMap({ painData = [], aiTip }: BodyRecoveryMapProps) {
+export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps) {
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
 
   // 1. Map catalog against API painData or screenshot defaults
@@ -290,7 +289,7 @@ export default function BodyRecoveryMap({ painData = [], aiTip }: BodyRecoveryMa
         <span className="rec-lightbulb-icon">💡</span>
         <div className="rec-tip-content">
           <h5 className="rec-tip-title">AI RECOMMENDATION</h5>
-          <p className="rec-tip-desc">{aiTip || 'Focus on the highlighted body zones to reduce pain and improve recovery this week.'}</p>
+          <p className="rec-tip-desc">Focus on shoulder and upper back exercises this week.</p>
         </div>
       </div>
     </div>
