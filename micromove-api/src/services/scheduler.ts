@@ -105,6 +105,15 @@ export async function generateDailySchedule(
     const allDbSessions = sessionsRes.data || [];
     const allDbHydrationLogs = hydrationLogsRes.data || [];
 
+    // ── 1a. Active days guard — return empty schedule on inactive days ──────
+    const activeDays: string[] = settings.preferences?.active_days || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const todayDayName = DAY_NAMES[new Date(targetDate).getDay()];
+    if (!activeDays.includes(todayDayName)) {
+      logger.info('generateDailySchedule: skipping — today is not an active day', { userId, todayDayName, activeDays });
+      return [];
+    }
+
     // Filter sessions and hydration logs to target local day
     const todaySessions = allDbSessions.filter(sess =>
       getLocalDateString(new Date(sess.scheduled_at), timezone) === todayStr
@@ -112,6 +121,7 @@ export async function generateDailySchedule(
     const todayHydrationLogs = allDbHydrationLogs.filter(log =>
       getLocalDateString(new Date(log.logged_at), timezone) === todayStr
     );
+
 
     // 2. Resolve work hours and break interval settings
     const workStartStr = settings.work_start || '09:00';

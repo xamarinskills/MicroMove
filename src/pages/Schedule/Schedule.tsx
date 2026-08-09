@@ -629,6 +629,7 @@ export default function Schedule() {
     local,
     isDirty,
     isLoading,
+    error,
     updateField,
     updatePref,
     save,
@@ -1037,7 +1038,85 @@ export default function Schedule() {
     };
   }, [activePicker]);
 
-  if (isLoading || !local) return <div style={{ padding: '40px' }}>Loading settings...</div>;
+  if (isLoading || !local) {
+    return (
+      <div className="sch-main">
+        <div className="sch-content">
+          {/* Left column skeleton */}
+          <div className="sch-left-col">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="scard" style={{
+                background: 'var(--card-bg, #1a1a1a)',
+                borderRadius: '16px',
+                padding: '24px',
+                marginBottom: '16px',
+                animation: 'schSkeletonPulse 1.6s ease-in-out infinite',
+                animationDelay: `${i * 0.12}s`,
+                minHeight: i === 1 ? '220px' : i === 2 ? '180px' : '160px',
+              }} />
+            ))}
+          </div>
+          {/* Right preview skeleton */}
+          <div className="sch-right-col" style={{ flex: 1 }}>
+            <div className="scard" style={{
+              background: 'var(--card-bg, #1a1a1a)',
+              borderRadius: '16px',
+              minHeight: '600px',
+              animation: 'schSkeletonPulse 1.6s ease-in-out infinite',
+            }} />
+          </div>
+        </div>
+        <style>{`
+          @keyframes schSkeletonPulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            @keyframes schSkeletonPulse { 0%, 100% { opacity: 0.5; } }
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="sch-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
+        <div className="scard" style={{
+          padding: '40px 48px',
+          textAlign: 'center',
+          maxWidth: '420px',
+          borderRadius: '20px',
+          background: 'var(--card-bg, #1a1a1a)',
+          border: '1px solid rgba(239,68,68,0.25)',
+        }}>
+          <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>⚠️</div>
+          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>
+            Failed to load schedule settings
+          </div>
+          <div style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)', marginBottom: '28px', lineHeight: 1.5 }}>
+            Check your connection and try again. Your settings are not lost.
+          </div>
+          <button
+            onClick={() => window.location.reload()}
+            style={{
+              padding: '12px 28px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, #10b981, #059669)',
+              color: '#fff',
+              border: 'none',
+              fontWeight: 700,
+              fontSize: '0.9rem',
+              cursor: 'pointer',
+              letterSpacing: '0.02em',
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const totalReminders = previewItems.filter(i => i.type !== 'dnd').length;
 
@@ -1365,7 +1444,7 @@ export default function Schedule() {
               <div className="toggle-wrap">
                 <div className="toggle-left">
                   <div className="toggle-label">Pause during calendar meetings</div>
-                  <div className="toggle-desc">Syncs with Google Calendar / Outlook</div>
+                  <div className="toggle-desc">Calendar integration coming soon</div>
                 </div>
                 <label className="toggle">
                   <input type="checkbox" checked={local.preferences.dnd_calendar} onChange={e => updatePref('dnd_calendar', e.target.checked)} />
