@@ -1147,6 +1147,7 @@
   padding: 32px;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 20px;
   position: relative;
   overflow: visible;
@@ -1155,27 +1156,35 @@
 .donut-header {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 4px;
+  width: 100%;
 }
 
 .donut-title {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
+  text-align: center;
+  margin: 0;
 }
 
 .donut-subtitle {
   font-size: 0.85rem;
   color: var(--text-muted);
+  text-align: center;
+  margin: 0;
 }
 
 .donut-flex-layout {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 32px;
-  flex-wrap: wrap;
-  margin-top: 16px;
+  gap: 24px;
+  width: 100%;
+  margin-top: 8px;
 }
 
 .donut-visual-container {
@@ -1185,6 +1194,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  margin: 0 auto;
 }
 
 .holographic-svg {
@@ -1197,6 +1207,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  text-align: center;
 }
 
 .donut-center-count {
@@ -1217,9 +1228,10 @@
 .donut-legend-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  flex: 1;
-  min-width: 180px;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
 }
 
 .legend-row {
@@ -2310,7 +2322,7 @@
   padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
 }
 
 .sessions-panel-header {
@@ -2396,7 +2408,7 @@
   flex-direction: column;
   gap: 10px;
   min-width: 750px;
-  min-height: 438px;
+  min-height: 400px;
 }
 
 .session-glass-row {
@@ -2932,16 +2944,6 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04),
     0 12px 30px rgba(0, 0, 0, 0.45),
     0 0 20px rgba(74, 222, 128, 0.06) !important;
-}
-
-/* Update background-gradient cursor sweep color for progress page */
-.progress-container .premium-card::after {
-  background: radial-gradient(350px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
-      rgba(74, 222, 128, 0.08),
-      transparent 80%) !important;
-}
-
-0 0 20px rgba(74, 222, 128, 0.06) !important;
 }
 
 /* Update background-gradient cursor sweep color for progress page */

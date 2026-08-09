@@ -327,9 +327,9 @@ export default function ProgressPage() {
 
           {/* Break Category Breakdown */}
           {sessions.isLoading ? (
-            <div className="holographic-donut-panel premium-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '32px' }}>
-              <SkeletonBox width="40%" height="24px" />
-              <SkeletonBox width="60%" height="16px" style={{ marginBottom: '16px' }} />
+            <div className="holographic-donut-panel premium-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '16px', padding: '32px' }}>
+              <SkeletonBox width="60%" height="24px" />
+              <SkeletonBox width="80%" height="16px" style={{ marginBottom: '16px' }} />
               <SkeletonBox width="160px" height="160px" borderRadius="50%" style={{ margin: '0 auto' }} />
             </div>
           ) : (
