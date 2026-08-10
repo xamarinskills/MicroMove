@@ -59,8 +59,8 @@ function AnimatedNotifCard({ emoji, activeEmoji, name, freq, iconClass, enabled,
         y: -3,
         scale: 1.015,
         boxShadow: enabled
-          ? '0 0 24px rgba(200,241,53,0.12), 0 8px 24px rgba(0,0,0,0.4)'
-          : '0 8px 24px rgba(0,0,0,0.35)',
+          ? '0 0 24px rgba(var(--accent-rgb, 200, 241, 53), 0.12), 0 8px 24px rgba(0,0,0,0.15)'
+          : '0 8px 24px rgba(0,0,0,0.08)',
         transition: { duration: 0.22, ease: [0.25, 1, 0.5, 1] },
       }}
       whileTap={{ scale: 0.985 }}
@@ -124,7 +124,7 @@ function AnimatedNotifCard({ emoji, activeEmoji, name, freq, iconClass, enabled,
         </motion.div>
         <motion.div
           className="notif-freq"
-          animate={{ color: hovered && enabled ? 'rgba(200,241,53,0.45)' : '' }}
+          animate={{ color: hovered && enabled ? 'rgba(var(--accent-rgb, 200, 241, 53), 0.7)' : '' }}
           transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}
         >
           {freq}
@@ -150,7 +150,7 @@ interface StatCardProps {
   isStreak?: boolean;
 }
 
-function AnimatedStatCard({ label, value, goal, goalLabel, iconNode, particleColor = 'rgba(200,241,53,0.7)', isStreak }: StatCardProps) {
+function AnimatedStatCard({ label, value, goal, goalLabel, iconNode, particleColor = 'rgba(var(--accent-rgb, 200, 241, 53), 0.7)', isStreak }: StatCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-40px' });
   const count = useMotionValue(0);
