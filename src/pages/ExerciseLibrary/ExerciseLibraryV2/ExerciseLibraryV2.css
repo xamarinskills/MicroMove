@@ -177,7 +177,8 @@
   width: 230px;
   height: 230px;
   border-radius: 50%;
-  border: 1.5px dashed rgba(200, 241, 53, 0.35);
+  border: 1.5px dashed var(--accent, #C8F135);
+  box-shadow: 0 0 20px rgba(var(--accent-rgb, 200, 241, 53), 0.15);
   animation: el-v2-spin 30s linear infinite;
 }
 
