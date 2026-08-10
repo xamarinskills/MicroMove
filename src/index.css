@@ -1947,6 +1947,27 @@ html.light-theme .checker-glass-card {
 }
 
 /* Light Theme Component & Toast Overrides */
+html.light-theme .sidebar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+  color: #0F172A !important;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.03) !important;
+}
+
+html.light-theme .sidebar-logo-text,
+html.light-theme .sidebar-profile-name {
+  color: #0F172A !important;
+}
+
+html.light-theme .sidebar-subtext {
+  color: #64748B !important;
+}
+
+html.light-theme .sidebar-profile-card {
+  background: rgba(0, 0, 0, 0.03) !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
+}
+
 html.light-theme .sn-item {
   color: #475569 !important;
 }
