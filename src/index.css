@@ -2222,8 +2222,12 @@ html.light-theme .dv2-countdown,
 html.light-theme .dv2-kpi-value,
 html.light-theme .dv2-progress-title,
 html.light-theme .dv2-exercise-title,
-html.light-theme .dv2-progress-stat-val {
+html.light-theme .dv2-progress-stat-val:not(.accent-val) {
   color: #0F172A !important;
+}
+
+html.light-theme .dv2-progress-stat-val.accent-val {
+  color: var(--accent) !important;
 }
 
 html.light-theme .dv2-next-break-label,
