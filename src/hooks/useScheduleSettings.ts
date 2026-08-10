@@ -45,19 +45,12 @@ export function useScheduleSettings() {
     // If backend doesn't exist yet, we could fallback, but we assume it exists.
   });
 
-  const [localState, setLocalState] = useState<any>(DEFAULT_SCHEDULE_SETTINGS);
+  const [localState, setLocalState] = useState<any>(null);
 
   // Initialize or re-sync local state when server state arrives/changes
   useEffect(() => {
     if (serverState) {
-      setLocalState({
-        ...DEFAULT_SCHEDULE_SETTINGS,
-        ...serverState,
-        preferences: {
-          ...DEFAULT_SCHEDULE_SETTINGS.preferences,
-          ...(serverState?.preferences || {}),
-        },
-      });
+      setLocalState(JSON.parse(JSON.stringify(serverState)));
     }
   }, [serverState]);
 

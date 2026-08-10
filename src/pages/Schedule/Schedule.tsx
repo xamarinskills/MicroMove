@@ -361,22 +361,21 @@ function BreakIntervalSection({
   onSnoozeMaxChange,
   handleMouseMove,
 }: BreakIntervalSectionProps) {
-  const numericVal = Number(value) || 45;
-  const pct = Math.max(0, Math.min(100, ((numericVal - 20) / (90 - 20)) * 100));
-
   // Kinetic counter — animates the displayed number when value changes
-  const displayVal = useMotionValue(numericVal);
+  const displayVal = useMotionValue(value);
   const rounded = useTransform(displayVal, (v) => Math.round(v));
-  const [displayNumber, setDisplayNumber] = useState(numericVal);
+  const [displayNumber, setDisplayNumber] = useState(value);
 
   useEffect(() => {
-    const controls = fmAnimate(displayVal, numericVal, {
+    const controls = fmAnimate(displayVal, value, {
       duration: 0.35,
       ease: [0.175, 0.885, 0.32, 1.275],
     });
     const unsub = rounded.on('change', (v) => setDisplayNumber(Math.round(v)));
     return () => { controls.stop(); unsub(); };
-  }, [numericVal]);
+  }, [value]);
+
+  const pct = ((value - 20) / (90 - 20)) * 100;
 
   // Tick markers along the slider track
   const ticks = [20, 30, 40, 50, 60, 75, 90];
@@ -487,7 +486,7 @@ function BreakIntervalSection({
               type="range"
               min="20"
               max="90"
-              value={numericVal}
+              value={value}
               onChange={(e) => onValueChange(Number(e.target.value))}
               className="bi-native-input"
               style={{ '--pct': `${pct}%` } as any}
@@ -509,7 +508,9 @@ function BreakIntervalSection({
                 <div
                   key={t}
                   className={`bi-ruler-tick ${tickType} ${isActive ? 'active' : ''}`}
-                  style={{ left: `${tp}%` }}
+                  style={{ left: `${tp}%`, cursor: 'pointer' }}
+                  onClick={() => onValueChange(t)}
+                  title={`Set interval to ${t} min`}
                 />
               );
             })}
@@ -524,7 +525,9 @@ function BreakIntervalSection({
                 <span
                   key={t}
                   className={`bi-tick-label ${isActive ? 'active' : ''}`}
-                  style={{ left: `${tp}%` }}
+                  style={{ left: `${tp}%`, cursor: 'pointer' }}
+                  onClick={() => onValueChange(t)}
+                  title={`Set interval to ${t} min`}
                 >
                   {t} min
                 </span>
@@ -550,8 +553,10 @@ function BreakIntervalSection({
           ))}
           {/* Custom chip */}
           <motion.button
+            type="button"
             className={`bi-preset-chip ${![20, 30, 45, 60, 90].includes(value) ? 'active' : ''}`}
             id="bi-preset-custom"
+            onClick={() => onValueChange(value)}
             whileTap={{ scale: 0.95 }}
             whileHover={{ scale: 1.04, y: -3 }}
             transition={{ type: 'spring', stiffness: 300, damping: 18 }}
