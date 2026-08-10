@@ -2109,6 +2109,17 @@ html.light-theme .dv2-hero-headline {
   color: #0F172A !important;
 }
 
+html.light-theme .hero-copy h1 .l2,
+html.light-theme .dv2-hero-headline span {
+  color: var(--accent) !important;
+}
+
+html.light-theme .hero-tag {
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.12) !important;
+  border-color: rgba(var(--accent-rgb, 200, 241, 53), 0.3) !important;
+  color: var(--accent) !important;
+}
+
 html.light-theme .hero-copy p,
 html.light-theme .dv2-hero-subtext,
 html.light-theme .orb-inner .lbl,
