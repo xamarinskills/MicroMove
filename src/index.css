@@ -2423,6 +2423,89 @@ html.light-theme .trend-lime {
   color: var(--accent) !important;
 }
 
+/* Error Boundary Component (Dark & Light Theme) */
+.eb-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  padding: 40px;
+  text-align: center;
+  color: var(--text, #FFFFFF);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  border-radius: 16px;
+  background: var(--card, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  margin: 24px auto;
+  max-width: 600px;
+}
+
+.eb-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+}
+
+.eb-title {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--text, #FFFFFF);
+}
+
+.eb-desc {
+  color: var(--muted, rgba(255, 255, 255, 0.6));
+  margin-bottom: 24px;
+  max-width: 440px;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.eb-btn {
+  background: var(--card2, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.15));
+  color: var(--text, #FFFFFF);
+  padding: 10px 24px;
+  border-radius: 100px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eb-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #000000;
+  transform: translateY(-1px);
+}
+
+html.light-theme .eb-container {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .eb-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .eb-desc {
+  color: #64748B !important;
+}
+
+html.light-theme .eb-btn {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .eb-btn:hover {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #000000 !important;
+}
+
 /* ═══════════════════════════════════════════
    COMPACT LAYOUT OVERRIDES
    ═══════════════════════════════════════════ */
