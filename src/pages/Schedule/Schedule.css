@@ -2047,12 +2047,12 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 .wh-progress-bar {
-  stroke: #C8F135;
+  stroke: var(--accent);
   stroke-width: 3;
   fill: none;
   stroke-linecap: round;
   stroke-dasharray: 113.1;
-  transition: stroke-dashoffset 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: stroke 200ms ease, stroke-dashoffset 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .wh-inner-svg {
@@ -2608,7 +2608,7 @@ input[type=range]::-webkit-slider-runnable-track {
   left: -10%;
   right: -10%;
   bottom: -10%;
-  background: radial-gradient(circle, rgba(200, 241, 53, 0.05) 0%, rgba(200, 241, 53, 0) 70%);
+  background: radial-gradient(circle, rgba(var(--accent-rgb, 200, 241, 53), 0.05) 0%, rgba(var(--accent-rgb, 200, 241, 53), 0) 70%);
   z-index: 0;
   pointer-events: none;
   border-radius: 24px;
@@ -2617,8 +2617,8 @@ input[type=range]::-webkit-slider-runnable-track {
 .wh-card {
   position: relative;
   z-index: 1;
-  background: #0D0F17;
-  border: 1px solid #20232f;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 24px;
   transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -2643,7 +2643,7 @@ input[type=range]::-webkit-slider-runnable-track {
 .wh-card-title {
   font-size: 18px;
   font-weight: 700;
-  color: #EDEEF3;
+  color: var(--text);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2655,13 +2655,13 @@ input[type=range]::-webkit-slider-runnable-track {
 
 .wh-card-sub {
   font-size: 13px;
-  color: #8B8F9F;
+  color: var(--muted);
 }
 
 .wh-edit-btn {
-  background: #12141d;
-  border: 1px solid #20232f;
-  color: #EDEEF3;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--text);
   border-radius: 100px;
   padding: 6px 14px;
   font-size: 13px;
@@ -2707,9 +2707,9 @@ input[type=range]::-webkit-slider-runnable-track {
   height: 48px;
   border-radius: 10px;
   cursor: pointer;
-  background: #12141d;
-  border: 1px solid #20232f;
-  color: #8B8F9F;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--muted);
   transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
     background 180ms ease,
     border-color 180ms ease,
@@ -2717,9 +2717,9 @@ input[type=range]::-webkit-slider-runnable-track {
 }
 
 .wh-day-pill.selected {
-  background: rgba(200, 241, 53, 0.08);
-  border-color: #C8F135;
-  color: #C8F135;
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.08);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .wh-day-pill:hover {
@@ -2739,7 +2739,7 @@ input[type=range]::-webkit-slider-runnable-track {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #C8F135;
+  background: var(--accent);
   margin-top: 4px;
 }
 
@@ -2754,7 +2754,7 @@ input[type=range]::-webkit-slider-runnable-track {
   position: relative;
   width: 100%;
   height: 6px;
-  background: #20232f;
+  background: var(--border);
   border-radius: 100px;
   margin-bottom: 16px;
 }
@@ -2762,7 +2762,7 @@ input[type=range]::-webkit-slider-runnable-track {
 .wh-timeline-workzone {
   position: absolute;
   height: 100%;
-  background: rgba(200, 241, 53, 0.15);
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.15);
   border-radius: inherit;
 }
 
@@ -2773,7 +2773,7 @@ input[type=range]::-webkit-slider-runnable-track {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #C8F135;
+  background: var(--accent);
   z-index: 2;
   transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -2786,7 +2786,7 @@ input[type=range]::-webkit-slider-runnable-track {
   width: 14px;
   height: 14px;
   background: transparent;
-  border: 2px solid #C8F135;
+  border: 2px solid var(--accent);
   z-index: 3;
 }
 
@@ -2802,15 +2802,15 @@ input[type=range]::-webkit-slider-runnable-track {
 
 @keyframes pulse-glow {
   0% {
-    box-shadow: 0 0 0 0 rgba(200, 241, 53, 0.4);
+    box-shadow: 0 0 0 0 rgba(var(--accent-rgb, 200, 241, 53), 0.4);
   }
 
   70% {
-    box-shadow: 0 0 0 8px rgba(200, 241, 53, 0);
+    box-shadow: 0 0 0 8px rgba(var(--accent-rgb, 200, 241, 53), 0);
   }
 
   100% {
-    box-shadow: 0 0 0 0 rgba(200, 241, 53, 0);
+    box-shadow: 0 0 0 0 rgba(var(--accent-rgb, 200, 241, 53), 0);
   }
 }
 
@@ -2836,8 +2836,8 @@ input[type=range]::-webkit-slider-runnable-track {
 .wh-time-input-box {
   position: relative;
   flex: 1;
-  background: #12141d;
-  border: 1px solid #20232f;
+  background: var(--card2);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px 16px;
   display: flex;
@@ -2848,14 +2848,14 @@ input[type=range]::-webkit-slider-runnable-track {
 }
 
 .wh-time-input-box:hover {
-  border-color: rgba(200, 241, 53, 0.25);
+  border-color: rgba(var(--accent-rgb, 200, 241, 53), 0.3);
   transform: translateY(-1px);
 }
 
 .wh-time-input-label {
   font-size: 10px;
   font-weight: 600;
-  color: #8B8F9F;
+  color: var(--muted);
   letter-spacing: 0.05em;
   margin-bottom: 4px;
 }
@@ -2869,12 +2869,12 @@ input[type=range]::-webkit-slider-runnable-track {
 .wh-time-input-value {
   font-size: 16px;
   font-weight: 700;
-  color: #EDEEF3;
+  color: var(--text);
 }
 
 .wh-time-input-icon {
   font-size: 16px;
-  color: #8B8F9F;
+  color: var(--muted);
 }
 
 /* ── Custom React Time Dropdown ── */
