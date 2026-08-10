@@ -62,6 +62,22 @@ export function useSettings() {
     }
   }, [local?.appearance?.theme])
 
+  // Accent color CSS variable syncing
+  useEffect(() => {
+    const accent = local?.appearance?.accent;
+    if (!accent) return;
+
+    const hexToRgb = (hex: string) => {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const num = parseInt(c, 16);
+      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+    };
+
+    document.documentElement.style.setProperty('--accent', accent);
+    document.documentElement.style.setProperty('--accent-rgb', hexToRgb(accent));
+  }, [local?.appearance?.accent]);
+
   // Deep clone to local when server state changes
   useEffect(() => {
     if (serverState) {
