@@ -361,21 +361,22 @@ function BreakIntervalSection({
   onSnoozeMaxChange,
   handleMouseMove,
 }: BreakIntervalSectionProps) {
+  const numericVal = Number(value) || 45;
+  const pct = Math.max(0, Math.min(100, ((numericVal - 20) / (90 - 20)) * 100));
+
   // Kinetic counter — animates the displayed number when value changes
-  const displayVal = useMotionValue(value);
+  const displayVal = useMotionValue(numericVal);
   const rounded = useTransform(displayVal, (v) => Math.round(v));
-  const [displayNumber, setDisplayNumber] = useState(value);
+  const [displayNumber, setDisplayNumber] = useState(numericVal);
 
   useEffect(() => {
-    const controls = fmAnimate(displayVal, value, {
+    const controls = fmAnimate(displayVal, numericVal, {
       duration: 0.35,
       ease: [0.175, 0.885, 0.32, 1.275],
     });
     const unsub = rounded.on('change', (v) => setDisplayNumber(Math.round(v)));
     return () => { controls.stop(); unsub(); };
-  }, [value]);
-
-  const pct = ((value - 20) / (90 - 20)) * 100;
+  }, [numericVal]);
 
   // Tick markers along the slider track
   const ticks = [20, 30, 40, 50, 60, 75, 90];
@@ -486,7 +487,7 @@ function BreakIntervalSection({
               type="range"
               min="20"
               max="90"
-              value={value}
+              value={numericVal}
               onChange={(e) => onValueChange(Number(e.target.value))}
               className="bi-native-input"
               style={{ '--pct': `${pct}%` } as any}
