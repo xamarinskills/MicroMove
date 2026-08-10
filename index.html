@@ -24,6 +24,26 @@
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('mm_theme_pref') || 'dark';
+        if (theme === 'auto') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        var root = document.documentElement;
+        if (theme === 'light') {
+          root.classList.add('light-theme');
+          root.classList.remove('dark-theme');
+          root.setAttribute('data-theme', 'light');
+        } else {
+          root.classList.add('dark-theme');
+          root.classList.remove('light-theme');
+          root.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>

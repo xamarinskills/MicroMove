@@ -30,13 +30,25 @@ export function useSettings() {
     document.documentElement.style.fontSize = `${fontSizePx}px`
   }, [local?.appearance?.font_size])
 
-  // System theme detection (3.11)
+  // System theme detection & class syncing
   useEffect(() => {
     const theme = local?.appearance?.theme
     if (!theme) return
 
+    try {
+      localStorage.setItem('mm_theme_pref', theme)
+    } catch (e) {}
+
     const applyTheme = (isDark: boolean) => {
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
+      const root = document.documentElement;
+      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      if (isDark) {
+        root.classList.add('dark-theme');
+        root.classList.remove('light-theme');
+      } else {
+        root.classList.add('light-theme');
+        root.classList.remove('dark-theme');
+      }
     }
 
     if (theme === 'auto') {
