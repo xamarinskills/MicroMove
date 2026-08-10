@@ -426,25 +426,11 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
               style={{ display: 'inline-block', marginRight: '6px' }}
             >
               🎲
-            </motion.span>{' '}
+            </motion.span>
             Random Break
           </motion.button>
         ) : isProgress ? (
           <>
-            {/* Export Report */}
-            <motion.button
-              className="tb-btn tb-pill-dark"
-              onClick={handleExport}
-              whileHover={{ borderColor: '#3A4055' }}
-              whileTap={{ scale: 0.97 }}
-              transition={transitionFast}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px', flexShrink: 0 }}>
-                <rect x="18" y="3" width="3" height="18" rx="1" /><rect x="10.5" y="8" width="3" height="13" rx="1" /><rect x="3" y="13" width="3" height="8" rx="1" />
-              </svg>
-              Export Report
-            </motion.button>
-
             {/* Download PDF */}
             <motion.button
               className="tb-btn tb-pill-dark"
@@ -467,7 +453,7 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
               transition={transitionFast}
               style={{ gap: '6px' }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
               </svg>
               This Week
@@ -478,19 +464,6 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
           </>
         ) : (
           <>
-            <motion.button
-              className="tb-btn tb-btn-premium"
-              onClick={handleExport}
-              initial="initial"
-              whileHover="hover"
-              whileTap={{ scale: 0.97 }}
-              variants={exportButtonVariants}
-              custom={shouldReduceMotion}
-              transition={transitionFast}
-            >
-              <motion.span custom={shouldReduceMotion} variants={exportIconVariants} style={{ display: 'inline-block', marginRight: '6px' }}>📤</motion.span> Export Report
-            </motion.button>
-
             <motion.button
               className="tb-btn primary tb-btn-premium"
               onClick={handleStartBreak}

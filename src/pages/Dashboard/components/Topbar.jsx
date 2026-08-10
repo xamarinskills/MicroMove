@@ -10,7 +10,6 @@ export default function Topbar() {
         <p>{dateStr} · 9 breaks scheduled today</p>
       </div>
       <div className="topbar-right">
-        <button className="tb-btn">📤 Export Report</button>
         <button className="tb-btn primary">▶ Start Break Now</button>
         <div className="tb-notif">
           🔔
