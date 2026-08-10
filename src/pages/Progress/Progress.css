@@ -2661,7 +2661,7 @@
 }
 
 .view-details-link-lime {
-  color: #c8ff00;
+  color: var(--accent);
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
@@ -2669,7 +2669,7 @@
 }
 
 .view-details-link-lime:hover {
-  text-shadow: 0 0 8px rgba(200, 255, 0, 0.6);
+  text-shadow: 0 0 8px rgba(var(--accent-rgb, 200, 255, 0), 0.6);
 }
 
 .body-recovery-layout {
@@ -2823,7 +2823,7 @@
 .rec-name {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text);
   letter-spacing: -0.01em;
 }
 
@@ -2845,17 +2845,17 @@
 .rec-score-current {
   font-size: 0.95rem;
   font-weight: 800;
-  color: #c8ff00;
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 10px rgba(200, 255, 0, 0.35);
+  text-shadow: 0 0 10px rgba(var(--accent-rgb, 200, 255, 0), 0.35);
 }
 
 .rec-pct-badge {
   font-size: 0.68rem;
   font-weight: 700;
-  color: #c8ff00;
-  background: rgba(200, 255, 0, 0.08);
-  border: 1px solid rgba(200, 255, 0, 0.3);
+  color: var(--accent);
+  background: rgba(var(--accent-rgb, 200, 255, 0), 0.08);
+  border: 1px solid rgba(var(--accent-rgb, 200, 255, 0), 0.3);
   padding: 2px 10px;
   border-radius: 100px;
   font-variant-numeric: tabular-nums;
@@ -2873,8 +2873,8 @@
 .rec-gradient-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ff3b70 0%, #ff9f43 50%, #c8ff00 100%);
-  box-shadow: 0 0 10px rgba(200, 255, 0, 0.3);
+  background: linear-gradient(90deg, #ff3b70 0%, #ff9f43 50%, var(--accent) 100%);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb, 200, 255, 0), 0.3);
 }
 
 /* AI Recommendation Box */
@@ -2884,8 +2884,8 @@
   gap: 12px;
   padding: 14px 18px;
   border-radius: 16px;
-  background: rgba(200, 255, 0, 0.05);
-  border-left: 3px solid #c8ff00;
+  background: rgba(var(--accent-rgb, 200, 255, 0), 0.05);
+  border-left: 3px solid var(--accent);
   margin-top: 24px;
 }
 

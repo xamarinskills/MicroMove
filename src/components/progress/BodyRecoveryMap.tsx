@@ -220,15 +220,15 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
                     {
                       top: node.top,
                       left: node.left,
-                      color: '#c8ff00',
-                      '--glow-color': '#c8ff00',
+                      color: 'var(--accent)',
+                      '--glow-color': 'var(--accent)',
                     } as React.CSSProperties
                   }
                   onMouseEnter={() => setHoveredZone(zone.key)}
                   onMouseLeave={() => setHoveredZone(null)}
                 >
-                  <div className="core-node-dot" style={{ backgroundColor: '#c8ff00' }} />
-                  <div className="pulse-glow-ring" style={{ borderColor: '#c8ff00' }} />
+                  <div className="core-node-dot" style={{ backgroundColor: 'var(--accent)' }} />
+                  <div className="pulse-glow-ring" style={{ borderColor: 'var(--accent)' }} />
                 </div>
               ));
             })}
