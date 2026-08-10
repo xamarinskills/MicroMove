@@ -2247,6 +2247,89 @@ html.light-theme .el-v2-search input {
   color: #0F172A !important;
 }
 
+html.light-theme .el-v2-chip {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .el-v2-chip.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #07080D !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .el-v2-tabs {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .el-v2-tabs button {
+  color: #64748B !important;
+}
+
+html.light-theme .el-v2-tabs button.active {
+  background: var(--accent) !important;
+  color: #07080D !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .el-v2-section-head h3 {
+  color: #0F172A !important;
+}
+
+html.light-theme .el-v2-section-head .view-all {
+  color: var(--accent) !important;
+  font-weight: 600 !important;
+}
+
+html.light-theme .el-v2-done-card {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .el-v2-done-card .name {
+  color: #0F172A !important;
+}
+
+html.light-theme .el-v2-done-card .meta {
+  color: #64748B !important;
+}
+
+html.light-theme .el-v2-done-card .xp {
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .el-v2-done-check {
+  background: var(--accent) !important;
+  color: #07080D !important;
+}
+
+html.light-theme .custom-dropdown .dropdown-trigger {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .custom-dropdown .dropdown-options {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .custom-dropdown .dropdown-opt {
+  color: #475569 !important;
+}
+
+html.light-theme .custom-dropdown .dropdown-opt:hover,
+html.light-theme .custom-dropdown .dropdown-opt.selected {
+  background: #F1F5F9 !important;
+  color: var(--accent) !important;
+}
+
 html.light-theme .dv2-badges-title {
   color: #0F172A !important;
 }

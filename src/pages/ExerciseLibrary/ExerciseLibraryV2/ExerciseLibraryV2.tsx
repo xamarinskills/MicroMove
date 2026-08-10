@@ -937,8 +937,8 @@ export default function ExerciseLibraryV2() {
                   whileHover={{
                     y: -6,
                     scale: 1.03,
-                    borderColor: 'var(--lime)',
-                    boxShadow: '0 8px 24px rgba(200, 241, 53, 0.12)'
+                    borderColor: 'var(--accent)',
+                    boxShadow: '0 8px 24px rgba(var(--accent-rgb, 200, 241, 53), 0.12)'
                   }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: 'spring', stiffness: 350, damping: 22 }}
@@ -1095,7 +1095,7 @@ export default function ExerciseLibraryV2() {
                             initial={{ scale: 0.5, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             transition={{ duration: 0.2 }}
-                            style={{ color: 'var(--lime)', marginLeft: '8px', fontWeight: 'bold' }}
+                            style={{ color: 'var(--accent)', marginLeft: '8px', fontWeight: 'bold' }}
                           >
                             ✓
                           </motion.span>
