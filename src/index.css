@@ -2330,6 +2330,48 @@ html.light-theme .custom-dropdown .dropdown-opt.selected {
   color: var(--accent) !important;
 }
 
+/* All Exercises List Cards in Light Theme */
+html.light-theme .el-v2-list-card {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .el-v2-list-card:hover {
+  border-color: rgba(15, 23, 42, 0.18) !important;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .el-v2-list-info h4 {
+  color: #0F172A !important;
+}
+
+html.light-theme .el-v2-list-info p {
+  color: #475569 !important;
+}
+
+html.light-theme .el-v2-list-duration {
+  color: #64748B !important;
+}
+
+html.light-theme .el-v2-tag {
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+}
+
+html.light-theme .el-v2-bar {
+  background: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .el-v2-kebab {
+  color: #64748B !important;
+}
+
+html.light-theme .el-v2-kebab:hover {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+}
+
 html.light-theme .dv2-badges-title {
   color: #0F172A !important;
 }
