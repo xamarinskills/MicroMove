@@ -2339,6 +2339,90 @@ html.light-theme .recharts-tooltip-item-list {
   color: #334155 !important;
 }
 
+/* Progress Page Complete Light Theme Titles, Subtitles & Card Overrides */
+html.light-theme .progress-container {
+  background: #F8FAFC !important;
+}
+
+html.light-theme .biopod-card,
+html.light-theme .pg-card,
+html.light-theme .ch-card,
+html.light-theme .journey-hero-card,
+html.light-theme .export-card,
+html.light-theme .narrative-chart-panel,
+html.light-theme .cinematic-barchart-card,
+html.light-theme .body-recovery-panel,
+html.light-theme .bio-heatmap-card,
+html.light-theme .streak-timeline-card,
+html.light-theme .achievement-showcase-card,
+html.light-theme .ai-insights-container,
+html.light-theme .holographic-donut-card,
+html.light-theme .cinematic-sessions-card,
+html.light-theme .kpi {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .chart-title,
+html.light-theme .showcase-title,
+html.light-theme .heatmap-title,
+html.light-theme .timeline-title,
+html.light-theme .donut-title,
+html.light-theme .sessions-title,
+html.light-theme .chat-title,
+html.light-theme .rec-tip-title,
+html.light-theme .ch-headline,
+html.light-theme .card-t,
+html.light-theme .biopod-val,
+html.light-theme .ch-gauge-number,
+html.light-theme .pg-table-th,
+html.light-theme .pg-table-td,
+html.light-theme .badge-card-name,
+html.light-theme .session-exercise-name,
+html.light-theme .zone-card-name,
+html.light-theme .recovery-score-val {
+  color: #0F172A !important;
+}
+
+html.light-theme .chart-subtitle,
+html.light-theme .showcase-subtitle,
+html.light-theme .timeline-sub,
+html.light-theme .donut-subtitle,
+html.light-theme .sessions-subtitle,
+html.light-theme .chat-subtitle,
+html.light-theme .rec-tip-desc,
+html.light-theme .ch-subline,
+html.light-theme .ch-gauge-label,
+html.light-theme .biopod-label,
+html.light-theme .biopod-unit,
+html.light-theme .biopod-trend-sub,
+html.light-theme .card-st,
+html.light-theme .pg-subtitle,
+html.light-theme .badge-card-date,
+html.light-theme .session-meta,
+html.light-theme .zone-risk-label {
+  color: #64748B !important;
+}
+
+html.light-theme .ch-ai-bubble,
+html.light-theme .rec-recommendation-box {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .ch-bg-vignette {
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF 30%, transparent 80%) !important;
+}
+
+html.light-theme .ch-gauge-heart,
+html.light-theme .ch-lime-pct,
+html.light-theme .highlight-lime,
+html.light-theme .trend-lime {
+  color: var(--accent) !important;
+}
+
 /* ═══════════════════════════════════════════
    COMPACT LAYOUT OVERRIDES
    ═══════════════════════════════════════════ */
