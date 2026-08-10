@@ -241,7 +241,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
                 cx="50"
                 cy="50"
                 r="40"
-                stroke="#c8ff00"
+                stroke="var(--accent)"
                 strokeWidth="8"
                 strokeLinecap="round"
                 fill="none"

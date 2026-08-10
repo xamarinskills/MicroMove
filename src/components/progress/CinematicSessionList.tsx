@@ -332,13 +332,14 @@ export default function CinematicSessionList({
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }} role="navigation" aria-label="Pagination">
             {/* Previous Page Arrow Button */}
             <button
+              className="pg-pagination-arrow"
               style={{
                 width: '32px',
                 height: '32px',
                 borderRadius: '50%',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                background: 'transparent',
-                color: '#ffffff',
+                border: '1px solid var(--border)',
+                background: 'var(--card2)',
+                color: 'var(--text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -362,17 +363,18 @@ export default function CinematicSessionList({
                 return (
                   <button
                     key={p}
+                    className={`pg-pagination-num ${isActive ? 'active' : ''}`}
                     style={{
                       minWidth: '32px',
                       height: '32px',
                       padding: '0 8px',
                       borderRadius: '8px',
                       border: '1px solid',
-                      borderColor: isActive ? 'rgba(200, 255, 0, 0.3)' : 'transparent',
-                      background: isActive ? 'rgba(200, 255, 0, 0.12)' : 'transparent',
-                      color: isActive ? '#c8ff00' : 'rgba(255, 255, 255, 0.6)',
+                      borderColor: isActive ? 'var(--accent)' : 'transparent',
+                      background: isActive ? 'rgba(var(--accent-rgb), 0.14)' : 'transparent',
+                      color: isActive ? 'var(--accent)' : 'var(--muted)',
                       fontSize: '14px',
-                      fontWeight: isActive ? 600 : 500,
+                      fontWeight: isActive ? 700 : 500,
                       cursor: 'pointer',
                       transition: 'all 0.15s ease-out',
                       outline: 'none',
@@ -390,13 +392,14 @@ export default function CinematicSessionList({
 
             {/* Next Page Arrow Button */}
             <button
+              className="pg-pagination-arrow"
               style={{
                 width: '32px',
                 height: '32px',
                 borderRadius: '50%',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                background: 'transparent',
-                color: '#ffffff',
+                border: '1px solid var(--border)',
+                background: 'var(--card2)',
+                color: 'var(--text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
