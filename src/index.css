@@ -2622,6 +2622,158 @@ html.light-theme .modal-cat {
   color: #475569 !important;
 }
 
+/* 3-Panel Exercise Player Layout (Light Theme & Accent Colour) */
+html.light-theme .ep-shell {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-left,
+html.light-theme .ep-right,
+html.light-theme .ep-left-placeholder {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .ep-center {
+  background: #F8FAFC !important;
+}
+
+html.light-theme .ep-panel-header,
+html.light-theme .ep-center-header {
+  border-bottom-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.light-theme .ep-panel-icon,
+html.light-theme .ep-exercise-icon {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.12) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+}
+
+html.light-theme .ep-panel-title,
+html.light-theme .ep-exercise-name {
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-panel-sub,
+html.light-theme .ep-exercise-meta {
+  color: #64748B !important;
+}
+
+html.light-theme .ep-meta-pill {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .ep-meta-pill.ep-difficulty {
+  color: var(--accent) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .ep-back-btn {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .ep-back-btn:hover {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-camera-wrap {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  background: #F1F5F9 !important;
+}
+
+html.light-theme .ep-check-item {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .ep-check-item.passed {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.12) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+html.light-theme .ep-coach-bubble {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-coach-text {
+  color: #475569 !important;
+}
+
+html.light-theme .ep-media-row {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .ep-step-card {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .ep-step-card.active {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.12) !important;
+  border-color: var(--accent) !important;
+}
+
+html.light-theme .ep-step-card-num {
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .ep-step-card-text {
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-time-chip {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .ep-time-chip-val {
+  color: var(--accent) !important;
+}
+
+html.light-theme .ep-time-chip-label {
+  color: #64748B !important;
+}
+
+html.light-theme .ep-ai-bar {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-left-color: var(--accent) !important;
+}
+
+html.light-theme .ep-ai-bar-text {
+  color: #475569 !important;
+}
+
+html.light-theme .ep-btn-primary,
+html.light-theme .ep-start-cta {
+  background: var(--accent) !important;
+  color: #07080D !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .ep-btn-primary:hover:not(:disabled),
+html.light-theme .ep-start-cta:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: #07080D !important;
+  box-shadow: 0 0 24px rgba(var(--accent-rgb, 132, 204, 22), 0.4) !important;
+  filter: brightness(1.06) !important;
+}
+
 html.light-theme .dv2-badges-title {
   color: #0F172A !important;
 }
