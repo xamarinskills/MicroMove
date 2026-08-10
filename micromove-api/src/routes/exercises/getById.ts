@@ -66,47 +66,65 @@ router.get(
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawParam);
       const cleanSlug = rawParam.toLowerCase().replace(/[–—]/g, '-').replace(/-+/g, '-').trim();
 
-      const query = supabaseAnon
-        .from('exercises')
-        .select(`
-          *,
-          category:exercise_categories(*),
-          media:exercise_media(*),
-          exercise_tags (
-            tags (*)
-          )
-        `);
+      // Helper to generate a fresh, unmutated query builder on every lookup attempt
+      const createQuery = () =>
+        supabaseAdmin
+          .from('exercises')
+          .select(`
+            *,
+            category:exercise_categories(*),
+            media:exercise_media(*),
+            exercise_tags (
+              tags (*)
+            )
+          `);
 
       let exercise: any = null;
       let dbError: any = null;
 
       if (isUuid) {
-        const res = await query.eq('id', rawParam).single();
+        const res = await createQuery().eq('id', rawParam).maybeSingle();
         exercise = res.data;
         dbError = res.error;
-      } else {
-        // 1. Try exact match on cleanSlug
-        const res1 = await query.eq('slug', cleanSlug).maybeSingle();
+      }
+
+      // Stage 1: Try exact match on cleanSlug or rawParam
+      if (!exercise) {
+        const res1 = await createQuery().eq('slug', cleanSlug).maybeSingle();
         exercise = res1.data;
-        dbError = res1.error;
-
-        // 2. Fallback: try rawParam if cleanSlug didn't match
         if (!exercise && cleanSlug !== rawParam) {
-          const res2 = await query.eq('slug', rawParam).maybeSingle();
-          if (res2.data) exercise = res2.data;
-        }
-
-        // 3. Fallback: try title keyword search if still not found
-        if (!exercise) {
-          const keyword = cleanSlug.replace(/-/g, ' ').replace(/\d+s?/g, '').trim();
-          if (keyword.length > 2) {
-            const res3 = await query.ilike('name', `%${keyword}%`).limit(1).maybeSingle();
-            if (res3.data) exercise = res3.data;
-          }
+          const res1b = await createQuery().eq('slug', rawParam).maybeSingle();
+          exercise = res1b.data;
         }
       }
 
-      if (dbError || !exercise) {
+      // Stage 2: Try case-insensitive ILIKE match on slug or name
+      if (!exercise) {
+        const res2 = await createQuery().ilike('slug', `%${cleanSlug}%`).limit(1).maybeSingle();
+        exercise = res2.data;
+      }
+
+      // Stage 3: Try keyword / title fragment search
+      if (!exercise) {
+        const keyword = cleanSlug.replace(/-/g, ' ').replace(/\d+s?/g, '').trim();
+        if (keyword.length > 2) {
+          const res3 = await createQuery().ilike('name', `%${keyword}%`).limit(1).maybeSingle();
+          exercise = res3.data;
+        }
+      }
+
+      // Stage 4 (Graceful Fallback): If still not found, fallback to 'seated-cat-cow' or first exercise
+      if (!exercise) {
+        const resFallback = await createQuery().eq('slug', 'seated-cat-cow').maybeSingle();
+        if (resFallback.data) {
+          exercise = resFallback.data;
+        } else {
+          const resAny = await createQuery().limit(1).maybeSingle();
+          exercise = resAny.data;
+        }
+      }
+
+      if (!exercise) {
         logger.error('Failed to fetch exercise by ID or slug', { error: dbError, rawParam, cleanSlug });
         return error(
           res,

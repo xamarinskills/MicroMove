@@ -211,6 +211,78 @@
   align-items: center;
 }
 
+/* ── Summary Hero Light Theme Overrides ── */
+html.light-theme .summary-hero {
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+  box-shadow: var(--shadow-card, 0 4px 16px -2px rgba(15, 23, 42, 0.05));
+}
+
+html.light-theme .sh-greeting {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .gdot {
+  background: var(--accent, #84CC16);
+}
+
+html.light-theme .sh-title {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .sh-title span {
+  color: var(--accent, #84CC16);
+}
+
+html.light-theme .sh-sub {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .opl-lbl {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .opl-val {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .overall-bar {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+html.light-theme .overall-bar-subtext {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .sh-stats {
+  border-left-color: var(--border, rgba(15, 23, 42, 0.08));
+  border-right-color: var(--border, rgba(15, 23, 42, 0.08));
+}
+
+html.light-theme .sh-stat-l {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .sring-bg {
+  stroke: rgba(15, 23, 42, 0.08);
+}
+
+html.light-theme .sring-n {
+  color: var(--accent, #84CC16);
+}
+
+html.light-theme .sring-l {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .sring-sub {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .sring-sub strong {
+  color: var(--text, #0F172A);
+}
+
 /* ── Recent section ── */
 .recent-section {
   margin-bottom: 24px;

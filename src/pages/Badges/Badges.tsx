@@ -479,7 +479,7 @@ export default function Badges() {
             </div>
             <motion.h1
               className="sh-title"
-              whileHover={shouldReduceMotion ? {} : { color: '#ffffff' }}
+              whileHover={shouldReduceMotion ? {} : { color: 'var(--text)' }}
               transition={transitionFast}
             >
               <AnimatedCounter value={totalEarned} /> Badges<br /><span>Earned.</span>

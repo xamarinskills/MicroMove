@@ -2231,15 +2231,8 @@ export default function SettingsPage() {
               <span className="tb-pg tb-section-label">{navItems.find(n => n.id === activeSection)?.label}</span>
             </div>
           </div>
-          <div className="tb-r">
-            <button className="tb-btn" onClick={() => showToast('Keyboard shortcuts: S=Save, Esc=Discard')}>
-              <span>⌨️</span> <span className="kbd">S</span> to save
-            </button>
-            <button className="tb-btn" onClick={handleSave} style={{ background: 'rgba(200,241,53,.08)', borderColor: 'rgba(200,241,53,.2)', color: 'var(--accent)' }}>
-              ✓ Save Changes
-            </button>
-          </div>
         </div>
+
 
         {/* The row below the topbar: nav + content side by side */}
         <div className="settings-body-row">
