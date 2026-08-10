@@ -2330,7 +2330,7 @@ html.light-theme .custom-dropdown .dropdown-opt.selected {
   color: var(--accent) !important;
 }
 
-/* All Exercises List Cards in Light Theme */
+/* All Exercises Cards & List Rows (Light Theme & Accent Colour) */
 html.light-theme .el-v2-list-card {
   background: #FFFFFF !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
@@ -2338,8 +2338,8 @@ html.light-theme .el-v2-list-card {
 }
 
 html.light-theme .el-v2-list-card:hover {
-  border-color: rgba(15, 23, 42, 0.18) !important;
-  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 6px 24px rgba(var(--accent-rgb, 132, 204, 22), 0.18) !important;
 }
 
 html.light-theme .el-v2-list-info h4 {
@@ -2354,13 +2354,25 @@ html.light-theme .el-v2-list-duration {
   color: #64748B !important;
 }
 
-html.light-theme .el-v2-tag {
-  background: #F1F5F9 !important;
+html.light-theme .el-v2-list-duration span {
   color: #475569 !important;
+}
+
+html.light-theme .el-v2-list-progress .pct {
+  color: var(--accent) !important;
 }
 
 html.light-theme .el-v2-bar {
   background: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .el-v2-bar-fill {
+  background: var(--accent) !important;
+}
+
+html.light-theme .el-v2-btn-start {
+  background: var(--accent) !important;
+  color: #07080D !important;
 }
 
 html.light-theme .el-v2-kebab {
@@ -2368,8 +2380,41 @@ html.light-theme .el-v2-kebab {
 }
 
 html.light-theme .el-v2-kebab:hover {
-  background: #F1F5F9 !important;
   color: #0F172A !important;
+  background: #F1F5F9 !important;
+}
+
+html.light-theme .el-v2-dropdown-menu {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .el-v2-dropdown-item {
+  color: #475569 !important;
+}
+
+html.light-theme .el-v2-dropdown-item:hover {
+  background: #F1F5F9 !important;
+  color: var(--accent) !important;
+}
+
+/* Card Hover animation line & duration clock badge */
+html.light-theme .el-v2-ex-duration-badge {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+html.light-theme .bento-card-play-btn-wrap .play-btn {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+html.light-theme .bento-card-play-btn-wrap .play-btn:hover {
+  background: var(--accent) !important;
+  color: #07080D !important;
 }
 
 html.light-theme .dv2-badges-title {
