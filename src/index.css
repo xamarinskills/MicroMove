@@ -2357,6 +2357,8 @@ html.light-theme .streak-timeline-card,
 html.light-theme .achievement-showcase-card,
 html.light-theme .ai-insights-container,
 html.light-theme .holographic-donut-card,
+html.light-theme .bio-heatmap-panel,
+html.light-theme .streak-timeline-panel,
 html.light-theme .cinematic-sessions-card,
 html.light-theme .kpi {
   background: #FFFFFF !important;
@@ -2383,7 +2385,9 @@ html.light-theme .badge-card-name,
 html.light-theme .session-exercise-name,
 html.light-theme .zone-card-name,
 html.light-theme .recovery-score-val,
-html.light-theme .rec-name {
+html.light-theme .rec-name,
+html.light-theme .tg-percentage,
+html.light-theme .pill-val-large {
   color: #0F172A !important;
 }
 
@@ -2403,8 +2407,38 @@ html.light-theme .card-st,
 html.light-theme .pg-subtitle,
 html.light-theme .badge-card-date,
 html.light-theme .session-meta,
-html.light-theme .zone-risk-label {
+html.light-theme .zone-risk-label,
+html.light-theme .timeline-motivation-text,
+html.light-theme .node-initial-label,
+html.light-theme .node-date-label,
+html.light-theme .pill-lbl-small,
+html.light-theme .tg-label,
+html.light-theme .heatmap-grid-labels span {
   color: #64748B !important;
+}
+
+html.light-theme .timeline-line-background {
+  background: #E2E8F0 !important;
+}
+
+html.light-theme .bio-cell.level-0 {
+  background: transparent !important;
+  border-color: #E2E8F0 !important;
+}
+
+html.light-theme .inactive-node {
+  background: #F1F5F9 !important;
+  border-color: #CBD5E1 !important;
+}
+
+html.light-theme .timeline-stat-pill {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .timeline-stat-pill:hover {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
 }
 
 html.light-theme .rec-score-before {
@@ -2495,6 +2529,39 @@ html.light-theme .simulate-session-btn {
 html.light-theme .session-cat-pill.tag-lime {
   background: rgba(var(--accent-rgb, 132, 204, 22), 0.14) !important;
   color: var(--accent) !important;
+}
+
+/* Pagination Controls Light Theme Overrides */
+html.light-theme .pg-pagination-arrow,
+html.light-theme .pagination-btn:not(.active) {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .pg-pagination-arrow:hover:not(:disabled),
+html.light-theme .pagination-btn:hover:not(:disabled):not(.active) {
+  background: #E2E8F0 !important;
+  color: #0F172A !important;
+  border-color: var(--accent) !important;
+}
+
+html.light-theme .pg-pagination-num {
+  color: #64748B !important;
+  background: transparent !important;
+}
+
+html.light-theme .pg-pagination-num:hover:not(.active) {
+  color: #0F172A !important;
+  background: #F1F5F9 !important;
+}
+
+html.light-theme .pg-pagination-num.active,
+html.light-theme .pagination-btn.active {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.14) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  font-weight: 700 !important;
 }
 
 /* Error Boundary Component (Dark & Light Theme) */

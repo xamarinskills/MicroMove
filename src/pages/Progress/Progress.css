@@ -1413,8 +1413,8 @@
 .bio-cell:hover {
   transform: scale(1.45);
   z-index: 20;
-  border-color: rgba(200, 255, 0, 0.9) !important;
-  box-shadow: 0 0 12px rgba(200, 255, 0, 0.8) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 12px rgba(var(--accent-rgb, 200, 255, 0), 0.8) !important;
 }
 
 .bio-cell.level-0 {
@@ -1423,24 +1423,25 @@
 }
 
 .bio-cell.level-1 {
-  background: rgba(200, 255, 0, 0.15);
-  border: 1px solid rgba(200, 255, 0, 0.1);
+  background: rgba(var(--accent-rgb, 200, 255, 0), 0.18);
+  border: 1px solid rgba(var(--accent-rgb, 200, 255, 0), 0.15);
 }
 
 .bio-cell.level-2 {
-  background: rgba(200, 255, 0, 0.4);
-  border: 1px solid rgba(200, 255, 0, 0.2);
+  background: rgba(var(--accent-rgb, 200, 255, 0), 0.45);
+  border: 1px solid rgba(var(--accent-rgb, 200, 255, 0), 0.3);
 }
 
 .bio-cell.level-3 {
-  background: rgba(200, 255, 0, 1);
-  border: 1px solid rgba(200, 255, 0, 0.4);
+  background: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb, 200, 255, 0), 0.6);
+  opacity: 0.85;
 }
 
 .bio-cell.level-4 {
-  background: rgba(200, 255, 0, 1);
-  border: 1px solid rgba(200, 255, 0, 0.6);
-  box-shadow: 0 0 10px rgba(200, 255, 0, 0.5);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb, 200, 255, 0), 0.6);
 }
 
 /* Neural connections */
@@ -1451,8 +1452,8 @@
   left: 50%;
   width: 2px;
   height: 3px;
-  background: rgba(200, 255, 0, 0.4);
-  box-shadow: 0 0 6px rgba(200, 255, 0, 0.8);
+  background: rgba(var(--accent-rgb, 200, 255, 0), 0.4);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb, 200, 255, 0), 0.8);
   transform: translateX(-50%);
   z-index: 2;
   pointer-events: none;
@@ -1630,7 +1631,7 @@
 .node-initial-label {
   font-size: 11px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-muted);
 }
 
 .node-visual-wrapper {
@@ -1645,7 +1646,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #c8ff00;
+  background: var(--accent);
   position: relative;
 }
 
@@ -1656,7 +1657,7 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 2px solid #c8ff00;
+  border: 2px solid var(--accent);
   animation: nodePulse 2s infinite ease-out;
   box-sizing: border-box;
 }

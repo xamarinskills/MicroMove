@@ -2394,11 +2394,11 @@ select.el-v2-sort-select {
 }
 
 .pagination-btn.active {
-  background: rgba(200, 241, 53, 0.1);
-  border-color: var(--lime);
-  color: var(--lime);
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.14);
+  border-color: var(--accent);
+  color: var(--accent);
   font-weight: 700;
-  box-shadow: 0 0 16px rgba(200, 241, 53, 0.2);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb, 200, 241, 53), 0.2);
 }
 
 /* Premium Sort Dropdown components styling overrides */
