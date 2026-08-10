@@ -2446,6 +2446,14 @@ html.light-theme .stats-progress-count {
   font-weight: 600 !important;
 }
 
+html.light-theme .target-gauge-track {
+  stroke: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.light-theme .target-gauge-progress {
+  stroke: var(--accent) !important;
+}
+
 html.light-theme .badge-card-box {
   background: #FFFFFF !important;
   border-color: rgba(15, 23, 42, 0.06) !important;
