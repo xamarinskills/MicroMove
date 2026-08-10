@@ -154,10 +154,10 @@ export default function AchievementShowcase({ earnedBadges = [], inProgressBadge
       <div className="showcase-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <h3 className="showcase-title" style={{ margin: 0 }}>Milestone Badges</h3>
-          <div className="showcase-stats-badge" style={{ display: 'inline-flex', alignItems: 'center', borderRadius: '100px', padding: '4px 12px', fontSize: '11px' }}>
-            <span className="stats-earned-count" style={{ color: 'var(--accent)', fontWeight: 600 }}>{earnedBadges.length} earned</span>
-            <span className="stats-divider" style={{ margin: '0 6px', opacity: 0.4 }}>·</span>
-            <span className="stats-progress-count" style={{ color: 'var(--text-muted)' }}>{inProgressBadges.length} in progress</span>
+          <div className="showcase-stats-badge">
+            <span className="stats-earned-count">{earnedBadges.length} earned</span>
+            <span className="stats-divider">·</span>
+            <span className="stats-progress-count">{inProgressBadges.length} in progress</span>
           </div>
         </div>
       </div>
