@@ -2445,6 +2445,58 @@ html.light-theme .view-details-link-lime {
   color: var(--accent) !important;
 }
 
+/* Recent Exercise Sessions Table Light Theme Overrides */
+html.light-theme .session-glass-row {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light-theme .session-glass-row:hover {
+  background: #F8FAFC !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+}
+
+html.light-theme .session-exercise-bold {
+  color: #0F172A !important;
+}
+
+html.light-theme .session-val-tabular,
+html.light-theme .session-zone-txt,
+html.light-theme .sessions-footer-count {
+  color: #64748B !important;
+}
+
+html.light-theme .sessions-filter-tabs {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .session-tab-btn {
+  color: #64748B !important;
+}
+
+html.light-theme .session-tab-btn:hover {
+  color: #0F172A !important;
+}
+
+html.light-theme .session-tab-btn.tab-active {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .simulate-session-btn {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.12) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+  color: var(--accent) !important;
+}
+
+html.light-theme .session-cat-pill.tag-lime {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.14) !important;
+  color: var(--accent) !important;
+}
+
 /* Error Boundary Component (Dark & Light Theme) */
 .eb-container {
   display: flex;

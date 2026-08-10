@@ -693,7 +693,7 @@
 }
 
 .lime-bg {
-  background: #c8ff00;
+  background: var(--accent);
 }
 
 .purple-bg {
@@ -1601,9 +1601,16 @@
 }
 
 .timeline-line-active {
-  height: 100%;
-  background: linear-gradient(90deg, #c8ff00 0%, rgba(200, 255, 0, 0.4) 60%, rgba(255, 255, 255, 0.05) 100%);
-  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent) 0%, rgba(var(--accent-rgb, 200, 255, 0), 0.4) 60%, transparent 100%);
+}
+
+.timeline-dot-milestone.achieved {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb, 200, 255, 0), 0.5);
+}
+
+.timeline-dot-milestone.current {
+  border: 2px solid var(--accent);
 }
 
 .timeline-nodes-row {
@@ -1782,8 +1789,8 @@
   color: var(--text-muted);
 }
 
-.pill-lime {
-  border-left: 3px solid #c8ff00;
+.card-border-lime {
+  border-left: 3px solid var(--accent);
 }
 
 .pill-ember {
@@ -2039,8 +2046,8 @@
   font-weight: 700;
 }
 
-.stats-earned-count {
-  color: #c8ff00;
+.showcase-stat-val {
+  color: var(--accent);
 }
 
 .stats-divider {
@@ -2272,7 +2279,7 @@
 .tt-title {
   font-size: 12px;
   font-weight: 700;
-  color: #fff;
+  color: var(--text);
 }
 
 .tt-desc {
@@ -2353,9 +2360,9 @@
 }
 
 .simulate-session-btn {
-  background: rgba(200, 255, 0, 0.06);
-  border: 1px solid rgba(200, 255, 0, 0.12);
-  color: #c8ff00;
+  background: rgba(var(--accent-rgb, 200, 255, 0), 0.06);
+  border: 1px solid rgba(var(--accent-rgb, 200, 255, 0), 0.12);
+  color: var(--accent);
   padding: 6px 14px;
   border-radius: 100px;
   font-size: 11px;
@@ -2472,8 +2479,8 @@
 }
 
 .session-cat-pill.tag-lime {
-  background: rgba(200, 255, 0, 0.12);
-  color: #c8ff00;
+  background: rgba(var(--accent-rgb, 200, 255, 0), 0.12);
+  color: var(--accent);
 }
 
 .session-cat-pill.tag-teal {
