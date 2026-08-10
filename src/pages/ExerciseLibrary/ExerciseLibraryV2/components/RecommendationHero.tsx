@@ -84,7 +84,7 @@ export default function RecommendationHero({
                       height: '4px',
                       borderRadius: '2px',
                       background: isCompleted 
-                        ? 'var(--lime, #C8F135)' 
+                        ? 'var(--accent, #C8F135)' 
                         : isCurrent 
                           ? 'rgba(255,255,255,0.7)' 
                           : 'rgba(255,255,255,0.15)',

@@ -8,7 +8,7 @@
   --panel-3: #161A24;
   --border: #1E212C;
   --border-soft: #191C26;
-  --lime: #C8F135;
+  --lime: var(--accent, #C8F135);
   --lime-dim: rgba(200, 241, 53, 0.14);
   --text: #EDEFF5;
   --muted: #9AA0AE;

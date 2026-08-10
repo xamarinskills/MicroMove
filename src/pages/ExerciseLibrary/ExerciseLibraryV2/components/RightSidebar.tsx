@@ -86,7 +86,7 @@ export default function RightSidebar({ stats, missions, todaySchedule = [] }: Ri
           <>
             <div className="el-v2-progress-ring-wrap">
               <div className="el-v2-progress-ring">
-                <ProgressRing pct={progressPct} radius={52} strokeWidth={9} color="#C8F135" />
+                <ProgressRing pct={progressPct} radius={52} strokeWidth={9} color="var(--accent, #C8F135)" />
                 <div className="pct">
                   <b>{progressPct}%</b>
                   <span>Goal Completed</span>
