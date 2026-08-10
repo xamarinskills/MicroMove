@@ -1523,6 +1523,14 @@
   justify-content: center;
 }
 
+.target-gauge-track {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
+.target-gauge-progress {
+  stroke: var(--accent);
+}
+
 .circular-gauge-svg {
   width: 100%;
   height: 100%;

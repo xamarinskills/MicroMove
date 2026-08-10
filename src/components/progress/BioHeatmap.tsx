@@ -233,7 +233,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
                 cx="50"
                 cy="50"
                 r="40"
-                stroke="rgba(255, 255, 255, 0.03)"
+                className="target-gauge-track"
                 strokeWidth="8"
                 fill="none"
               />
@@ -241,6 +241,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
                 cx="50"
                 cy="50"
                 r="40"
+                className="target-gauge-progress"
                 stroke="var(--accent)"
                 strokeWidth="8"
                 strokeLinecap="round"
@@ -250,6 +251,7 @@ export default function BioHeatmap({ dailyCounts }: BioHeatmapProps) {
                 whileInView={{ strokeDashoffset: 251.2 * (1 - (weeklyPct / 100)) }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.5, ease: 'easeOut', delay: 0.3 }}
+                style={{ transform: 'rotate(-90deg)', transformOrigin: '50px 50px' }}
               />
             </svg>
 
