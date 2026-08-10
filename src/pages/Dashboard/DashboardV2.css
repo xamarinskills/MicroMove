@@ -1212,17 +1212,17 @@
 }
 
 .dv2-streak-day-dot.done {
-  background: var(--dv2-accent);
-  border-color: var(--dv2-accent);
+  background: var(--accent, #C8F135);
+  border-color: var(--accent, #C8F135);
   color: #07080D;
   font-weight: 800;
-  box-shadow: 0 0 8px rgba(200, 241, 53, 0.3);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb, 200, 241, 53), 0.3);
 }
 
 .dv2-streak-day-dot.today-ring {
-  border-color: var(--dv2-accent);
-  color: var(--dv2-accent);
-  background: rgba(200, 241, 53, 0.08);
+  border-color: var(--accent, #C8F135);
+  color: var(--accent, #C8F135);
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.08);
 }
 
 /* ═══════════════════════════════════════
@@ -1251,6 +1251,11 @@
   position: relative;
   gap: 0;
   padding: 10px 0;
+}
+
+.dv2-badge-row-item {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .dv2-timeline-node {
