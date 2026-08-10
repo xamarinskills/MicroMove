@@ -319,19 +319,24 @@
   text-align: center;
 }
 
-.ep-btn-primary {
-  background: var(--accent, var(--ep-lime, #C8F135));
-  color: #07080D;
+.ep-btn-primary,
+.ep-start-cta {
+  background: var(--accent, var(--ep-lime, #C8F135)) !important;
+  color: #07080D !important;
+  font-weight: 700;
 }
 
-.ep-btn-primary:hover:not(:disabled) {
-  background: var(--accent, var(--ep-lime, #C8F135));
+.ep-btn-primary:hover:not(:disabled),
+.ep-start-cta:hover:not(:disabled) {
+  background: var(--accent, var(--ep-lime, #C8F135)) !important;
+  color: #07080D !important;
   box-shadow: 0 0 20px rgba(var(--accent-rgb, 200, 241, 53), 0.45);
   filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
-.ep-btn-primary:disabled {
+.ep-btn-primary:disabled,
+.ep-start-cta:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -880,9 +885,9 @@
 }
 
 .ep-step-card.active {
-  border-color: var(--ep-lime);
-  background: var(--ep-lime-dim);
-  box-shadow: 0 0 16px rgba(200, 241, 53, 0.15);
+  border-color: var(--accent, #C8F135);
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.12);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb, 200, 241, 53), 0.15);
 }
 
 .ep-step-card.done {
@@ -892,7 +897,7 @@
 .ep-step-card-num {
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--ep-lime);
+  color: var(--accent, #C8F135);
   margin-bottom: 5px;
 }
 
@@ -916,8 +921,8 @@
 }
 
 .ep-step-card.clickable:hover {
-  border-color: rgba(200, 241, 53, 0.5);
-  background: rgba(200, 241, 53, 0.06);
+  border-color: rgba(var(--accent-rgb, 200, 241, 53), 0.5);
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.06);
   transform: translateY(-1px);
 }
 
@@ -937,7 +942,7 @@
 .ep-time-chip-val {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--ep-lime);
+  color: var(--accent, #C8F135);
   letter-spacing: 0.04em;
   font-family: var(--ep-font-mono, monospace);
 }
@@ -966,7 +971,7 @@
   gap: 10px;
   background: var(--ep-panel2);
   border: 1px solid var(--ep-border);
-  border-left: 3px solid var(--ep-lime);
+  border-left: 3px solid var(--accent, #C8F135);
   border-radius: 10px;
   padding: 10px 14px;
   flex-shrink: 0;
