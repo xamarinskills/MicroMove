@@ -62,7 +62,7 @@ export function useCustomCursor(enabled = true) {
     };
 
     // Globally listen for hovering over interactive elements to expand ring
-    const interactiveSelectors = 'a, button, input, select, textarea, [role="button"], label, [class*="-btn"], [class*="-cta"], [class*="card"], [class*="tab"], [class*="stat"], [class*="dismiss"], [class*="streak"], .recent-badge, .bg-recent-badge, .ni, .sb-user, .kpi, .sort-sel';
+    const interactiveSelectors = 'a, button, input, select, textarea, [role="button"], label, [class*="-btn"], [class*="-cta"], [class*="card"], [class*="tab"], [class*="stat"], [class*="dismiss"], [class*="streak"], [class*="nav"], [class*="item"], [class*="menu"], [class*="link"], [class*="side"], [class*="option"], .recent-badge, .bg-recent-badge, .ni, .sn-item, .sb-user, .kpi, .sort-sel, [tabindex]';
     
     const handleMouseOver = (e) => {
       if (e.target.closest(interactiveSelectors)) {
