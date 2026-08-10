@@ -59,13 +59,13 @@ export default function ToastProvider() {
     }}>
       {currentToasts.map(t => (
         <div key={t.id} style={{
-          background: t.type === 'error' ? 'rgba(239,68,68,0.9)' : t.type === 'success' ? 'rgba(53,241,200,0.9)' : 'rgba(30,30,30,0.9)',
-          color: t.type === 'info' ? '#fff' : '#000',
+          background: t.type === 'error' ? 'rgba(239,68,68,0.95)' : t.type === 'success' ? 'rgba(var(--accent-rgb, 53,241,200), 0.95)' : 'var(--card, #1E1E1E)',
+          color: t.type === 'info' ? 'var(--text, #FFFFFF)' : '#000000',
           padding: '12px 20px',
-          borderRadius: '8px',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+          borderRadius: '10px',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
           backdropFilter: 'blur(10px)',
-          border: '1px solid rgba(255,255,255,0.1)',
+          border: '1px solid var(--border, rgba(255,255,255,0.1))',
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
