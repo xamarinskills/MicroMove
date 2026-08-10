@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Exercise, ExerciseStep, ExerciseMedia } from '../../../hooks/useExercises'
 import type { SessionPhase } from '../hooks/useExerciseSession'
@@ -88,6 +88,23 @@ export function PlayerPanel({
 
   const hasMedia = hasStepVideos || exercise?.media?.some((m) => m.type === 'image') || !!imageUrl
 
+  useEffect(() => {
+    if (imageUrl) {
+      const img = new Image()
+      img.src = imageUrl
+    }
+    if (activeFallbackSrc) {
+      const img = new Image()
+      img.src = activeFallbackSrc
+    }
+    stepVideos?.forEach((v) => {
+      if (v.url && !v.url.endsWith('.mp4') && !v.url.endsWith('.webm')) {
+        const img = new Image()
+        img.src = v.url
+      }
+    })
+  }, [imageUrl, activeFallbackSrc, stepVideos])
+
   const calories = exercise?.metadata?.calories ?? 0
   const durationMin = exercise ? Math.ceil(exercise.duration_sec / 60) : 0
 
@@ -172,7 +189,8 @@ export function PlayerPanel({
                 src={imageUrl}
                 alt={exercise?.name ?? 'Exercise illustration'}
                 className="ep-illustration-img"
-                loading="lazy"
+                loading="eager"
+                fetchPriority="high"
               />
             ) : (
               <div className="ep-illustration-placeholder">
@@ -196,7 +214,8 @@ export function PlayerPanel({
               src={imageUrl}
               alt={exercise?.name ?? 'Exercise illustration'}
               className="ep-illustration-img"
-              loading="lazy"
+              loading="eager"
+              fetchPriority="high"
             />
           ) : (
             <div className="ep-illustration-placeholder">

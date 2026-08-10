@@ -116,6 +116,8 @@ export function StepVideoPlayer({
           alt={`Step ${currentStep + 1} illustration`}
           className={`ep-step-video ep-step-video--fallback ${className}`}
           onError={() => setImgError(true)}
+          loading="eager"
+          fetchPriority="high"
         />
         <div className="ep-step-video-badge" aria-hidden="true">
           Step {currentStep + 1}
