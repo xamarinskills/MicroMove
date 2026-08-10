@@ -110,6 +110,15 @@ export function StepVideoPlayer({
   const [currentImg, setCurrentImg] = useState<string>(effectiveImgSrc || '')
   const [prevImg, setPrevImg]       = useState<string>(effectiveImgSrc || '')
   const [imgFading, setImgFading]   = useState<boolean>(false)
+  const [slideDir, setSlideDir]     = useState<'left' | 'right'>('left')
+  const prevStepNumberRef           = useRef<number>(currentStep)
+
+  useEffect(() => {
+    if (currentStep !== prevStepNumberRef.current) {
+      setSlideDir(currentStep >= prevStepNumberRef.current ? 'left' : 'right')
+      prevStepNumberRef.current = currentStep
+    }
+  }, [currentStep])
 
   useEffect(() => {
     if (!effectiveImgSrc || effectiveImgSrc === currentImg) return
@@ -127,7 +136,7 @@ export function StepVideoPlayer({
         if (!isMounted) return
         setCurrentImg(effectiveImgSrc)
 
-        // 200ms smooth crossfade & scale normalization
+        // 220ms smooth left swipe & scale normalization
         const timer = setTimeout(() => {
           if (isMounted) setImgFading(false)
         }, 220)
@@ -141,13 +150,22 @@ export function StepVideoPlayer({
 
   // Fallback to step image or main thumbnail if video is missing or errored
   if (!effectiveVideoUrl) {
+    const isLeft = slideDir === 'left'
+    const prevTransform = imgFading
+      ? isLeft ? 'translateX(-32px) scale(0.97)' : 'translateX(32px) scale(0.97)'
+      : 'translateX(0px) scale(1)'
+
+    const currentTransform = imgFading
+      ? isLeft ? 'translateX(32px) scale(1.02)' : 'translateX(-32px) scale(1.02)'
+      : 'translateX(0px) scale(1)'
+
     return (
       <div
         className={`ep-step-video-wrap ${className}`}
         aria-label={`Step ${currentStep + 1} image`}
         style={{ position: 'relative', overflow: 'hidden' }}
       >
-        {/* Layer 1: Previous Image (Kept 100% visible during crossfade) */}
+        {/* Layer 1: Previous Image (Slides out smoothly while fading) */}
         {prevImg && imgFading && (
           <img
             src={prevImg}
@@ -160,14 +178,16 @@ export function StepVideoPlayer({
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              opacity: 1,
+              opacity: 0,
+              transform: prevTransform,
+              transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out',
               zIndex: 1,
-              willChange: 'opacity',
+              willChange: 'transform, opacity',
             }}
           />
         )}
 
-        {/* Layer 2: Active Decoded Image (Crossfades & subtle GPU scale) */}
+        {/* Layer 2: Active Decoded Image (Left swipe slide-in & scale normalization) */}
         {currentImg && (
           <img
             src={currentImg}
@@ -182,10 +202,10 @@ export function StepVideoPlayer({
               height: '100%',
               objectFit: 'cover',
               opacity: imgFading ? 0 : 1,
-              transform: imgFading ? 'scale(1.02)' : 'scale(1)',
-              transition: 'opacity 200ms ease-out, transform 200ms ease-out',
+              transform: currentTransform,
+              transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out',
               zIndex: 2,
-              willChange: 'opacity, transform',
+              willChange: 'transform, opacity',
             }}
           />
         )}
