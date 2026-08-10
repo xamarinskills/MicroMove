@@ -355,7 +355,7 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
                 initial={shouldReduceMotion ? {} : { opacity: 0, y: 10, filter: 'blur(2px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
-                style={{ fontSize: '20px', fontWeight: 600, color: '#ffffff', margin: 0, lineHeight: 1.2 }}
+                style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text)', margin: 0, lineHeight: 1.2 }}
               >
                 Progress Analytics
               </motion.h1>
@@ -363,7 +363,7 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
                 initial={shouldReduceMotion ? {} : { opacity: 0, y: 6, filter: 'blur(2px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-                style={{ fontSize: '13px', color: '#9CA3AF', margin: '3px 0 0', fontWeight: 400 }}
+                style={{ fontSize: '13px', color: 'var(--muted)', margin: '3px 0 0', fontWeight: 400 }}
               >
                 Track your health journey, movement habits and wellness improvements.
               </motion.p>
