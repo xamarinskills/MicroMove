@@ -1262,7 +1262,7 @@ function RecentActivitySection({ activities, isLoading, isError, refetch }: { ac
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div style={{
                   width: 32, height: 32, borderRadius: 8,
-                  background: act.completed !== false ? 'rgba(200,241,53,0.1)' : 'rgba(241,53,140,0.1)',
+                  background: act.completed !== false ? 'rgba(var(--accent-rgb, 200, 241, 53), 0.1)' : 'rgba(241,53,140,0.1)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: '0.9rem'
                 }}>
@@ -1282,8 +1282,8 @@ function RecentActivitySection({ activities, isLoading, isError, refetch }: { ac
                 padding: '3px 8px',
                 borderRadius: 100,
                 fontWeight: 600,
-                background: act.completed !== false ? 'rgba(200,241,53,0.15)' : 'rgba(241,53,140,0.15)',
-                color: act.completed !== false ? 'var(--dv2-accent)' : 'var(--dv2-accent-pink)'
+                background: act.completed !== false ? 'rgba(var(--accent-rgb, 200, 241, 53), 0.15)' : 'rgba(241,53,140,0.15)',
+                color: act.completed !== false ? 'var(--accent)' : 'var(--dv2-accent-pink)'
               }}>
                 {act.completed !== false ? '✓ Completed' : 'Skipped'}
               </div>
@@ -1335,7 +1335,7 @@ function AIInsightCard({
   const imageToShow = activeRegion ? getRegionImage(activeRegion) : bodyDiagramBackNeon;
 
   return (
-    <div style={{
+    <div className="dv2-ai-insights-panel" style={{
       background: 'var(--dv2-card)',
       border: '1px solid rgba(53,241,200,0.12)',
       borderRadius: 'var(--dv2-radius-card)',
@@ -1365,9 +1365,9 @@ function AIInsightCard({
 
       <div style={{ display: 'flex', gap: 20, alignItems: 'center', marginTop: 4 }}>
         {/* Neon body silhouette diagram */}
-        <div style={{
+        <div className="ai-silhouette-box" style={{
           width: 80, height: 100, flexShrink: 0, overflow: 'hidden',
-          borderRadius: 8, background: '#07080D', border: '1px solid rgba(255,255,255,0.04)'
+          borderRadius: 8
         }}>
           <img src={imageToShow} style={{ width: '100%', height: '100%', objectFit: 'contain' }} alt={`${activeRegion || 'Spine'} stress`} />
         </div>
@@ -1644,8 +1644,8 @@ function WeeklyProgressCard({
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
-          <XAxis dataKey="label" tick={{ fill: '#5A6478', fontSize: 9 }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fill: '#5A6478', fontSize: 9 }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="label" tick={{ fill: 'var(--dv2-muted)', fontSize: 9 }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fill: 'var(--dv2-muted)', fontSize: 9 }} axisLine={false} tickLine={false} />
           <Tooltip content={<CustomTooltip />} />
           <Area type="monotone" dataKey="breaks" stroke={color} strokeWidth={2.5}
             fill={`url(#grad-${period})`}

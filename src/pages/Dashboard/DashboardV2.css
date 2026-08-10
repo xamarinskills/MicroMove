@@ -15,7 +15,7 @@
   --dv2-text: #F0F2F8;
   --dv2-text-sub: #A0AAC0;
   --dv2-muted: #5A6478;
-  --dv2-accent: #C8F135;
+  --dv2-accent: var(--accent, #C8F135);
   --dv2-accent-teal: #35F1C8;
   --dv2-accent-pink: #F1358C;
   --dv2-accent-amber: #F1A935;
@@ -29,7 +29,7 @@
   --dv2-font-mono: 'JetBrains Mono', monospace;
   --dv2-shadow-card: 0 2px 20px rgba(0, 0, 0, 0.4);
   --dv2-shadow-lift: 0 8px 32px rgba(0, 0, 0, 0.5);
-  --dv2-shadow-glow-accent: 0 0 24px rgba(200, 241, 53, 0.12);
+  --dv2-shadow-glow-accent: 0 0 24px rgba(var(--accent-rgb, 200, 241, 53), 0.12);
   --dv2-shadow-glow-teal: 0 0 24px rgba(53, 241, 200, 0.12);
   --dv2-shadow-glow-purple: 0 0 24px rgba(155, 89, 255, 0.2);
   --dv2-dur-fast: 0.18s;
@@ -1256,6 +1256,11 @@
 .dv2-badge-row-item {
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ai-silhouette-box {
+  background: #07080D;
+  border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 .dv2-timeline-node {
