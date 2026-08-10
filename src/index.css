@@ -2432,6 +2432,20 @@ html.light-theme .showcase-stats-badge {
   border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
+html.light-theme .stats-earned-count {
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .stats-divider {
+  color: #64748B !important;
+}
+
+html.light-theme .stats-progress-count {
+  color: #334155 !important;
+  font-weight: 600 !important;
+}
+
 html.light-theme .badge-card-box {
   background: #FFFFFF !important;
   border-color: rgba(15, 23, 42, 0.06) !important;
