@@ -26,7 +26,7 @@ interface FormCorrectionOverlayProps {
 }
 
 function scoreColor(score: number): string {
-  if (score >= 80) return '#C8F135'
+  if (score >= 80) return 'var(--accent, #C8F135)'
   if (score >= 60) return '#F1A935'
   return '#FF6B6B'
 }
@@ -191,7 +191,7 @@ export function FormCorrectionOverlay({
               x="36" y="36"
               textAnchor="middle"
               dominantBaseline="central"
-              fill="#FFFFFF"
+              className="fco-score-text"
               fontSize="13"
               fontWeight="700"
               fontFamily="Inter, sans-serif"
@@ -242,13 +242,13 @@ export function FormCorrectionOverlay({
               className="fco-instruction-bar-fill"
               style={{
                 background: state.instructionCompliance >= 65
-                  ? 'linear-gradient(90deg, #22c55e, #C8F135)'
+                  ? 'linear-gradient(90deg, #22c55e, var(--accent, #C8F135))'
                   : state.instructionCompliance >= 40
                   ? 'linear-gradient(90deg, #F1A935, #fbbf24)'
                   : 'linear-gradient(90deg, #FF6B6B, #ef4444)',
                 boxShadow: state.instructionCompliance < 65
                   ? `0 0 8px ${state.instructionCompliance < 40 ? '#FF6B6B' : '#F1A935'}`
-                  : '0 0 8px #C8F135',
+                  : '0 0 8px var(--accent, #C8F135)',
               }}
               animate={{ width: `${state.instructionCompliance}%` }}
               transition={{ duration: 0.4, ease: 'easeOut' }}
