@@ -237,7 +237,7 @@
 
 .hero-copy h1 .l2 {
   display: block;
-  color: #C8F135;
+  color: var(--accent);
 }
 
 .hero-copy p {

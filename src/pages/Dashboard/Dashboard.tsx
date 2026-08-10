@@ -477,27 +477,27 @@ function HeroSection({ data, hydrationData, onOpenHealthModal }: { data: any; hy
         <div className="hero-stats">
           <motion.div className="hstat" custom={0} variants={statCardVariants}>
             <div className="ico-circle">🏃</div>
-            <div className="hstat-val" style={{ color: '#FFFFFF', fontSize: '14px', fontWeight: 800, fontFamily: 'Syne, sans-serif', lineHeight: 1.1 }}>{stats?.total_exercises ?? '50+'}</div>
-            <div className="hstat-label" style={{ color: '#9BA1B5', fontSize: '8px', marginTop: '2px', display: 'block', lineHeight: 1.1 }}>Micro Exercises</div>
+            <div className="hstat-val">{stats?.total_exercises ?? '50+'}</div>
+            <div className="hstat-label">Micro Exercises</div>
           </motion.div>
           <motion.div className="hstat" custom={1} variants={statCardVariants}>
             <div className="ico-circle">⏱</div>
-            <div className="hstat-val" style={{ color: '#FFFFFF', fontSize: '14px', fontWeight: 800, fontFamily: 'Syne, sans-serif', lineHeight: 1.1 }}>{data?.next_session?.duration_secs ? `${Math.round(data.next_session.duration_secs)}s` : '90s'}</div>
-            <div className="hstat-label" style={{ color: '#9BA1B5', fontSize: '8px', marginTop: '2px', display: 'block', lineHeight: 1.1 }}>Per Break</div>
+            <div className="hstat-val">{data?.next_session?.duration_secs ? `${Math.round(data.next_session.duration_secs)}s` : '90s'}</div>
+            <div className="hstat-label">Per Break</div>
           </motion.div>
           <motion.div className="hstat" custom={2} variants={statCardVariants}>
             <div className="ico-circle">💗</div>
-            <div className="hstat-val" style={{ color: '#FFFFFF', fontSize: '14px', fontWeight: 800, fontFamily: 'Syne, sans-serif', lineHeight: 1.1 }}>
+            <div className="hstat-val">
               {stats?.pain_from && stats?.pain_score && stats.pain_from > 0
                 ? `${Math.max(0, Math.round(((stats.pain_from - stats.pain_score) / stats.pain_from) * 100))}%`
                 : (data?.pain_tracker?.[0]?.reduction_pct ? `${Math.round(data.pain_tracker[0].reduction_pct)}%` : '50%')}
             </div>
-            <div className="hstat-label" style={{ color: '#9BA1B5', fontSize: '8px', marginTop: '2px', display: 'block', lineHeight: 1.1 }}>Less Pain Reported</div>
+            <div className="hstat-label">Less Pain Reported</div>
           </motion.div>
           <motion.div className="hstat" custom={3} variants={statCardVariants}>
             <div className="ico-circle">🔥</div>
-            <div className="hstat-val" style={{ color: '#FFFFFF', fontSize: '14px', fontWeight: 800, fontFamily: 'Syne, sans-serif', lineHeight: 1.1 }}>{stats?.streak_days ?? 0} Day</div>
-            <div className="hstat-label" style={{ color: '#9BA1B5', fontSize: '8px', marginTop: '2px', display: 'block', lineHeight: 1.1 }}>Current Streak</div>
+            <div className="hstat-val">{stats?.streak_days ?? 0} Day</div>
+            <div className="hstat-label">Current Streak</div>
           </motion.div>
         </div>
       </div>
