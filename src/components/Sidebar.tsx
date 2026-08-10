@@ -294,8 +294,9 @@ function ToggleBtn({ isCollapsed, onClick }: { isCollapsed: boolean; onClick: ()
       transition={SPRING_ITEM}
       style={{
         width: '32px', height: '32px', borderRadius: '10px',
-        border: '1px solid rgba(255,255,255,0.08)',
-        background: 'rgba(255,255,255,0.04)',
+        border: '1px solid var(--border, rgba(255,255,255,0.08))',
+        background: 'var(--card2, rgba(255,255,255,0.04))',
+        color: 'var(--text)',
         cursor: 'pointer', display: 'flex', alignItems: 'center',
         justifyContent: 'center', flexShrink: 0, outline: 'none',
       }}
@@ -304,7 +305,7 @@ function ToggleBtn({ isCollapsed, onClick }: { isCollapsed: boolean; onClick: ()
       {/* Right chevron (expand) when collapsed, Left chevron (collapse) when expanded */}
       <svg
         width="16" height="16" viewBox="0 0 24 24"
-        fill="none" stroke="rgba(255,255,255,0.65)"
+        fill="none" stroke="currentColor"
         strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
         style={{ transform: isCollapsed ? 'rotate(0deg)' : 'rotate(180deg)', transition: 'transform 0.3s ease' }}
       >
@@ -350,7 +351,8 @@ function SidebarBody({
               initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -12 }}
               transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-              style={{ fontFamily: 'var(--font-display, "Inter", sans-serif)', fontWeight: 800, fontSize: '1.2rem', letterSpacing: '-0.03em', color: '#ffffff', whiteSpace: 'nowrap' }}
+              className="sidebar-logo-text"
+              style={{ fontFamily: 'var(--font-display, "Inter", sans-serif)', fontWeight: 800, fontSize: '1.2rem', letterSpacing: '-0.03em', color: 'var(--text, #ffffff)', whiteSpace: 'nowrap' }}
             >
               Micro<span style={{ color: 'var(--accent)' }}>Move</span>
             </motion.div>
@@ -365,7 +367,7 @@ function SidebarBody({
         {/* Mobile close button */}
         {onClose && (
           <motion.button onClick={onClose} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.93 }} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
           </motion.button>
         )}
       </div>
@@ -441,7 +443,7 @@ function SidebarBody({
 
               <div>
                 <div style={{ fontFamily: 'var(--font-display, "Inter", sans-serif)', fontSize: '1.3rem', fontWeight: 800, letterSpacing: '-0.04em', color: 'var(--accent)', lineHeight: 1 }}>{streakDays}</div>
-                <div style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.5)', marginTop: '2px' }}>Day Streak</div>
+                <div className="sidebar-subtext" style={{ fontSize: '0.68rem', color: 'var(--muted, rgba(255,255,255,0.5))', marginTop: '2px' }}>Day Streak</div>
               </div>
             </motion.div>
           </motion.div>
@@ -475,8 +477,9 @@ function SidebarBody({
         <div style={{ height: '1px', background: 'rgba(255,255,255,0.06)', marginBottom: '12px' }} />
         <motion.div
           whileHover={{ y: -2, scale: 1.01, transition: SPRING_ITEM }}
+          className="sidebar-profile-card"
           style={{
-            background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)',
+            background: 'var(--card2, rgba(255,255,255,0.03))', border: '1px solid var(--border, rgba(255,255,255,0.05))',
             borderRadius: '16px', padding: isOpen ? '12px' : '10px 6px',
             display: 'flex', alignItems: 'center', gap: '10px',
             cursor: 'default', overflow: 'hidden',
@@ -494,7 +497,7 @@ function SidebarBody({
                 transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
                 style={{ overflow: 'hidden', whiteSpace: 'nowrap', minWidth: 0 }}
               >
-                <div style={{ fontSize: '14px', fontWeight: 600, color: '#ffffff', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div className="sidebar-profile-name" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text, #ffffff)', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {displayName}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
@@ -515,10 +518,8 @@ function SidebarBody({
 // ─── Glassmorphism surface styles ─────────────────────────────────────────────
 
 const GLASS_STYLES: React.CSSProperties = {
-  background: 'rgba(10, 10, 14, 0.65)',
   backdropFilter: 'blur(24px) saturate(180%)',
   WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-  borderRight: '1px solid rgba(255,255,255,0.06)',
 };
 
 // ─── Main Export ──────────────────────────────────────────────────────────────
