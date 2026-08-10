@@ -743,7 +743,7 @@ function MiniProgressRing({
     <div style={{ position: 'relative', width: 68, height: 68, margin: '10px auto' }}>
       <svg width={68} height={68} viewBox="0 0 68 68" style={{ transform: 'rotate(-90deg)', display: 'block' }}>
         {/* Background circle track */}
-        <circle cx={34} cy={34} r={24} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={3.5} />
+        <circle cx={34} cy={34} r={24} fill="none" className="mini-ring-track" strokeWidth={3.5} />
         {/* Progress arc */}
         <motion.circle
           cx={34} cy={34} r={24} fill="none"
@@ -878,16 +878,7 @@ function StreakWeekCard({ streakDays, completedDates }: { streakDays: number; co
         <select
           value={period}
           onChange={(e) => setPeriod(e.target.value as StreakPeriod)}
-          style={{
-            background: 'rgba(15, 17, 24, 0.8)',
-            border: '1px solid rgba(255,255,255,0.12)',
-            color: 'var(--dv2-accent)',
-            fontSize: '0.65rem',
-            borderRadius: 6,
-            padding: '2px 6px',
-            cursor: 'pointer',
-            outline: 'none'
-          }}
+          className="dv2-streak-period-select"
         >
           <option value="week">This Week</option>
           <option value="month">This Month</option>
