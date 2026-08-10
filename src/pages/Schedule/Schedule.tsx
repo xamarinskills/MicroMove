@@ -1,8 +1,10 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, animate as fmAnimate, useInView } from 'framer-motion';
+import { useQueryClient } from '@tanstack/react-query';
 import { useScheduleSettings } from '../../hooks/useScheduleSettings';
 import { useDashboard } from '../../hooks/useDashboard';
 import { SaveActionDock } from '../../components/SaveActionDock';
+import { toast } from '../../components/ToastProvider';
 import './Schedule.css';
 
 /* ─── Section 3: Animated Notification Card ─── */
@@ -629,7 +631,6 @@ export default function Schedule() {
     local,
     isDirty,
     isLoading,
-    error,
     updateField,
     updatePref,
     save,
@@ -1038,81 +1039,53 @@ export default function Schedule() {
     };
   }, [activePicker]);
 
-  if (isLoading || !local) {
+  const queryClient = useQueryClient();
+  const [schedulePage, setSchedulePage] = useState(0);
+  const PREVIEW_PAGE_SIZE = 7;
+
+  if (error) {
     return (
-      <div className="sch-main">
-        <div className="sch-content">
-          {/* Left column skeleton */}
-          <div className="sch-left-col">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="scard" style={{
-                background: 'var(--card-bg, #1a1a1a)',
-                borderRadius: '16px',
-                padding: '24px',
-                marginBottom: '16px',
-                animation: 'schSkeletonPulse 1.6s ease-in-out infinite',
-                animationDelay: `${i * 0.12}s`,
-                minHeight: i === 1 ? '220px' : i === 2 ? '180px' : '160px',
-              }} />
-            ))}
-          </div>
-          {/* Right preview skeleton */}
-          <div className="sch-right-col" style={{ flex: 1 }}>
-            <div className="scard" style={{
-              background: 'var(--card-bg, #1a1a1a)',
-              borderRadius: '16px',
-              minHeight: '600px',
-              animation: 'schSkeletonPulse 1.6s ease-in-out infinite',
-            }} />
-          </div>
+      <div className="sch-main" style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center' }}>
+        <div className="scard" style={{ maxWidth: '480px', textAlign: 'center', padding: '32px' }}>
+          <div style={{ fontSize: '2rem', marginBottom: '12px' }}>⚠️</div>
+          <h3 style={{ color: '#fff', marginBottom: '8px' }}>Failed to Load Schedule Settings</h3>
+          <p style={{ color: 'var(--muted)', fontSize: '0.85rem', marginBottom: '20px' }}>
+            We encountered a network issue while fetching your schedule preferences.
+          </p>
+          <button
+            type="button"
+            className="pill active"
+            onClick={() => queryClient.invalidateQueries({ queryKey: ['scheduleSettings'] })}
+            style={{ padding: '10px 24px', cursor: 'pointer' }}
+          >
+            Retry Loading
+          </button>
         </div>
-        <style>{`
-          @keyframes schSkeletonPulse {
-            0%, 100% { opacity: 0.4; }
-            50% { opacity: 0.8; }
-          }
-          @media (prefers-reduced-motion: reduce) {
-            @keyframes schSkeletonPulse { 0%, 100% { opacity: 0.5; } }
-          }
-        `}</style>
       </div>
     );
   }
 
-  if (error) {
+  if (isLoading || !local) {
     return (
-      <div className="sch-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
-        <div className="scard" style={{
-          padding: '40px 48px',
-          textAlign: 'center',
-          maxWidth: '420px',
-          borderRadius: '20px',
-          background: 'var(--card-bg, #1a1a1a)',
-          border: '1px solid rgba(239,68,68,0.25)',
-        }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>⚠️</div>
-          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>
-            Failed to load schedule settings
+      <div className="sch-main">
+        <div className="sch-content">
+          <div className="sch-left-col">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="scard" style={{ height: '180px', opacity: 0.5 }}>
+                <div style={{ width: '40%', height: '20px', background: 'rgba(255,255,255,0.08)', borderRadius: '6px', marginBottom: '16px' }} />
+                <div style={{ width: '80%', height: '14px', background: 'rgba(255,255,255,0.04)', borderRadius: '4px', marginBottom: '12px' }} />
+                <div style={{ width: '60%', height: '14px', background: 'rgba(255,255,255,0.04)', borderRadius: '4px' }} />
+              </div>
+            ))}
           </div>
-          <div style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)', marginBottom: '28px', lineHeight: 1.5 }}>
-            Check your connection and try again. Your settings are not lost.
+          <div style={{ flex: 1, minWidth: '320px' }}>
+            <div className="scard" style={{ height: '520px', opacity: 0.5 }}>
+              <div style={{ width: '50%', height: '24px', background: 'rgba(255,255,255,0.08)', borderRadius: '6px', marginBottom: '24px' }} />
+              {[1, 2, 3, 4, 5].map((k) => (
+                <div key={k} style={{ width: '100%', height: '48px', background: 'rgba(255,255,255,0.04)', borderRadius: '8px', marginBottom: '12px' }} />
+              ))}
+            </div>
           </div>
-          <button
-            onClick={() => window.location.reload()}
-            style={{
-              padding: '12px 28px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #10b981, #059669)',
-              color: '#fff',
-              border: 'none',
-              fontWeight: 700,
-              fontSize: '0.9rem',
-              cursor: 'pointer',
-              letterSpacing: '0.02em',
-            }}
-          >
-            Retry
-          </button>
         </div>
       </div>
     );
@@ -1444,10 +1417,19 @@ export default function Schedule() {
               <div className="toggle-wrap">
                 <div className="toggle-left">
                   <div className="toggle-label">Pause during calendar meetings</div>
-                  <div className="toggle-desc">Calendar integration coming soon</div>
+                  <div className="toggle-desc">Syncs with Google Calendar / Outlook</div>
                 </div>
-                <label className="toggle">
-                  <input type="checkbox" checked={local.preferences.dnd_calendar} onChange={e => updatePref('dnd_calendar', e.target.checked)} />
+                <label className="toggle" title="Coming Soon">
+                  <input
+                    type="checkbox"
+                    checked={!!local?.preferences?.dnd_calendar}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        toast.info("📅 Calendar Sync Coming Soon! Full Google Calendar & Outlook integration is under development.");
+                      }
+                      updatePref('dnd_calendar', false);
+                    }}
+                  />
                   <span className="toggle-slider"></span>
                 </label>
               </div>
@@ -1595,16 +1577,19 @@ export default function Schedule() {
               <div className="sched-rail-glow" />
 
               {(() => {
-                const itemsSlice = previewItems.slice(0, 14);
-                const nextUpIdx = itemsSlice.findIndex((item: any) =>
+                const totalPages = Math.ceil(previewItems.length / PREVIEW_PAGE_SIZE);
+                const safePage = Math.min(schedulePage, Math.max(0, totalPages - 1));
+                const itemsSlice = previewItems.slice(safePage * PREVIEW_PAGE_SIZE, (safePage + 1) * PREVIEW_PAGE_SIZE);
+                const nextUpIdx = previewItems.findIndex((item: any) =>
                   item.status ? (item.status !== 'completed' && item.status !== 'skipped') : true
                 );
 
                 return itemsSlice.map((item, i) => {
+                  const globalIdx = safePage * PREVIEW_PAGE_SIZE + i;
                   const anyItem = item as any;
                   const isCompleted = anyItem.status === 'completed';
                   const isSkipped = anyItem.status === 'skipped';
-                  const isCurrent = !isCompleted && !isSkipped && i === nextUpIdx;
+                  const isCurrent = !isCompleted && !isSkipped && globalIdx === nextUpIdx;
                   const isUpcoming = !isCompleted && !isSkipped && !isCurrent;
 
                   const typeLabels: any = { ex: 'Exercise', pos: 'Posture', hyd: 'Hydration', eye: 'Eye Break', eod: 'Summary', dnd: 'Skipped' };
@@ -1740,18 +1725,37 @@ export default function Schedule() {
               });
             })()}
 
-              {previewItems.length > 14 && (
-                <div className="sched-item next-more-link" style={{ border: 'none', background: 'transparent' }}>
-                  <div className="sched-dot-wrap">
-                    <div className="sched-node upcoming" />
+              {(() => {
+                const totalPages = Math.ceil(previewItems.length / PREVIEW_PAGE_SIZE);
+                if (totalPages <= 1) return null;
+                const safePage = Math.min(schedulePage, totalPages - 1);
+
+                return (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '16px', padding: '8px 4px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                    <button
+                      type="button"
+                      className="pill"
+                      disabled={safePage === 0}
+                      onClick={() => setSchedulePage(p => Math.max(0, p - 1))}
+                      style={{ opacity: safePage === 0 ? 0.4 : 1, cursor: safePage === 0 ? 'default' : 'pointer', fontSize: '0.75rem', padding: '4px 12px' }}
+                    >
+                      ← Prev
+                    </button>
+                    <span style={{ fontFamily: "'Doto', monospace", fontSize: '0.72rem', color: '#B4BBC8' }}>
+                      PAGE {safePage + 1} OF {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      className="pill"
+                      disabled={safePage >= totalPages - 1}
+                      onClick={() => setSchedulePage(p => Math.min(totalPages - 1, p + 1))}
+                      style={{ opacity: safePage >= totalPages - 1 ? 0.4 : 1, cursor: safePage >= totalPages - 1 ? 'default' : 'pointer', fontSize: '0.75rem', padding: '4px 12px' }}
+                    >
+                      Next →
+                    </button>
                   </div>
-                  <div className="sched-body">
-                    <div className="sched-name" style={{ color: 'var(--muted)', fontFamily: "'Doto', monospace", fontSize: '0.72rem' }}>
-                      + {previewItems.length - 14} MORE REMINDERS IN QUEUE
-                    </div>
-                  </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
 
             {/* Dynamic telemetry values from API & DB */}

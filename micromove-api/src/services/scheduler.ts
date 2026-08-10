@@ -101,20 +101,31 @@ export async function generateDailySchedule(
 
     const onboarding = onboardingRes.data || {};
     const settings = settingsRes.data || {};
+    const prefs = settings.preferences || {};
     const dbExercises = exercisesRes.data || [];
     const allDbSessions = sessionsRes.data || [];
     const allDbHydrationLogs = hydrationLogsRes.data || [];
 
-    // ── 1a. Active days guard — determines whether to generate NEW slots ──────
-    // NOTE: We do NOT early-return here — existing DB sessions for today must
-    // still be surfaced (completed/in_progress breaks already logged). We only
-    // skip generating new scheduled slots for inactive days.
-    const activeDays: string[] = settings.preferences?.active_days || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-    const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const todayDayName = DAY_NAMES[new Date(targetDate).getDay()];
-    const isActiveDay = activeDays.includes(todayDayName);
-    if (!isActiveDay) {
-      logger.info('generateDailySchedule: today is not an active day — will only surface existing DB sessions', { userId, todayDayName, activeDays });
+    // ── Task 1.1: Enforce active_days check ─────────────────────────────
+    const activeDays: string[] = Array.isArray(prefs.active_days)
+      ? prefs.active_days
+      : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    
+    // Format day name in local timezone: 'Mon', 'Tue', etc.
+    const dayFormatter = new Intl.DateTimeFormat('en-US', { timeZone: timezone, weekday: 'short' });
+    const localDayName = dayFormatter.format(targetDate);
+    if (!activeDays.includes(localDayName)) {
+      // Inactive day — return empty schedule
+      return [];
+    }
+
+    // ── Task 2.3: Check Manual DND expiry ───────────────────────────────
+    if (prefs.dnd_manual && prefs.dnd_until) {
+      const dndUntilTime = new Date(prefs.dnd_until).getTime();
+      if (!isNaN(dndUntilTime) && dndUntilTime > targetDate.getTime()) {
+        // Manual DND active — return empty schedule
+        return [];
+      }
     }
 
     // Filter sessions and hydration logs to target local day
@@ -124,7 +135,6 @@ export async function generateDailySchedule(
     const todayHydrationLogs = allDbHydrationLogs.filter(log =>
       getLocalDateString(new Date(log.logged_at), timezone) === todayStr
     );
-
 
     // 2. Resolve work hours and break interval settings
     const workStartStr = settings.work_start || '09:00';
@@ -137,9 +147,13 @@ export async function generateDailySchedule(
     const endMinutesTotal = endHour * 60 + endMin;
 
     // 3. Spacing & Lunch Pause math for exercise slots
-    // Default lunch window: 13:00–13:30 (1:00 PM – 1:30 PM)
-    const lunchStartMin = 13 * 60; // 780 mins
-    const lunchEndMin = 13 * 60 + 30; // 810 mins
+    // Task 2.5: User-configurable lunch window (defaults to 13:00–13:30)
+    const lunchStartStr = prefs.lunch_start || '13:00';
+    const lunchEndStr = prefs.lunch_end || '13:30';
+    const [lsh, lsm] = lunchStartStr.split(':').map(Number);
+    const [leh, lem] = lunchEndStr.split(':').map(Number);
+    const lunchStartMin = (lsh || 13) * 60 + (lsm || 0);
+    const lunchEndMin = (leh || 13) * 60 + (lem || 30);
 
     const userFitness = onboarding.fitness_level || 'beginner';
     
@@ -152,27 +166,36 @@ export async function generateDailySchedule(
 
     const exercisePool = filteredExercises.length > 0 ? filteredExercises : dbExercises;
 
+    // Task 2.1: Notification preference flags
+    const notifExEnabled  = prefs.notif_ex !== false;
+    const notifPosEnabled = prefs.notif_pos !== false;
+    const notifEyeEnabled = prefs.notif_eye !== false;
+
     const rawSlots: Array<{ timeMin: number; type: 'ex' | 'hyd' | 'pos' | 'eye'; defaultTitle: string; exerciseSlug: string | null; exerciseDbId: string | null }> = [];
 
-    // Only generate new break slots on active work days
-    if (isActiveDay) {
-      // First break starts after one full interval (e.g. 09:00 + 45m = 09:45 AM)
-      let currentBreakMin = startMinutesTotal + intervalMin;
-      let exIdx = 0;
+    // First break starts after one full interval (e.g. 09:00 + 45m = 09:45 AM)
+    let currentBreakMin = startMinutesTotal + intervalMin;
+    let exIdx = 0;
 
-      while (currentBreakMin <= endMinutesTotal - 15) {
-        // Pause during lunch window
-        if (currentBreakMin >= lunchStartMin && currentBreakMin < lunchEndMin) {
-          currentBreakMin = lunchEndMin + intervalMin;
-          if (currentBreakMin > endMinutesTotal - 15) break;
-        }
+    while (currentBreakMin <= endMinutesTotal - 15) {
+      // Pause during lunch window
+      if (currentBreakMin >= lunchStartMin && currentBreakMin < lunchEndMin) {
+        currentBreakMin = lunchEndMin + intervalMin;
+        if (currentBreakMin > endMinutesTotal - 15) break;
+      }
 
-        const ex = exercisePool[exIdx % exercisePool.length];
-        const name = ex?.name || 'Movement Break';
-        let type: 'ex' | 'pos' | 'eye' = 'ex';
-        if (name.toLowerCase().includes('posture')) type = 'pos';
-        else if (name.toLowerCase().includes('eye') || name.toLowerCase().includes('20-20-20')) type = 'eye';
+      const ex = exercisePool[exIdx % exercisePool.length];
+      const name = ex?.name || 'Movement Break';
+      let type: 'ex' | 'pos' | 'eye' = 'ex';
+      if (name.toLowerCase().includes('posture')) type = 'pos';
+      else if (name.toLowerCase().includes('eye') || name.toLowerCase().includes('20-20-20')) type = 'eye';
 
+      // Only push slot if the specific notification type is enabled by user
+      const isEnabled = (type === 'ex' && notifExEnabled) ||
+                        (type === 'pos' && notifPosEnabled) ||
+                        (type === 'eye' && notifEyeEnabled);
+
+      if (isEnabled) {
         rawSlots.push({
           timeMin: currentBreakMin,
           type,
@@ -180,10 +203,10 @@ export async function generateDailySchedule(
           exerciseSlug: ex?.slug || null,
           exerciseDbId: ex?.id || null,
         });
-
-        exIdx++;
-        currentBreakMin += intervalMin;
       }
+
+      exIdx++;
+      currentBreakMin += intervalMin;
     }
 
     // 4. Hydration reminders are handled via notifications (processReminders in reminderScheduler.ts)
@@ -308,48 +331,7 @@ export async function generateDailySchedule(
       });
     }
 
-    // 6a. Orphaned session passthrough — surface any DB sessions that were not matched
-    // to a generated slot (e.g. on inactive days where rawSlots is empty, or sessions
-    // that fall outside work hours). This keeps ExerciseLibrary and Dashboard correct.
-    const unmatchedSessions = todaySessions.filter(sess => !matchedSessionIds.has(sess.id));
-    for (const sess of unmatchedSessions) {
-      const { hour, minute } = getLocalTimeParts(sess.scheduled_at, timezone);
-      const slotHour = hour;
-      const slotMin = minute;
-      const ampm = slotHour >= 12 ? 'PM' : 'AM';
-      const dispHour = slotHour % 12 || 12;
-      const timeStr = `${String(dispHour).padStart(2, '0')}:${String(slotMin).padStart(2, '0')} ${ampm}`;
-      const timeIso = sess.scheduled_at;
-
-      let slotStatus: 'completed' | 'skipped' | 'current' | 'scheduled' = 'scheduled';
-      if (sess.status === 'completed') slotStatus = 'completed';
-      else if (sess.status === 'skipped') slotStatus = 'skipped';
-      else if (sess.status === 'in_progress') slotStatus = 'current';
-
-      const sessEx = exercisePool.find(e => e.name?.toLowerCase() === sess.title?.toLowerCase());
-
-      schedule.push({
-        id: sess.id,
-        time: timeStr,
-        time_iso: timeIso,
-        exercise: sess.title || 'Movement Break',
-        exercise_slug: sessEx?.slug || null,
-        exercise_db_id: sessEx?.id || null,
-        type: 'ex',
-        status: slotStatus,
-        duration_secs: (sess.duration_min || 1) * 60,
-        is_completed: slotStatus === 'completed',
-        is_skipped: slotStatus === 'skipped',
-        is_missed: slotStatus === 'skipped' && !sess.completed_at,
-        scheduled_at: timeIso,
-        completed_at: sess.completed_at || null,
-      });
-    }
-
-    // Sort the full schedule chronologically before applying NEXT_UP rule
-    schedule.sort((a, b) => new Date(a.time_iso).getTime() - new Date(b.time_iso).getTime());
-
-    // 6b. Enforce STRICTLY SINGLE NEXT_UP (current) slot rule:
+    // 6. Enforce STRICTLY SINGLE NEXT_UP (current) slot rule:
     // Exactly ONE upcoming break can be "NEXT UP" (current) at any time (the earliest pending break).
     // All subsequent pending breaks MUST be "scheduled" (UPCOMING).
     let foundNextUp = false;
