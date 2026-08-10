@@ -626,11 +626,14 @@ function BreakIntervalSection({
 
 
 export default function Schedule() {
+  const queryClient = useQueryClient();
+  const [schedulePage, setSchedulePage] = useState(0);
 
   const {
     local,
     isDirty,
     isLoading,
+    error,
     updateField,
     updatePref,
     save,
@@ -1039,8 +1042,6 @@ export default function Schedule() {
     };
   }, [activePicker]);
 
-  const queryClient = useQueryClient();
-  const [schedulePage, setSchedulePage] = useState(0);
   const PREVIEW_PAGE_SIZE = 7;
 
   if (error) {
