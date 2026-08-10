@@ -2453,6 +2453,71 @@ html.light-theme .el-v2-hero-visual .figure {
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
 }
 
+/* Bento Exercise Cards (Light Theme & Accent Colour) */
+html.light-theme .bento-card {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .bento-card:hover {
+  border-color: var(--accent) !important;
+  box-shadow: 0 8px 28px rgba(var(--accent-rgb, 132, 204, 22), 0.18) !important;
+}
+
+html.light-theme .bento-card-duration-badge {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0F172A !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+html.light-theme .bento-card:hover .bento-card-duration-badge {
+  background: #FFFFFF !important;
+  color: var(--accent) !important;
+  box-shadow: 0 0 8px rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+}
+
+html.light-theme .bento-card-tags span.cat-lbl {
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .bento-card-tags span.diff-lbl {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.12) !important;
+  color: var(--accent) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .bento-card-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .bento-card-desc {
+  color: #475569 !important;
+}
+
+html.light-theme .bento-card-completion-bar-wrap {
+  background: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .bento-card-completion-bar-wrap .completion-fill {
+  background: var(--accent) !important;
+  box-shadow: 0 0 6px rgba(var(--accent-rgb, 132, 204, 22), 0.4) !important;
+}
+
+html.light-theme .bento-card-play-btn-wrap button.play-btn {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+html.light-theme .bento-card:hover .bento-card-play-btn-wrap button.play-btn {
+  background: var(--accent) !important;
+  color: #07080D !important;
+}
+
 html.light-theme .dv2-badges-title {
   color: #0F172A !important;
 }
