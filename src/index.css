@@ -2282,6 +2282,36 @@ html.light-theme .wh-summary-value {
   color: var(--accent) !important;
 }
 
+/* Active Day Pills (SUN - SAT) Light Theme Overrides */
+html.light-theme .wh-day-pill {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  color: #64748B !important;
+}
+
+html.light-theme .wh-day-pill:hover {
+  background: #FFFFFF !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .wh-day-pill.selected {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.14) !important;
+  border-color: var(--accent) !important;
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .wh-day-pill.selected .wh-day-label {
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .wh-day-pill.selected .wh-day-dot {
+  background: var(--accent) !important;
+  box-shadow: 0 0 6px var(--accent) !important;
+}
+
 /* Recharts & Analytics Light Theme Overrides */
 html.light-theme .recharts-cartesian-grid line {
   stroke: rgba(15, 23, 42, 0.06) !important;
