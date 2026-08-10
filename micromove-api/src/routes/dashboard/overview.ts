@@ -598,7 +598,7 @@ router.get(
         },
         pain_reduction_kpi: wellnessScoreData,
         next_session,
-        weekly_progress: isPremium ? weekly_progress : [],
+        weekly_progress,
         monthly_progress: isPremium ? monthly_progress : [],
         three_month_progress: isPremium ? three_month_progress : [],
         six_month_progress: isPremium ? six_month_progress : [],
