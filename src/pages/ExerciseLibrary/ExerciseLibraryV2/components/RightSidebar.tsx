@@ -8,9 +8,10 @@ interface RightSidebarProps {
     time_moved_minutes?: number
   } | null
   missions?: any[]
+  todaySchedule?: any[]
 }
 
-export default function RightSidebar({ stats, missions }: RightSidebarProps) {
+export default function RightSidebar({ stats, missions, todaySchedule = [] }: RightSidebarProps) {
   // ── Countdown Timer State ──
   const [timeLeft, setTimeLeft] = useState({
     days: '04',
@@ -49,6 +50,7 @@ export default function RightSidebar({ stats, missions }: RightSidebarProps) {
   }, [])
 
   // ── Today's Progress Stats (deriving with fallbacks) ──
+  const isRestDay = todaySchedule.length === 0 && (stats?.breaks_today ?? 0) === 0;
   const workoutsDone = stats?.breaks_today ?? 4
   const workoutsGoal = 6
   const progressPct = Math.round((workoutsDone / workoutsGoal) * 100)
@@ -69,32 +71,47 @@ export default function RightSidebar({ stats, missions }: RightSidebarProps) {
       {/* ─── Today's Progress Card ─── */}
       <div className="el-v2-card">
         <h3>Today's Progress</h3>
-        <div className="el-v2-progress-ring-wrap">
-          <div className="el-v2-progress-ring">
-            <ProgressRing pct={progressPct} radius={52} strokeWidth={9} color="#C8F135" />
-            <div className="pct">
-              <b>{progressPct}%</b>
-              <span>Goal Completed</span>
+
+        {isRestDay ? (
+          // Rest Day state
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '16px 0', textAlign: 'center' }}>
+            <span style={{ fontSize: '2.4rem' }}>🌿</span>
+            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#34D399' }}>Rest Day</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--muted-2, #8A96AC)', lineHeight: 1.5 }}>
+              Today isn’t an active workday.
+              Your streak is safe — come back tomorrow!
             </div>
           </div>
-        </div>
+        ) : (
+          <>
+            <div className="el-v2-progress-ring-wrap">
+              <div className="el-v2-progress-ring">
+                <ProgressRing pct={progressPct} radius={52} strokeWidth={9} color="#C8F135" />
+                <div className="pct">
+                  <b>{progressPct}%</b>
+                  <span>Goal Completed</span>
+                </div>
+              </div>
+            </div>
 
-        <div className="el-v2-progress-stats">
-          <div>
-            <span className="l">Workouts</span>
-            <span className="v">{workoutsDone} / {workoutsGoal}</span>
-          </div>
-          <div>
-            <span className="l">Time Moved</span>
-            <span className="v">{timeMoved} / {timeGoal} min</span>
-          </div>
-          <div>
-            <span className="l">Calories</span>
-            <span className="v">{calories} / {calGoal} kcal</span>
-          </div>
-        </div>
+            <div className="el-v2-progress-stats">
+              <div>
+                <span className="l">Workouts</span>
+                <span className="v">{workoutsDone} / {workoutsGoal}</span>
+              </div>
+              <div>
+                <span className="l">Time Moved</span>
+                <span className="v">{timeMoved} / {timeGoal} min</span>
+              </div>
+              <div>
+                <span className="l">Calories</span>
+                <span className="v">{calories} / {calGoal} kcal</span>
+              </div>
+            </div>
 
-        <a href="/progress" className="el-v2-view-link">View Progress</a>
+            <a href="/progress" className="el-v2-view-link">View Progress</a>
+          </>
+        )}
       </div>
 
       {/* ─── Weekly Challenge Card ─── */}

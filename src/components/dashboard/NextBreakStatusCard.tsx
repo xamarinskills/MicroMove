@@ -20,6 +20,7 @@ export type BreakStateMode =
   | 'start-now'      // State 3: 0s / overdue (Hero CTA)
   | 'recovery'      // State 4: >10m overdue / recovery window
   | 'all-done'      // State 5: All breaks completed today
+  | 'rest-day'      // State 6: Today is not an active workday
   | 'disabled';     // Fallback / loading
 
 interface NextBreakStatusCardProps {
@@ -131,8 +132,11 @@ export function NextBreakStatusCard({
   } else if (!session && (breaksToday > 0 || hasCompletedSessions || (targetBreaks > 0 && breaksToday >= targetBreaks))) {
     // 5. 🎉 All Done! if no active upcoming session AND user completed breaks today
     mode = 'all-done';
+  } else if (!session && todaySchedule.length === 0 && breaksToday === 0) {
+    // 6. 🌿 Rest Day — schedule is empty (inactive workday)
+    mode = 'rest-day';
   } else {
-    // 6. Disabled fallback: 🚀 Mission Standby if no active session and 0 breaks completed today
+    // Disabled fallback: 🚀 Mission Standby if no active session and 0 breaks completed today
     mode = 'disabled';
   }
 
@@ -217,6 +221,13 @@ export function NextBreakStatusCard({
       glowColor: 'transparent',
       icon: <ShieldCheck style={{ width: 14, height: 14, color: '#64748B' }} />,
     },
+    'rest-day': {
+      buttonText: '🌿 Rest Day',
+      subtitle: 'Today is not an active workday. Your streak is safe — enjoy the rest!',
+      accentColor: '#10B981',
+      glowColor: 'rgba(16, 185, 129, 0.08)',
+      icon: <Leaf style={{ width: 14, height: 14, color: '#10B981' }} />,
+    },
   };
 
   const currentConfig = stateConfigs[mode];
@@ -278,7 +289,7 @@ export function NextBreakStatusCard({
         {/* Snooze Button */}
         <button
           onClick={handleSnooze}
-          disabled={isSnoozing || !session || mode === 'all-done'}
+          disabled={isSnoozing || !session || mode === 'all-done' || mode === 'rest-day'}
           style={{
             background: 'rgba(255, 255, 255, 0.05)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
@@ -315,7 +326,7 @@ export function NextBreakStatusCard({
                 lineHeight: 1,
               }}
             >
-              {session ? timeStr : mode === 'all-done' ? 'All done!' : '--:--'}
+              {session ? timeStr : mode === 'all-done' ? 'All done!' : mode === 'rest-day' ? 'Rest Day 🌿' : '--:--'}
             </motion.div>
           </div>
 
@@ -364,6 +375,29 @@ export function NextBreakStatusCard({
               >
                 <ShieldCheck style={{ width: 16, height: 16, color: '#5A6478' }} />
                 <span>🚀 Mission Standby</span>
+              </button>
+            ) : mode === 'rest-day' ? (
+              <button
+                disabled
+                style={{
+                  width: '100%',
+                  padding: '12px 20px',
+                  borderRadius: 100,
+                  background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.06))',
+                  border: '1px solid rgba(16, 185, 129, 0.25)',
+                  color: '#34D399',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  cursor: 'default',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  boxShadow: '0 0 16px rgba(16, 185, 129, 0.08)',
+                }}
+              >
+                <Leaf style={{ width: 16, height: 16, color: '#34D399' }} />
+                <span>🌿 Streak safe — enjoy your rest</span>
               </button>
             ) : mode === 'all-done' ? (
               <button
