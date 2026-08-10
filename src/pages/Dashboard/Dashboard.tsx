@@ -1562,7 +1562,7 @@ function WeeklyProgressCard({
     }))
 
   const chartData = period === 'M' ? monthlyPoints : period === '6M' ? sixMonthPoints : weeklyPoints
-  const color = period === '6M' ? '#35F1C8' : period === 'M' ? '#F1A935' : '#C8F135'
+  const color = period === '6M' ? '#35F1C8' : period === 'M' ? '#F1A935' : 'var(--accent, #C8F135)'
 
   const totalBreaks = chartData.reduce((s, d) => s + d.breaks, 0)
   const timeMoved = Math.round(totalBreaks * 1.5)
@@ -1589,13 +1589,13 @@ function WeeklyProgressCard({
 
       return (
         <div style={{
-          background: '#161924',
-          border: '1px solid rgba(255,255,255,0.08)',
+          background: 'var(--dv2-card2, #161924)',
+          border: '1px solid var(--dv2-glass-border, rgba(255,255,255,0.08))',
           borderRadius: 8,
           padding: '8px 12px',
           fontSize: '0.68rem',
           fontFamily: 'var(--dv2-font-body)',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
         }}>
           <div style={{ color: 'var(--dv2-muted)', fontWeight: 600, marginBottom: 4 }}>{label}</div>
           <div style={{ color: 'var(--dv2-text)', fontWeight: 700 }}>{breaksVal} Breaks</div>
@@ -1612,26 +1612,30 @@ function WeeklyProgressCard({
       <div className="dv2-progress-header">
         <div className="dv2-progress-title">Weekly Progress</div>
         <div style={{ display: 'flex', gap: 4, position: 'relative' }}>
-          {(['W', 'M', '6M'] as Period[]).map(p => (
-            <motion.button
-              key={p}
-              onClick={() => setPeriod(p)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.94 }}
-              style={{
-                position: 'relative',
-                padding: '3px 10px',
-                borderRadius: 'var(--dv2-radius-pill)',
-                border: period === p ? `1px solid ${color}` : '1px solid var(--dv2-glass-border)',
-                background: period === p ? `${color}18` : 'transparent',
-                color: period === p ? color : 'var(--dv2-muted)',
-                fontWeight: 600, fontSize: '0.68rem', cursor: 'pointer',
-                transition: 'color 0.15s, border-color 0.15s',
-              }}
-            >
-              {p === 'W' ? 'This Week' : p}
-            </motion.button>
-          ))}
+          {(['W', 'M', '6M'] as Period[]).map(p => {
+            const isActive = period === p
+            const btnColor = p === '6M' ? '#35F1C8' : p === 'M' ? '#F1A935' : 'var(--accent)'
+            return (
+              <motion.button
+                key={p}
+                onClick={() => setPeriod(p)}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.94 }}
+                style={{
+                  position: 'relative',
+                  padding: '3px 10px',
+                  borderRadius: 'var(--dv2-radius-pill)',
+                  border: isActive ? `1px solid ${btnColor}` : '1px solid var(--dv2-glass-border)',
+                  background: isActive ? (p === 'W' ? 'rgba(var(--accent-rgb, 200, 241, 53), 0.15)' : `${btnColor}18`) : 'transparent',
+                  color: isActive ? btnColor : 'var(--dv2-muted)',
+                  fontWeight: 600, fontSize: '0.68rem', cursor: 'pointer',
+                  transition: 'color 0.15s, border-color 0.15s',
+                }}
+              >
+                {p === 'W' ? 'This Week' : p}
+              </motion.button>
+            )
+          })}
         </div>
       </div>
 
@@ -1665,7 +1669,7 @@ function WeeklyProgressCard({
           <div className="dv2-progress-stat-lbl">Time Moved</div>
         </div>
         <div className="dv2-progress-stat">
-          <div className="dv2-progress-stat-val" style={{ color: 'var(--dv2-accent)' }}>{painReduced}</div>
+          <div className="dv2-progress-stat-val accent-val" style={{ color: 'var(--accent)' }}>{painReduced}</div>
           <div className="dv2-progress-stat-lbl">Pain Reduced</div>
         </div>
         <div className="dv2-progress-stat">
