@@ -1,24 +1,49 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDashboard } from '../../hooks/useDashboard';
+import { useScheduleSettings } from '../../hooks/useScheduleSettings';
+import { api } from '../../lib/api';
 import { slugifyExerciseName } from '../../utils/slugify';
 
 export default function TeamsBreakToast() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: dashData } = useDashboard();
+  const { local: scheduleLocal } = useScheduleSettings();
   const [dismissedId, setDismissedId] = useState<string | null>(null);
+  const [snoozing, setSnoozing] = useState(false);
 
-  const nextSession = dashData?.next_session;
   const todaySchedule = dashData?.today_schedule || [];
 
-  const activeSlot = todaySchedule.find((s: any) => s.status === 'in_progress' || s.status === 'scheduled');
+  // T5.2: DND awareness — check manual DND and lunch window
+  const prefs = scheduleLocal?.preferences || {};
+  const now = new Date();
+  const dndUntil = prefs.dnd_until ? new Date(prefs.dnd_until) : null;
+  const isDndActive = prefs.dnd_manual && dndUntil && dndUntil > now;
+
+  if (isDndActive) return null;
+
+  // T5.2: Lunch window awareness
+  if (prefs.lunch_start && prefs.lunch_end) {
+    const [lunchStartH, lunchStartM] = String(prefs.lunch_start).split(':').map(Number);
+    const [lunchEndH, lunchEndM]     = String(prefs.lunch_end).split(':').map(Number);
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const startMins = lunchStartH * 60 + lunchStartM;
+    const endMins   = lunchEndH * 60 + lunchEndM;
+    if (nowMins >= startMins && nowMins < endMins) return null;
+  }
+
+  // T5.1: Find next actionable slot (include in_progress / current status)
+  const activeSlot = todaySchedule.find(
+    (s: any) => s.status === 'in_progress' || s.status === 'current' || s.status === 'scheduled'
+  );
 
   if (!activeSlot || dismissedId === (activeSlot as any).id) {
     return null;
   }
 
-  // Compute countdown in minutes
   const timeIso = (activeSlot as any).time_iso || (activeSlot as any).scheduled_at || new Date().toISOString();
   const slotTimeMs = new Date(timeIso).getTime();
   const diffMs = slotTimeMs - Date.now();
@@ -26,14 +51,28 @@ export default function TeamsBreakToast() {
 
   // Show banner only if break is within <= 5 minutes or active now (up to +10m)
   const isNotificationWindow = diffMins <= 5 && diffMins >= -10;
+  if (!isNotificationWindow) return null;
 
-  if (!isNotificationWindow) {
-    return null;
-  }
+  const isStartingNow  = diffMins <= 1;
+  const exerciseName   = (activeSlot as any).exercise || (activeSlot as any).title || (activeSlot as any).exercise_name || '';
+  const exerciseSlug   = (activeSlot as any).exercise_slug || (activeSlot as any).slug || slugifyExerciseName(exerciseName);
+  const sessionId      = (activeSlot as any).id;
 
-  const isStartingNow = diffMins <= 1;
-  const exerciseName = (activeSlot as any).exercise || (activeSlot as any).title || (activeSlot as any).exercise_name || '';
-  const exerciseSlug = (activeSlot as any).exercise_slug || (activeSlot as any).slug || slugifyExerciseName(exerciseName);
+  // T5.1: Real snooze — calls /api/schedule/sessions/:id/snooze, then invalidates dashboard
+  const handleSnooze = async () => {
+    setSnoozing(true);
+    setDismissedId(sessionId); // Optimistic dismiss
+
+    if (sessionId && !String(sessionId).startsWith('gen-')) {
+      try {
+        await api.post(`/api/schedule/sessions/${sessionId}/snooze`, { snooze_min: 10 });
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      } catch (err) {
+        console.warn('[TeamsBreakToast] Snooze API failed (dismissed locally anyway):', err);
+      }
+    }
+    setSnoozing(false);
+  };
 
   return (
     <AnimatePresence>
@@ -70,7 +109,7 @@ export default function TeamsBreakToast() {
             <span>MICROMOVE BREAK ALERT</span>
           </div>
           <button
-            onClick={() => setDismissedId(activeSlot.id)}
+            onClick={() => setDismissedId(sessionId)}
             style={{
               background: 'transparent',
               border: 'none',
@@ -89,7 +128,7 @@ export default function TeamsBreakToast() {
         {/* Banner Body */}
         <div>
           <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#FFFFFF', marginBottom: '4px' }}>
-            {activeSlot.exercise}
+            {exerciseName}
           </div>
           <div style={{ fontSize: '0.83rem', color: 'rgba(255, 255, 255, 0.7)', lineHeight: 1.4 }}>
             {isStartingNow
@@ -101,9 +140,7 @@ export default function TeamsBreakToast() {
         {/* Banner Actions */}
         <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
           <button
-            onClick={() => {
-              navigate(`/exercise/${exerciseSlug}/start`);
-            }}
+            onClick={() => navigate(`/exercise/${exerciseSlug}/start`)}
             style={{
               flex: 1,
               background: 'var(--lime, #C8F135)',
@@ -117,11 +154,13 @@ export default function TeamsBreakToast() {
               transition: 'transform 0.15s ease',
               boxShadow: '0 4px 14px rgba(200, 241, 53, 0.3)'
             }}
+            data-testid="break-toast-start-btn"
           >
             🏃 Start Break Now (90s)
           </button>
           <button
-            onClick={() => setDismissedId(activeSlot.id)}
+            onClick={handleSnooze}
+            disabled={snoozing}
             style={{
               background: 'rgba(255, 255, 255, 0.08)',
               color: 'rgba(255, 255, 255, 0.8)',
@@ -130,10 +169,12 @@ export default function TeamsBreakToast() {
               padding: '10px 14px',
               borderRadius: '100px',
               border: '1px solid rgba(255, 255, 255, 0.15)',
-              cursor: 'pointer'
+              cursor: snoozing ? 'not-allowed' : 'pointer',
+              opacity: snoozing ? 0.6 : 1
             }}
+            data-testid="break-toast-snooze-btn"
           >
-            Snooze
+            {snoozing ? '...' : 'Snooze 10m'}
           </button>
         </div>
       </motion.aside>

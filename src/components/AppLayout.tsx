@@ -887,9 +887,13 @@ export default function AppLayout() {
 
   useEffect(() => {
     const todaySchedule = dashboardData?.today_schedule || [];
+
+    // A4.3: Guard — no alerts on rest days or when schedule is complete
+    if (todaySchedule.length === 0) return;
+
     const nextSession =
       dashboardData?.next_session ||
-      todaySchedule.find((s: any) => s.status === 'scheduled' || s.status === 'current');
+      todaySchedule.find((s: any) => s.status === 'scheduled' || s.status === 'current' || s.status === 'in_progress');
 
     if (!nextSession?.scheduled_at) return;
 
@@ -1155,8 +1159,9 @@ export default function AppLayout() {
                   );
                 if (nextSess?.id) {
                   try {
-                    await api.patch(`/api/dashboard/sessions/${nextSess.id}/snooze`, {
-                      minutes: 10,
+                    // A4.1: Use the correct /api/schedule endpoint (not /api/dashboard)
+                    await api.patch(`/api/schedule/sessions/${nextSess.id}/snooze`, {
+                      snooze_min: 10,
                     });
                     queryClient.invalidateQueries({ queryKey: ['dashboard'] });
                   } catch (err) {

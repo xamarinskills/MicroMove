@@ -41,13 +41,24 @@ export async function processReminders(): Promise<void> {
     for (const userId of userIds) {
       const tz = timezoneMap.get(userId) || 'America/New_York';
 
+      // R6.1: Fetch user notification preferences before sending anything
+      const { data: userSettings } = await supabaseAdmin
+        .from('user_settings')
+        .select('preferences')
+        .eq('id', userId)
+        .maybeSingle();
+
+      const prefs = (userSettings as any)?.preferences || {};
+      const movementNotifsEnabled = prefs.notif_movement !== false; // default: enabled
+      const hydrationNotifsEnabled = prefs.notif_hyd !== false;     // default: enabled
+
       // Use the consolidated Scheduler Engine to check wellness breaks due
       const schedule = await generateDailySchedule(userId, now, tz);
       
       // ── MS Teams Style Pre-Alert (T-5m) and Start Alert (T-0m) ──
       const nextSlot = schedule.find((slot: any) => slot.status === 'current' || slot.status === 'scheduled');
 
-      if (nextSlot) {
+      if (nextSlot && movementNotifsEnabled) {
         const slotTimeMs = new Date(nextSlot.time_iso).getTime();
         const diffMs = slotTimeMs - now.getTime();
         const diffMins = diffMs / (1000 * 60);
@@ -105,8 +116,10 @@ export async function processReminders(): Promise<void> {
       }
 
       // ── 3. Hydration Reminders ──
+      // R6.1: Skip entirely if user has disabled hydration notifications
+      if (!hydrationNotifsEnabled) continue;
+
       // Check if user has logged hydration in the last 2 hours.
-      // If not, send a friendly hydration reminder!
       const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString();
       const { data: recentHydration } = await supabaseAdmin
         .from('hydration_logs')

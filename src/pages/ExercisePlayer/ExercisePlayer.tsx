@@ -482,16 +482,45 @@ export default function ExercisePlayer() {
 
             {/* Navigation CTAs */}
             <div className="ep-summary-actions">
-              {/* 1.11: navigate to next pending session or fall back to library */}
+              {/* P3.1: Smart CTA — branches on rest day / all done / next break */}
               {(() => {
-                const nextSlot = (dashCache?.today_schedule ?? []).find(
+                const todaySched = dashCache?.today_schedule ?? [];
+                const isRestDay = todaySched.length === 0;
+                const nextSlot = todaySched.find(
                   (s: any) =>
                     s.status === 'scheduled' &&
                     s.exercise_slug &&
                     s.exercise_slug !== exercise?.slug &&
                     s.exercise_id !== exercise?.id
-                )
-                return nextSlot ? (
+                );
+                const allDone = !isRestDay && !nextSlot;
+
+                if (isRestDay) {
+                  return (
+                    <button
+                      className="ep-btn ep-btn-primary"
+                      onClick={() => navigate('/dashboard')}
+                      data-testid="summary-next-exercise-btn"
+                    >
+                      🌿 Great work! Back to Dashboard
+                    </button>
+                  );
+                }
+
+                if (allDone) {
+                  return (
+                    <button
+                      className="ep-btn ep-btn-primary"
+                      onClick={() => navigate('/dashboard')}
+                      data-testid="summary-next-exercise-btn"
+                      style={{ background: 'linear-gradient(135deg, #10B981, #34D399)' }}
+                    >
+                      🎉 All breaks done for today! → Dashboard
+                    </button>
+                  );
+                }
+
+                return (
                   <button
                     className="ep-btn ep-btn-primary"
                     onClick={() => navigate(`/exercise/${nextSlot.exercise_slug}/start`)}
@@ -499,15 +528,7 @@ export default function ExercisePlayer() {
                   >
                     Next: {nextSlot.exercise_name || 'Next Exercise'} →
                   </button>
-                ) : (
-                  <button
-                    className="ep-btn ep-btn-primary"
-                    onClick={() => navigate('/exercises')}
-                    data-testid="summary-next-exercise-btn"
-                  >
-                    Browse Exercise Library →
-                  </button>
-                )
+                );
               })()}
               <button
                 className="ep-btn ep-btn-secondary"

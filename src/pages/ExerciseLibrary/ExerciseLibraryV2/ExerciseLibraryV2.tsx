@@ -365,14 +365,14 @@ export default function ExerciseLibraryV2() {
     const rawSchedule = dashData?.today_schedule || [];
     if (rawSchedule.length === 0) return [];
 
-    // Check if there is an active UP NEXT item
-    const hasUpNext = rawSchedule.some((item: any) => item.status === 'current');
+    // Check if there is an active UP NEXT item (in_progress = 'current' in some scheduler responses)
+    const hasUpNext = rawSchedule.some((item: any) => item.status === 'current' || item.status === 'in_progress');
     if (!hasUpNext) {
       // Default: chronologically ordered if no UP NEXT exists
       return [...rawSchedule];
     }
 
-    const upNextItems = rawSchedule.filter((item: any) => item.status === 'current');
+    const upNextItems = rawSchedule.filter((item: any) => item.status === 'current' || item.status === 'in_progress');
     const upcomingItems = rawSchedule.filter((item: any) => item.status === 'scheduled');
     const pastItems = rawSchedule.filter((item: any) => item.status === 'completed' || item.status === 'skipped');
 
@@ -720,7 +720,7 @@ export default function ExerciseLibraryV2() {
         </div>
 
         {/* Right Column Sidebar Panel */}
-        <RightSidebar stats={dashData?.stats} />
+        <RightSidebar stats={dashData?.stats} todaySchedule={dashData?.today_schedule || []} />
 
       </div>
 
