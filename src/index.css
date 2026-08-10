@@ -1867,6 +1867,20 @@ html.light-theme {
   --text: #0F172A;
   --muted: #64748B;
   --card2: #F1F5F9;
+
+  /* Dashboard V2 Light Theme tokens */
+  --dv2-bg: #F4F6FA;
+  --dv2-surface: #FFFFFF;
+  --dv2-card: #FFFFFF;
+  --dv2-card2: #F8FAFC;
+  --dv2-glass-bg: rgba(255, 255, 255, 0.94);
+  --dv2-glass-border: rgba(0, 0, 0, 0.08);
+  --dv2-glass-hover: rgba(0, 0, 0, 0.04);
+  --dv2-text: #0F172A;
+  --dv2-text-sub: #475569;
+  --dv2-muted: #64748B;
+  --dv2-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.04);
+  --dv2-shadow-lift: 0 8px 32px rgba(0, 0, 0, 0.06);
 }
 
 html.light-theme body::before {
@@ -2042,10 +2056,131 @@ html.light-theme .schedule-card,
 html.light-theme .ch-card,
 html.light-theme .biopod-strip-container,
 html.light-theme .fbc-face,
-html.light-theme .vault-section {
+html.light-theme .vault-section,
+html.light-theme .dv2-mission-card,
+html.light-theme .dv2-streak-card,
+html.light-theme .dv2-exercise-card,
+html.light-theme .dv2-badges-card,
+html.light-theme .dv2-motto-banner,
+html.light-theme .next-break-card,
+html.light-theme .weekly-progress-card {
   background: #FFFFFF !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
   color: #0F172A !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Dashboard V2 Hero & Panel Light Theme Overrides */
+html.light-theme .hero.dv2-hero,
+html.light-theme .dv2-hero-section {
+  background: #FFFFFF !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light-theme .hero-bg-glow {
+  background:
+    linear-gradient(to right, #FFFFFF 0%, #FFFFFF 18%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(to left, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 18%),
+    radial-gradient(ellipse 400px 250px at 58% 95%, rgba(200, 241, 53, .13), transparent 65%),
+    radial-gradient(ellipse 350px 200px at 80% 10%, rgba(65, 214, 240, .08), transparent 60%) !important;
+}
+
+html.light-theme .hstat,
+html.light-theme .dv2-hero-stat {
+  background: #F8FAFC !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light-theme .hstat .hstat-val,
+html.light-theme .dv2-hero-stat-val {
+  color: #0F172A !important;
+}
+
+html.light-theme .hero-copy h1,
+html.light-theme .dv2-hero-headline {
+  color: #0F172A !important;
+}
+
+html.light-theme .hero-copy p,
+html.light-theme .dv2-hero-subtext,
+html.light-theme .orb-inner .lbl,
+html.light-theme .hstat .hstat-label,
+html.light-theme .dv2-hero-stat-label {
+  color: #64748B !important;
+}
+
+html.light-theme .orb-inner .big {
+  color: #0F172A !important;
+}
+
+html.light-theme .premium-status-card,
+html.light-theme .dv2-hero-side-panel {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+
+html.light-theme .premium-status-card .sf-status,
+html.light-theme .dv2-hero-side-stat-val {
+  color: #0F172A !important;
+}
+
+html.light-theme .premium-status-card .sf-title,
+html.light-theme .dv2-hero-side-stat-label {
+  color: #64748B !important;
+}
+
+html.light-theme .dv2-streak-count,
+html.light-theme .dv2-streak-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-streak-sub,
+html.light-theme .dv2-mission-subtitle,
+html.light-theme .dv2-motto-text {
+  color: #475569 !important;
+}
+
+html.light-theme .dv2-next-break-card,
+html.light-theme .dv2-kpi-card,
+html.light-theme .dv2-timeline-card,
+html.light-theme .dv2-progress-card {
+  background: #FFFFFF !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light-theme .dv2-countdown,
+html.light-theme .dv2-kpi-value,
+html.light-theme .dv2-progress-title,
+html.light-theme .dv2-exercise-title,
+html.light-theme .dv2-progress-stat-val {
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-next-break-label,
+html.light-theme .dv2-kpi-name,
+html.light-theme .dv2-kpi-sub,
+html.light-theme .dv2-timeline-title,
+html.light-theme .dv2-timeline-time,
+html.light-theme .dv2-timeline-name,
+html.light-theme .dv2-progress-stat-lbl,
+html.light-theme .dv2-streak-day-label {
+  color: #64748B !important;
+}
+
+html.light-theme .dv2-snooze-btn {
+  background: #F1F5F9 !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .dv2-streak-day-dot,
+html.light-theme .dv2-timeline-dot {
+  background: #F8FAFC !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: #64748B !important;
 }
 
 /* ═══════════════════════════════════════════
