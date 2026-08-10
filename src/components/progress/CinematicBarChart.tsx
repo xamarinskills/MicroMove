@@ -124,9 +124,9 @@ export default function CinematicBarChart({ data, targetValue = 5 }: CinematicBa
                     className={`chart-bar-fill ${isActive ? 'is-active' : 'is-muted'}`}
                     style={{
                       background: isActive 
-                        ? 'linear-gradient(180deg, #c8ff00 0%, rgba(200, 255, 0, 0.2) 100%)'
-                        : 'linear-gradient(180deg, rgba(200, 255, 0, 0.8) 0%, rgba(200, 255, 0, 0.1) 100%)',
-                      boxShadow: isActive ? '0 0 25px rgba(200, 255, 0, 0.25)' : 'none',
+                        ? 'linear-gradient(180deg, var(--accent) 0%, rgba(var(--accent-rgb, 200, 255, 0), 0.2) 100%)'
+                        : 'linear-gradient(180deg, rgba(var(--accent-rgb, 200, 255, 0), 0.8) 0%, rgba(var(--accent-rgb, 200, 255, 0), 0.1) 100%)',
+                      boxShadow: isActive ? '0 0 25px rgba(var(--accent-rgb, 200, 255, 0), 0.25)' : 'none',
                       opacity: isBelowTarget && !isActive ? 0.45 : 1.0
                     }}
                     initial={{ height: 0 }}
