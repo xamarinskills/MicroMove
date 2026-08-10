@@ -322,8 +322,8 @@ export default function CinematicExCard({
             viewBox="0 0 24 24"
             width="20"
             height="20"
-            fill={isFav ? '#c8f04d' : 'none'}
-            stroke={isFav ? '#c8f04d' : '#ffffff'}
+            fill={isFav ? 'var(--accent, #C8F135)' : 'none'}
+            stroke={isFav ? 'var(--accent, #C8F135)' : '#ffffff'}
             strokeWidth="2.2"
             style={{
               transition: 'fill 0.3s ease, stroke 0.3s ease'

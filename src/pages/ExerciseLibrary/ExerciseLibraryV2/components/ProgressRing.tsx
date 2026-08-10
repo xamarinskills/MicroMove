@@ -12,8 +12,8 @@ export default function ProgressRing({
   pct,
   radius = 26,
   strokeWidth = 6,
-  color = '#C8F135',
-  trackColor = '#161A24'
+  color = 'var(--accent, #C8F135)',
+  trackColor = 'rgba(15, 23, 42, 0.1)'
 }: ProgressRingProps) {
   const circ = 2 * Math.PI * radius
   const cappedPct = Math.min(Math.max(pct, 0), 100)
