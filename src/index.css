@@ -2063,16 +2063,24 @@ html.reduce-motion *::after {
 }
 
 /* ═══════════════════════════════════════════
-   HIGH CONTRAST OVERRIDES
+   HIGH CONTRAST OVERRIDES (WCAG AA COMPLIANCE)
    ═══════════════════════════════════════════ */
 html.high-contrast-mode {
-  --border: rgba(255, 255, 255, 0.25) !important;
-  --muted: #A3A3A3 !important;
+  --border: rgba(255, 255, 255, 0.4) !important;
+  --muted: #E5E5E5 !important;
+  --cin-text-sub: #E5E5E5 !important;
 }
 
 html.light-theme.high-contrast-mode {
-  --border: rgba(0, 0, 0, 0.25) !important;
-  --muted: #475569 !important;
+  --border: rgba(0, 0, 0, 0.4) !important;
+  --muted: #1F2937 !important;
+  --cin-text-sub: #1F2937 !important;
+}
+
+html.high-contrast-mode *:focus-visible {
+  outline: 2px solid var(--accent, #C8F135) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.8) !important;
 }
 
 html.high-contrast-mode .scard,
@@ -2083,8 +2091,45 @@ html.high-contrast-mode .integ-card,
 html.high-contrast-mode .data-item,
 html.high-contrast-mode .avatar-section,
 html.high-contrast-mode .form-inp,
-html.high-contrast-mode .form-sel {
+html.high-contrast-mode .form-sel,
+html.high-contrast-mode .fbc-face,
+html.high-contrast-mode .sidebar {
   border: 1.5px solid var(--border) !important;
+}
+
+/* ═══════════════════════════════════════════
+   COLOUR-BLIND SAFE PALETTE & INDICATORS
+   ═══════════════════════════════════════════ */
+html.color-blind-safe {
+  --accent: #00F0FF !important;
+  --accent-rgb: 0, 240, 255 !important;
+  --status-completed: #00F0FF !important;
+  --status-skipped: #FFC000 !important;
+  --status-upcoming: #9E9E9E !important;
+}
+
+/* Shape markers alongside text & status colors */
+html.color-blind-safe .status-completed::before,
+html.color-blind-safe .fbc-status-earned::before {
+  content: '✓ ';
+  font-weight: 900;
+}
+
+html.color-blind-safe .status-skipped::before {
+  content: '⊘ ';
+  font-weight: 900;
+}
+
+html.color-blind-safe .status-in_progress::before,
+html.color-blind-safe .fbc-status-in-progress::before {
+  content: '▶ ';
+  font-weight: 900;
+}
+
+html.color-blind-safe .status-scheduled::before,
+html.color-blind-safe .fbc-status-locked::before {
+  content: '⏳ ';
+  font-weight: 900;
 }
 
 /* ═══════════════════════════════════════════

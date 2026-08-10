@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useBadges, BadgeCatalogueItem } from '../../hooks/useBadges';
 import { useProgress } from '../../hooks/useProgress';
-import { motion, useReducedMotion, Variants, AnimatePresence, animate } from 'framer-motion';
+import { motion, Variants, AnimatePresence, animate } from 'framer-motion';
+import { useEffectiveReduceMotion } from '../../hooks/useEffectiveReduceMotion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -235,7 +236,7 @@ function ConfettiPieces() {
 
 export default function Badges() {
   const lenisRef = useRef<Lenis | null>(null);
-  const shouldReduceMotion = useReducedMotion() ?? false;
+  const shouldReduceMotion = useEffectiveReduceMotion();
 
   // Optimized mouse-move gradient coordinate tracker
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

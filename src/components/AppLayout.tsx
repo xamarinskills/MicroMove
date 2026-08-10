@@ -6,6 +6,7 @@ import { springToken, transitionFast } from '../lib/motionTokens';
 import { useAuthStore } from '../store/auth.store';
 import { api, ROUTES } from '../lib/api';
 import Cursor from './Cursor';
+import AriaAnnouncer from './ui/AriaAnnouncer';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
 import PrintableReport from './PrintableReport';
@@ -682,6 +683,8 @@ export default function AppLayout() {
     const animations = appearance.animations ?? true;
     const reduceMotion = accessibility.reduce_motion ?? false;
     const highContrast = accessibility.high_contrast ?? false;
+    const colorBlind = accessibility.color_blind ?? false;
+    const screenReader = accessibility.screen_reader ?? false;
 
     const root = document.documentElement;
 
@@ -710,6 +713,20 @@ export default function AppLayout() {
       root.classList.add('high-contrast-mode');
     } else {
       root.classList.remove('high-contrast-mode');
+    }
+
+    // 6. Colour-Blind Safe Mode
+    if (colorBlind) {
+      root.classList.add('color-blind-safe');
+    } else {
+      root.classList.remove('color-blind-safe');
+    }
+
+    // 7. Screen Reader Enhanced Mode
+    if (screenReader) {
+      root.classList.add('screen-reader-mode');
+    } else {
+      root.classList.remove('screen-reader-mode');
     }
 
     // 6. Theme Switching
@@ -970,6 +987,7 @@ export default function AppLayout() {
 
   return (
     <div className="dashboard-layout">
+      <AriaAnnouncer />
       <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
       <PremiumSidebar streakDays={streakDays} />
       <main className="dash-main">

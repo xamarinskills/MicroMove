@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../lib/api';
 
 // Web Audio API Synthesizer Engine
 class SynthEngine {
@@ -8,6 +10,15 @@ class SynthEngine {
   private padOsc2: OscillatorNode | null = null;
   private filterNode: BiquadFilterNode | null = null;
   private isPlayingPad = false;
+  private volumeScale = 0.6;
+
+  setVolumeScale(volumePreference: number) {
+    this.volumeScale = (volumePreference ?? 60) / 100;
+  }
+
+  private getVol(baseGain: number): number {
+    return Math.max(0.0001, baseGain * this.volumeScale);
+  }
 
   private init() {
     if (this.ctx) return;
@@ -50,7 +61,7 @@ class SynthEngine {
 
     // 5. Fade In Gently
     this.padGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
-    this.padGain.gain.linearRampToValueAtTime(0.08, this.ctx.currentTime + 3.0); // low background volume
+    this.padGain.gain.linearRampToValueAtTime(this.getVol(0.08), this.ctx.currentTime + 3.0); // background volume
 
     // 6. Start Oscillators
     this.padOsc1.start();
@@ -110,7 +121,7 @@ class SynthEngine {
     osc.frequency.setValueAtTime(1200, now); // high pitch
     osc.frequency.exponentialRampToValueAtTime(300, now + 0.05); // decay pitch
 
-    gain.gain.setValueAtTime(0.015, now);
+    gain.gain.setValueAtTime(this.getVol(0.015), now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
 
     osc.connect(gain);
@@ -147,7 +158,7 @@ class SynthEngine {
 
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.03, now + 0.5); // swells in
+    gain.gain.linearRampToValueAtTime(this.getVol(0.03), now + 0.5); // swells in
     gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5); // fades out
 
     noiseNode.connect(filter);
@@ -175,7 +186,7 @@ class SynthEngine {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now + idx * 0.15); // stagger notes
 
-      gain.gain.setValueAtTime(0.02, now + idx * 0.15);
+      gain.gain.setValueAtTime(this.getVol(0.02), now + idx * 0.15);
       gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.15 + 1.2); // long ring decay
 
       osc.connect(gain);
@@ -200,7 +211,7 @@ class SynthEngine {
     osc.frequency.setValueAtTime(70, now); // low frequency G2
     osc.frequency.linearRampToValueAtTime(50, now + 0.8);
 
-    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.setValueAtTime(this.getVol(0.12), now);
     gain.gain.linearRampToValueAtTime(0.001, now + 0.8);
 
     osc.connect(gain);
@@ -215,6 +226,18 @@ export const soundEngine = new SynthEngine();
 
 export default function SoundController() {
   const [muted, setMuted] = useState(true);
+
+  const { data: settings } = useQuery<any>({
+    queryKey: ['settings'],
+    queryFn: () => api.get('/api/settings'),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  useEffect(() => {
+    if (settings?.preferences?.volume !== undefined) {
+      soundEngine.setVolumeScale(settings.preferences.volume);
+    }
+  }, [settings]);
 
   // Expose synth engine triggers globally so other page elements can call them easily
   useEffect(() => {
