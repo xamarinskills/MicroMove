@@ -1946,6 +1946,75 @@ html.light-theme .checker-glass-card {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.01) !important;
 }
 
+/* Light Theme Component & Toast Overrides */
+html.light-theme .sn-item {
+  color: #475569 !important;
+}
+
+html.light-theme .sn-item:hover {
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .sn-item.active {
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.18) !important;
+  color: #000000 !important;
+}
+
+html.light-theme .sn-head {
+  color: #64748B !important;
+}
+
+html.light-theme .sn-chevron {
+  color: #94A3B8 !important;
+}
+
+html.light-theme .sec-item {
+  background: #F8FAFC !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light-theme .qa-toast-notification,
+html.light-theme .tb-notif-dropdown,
+html.light-theme .settings-toast,
+html.light-theme .ep-toast,
+html.light-theme .pg-toast,
+html.light-theme .toast,
+html.light-theme .break-notification-card {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
+}
+
+html.light-theme .qa-toast-title,
+html.light-theme .tb-notif-item-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .qa-toast-msg,
+html.light-theme .tb-notif-item-msg,
+html.light-theme .tb-notif-item-time {
+  color: #64748B !important;
+}
+
+html.light-theme .kpi-card,
+html.light-theme .act-card,
+html.light-theme .ai-insight-card,
+html.light-theme .mission-card,
+html.light-theme .bento-card,
+html.light-theme .ex-card,
+html.light-theme .slot-card,
+html.light-theme .schedule-card,
+html.light-theme .ch-card,
+html.light-theme .biopod-strip-container,
+html.light-theme .fbc-face,
+html.light-theme .vault-section {
+  background: #FFFFFF !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: #0F172A !important;
+}
+
 /* ═══════════════════════════════════════════
    COMPACT LAYOUT OVERRIDES
    ═══════════════════════════════════════════ */
