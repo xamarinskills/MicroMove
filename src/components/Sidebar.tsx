@@ -8,6 +8,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useAuthStore } from '../store/auth.store';
 
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface NavItem {
@@ -333,6 +334,7 @@ function SidebarBody({
 }) {
   const prefersReduced = useReducedMotion();
 
+
   return (
     <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Ambient glow */}
@@ -474,6 +476,8 @@ function SidebarBody({
             ))}
           </div>
         ))}
+
+
       </div>
 
       {/* Profile card */}
