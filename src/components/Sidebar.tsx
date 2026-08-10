@@ -152,9 +152,10 @@ function SectionHeader({ title, isCollapsed }: { title: string; isCollapsed: boo
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="sidebar-section-header"
           style={{
             fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em',
-            textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)',
+            textTransform: 'uppercase', color: 'var(--muted, rgba(255,255,255,0.35))',
             padding: '24px 20px 8px', overflow: 'hidden',
           }}
         >
@@ -263,11 +264,14 @@ function NavItemRow({
               position: 'relative', zIndex: 1,
             }}
           >
-            <span style={{
-              fontSize: '14px', fontWeight: 500,
-              color: isActive ? 'var(--accent)' : 'rgba(255,255,255,0.65)',
-              transition: 'color 0.2s ease',
-            }}>
+            <span
+              className="sidebar-nav-label"
+              style={{
+                fontSize: '14px', fontWeight: 500,
+                color: isActive ? 'var(--accent)' : 'var(--muted, rgba(255,255,255,0.65))',
+                transition: 'color 0.2s ease',
+              }}
+            >
               {item.label}
             </span>
             {item.comingSoon && (
