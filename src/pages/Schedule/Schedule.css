@@ -642,8 +642,8 @@ input[type=range]:active::-webkit-slider-thumb {
   right: 0;
   height: 18px;
   border-radius: 100px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--card2, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   z-index: 1;
 }
 
@@ -2003,7 +2003,7 @@ input[type=range]:active::-webkit-slider-thumb {
 .wh-summary-label {
   font-size: 9px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--muted);
   letter-spacing: 1px;
   margin-bottom: 4px;
 }
