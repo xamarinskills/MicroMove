@@ -1885,7 +1885,7 @@ html.light-theme {
   --dv2-text: #0F172A;
   --dv2-text-sub: #334155;
   --dv2-muted: #64748B;
-  --dv2-accent: #65A30D;             /* Lime-700 readable accent text */
+  --dv2-accent: var(--accent, #84CC16);             /* Lime-700 readable accent text */
   --dv2-shadow-card: 0 4px 16px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
   --dv2-shadow-lift: 0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
 }
@@ -2165,7 +2165,9 @@ html.light-theme .dv2-kpi-card,
 html.light-theme .dv2-streak-card,
 html.light-theme .dv2-timeline-card,
 html.light-theme .dv2-progress-card,
-html.light-theme .dv2-badges-card {
+html.light-theme .dv2-badges-card,
+html.light-theme .dv2-recent-activity-card,
+html.light-theme .dv2-ai-insights-panel {
   background: #FFFFFF !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
   box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03) !important;
@@ -2180,8 +2182,14 @@ html.light-theme .dv2-badges-count {
   font-weight: 700 !important;
 }
 
-html.light-theme .dv2-badge-row-item {
+html.light-theme .dv2-badge-row-item,
+html.light-theme .dv2-activity-row-item {
   background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .ai-silhouette-box {
+  background: #F1F5F9 !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
@@ -2189,6 +2197,11 @@ html.light-theme .dv2-streak-period-select {
   background: #F1F5F9 !important;
   border-color: rgba(15, 23, 42, 0.12) !important;
   color: var(--accent) !important;
+}
+
+html.light-theme .dv2-streak-period-select option {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
 }
 
 html.light-theme .mini-ring-track {
