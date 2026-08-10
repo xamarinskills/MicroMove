@@ -60,7 +60,7 @@ const DEFAULT_SCHEDULE_SETTINGS = {
     voice: false,
     dimming: false,
     preview: true,
-    dnd_calendar: true,
+    dnd_calendar: false,
     dnd_typing: true,
     dnd_focus: false,
     dnd_manual: false,
@@ -283,6 +283,107 @@ router.post(
 );
 
 /**
+ * POST /api/schedule/sessions/:id/snooze
+ *
+ * Snoozes an active or scheduled break session for snooze_min minutes.
+ * Enforces preferences.snooze_max from user_settings and increments metadata.snooze_count.
+ */
+router.post(
+  '/sessions/:id/snooze',
+  writeLimiter,
+  requireAuth,
+  [
+    body('snooze_min')
+      .optional()
+      .isInt({ min: 1, max: 60 })
+      .withMessage('snooze_min must be an integer between 1 and 60'),
+  ],
+  handleValidationErrors,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const sessionId = req.params.id;
+      const userId = req.user!.id;
+
+      const userClient = createClient(
+        process.env.SUPABASE_URL!,
+        process.env.SUPABASE_ANON_KEY!,
+        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
+      );
+
+      // Fetch user settings and target session in parallel
+      const [settingsRes, sessionRes] = await Promise.all([
+        userClient.from('user_settings').select('*').eq('id', userId).single(),
+        userClient.from('scheduled_sessions').select('*').eq('id', sessionId).eq('user_id', userId).single()
+      ]);
+
+      if (sessionRes.error || !sessionRes.data) {
+        return error(res, 'Scheduled session not found', 404, ErrorCodes.NOT_FOUND);
+      }
+
+      const session = sessionRes.data;
+      const prefs = settingsRes.data?.preferences || {};
+
+      const allowSnooze = prefs.allow_snooze !== false;
+      if (!allowSnooze) {
+        return error(res, 'Snoozing is disabled in your schedule settings', 400, ErrorCodes.VALIDATION_ERROR);
+      }
+
+      const snoozeMax = prefs.snooze_max !== undefined ? Number(prefs.snooze_max) : 2;
+      const currentMetadata = session.metadata || {};
+      const currentSnoozeCount = Number(currentMetadata.snooze_count || 0);
+
+      if (snoozeMax < 99 && currentSnoozeCount >= snoozeMax) {
+        return error(
+          res,
+          `Maximum snoozes (${snoozeMax}) reached for this break`,
+          409,
+          ErrorCodes.VALIDATION_ERROR
+        );
+      }
+
+      const snoozeMin = req.body.snooze_min || prefs.snooze_min || 5;
+      const newScheduledAt = new Date(Date.now() + snoozeMin * 60 * 1000).toISOString();
+
+      const newMetadata = {
+        ...currentMetadata,
+        snooze_count: currentSnoozeCount + 1,
+        snoozed_at: new Date().toISOString(),
+      };
+
+      const { data: updatedSession, error: updateErr } = await userClient
+        .from('scheduled_sessions')
+        .update({
+          scheduled_at: newScheduledAt,
+          metadata: newMetadata,
+          status: 'scheduled',
+        })
+        .eq('id', sessionId)
+        .eq('user_id', userId)
+        .select()
+        .single();
+
+      if (updateErr) {
+        logger.error('Failed to snooze scheduled session', { error: updateErr.message, sessionId, userId });
+        return error(res, 'Failed to snooze session', 500, ErrorCodes.INTERNAL_ERROR);
+      }
+
+      return success(
+        res,
+        {
+          session: updatedSession,
+          snooze_count: newMetadata.snooze_count,
+          snooze_max: snoozeMax,
+          snoozes_remaining: snoozeMax >= 99 ? 99 : Math.max(0, snoozeMax - newMetadata.snooze_count),
+        },
+        `Session snoozed for ${snoozeMin} minutes`
+      );
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
  * GET /api/schedule/settings
  */
 router.get(
@@ -395,10 +496,10 @@ router.patch(
       const currentPrefs = currentSettings?.preferences || {};
 
       // ── SECURITY: Explicitly whitelist allowed fields ──
-      const { 
-        work_start, 
-        work_end, 
-        break_interval_min, 
+      const {
+        work_start,
+        work_end,
+        break_interval_min,
         break_duration_min,
         notif_ex,
         notif_pos,

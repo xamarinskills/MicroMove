@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, ROUTES } from '../lib/api';
+
 import { toast } from '../components/ToastProvider';
 
 export const DEFAULT_SCHEDULE_SETTINGS = {
@@ -22,7 +23,7 @@ export const DEFAULT_SCHEDULE_SETTINGS = {
     voice: false,
     dimming: false,
     preview: true,
-    dnd_calendar: true,
+    dnd_calendar: false,
     dnd_typing: true,
     dnd_focus: false,
     dnd_manual: false,
@@ -88,10 +89,10 @@ export function useScheduleSettings() {
       queryClient.invalidateQueries({ queryKey: ['settings'] });
       // Sync local state
       setLocalState(JSON.parse(JSON.stringify(data)));
-      toast.success('Schedule settings saved');
+      toast.success('Schedule settings saved successfully!');
     },
-    onError: () => {
-      toast.error('Failed to save settings — please try again');
+    onError: (err: any) => {
+      toast.error(err?.message || 'Failed to save schedule settings.');
     }
   });
 
