@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
@@ -12,6 +12,7 @@ import { useExerciseSession } from './hooks/useExerciseSession'
 import { useFormCorrection }   from './hooks/useFormCorrection'
 import { speechEngine } from '../../services/ai/speechEngine'
 import { resolveExerciseImage } from './lib/media'
+import { preloadAllExerciseImages } from './lib/imagePreloader'
 import { MOOD_EMOJIS, MOOD_LABELS } from '../../constants/mood'
 import './ExercisePlayer.css'
 
@@ -134,6 +135,13 @@ export default function ExercisePlayer() {
       // localStorage unavailable — safe to ignore
     }
   }, [])
+
+  // Immediate pre-fetch and GPU-decode of ALL exercise step images concurrently
+  useEffect(() => {
+    if (exercise) {
+      preloadAllExerciseImages(exercise, steps.length || 8)
+    }
+  }, [exercise, steps])
 
   // S4: Pre-warm MediaPipe WASM and request camera permission when readiness phase begins.
   // Since mood_before is gone (S5), readiness is now the first phase after idle.

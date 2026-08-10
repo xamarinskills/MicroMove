@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { ExerciseMedia } from '../../../hooks/useExercises'
+import { preloadAndDecodeImage } from '../lib/imagePreloader'
 
 interface StepVideoPlayerProps {
   /** Ordered array of video rows — one per exercise step */
@@ -106,20 +107,90 @@ export function StepVideoPlayer({
   // If there is no video and no image src at all, return null
   if (!effectiveVideoUrl && !effectiveImgSrc) return null
 
+  const [currentImg, setCurrentImg] = useState<string>(effectiveImgSrc || '')
+  const [prevImg, setPrevImg]       = useState<string>(effectiveImgSrc || '')
+  const [imgFading, setImgFading]   = useState<boolean>(false)
+
+  useEffect(() => {
+    if (!effectiveImgSrc || effectiveImgSrc === currentImg) return
+
+    let isMounted = true
+    // Save current image as previous layer before updating
+    setPrevImg(currentImg || effectiveImgSrc)
+    setImgFading(true)
+
+    preloadAndDecodeImage(effectiveImgSrc)
+      .catch(() => {
+        // Fallback if decode API fails
+      })
+      .finally(() => {
+        if (!isMounted) return
+        setCurrentImg(effectiveImgSrc)
+
+        // 200ms smooth crossfade & scale normalization
+        const timer = setTimeout(() => {
+          if (isMounted) setImgFading(false)
+        }, 220)
+        return () => clearTimeout(timer)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [effectiveImgSrc, currentImg])
+
   // Fallback to step image or main thumbnail if video is missing or errored
   if (!effectiveVideoUrl) {
     return (
-      <div className={`ep-step-video-wrap ${className}`} aria-label={`Step ${currentStep + 1} image`}>
-        <img
-          key={`${currentStep}-${effectiveImgSrc}`}
-          src={effectiveImgSrc}
-          alt={`Step ${currentStep + 1} illustration`}
-          className={`ep-step-video ep-step-video--fallback ${className}`}
-          onError={() => setImgError(true)}
-          loading="eager"
-          fetchPriority="high"
-        />
-        <div className="ep-step-video-badge" aria-hidden="true">
+      <div
+        className={`ep-step-video-wrap ${className}`}
+        aria-label={`Step ${currentStep + 1} image`}
+        style={{ position: 'relative', overflow: 'hidden' }}
+      >
+        {/* Layer 1: Previous Image (Kept 100% visible during crossfade) */}
+        {prevImg && imgFading && (
+          <img
+            src={prevImg}
+            alt=""
+            aria-hidden="true"
+            className={`ep-step-video ep-step-video--fallback ${className}`}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              opacity: 1,
+              zIndex: 1,
+              willChange: 'opacity',
+            }}
+          />
+        )}
+
+        {/* Layer 2: Active Decoded Image (Crossfades & subtle GPU scale) */}
+        {currentImg && (
+          <img
+            src={currentImg}
+            alt={`Step ${currentStep + 1} illustration`}
+            className={`ep-step-video ep-step-video--fallback ${className}`}
+            onError={() => setImgError(true)}
+            loading="eager"
+            fetchPriority="high"
+            style={{
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              opacity: imgFading ? 0 : 1,
+              transform: imgFading ? 'scale(1.02)' : 'scale(1)',
+              transition: 'opacity 200ms ease-out, transform 200ms ease-out',
+              zIndex: 2,
+              willChange: 'opacity, transform',
+            }}
+          />
+        )}
+
+        <div className="ep-step-video-badge" aria-hidden="true" style={{ zIndex: 3 }}>
           Step {currentStep + 1}
         </div>
       </div>
