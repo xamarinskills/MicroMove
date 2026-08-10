@@ -86,12 +86,12 @@ const INJECTED_CSS = `
 }
 .mm-sidebar-scroll::-webkit-scrollbar        { width: 4px; }
 .mm-sidebar-scroll::-webkit-scrollbar-track  { background: rgba(255,255,255,0.04); border-radius: 4px; }
-.mm-sidebar-scroll::-webkit-scrollbar-thumb  { background: rgba(200,245,96,0.4); border-radius: 4px; }
-.mm-sidebar-scroll                           { scrollbar-width: thin; scrollbar-color: rgba(200,245,96,0.4) rgba(255,255,255,0.04); }
+.mm-sidebar-scroll::-webkit-scrollbar-thumb  { background: rgba(var(--accent-rgb, 200, 241, 53), 0.4); border-radius: 4px; }
+.mm-sidebar-scroll                           { scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb, 200, 241, 53), 0.4) rgba(255,255,255,0.04); }
 .mm-coming-soon-emoji                        { animation: mm-pulse-emoji 3s ease-in-out infinite; display: inline-block; }
 .mm-avatar-orbit {
   position: absolute; inset: -4px; border-radius: 50%;
-  border: 1px solid rgba(200,245,96,0.2);
+  border: 1px solid rgba(var(--accent-rgb, 200, 241, 53), 0.2);
   animation: mm-orbit 8s linear infinite;
   pointer-events: none;
 }
@@ -130,11 +130,11 @@ function UserAvatar({ initials }: { initials: string }) {
   return (
     <div style={{
       width: '40px', height: '40px', borderRadius: '50%',
-      background: 'linear-gradient(135deg, rgba(200,245,96,0.25), rgba(200,245,96,0.08))',
-      border: '2px solid #c8f560',
+      background: 'linear-gradient(135deg, rgba(var(--accent-rgb, 200, 241, 53), 0.25), rgba(var(--accent-rgb, 200, 241, 53), 0.08))',
+      border: '2px solid var(--accent)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: '15px', fontWeight: 700, color: '#c8f560',
-      flexShrink: 0, boxShadow: '0 0 12px rgba(200,245,96,0.2)',
+      fontSize: '15px', fontWeight: 700, color: 'var(--accent)',
+      flexShrink: 0, boxShadow: '0 0 12px rgba(var(--accent-rgb, 200, 241, 53), 0.2)',
       position: 'relative',
     }}>
       {initials}
@@ -193,8 +193,8 @@ function NavItemRow({
           transition={SPRING_NOTCH}
           style={{
             position: 'absolute', inset: 0, borderRadius: '14px',
-            background: 'rgba(200,245,96,0.12)',
-            boxShadow: '0 0 20px rgba(200,245,96,0.08)',
+            background: 'rgba(var(--accent-rgb, 200, 241, 53), 0.12)',
+            boxShadow: '0 0 20px rgba(var(--accent-rgb, 200, 241, 53), 0.08)',
           }}
         />
       )}
@@ -207,7 +207,7 @@ function NavItemRow({
           style={{
             position: 'absolute', left: 0, top: '20%', bottom: '20%',
             width: '3px', borderRadius: '0 3px 3px 0',
-            background: '#c8f560', zIndex: 5,
+            background: 'var(--accent)', zIndex: 5,
           }}
         />
       )}
@@ -246,7 +246,7 @@ function NavItemRow({
               fontSize: '20px', lineHeight: 1, flexShrink: 0,
               marginRight: isCollapsed ? 0 : '12px',
               transition: 'margin 0.2s ease', position: 'relative', zIndex: 1,
-              filter: isActive ? 'drop-shadow(0 0 4px rgba(200,245,96,0.6))' : undefined,
+              filter: isActive ? 'drop-shadow(0 0 4px rgba(var(--accent-rgb, 200, 241, 53), 0.6))' : undefined,
             }}
           >
             {item.emoji}
@@ -265,7 +265,7 @@ function NavItemRow({
           >
             <span style={{
               fontSize: '14px', fontWeight: 500,
-              color: isActive ? '#c8f560' : 'rgba(255,255,255,0.65)',
+              color: isActive ? 'var(--accent)' : 'rgba(255,255,255,0.65)',
               transition: 'color 0.2s ease',
             }}>
               {item.label}
@@ -333,7 +333,7 @@ function SidebarBody({
       {/* Ambient glow */}
       <div aria-hidden="true" style={{
         position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0,
-        background: 'radial-gradient(ellipse 120% 80% at 30% 20%, rgba(200,245,96,0.10) 0%, transparent 65%), radial-gradient(ellipse 80% 60% at 70% 80%, rgba(200,245,96,0.05) 0%, transparent 60%)',
+        background: 'radial-gradient(ellipse 120% 80% at 30% 20%, rgba(var(--accent-rgb, 200, 241, 53), 0.10) 0%, transparent 65%), radial-gradient(ellipse 80% 60% at 70% 80%, rgba(var(--accent-rgb, 200, 241, 53), 0.05) 0%, transparent 60%)',
         backgroundSize: '200% 200%',
         animation: prefersReduced ? 'none' : 'mm-ambient-drift 20s ease-in-out infinite',
       }} />
@@ -352,7 +352,7 @@ function SidebarBody({
               transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
               style={{ fontFamily: 'var(--font-display, "Inter", sans-serif)', fontWeight: 800, fontSize: '1.2rem', letterSpacing: '-0.03em', color: '#ffffff', whiteSpace: 'nowrap' }}
             >
-              Micro<span style={{ color: '#c8f560' }}>Move</span>
+              Micro<span style={{ color: 'var(--accent)' }}>Move</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -384,11 +384,11 @@ function SidebarBody({
             style={{ overflow: 'hidden', position: 'relative', zIndex: 1, padding: '0 12px' }}
           >
             <motion.div
-              whileHover={{ scale: 1.02, y: -1, borderColor: 'rgba(200,245,96,0.35)', boxShadow: '0 8px 20px rgba(200,245,96,0.06)' }}
+              whileHover={{ scale: 1.02, y: -1, borderColor: 'rgba(var(--accent-rgb, 200, 241, 53), 0.35)', boxShadow: '0 8px 20px rgba(var(--accent-rgb, 200, 241, 53), 0.06)' }}
               transition={SPRING_ITEM}
               style={{
-                background: 'linear-gradient(135deg, rgba(200,245,96,0.10), rgba(200,245,96,0.04))',
-                border: '1px solid rgba(200,245,96,0.2)',
+                background: 'linear-gradient(135deg, rgba(var(--accent-rgb, 200, 241, 53), 0.10), rgba(var(--accent-rgb, 200, 241, 53), 0.04))',
+                border: '1px solid rgba(var(--accent-rgb, 200, 241, 53), 0.2)',
                 borderRadius: '12px', padding: '10px 12px',
                 display: 'flex', alignItems: 'center', gap: '10px',
               }}
@@ -440,7 +440,7 @@ function SidebarBody({
               </div>
 
               <div>
-                <div style={{ fontFamily: 'var(--font-display, "Inter", sans-serif)', fontSize: '1.3rem', fontWeight: 800, letterSpacing: '-0.04em', color: '#c8f560', lineHeight: 1 }}>{streakDays}</div>
+                <div style={{ fontFamily: 'var(--font-display, "Inter", sans-serif)', fontSize: '1.3rem', fontWeight: 800, letterSpacing: '-0.04em', color: 'var(--accent)', lineHeight: 1 }}>{streakDays}</div>
                 <div style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.5)', marginTop: '2px' }}>Day Streak</div>
               </div>
             </motion.div>
@@ -498,8 +498,8 @@ function SidebarBody({
                   {displayName}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#c8f560', flexShrink: 0, boxShadow: '0 0 6px rgba(200,245,96,0.6)', display: 'inline-block' }} />
-                  <span style={{ fontSize: '11px', fontWeight: 500, color: 'rgba(200,245,96,0.9)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--accent)', flexShrink: 0, boxShadow: '0 0 6px rgba(var(--accent-rgb, 200, 241, 53), 0.6)', display: 'inline-block' }} />
+                  <span style={{ fontSize: '11px', fontWeight: 500, color: 'rgba(var(--accent-rgb, 200, 241, 53), 0.9)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     {planLabel} ✦
                   </span>
                 </div>

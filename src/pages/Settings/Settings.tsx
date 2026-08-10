@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { api } from '../../lib/api';
 import { SaveActionDock } from '../../components/SaveActionDock';
 import { speechEngine } from '../../services/ai/speechEngine';
+import { hexToRgb } from '../../utils/hexToRgb';
 import './Settings.css';
 
 /* ── Animated Settings Navigation Data & Helper Components ── */
@@ -1337,6 +1338,7 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
   const handleSwatch = (color: string) => {
     updateField('appearance', 'appearance.accent', color);
     document.documentElement.style.setProperty('--accent', color);
+    document.documentElement.style.setProperty('--accent-rgb', hexToRgb(color));
     showToast('Accent colour updated');
   };
 
@@ -1374,16 +1376,26 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
 
       <SettingCard icon="🎨" title="Accent Colour" subtitle="The main highlight colour used throughout the app" iconBg="rgba(200,241,53,.1)">
         <div className="srow-sub" style={{ marginBottom: '14px' }}>Select your preferred accent colour — affects buttons, progress bars, active states, and streaks.</div>
-        <div className="swatch-row">
+        <div className="swatch-row" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           {swatches.map(s => (
             <div
               key={s.color}
-              className={`swatch ${s.class} ${globalAccent === s.color ? 'active' : ''}`}
+              className={`swatch ${s.class} ${globalAccent.toLowerCase() === s.color.toLowerCase() ? 'active' : ''}`}
               style={{ background: s.color, color: s.color }}
               title={s.name}
               onClick={() => handleSwatch(s.color)}
             />
           ))}
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.8rem', color: 'var(--muted)', background: 'rgba(255,255,255,0.04)', padding: '6px 12px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <span>Custom:</span>
+            <input
+              type="color"
+              value={globalAccent.startsWith('#') ? globalAccent : '#C8F135'}
+              onChange={(e) => handleSwatch(e.target.value)}
+              style={{ width: '24px', height: '24px', padding: 0, border: 'none', background: 'none', cursor: 'pointer', borderRadius: '50%' }}
+              title="Pick custom color"
+            />
+          </label>
         </div>
       </SettingCard>
 

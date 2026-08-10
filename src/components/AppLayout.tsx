@@ -12,6 +12,7 @@ import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
 import PrintableReport from './PrintableReport';
 import PremiumSidebar from './Sidebar';
 import { slugifyExerciseName } from '../utils/slugify';
+import { hexToRgb } from '../utils/hexToRgb';
 
 const MotionLink = motion(Link);
 
@@ -690,6 +691,7 @@ export default function AppLayout() {
 
     // 1. Accent Color
     root.style.setProperty('--accent', accent);
+    root.style.setProperty('--accent-rgb', hexToRgb(accent));
 
     // 2. Font Size
     root.style.fontSize = `${fontSize}px`;
