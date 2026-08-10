@@ -98,7 +98,8 @@ const ExerciseListRow = React.memo(function ExerciseListRow({
     }
   }
 
-  const themeColor = exercise.category.theme_color ?? '#C8F135'
+  const rawTheme = exercise.category.theme_color
+  const themeColor = (rawTheme && rawTheme !== '#C8F135' && rawTheme !== '#c8f04d' && rawTheme !== '#c8ff00') ? rawTheme : 'var(--accent, #C8F135)'
 
   return (
     <div
@@ -122,7 +123,7 @@ const ExerciseListRow = React.memo(function ExerciseListRow({
       <div
         className="el-v2-list-thumb"
         style={{
-          background: `linear-gradient(135deg, ${themeColor}22, ${themeColor}05)`,
+          background: `linear-gradient(135deg, rgba(var(--accent-rgb, 200, 241, 53), 0.15), rgba(var(--accent-rgb, 200, 241, 53), 0.03))`,
           color: themeColor,
           overflow: 'hidden',
           display: 'flex',
@@ -183,7 +184,7 @@ const ExerciseListRow = React.memo(function ExerciseListRow({
           whileHover={buttonHover}
           whileTap={clickActive}
           onClick={handleStart}
-          style={{ background: themeColor }}
+          style={{ background: themeColor, color: '#07080D' }}
         >
           ▶ Start
         </motion.button>
