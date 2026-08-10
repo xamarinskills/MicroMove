@@ -1968,6 +1968,18 @@ html.light-theme .sidebar-profile-card {
   border-color: rgba(0, 0, 0, 0.06) !important;
 }
 
+html.light-theme .sidebar-section-header {
+  color: #64748B !important;
+}
+
+html.light-theme .sidebar-nav-label {
+  color: #475569 !important;
+}
+
+html.light-theme .sidebar-nav-label:hover {
+  color: #0F172A !important;
+}
+
 html.light-theme .sn-item {
   color: #475569 !important;
 }
