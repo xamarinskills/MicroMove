@@ -865,7 +865,7 @@ function StreakWeekCard({ streakDays, completedDates }: { streakDays: number; co
 
   return (
     <motion.div
-      whileHover={reduceMotion ? {} : { y: -6, scale: 1.01, borderColor: 'rgba(200,241,53,0.3)', boxShadow: '0 12px 30px rgba(200,241,53,0.15)' }}
+      whileHover={reduceMotion ? {} : { y: -6, scale: 1.01, borderColor: 'rgba(var(--accent-rgb, 200, 241, 53), 0.3)', boxShadow: '0 12px 30px rgba(var(--accent-rgb, 200, 241, 53), 0.15)' }}
       transition={{ type: 'spring', stiffness: 350, damping: 22 }}
       className="dv2-streak-card"
       style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', willChange: 'transform' }}
@@ -1799,13 +1799,12 @@ function RecentBadges() {
             <motion.div
               key={i}
               whileHover={{ scale: 1.05 }}
+              className="dv2-badge-row-item"
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
                 padding: '10px 12px',
-                background: 'rgba(255,255,255,0.02)',
-                border: '1px solid rgba(255,255,255,0.05)',
                 borderRadius: 12,
                 position: 'relative',
               }}
