@@ -119,7 +119,7 @@ export default function NarrativeTrendChart({
           animate={{ r: 18, opacity: 0 }}
           transition={{ repeat: Infinity, duration: 2.0, ease: 'easeOut' }}
           fill="none"
-          stroke="#c8ff00"
+          stroke="var(--accent)"
           strokeWidth="2"
         />
         {/* Pulse ring 2 */}
@@ -134,7 +134,7 @@ export default function NarrativeTrendChart({
           strokeWidth="1"
         />
         {/* Center dot */}
-        <circle cx={cx} cy={cy} r={5} fill="#c8ff00" stroke="#050508" strokeWidth="2" />
+        <circle cx={cx} cy={cy} r={5} fill="var(--accent)" stroke="var(--card-bg, #050508)" strokeWidth="2" />
       </g>
     );
   };
@@ -148,7 +148,7 @@ export default function NarrativeTrendChart({
         cy={cy}
         r={3}
         fill={stroke}
-        stroke="#050508"
+        stroke="var(--card-bg, #050508)"
         strokeWidth="2"
       />
     );
@@ -212,8 +212,8 @@ export default function NarrativeTrendChart({
             <defs>
               {/* Health gradient */}
               <linearGradient id="healthGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#c8ff00" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="#c8ff00" stopOpacity="0" />
+                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
               </linearGradient>
               {/* Pain gradient */}
               <linearGradient id="painGrad" x1="0" y1="0" x2="0" y2="1">
@@ -228,7 +228,7 @@ export default function NarrativeTrendChart({
               dataKey="name"
               tickLine={false}
               axisLine={false}
-              stroke="rgba(255, 255, 255, 0.3)"
+              stroke="var(--text-muted, rgba(255, 255, 255, 0.3))"
               style={{ fontSize: '11px' }}
               dy={10}
             />
@@ -239,7 +239,7 @@ export default function NarrativeTrendChart({
               domain={[0, 100]}
               tickLine={false}
               axisLine={false}
-              stroke="rgba(255, 255, 255, 0.3)"
+              stroke="var(--text-muted, rgba(255, 255, 255, 0.3))"
               style={{ fontSize: '11px' }}
             />
 
@@ -250,7 +250,7 @@ export default function NarrativeTrendChart({
               domain={[0, 10]}
               tickLine={false}
               axisLine={false}
-              stroke="rgba(255, 255, 255, 0.3)"
+              stroke="var(--text-muted, rgba(255, 255, 255, 0.3))"
               style={{ fontSize: '11px' }}
             />
 
@@ -265,11 +265,11 @@ export default function NarrativeTrendChart({
               yAxisId="left"
               type="monotone"
               dataKey="health"
-              stroke="#c8ff00"
+              stroke="var(--accent)"
               strokeWidth={3}
               fill="url(#healthGrad)"
               dot={<CustomDot />}
-              activeDot={{ r: 5, stroke: '#050508', strokeWidth: 2, fill: '#c8ff00' }}
+              activeDot={{ r: 5, stroke: 'var(--card-bg, #050508)', strokeWidth: 2, fill: 'var(--accent)' }}
               isAnimationActive={isInView}
               animationDuration={2000}
               animationEasing="ease-out"

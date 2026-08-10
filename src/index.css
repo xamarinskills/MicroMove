@@ -2360,6 +2360,8 @@ html.light-theme .holographic-donut-card,
 html.light-theme .bio-heatmap-panel,
 html.light-theme .streak-timeline-panel,
 html.light-theme .cinematic-sessions-card,
+html.light-theme .cinematic-chart-panel,
+html.light-theme .narrative-chart-panel,
 html.light-theme .kpi {
   background: #FFFFFF !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
@@ -2413,8 +2415,48 @@ html.light-theme .node-initial-label,
 html.light-theme .node-date-label,
 html.light-theme .pill-lbl-small,
 html.light-theme .tg-label,
-html.light-theme .heatmap-grid-labels span {
+html.light-theme .heatmap-grid-labels span,
+html.light-theme .legend-text,
+html.light-theme .chart-col-label {
   color: #64748B !important;
+}
+
+html.light-theme .chart-target-line {
+  border-top-color: rgba(15, 23, 42, 0.15) !important;
+}
+
+html.light-theme .target-line-lbl {
+  background: #FFFFFF !important;
+  color: #64748B !important;
+}
+
+html.light-theme .chart-viewport-wrap {
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .muted-dot {
+  background: rgba(15, 23, 42, 0.2) !important;
+}
+
+html.light-theme .chart-toggle-group {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .toggle-btn.is-active {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .toggle-btn.is-inactive {
+  color: #64748B !important;
+}
+
+html.light-theme .toggle-btn.is-inactive:hover {
+  color: #0F172A !important;
+  background: #E2E8F0 !important;
 }
 
 html.light-theme .timeline-line-background {
