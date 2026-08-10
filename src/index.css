@@ -2382,7 +2382,8 @@ html.light-theme .pg-table-td,
 html.light-theme .badge-card-name,
 html.light-theme .session-exercise-name,
 html.light-theme .zone-card-name,
-html.light-theme .recovery-score-val {
+html.light-theme .recovery-score-val,
+html.light-theme .rec-name {
   color: #0F172A !important;
 }
 
@@ -2406,10 +2407,30 @@ html.light-theme .zone-risk-label {
   color: #64748B !important;
 }
 
+html.light-theme .rec-score-before {
+  color: #E11D48 !important;
+}
+
+html.light-theme .rec-score-current {
+  color: var(--accent) !important;
+  text-shadow: none !important;
+}
+
+html.light-theme .rec-pct-badge {
+  color: var(--accent) !important;
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.1) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+}
+
+html.light-theme .rec-gradient-track {
+  background: #E2E8F0 !important;
+}
+
 html.light-theme .ch-ai-bubble,
 html.light-theme .rec-recommendation-box {
   background: #F1F5F9 !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
+  border-left-color: var(--accent) !important;
 }
 
 html.light-theme .ch-bg-vignette {
@@ -2419,7 +2440,8 @@ html.light-theme .ch-bg-vignette {
 html.light-theme .ch-gauge-heart,
 html.light-theme .ch-lime-pct,
 html.light-theme .highlight-lime,
-html.light-theme .trend-lime {
+html.light-theme .trend-lime,
+html.light-theme .view-details-link-lime {
   color: var(--accent) !important;
 }
 
