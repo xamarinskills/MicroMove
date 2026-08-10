@@ -3034,3 +3034,403 @@ input[type=range]::-webkit-slider-runnable-track {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
+
+/* ── Light Theme & Accent Colour Overrides for Schedule Page ── */
+
+html.light-theme .sch-container,
+html.light-theme .sch-main {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+/* Schedule Header */
+html.light-theme .sch-header-title,
+html.light-theme .sch-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .sch-header-sub,
+html.light-theme .sch-subtitle {
+  color: #64748B !important;
+}
+
+/* General Schedule Cards (.scard, .wh-card, .preview-card) */
+html.light-theme .scard,
+html.light-theme .wh-card,
+html.light-theme .preview-card,
+html.light-theme .integ-card {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .scard-title,
+html.light-theme .wh-card-title,
+html.light-theme .preview-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .scard-sub,
+html.light-theme .wh-card-sub,
+html.light-theme .preview-sub {
+  color: #64748B !important;
+}
+
+/* 1. Work Hours Section */
+html.light-theme .wh-radial-glow {
+  background: radial-gradient(circle, rgba(var(--accent-rgb, 132, 204, 22), 0.12) 0%, rgba(var(--accent-rgb, 132, 204, 22), 0) 70%) !important;
+}
+
+html.light-theme .wh-section-label,
+html.light-theme .wh-tz-lbl,
+html.light-theme .row-label {
+  color: #475569 !important;
+  font-weight: 600 !important;
+}
+
+html.light-theme .wh-day-pill {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .wh-day-pill.selected {
+  background: var(--accent, #84CC16) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .wh-day-pill.selected .wh-day-dot {
+  background: #07080D !important;
+}
+
+html.light-theme .wh-time-input-box,
+html.light-theme .time-field {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .wh-time-lbl,
+html.light-theme .time-label {
+  color: #64748B !important;
+}
+
+html.light-theme .wh-time-val,
+html.light-theme .time-value {
+  color: #0F172A !important;
+  font-weight: 600 !important;
+}
+
+html.light-theme .wh-timeline-track {
+  background: #E2E8F0 !important;
+}
+
+html.light-theme .wh-timeline-workzone {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+  border-color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .wh-timeline-tick {
+  color: #64748B !important;
+}
+
+html.light-theme .wh-timeline-dot {
+  background: #94A3B8 !important;
+}
+
+html.light-theme .wh-timeline-dot.now-dot {
+  background: var(--accent, #84CC16) !important;
+}
+
+/* Time Picker Popover */
+html.light-theme .time-picker-popover,
+html.light-theme .wh-time-dropdown {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .tp-option,
+html.light-theme .wh-time-option {
+  color: #334155 !important;
+}
+
+html.light-theme .tp-option:hover,
+html.light-theme .wh-time-option:hover {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .tp-option.selected,
+html.light-theme .wh-time-option.selected {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.15) !important;
+  color: var(--accent-dark, #3f6212) !important;
+  font-weight: 600 !important;
+}
+
+/* 2. Break Interval Section */
+html.light-theme .bi-readout-num {
+  color: #0F172A !important;
+}
+
+html.light-theme .bi-readout-unit {
+  color: #64748B !important;
+}
+
+html.light-theme .bi-rail {
+  background: #E2E8F0 !important;
+}
+
+html.light-theme .bi-fill {
+  background: linear-gradient(90deg, #22c55e, var(--accent, #84CC16)) !important;
+}
+
+html.light-theme .bi-thumb {
+  background: #FFFFFF !important;
+  border-color: var(--accent, #84CC16) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2) !important;
+}
+
+html.light-theme .bi-tick-label {
+  color: #64748B !important;
+}
+
+html.light-theme .bi-preset-btn {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .bi-preset-btn.active {
+  background: var(--accent, #84CC16) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+  font-weight: 700 !important;
+}
+
+/* 3. Notification Types Section */
+html.light-theme .notif-card,
+html.light-theme .anc-card,
+html.light-theme .fm-notif-card {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .fm-notif-card.enabled {
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.4) !important;
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.08) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb, 132, 204, 22), 0.2) !important;
+}
+
+html.light-theme .anc-name,
+html.light-theme .notif-title {
+  color: #0F172A !important;
+  font-weight: 600 !important;
+}
+
+html.light-theme .anc-freq,
+html.light-theme .notif-desc {
+  color: #64748B !important;
+}
+
+html.light-theme .anc-icon-wrap,
+html.light-theme .notif-icon {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+}
+
+/* 4. Display & Sound Section */
+html.light-theme .pill,
+html.light-theme .sound-pill {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .pill.active,
+html.light-theme .sound-pill.active {
+  background: var(--accent, #84CC16) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .toggle-wrap {
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .toggle-label {
+  color: #0F172A !important;
+  font-weight: 500 !important;
+}
+
+html.light-theme .toggle-desc {
+  color: #64748B !important;
+}
+
+html.light-theme .toggle-slider {
+  background: #CBD5E1 !important;
+}
+
+html.light-theme .toggle input:checked + .toggle-slider {
+  background: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .toggle input:checked + .toggle-slider::after {
+  background: #07080D !important;
+}
+
+html.light-theme .vol-slider-wrap {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .vol-icon {
+  color: #475569 !important;
+}
+
+/* Stat Cards & Summary Widgets */
+html.light-theme .wh-stat-card,
+html.light-theme .wh-summary-card,
+html.light-theme .fm-stat-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .wh-summary-title {
+  color: #64748B !important;
+}
+
+html.light-theme .wh-summary-value {
+  color: #0F172A !important;
+}
+
+/* ── Today's Schedule (Live Preview Section) Light Theme & Accent Overrides ── */
+
+html.light-theme .preview-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light-theme .preview-head {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .preview-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .preview-badge {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.15) !important;
+  border: 1px solid rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+  color: var(--accent-dark, #3f6212) !important;
+}
+
+html.light-theme .preview-body {
+  background: radial-gradient(circle at 10% 20%, rgba(var(--accent-rgb, 132, 204, 22), 0.04) 0%, transparent 50%), radial-gradient(circle at 90% 80%, rgba(14, 165, 233, 0.03) 0%, transparent 50%) !important;
+}
+
+html.light-theme .preview-date span {
+  color: #64748B !important;
+}
+
+html.light-theme .preview-date-dot {
+  background: var(--accent, #84CC16) !important;
+}
+
+/* Schedule Items List in Light Theme */
+html.light-theme .sched-list {
+  border-left-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .sched-item {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
+}
+
+html.light-theme .sched-item:hover {
+  background: #FFFFFF !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.5) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .sched-item.current-reminder {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.1) !important;
+  border-color: var(--accent, #84CC16) !important;
+  box-shadow: 0 4px 16px rgba(var(--accent-rgb, 132, 204, 22), 0.15) !important;
+}
+
+html.light-theme .sched-time-clock {
+  color: #64748B !important;
+  opacity: 0.9 !important;
+}
+
+html.light-theme .sched-time {
+  color: #475569 !important;
+  font-weight: 800 !important;
+}
+
+html.light-theme .sched-item.current-reminder .sched-time {
+  color: #0F172A !important;
+}
+
+html.light-theme .sched-name {
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .sched-type {
+  color: #64748B !important;
+  opacity: 1 !important;
+}
+
+/* Status Badges */
+html.light-theme .sched-status-badge.completed {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.15) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.35) !important;
+  color: var(--accent-dark, #3f6212) !important;
+}
+
+html.light-theme .sched-status-badge.current {
+  background: var(--accent, #84CC16) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+  font-weight: 800 !important;
+}
+
+html.light-theme .sched-status-badge.upcoming {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #64748B !important;
+}
+
+html.light-theme .sched-status-badge.skipped {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.25) !important;
+  color: #DC2626 !important;
+}
+
+/* Nodes */
+html.light-theme .sched-node.upcoming {
+  background: #FFFFFF !important;
+  border-color: #94A3B8 !important;
+}
+
+html.light-theme .sched-node.completed {
+  background: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .sched-node.completed .sched-node-checkmark {
+  color: #07080D !important;
+}
+
+html.light-theme .sched-node-core {
+  background: #0F172A !important;
+  box-shadow: 0 0 12px var(--accent, #84CC16) !important;
+}
