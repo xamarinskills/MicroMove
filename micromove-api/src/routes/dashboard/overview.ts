@@ -332,8 +332,10 @@ router.get(
 
       // 3. Weekly chart data (Monday to Sunday)
       const startOfWeek = new Date(mondayDate);
+      startOfWeek.setHours(0, 0, 0, 0);
       const endOfWeek = new Date(mondayDate);
-      endOfWeek.setDate(mondayDate.getDate() + 7);
+      endOfWeek.setDate(mondayDate.getDate() + 6);
+      endOfWeek.setHours(23, 59, 59, 999);
 
       const weekSessions = (historySessionsRes.data || []).filter(sess => {
         // Use completed_at if available, fall back to scheduled_at for sessions
@@ -341,7 +343,7 @@ router.get(
         const refDate = sess.completed_at || sess.scheduled_at;
         if (!refDate) return false;
         const completedDate = new Date(refDate);
-        return completedDate >= startOfWeek && completedDate < endOfWeek;
+        return completedDate >= startOfWeek && completedDate <= endOfWeek;
       });
 
       const weekCompletedCounts: Record<string, number> = {};
