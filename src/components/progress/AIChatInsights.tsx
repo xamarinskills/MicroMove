@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Lightbulb, AlertTriangle } from 'lucide-react';
+import { Lightbulb, AlertTriangle, Sparkles, TrendingUp } from 'lucide-react';
 
 interface AiInsight {
   type: 'win' | 'tip' | 'info';
@@ -17,7 +17,7 @@ interface MappedInsight {
   title: string;
   subtitle: string;
   body: string;
-  type: 'info' | 'warning';
+  type: 'info' | 'warning' | 'win' | 'tip';
   color: string;
   bg: string;
 }
@@ -31,7 +31,7 @@ export default function AIChatInsights({ insightsList = [] }: AIChatInsightsProp
       title: item.title,
       subtitle: item.type === 'win' ? 'achievement' : item.type === 'tip' ? 'tip' : 'insight',
       body: item.desc,
-      type: item.type === 'tip' ? 'warning' : 'info',
+      type: item.type === 'tip' ? 'warning' : item.type === 'win' ? 'win' : 'info',
       color: item.type === 'win' ? '#4ade80' : item.type === 'tip' ? '#f97316' : '#3b82f6',
       bg: item.type === 'win' ? 'rgba(74, 222, 128, 0.05)' : item.type === 'tip' ? 'rgba(249, 115, 22, 0.05)' : 'rgba(59, 130, 246, 0.05)'
     }))
@@ -50,22 +50,21 @@ export default function AIChatInsights({ insightsList = [] }: AIChatInsightsProp
   const BlurTypewriter: React.FC<{ text: string; delayOffset: number }> = ({ text, delayOffset }) => {
     const words = text.split(' ');
     return (
-      <span style={{ display: 'inline-flex', flexWrap: 'wrap' }}>
-        {words.map((word, idx) => (
-          <motion.span
-            key={idx}
-            initial={{ opacity: 0, filter: 'blur(4px)', y: 2 }}
-            animate={isInView ? { opacity: 1, filter: 'blur(0px)', y: 0 } : {}}
-            transition={{
-              duration: 0.35,
-              delay: delayOffset + idx * 0.015,
-              ease: 'easeOut',
-            }}
-            style={{ marginRight: '4px', display: 'inline-block' }}
-          >
-            {word}
-          </motion.span>
-        ))}
+      <span style={{ display: 'inline' }}>
+        {words.map((word, wIdx) => {
+          const wordDelay = delayOffset + wIdx * 0.04;
+          return (
+            <motion.span
+              key={wIdx}
+              initial={{ opacity: 0, filter: 'blur(4px)', y: 2 }}
+              animate={isInView ? { opacity: 1, filter: 'blur(0px)', y: 0 } : {}}
+              transition={{ duration: 0.3, delay: wordDelay, ease: 'easeOut' }}
+              style={{ display: 'inline-block', marginRight: '0.28em' }}
+            >
+              {word}
+            </motion.span>
+          );
+        })}
       </span>
     );
   };
@@ -73,20 +72,18 @@ export default function AIChatInsights({ insightsList = [] }: AIChatInsightsProp
   return (
     <motion.div
       ref={containerRef}
-      className="ai-chat-insights-panel premium-card"
-      initial={{ y: 40, opacity: 0, rotateX: 8 }}
-      animate={isInView ? { y: 0, opacity: 1, rotateX: 0 } : {}}
-      transition={{
-        duration: 0.7,
-        ease: [0.16, 1, 0.3, 1] // power3.out equivalent
-      }}
+      className="ai-insights-container pg-card premium-card"
       style={{
-        transformPerspective: 1200,
-        height: '100%',
+        padding: '24px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '24px'
+        gap: '20px',
+        position: 'relative',
+        overflow: 'hidden'
       }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
     >
       {/* Header */}
       <div className="chat-panel-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -122,11 +119,11 @@ export default function AIChatInsights({ insightsList = [] }: AIChatInsightsProp
 
       {/* Main chat cards list */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {insights.map((item, idx) => {
+        {items.map((item, idx) => {
           const delayBase = idx * 0.15;
           return (
             <motion.div
-              key={item.id}
+              key={idx}
               initial={{ opacity: 0, y: 15 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.4, delay: delayBase, ease: 'easeOut' }}
