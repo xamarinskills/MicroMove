@@ -91,17 +91,17 @@ export default function AIChatInsights({ insightsList = [] }: AIChatInsightsProp
       {/* Header */}
       <div className="chat-panel-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div className="chat-avatar-box" style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(74, 222, 128, 0.1)', display: 'flex', alignItems: 'center', justifySelf: 'center', justifyContent: 'center' }}>
+          <div className="chat-avatar-box" style={{ width: '36px', height: '36px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <span className="chat-avatar-icon" style={{ fontSize: '18px' }}>🤖</span>
           </div>
           <div className="chat-header-details">
-            <h3 className="chat-title" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#f0fdf4' }}>AI Progress Insights</h3>
-            <p className="chat-subtitle" style={{ margin: 0, fontSize: '12px', color: '#86efac', opacity: 0.8 }}>Generated dynamically from your behavior patterns</p>
+            <h3 className="chat-title" style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>AI Progress Insights</h3>
+            <p className="chat-subtitle" style={{ margin: 0, fontSize: '12px', opacity: 0.8 }}>Generated dynamically from your behavior patterns</p>
           </div>
         </div>
 
-        {/* Pulsing LIVE badge with soft shadow glow */}
-        <div className="chat-live-badge" style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(74, 222, 128, 0.1)', border: '1px solid rgba(74, 222, 128, 0.25)', borderRadius: '100px', padding: '4px 10px' }}>
+        {/* Pulsing LIVE badge */}
+        <div className="chat-live-badge" style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: '100px', padding: '4px 10px' }}>
           <div style={{ position: 'relative', width: '6px', height: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <motion.span
               style={{
@@ -109,115 +109,88 @@ export default function AIChatInsights({ insightsList = [] }: AIChatInsightsProp
                 width: '6px',
                 height: '6px',
                 borderRadius: '50%',
-                backgroundColor: '#4ade80',
+                background: '#4ade80'
               }}
-              animate={{
-                scale: [1, 1.4, 1],
-                opacity: [1, 0.4, 1],
-                boxShadow: [
-                  '0 0 4px rgba(74, 222, 128, 0.4)',
-                  '0 0 12px rgba(74, 222, 128, 0.8)',
-                  '0 0 4px rgba(74, 222, 128, 0.4)'
-                ]
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: 'easeInOut'
-              }}
+              animate={{ scale: [1, 2.2, 1], opacity: [0.8, 0, 0.8] }}
+              transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
             />
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#4ade80' }} />
           </div>
-          <span className="chat-live-lbl" style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 'bold', color: '#4ade80' }}>Live</span>
+          <span style={{ fontSize: '11px', fontWeight: 700, color: '#4ade80', letterSpacing: '0.05em' }}>LIVE</span>
         </div>
       </div>
 
-      {/* Message List Bubble Container */}
-      <div className="chat-bubble-list" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {items.map((item, idx) => {
-          const delayBase = idx * 0.3; // Stagger reveal: card 1 at 0s, card 2 at 0.3s
-
+      {/* Main chat cards list */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {insights.map((item, idx) => {
+          const delayBase = idx * 0.15;
           return (
             <motion.div
-              key={idx}
-              initial={{ x: -30, opacity: 0 }}
-              animate={isInView ? { x: 0, opacity: 1 } : {}}
-              transition={{
-                delay: delayBase,
-                duration: 0.5,
-                ease: 'easeInOut'
-              }}
-              whileHover={{
-                y: -3,
-                backgroundColor: 'rgba(255, 255, 255, 0.07)',
-                boxShadow: `0 8px 24px rgba(0, 0, 0, 0.2), 0 0 12px ${item.color}22`
-              }}
+              key={item.id}
+              initial={{ opacity: 0, y: 15 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.4, delay: delayBase, ease: 'easeOut' }}
               style={{
-                position: 'relative',
                 display: 'flex',
-                alignItems: 'start',
+                alignItems: 'flex-start',
                 gap: '14px',
-                padding: '16px',
-                borderRadius: '0 16px 16px 0',
-                background: item.bg,
-                cursor: 'pointer',
-                overflow: 'hidden',
-                transition: 'background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
+                borderRadius: '12px',
+                padding: '14px 16px',
+                position: 'relative',
+                overflow: 'hidden'
               }}
             >
-              {/* Left border draws downward */}
-              <motion.div
-                initial={{ height: '0%' }}
-                animate={isInView ? { height: '100%' } : {}}
-                transition={{
-                  delay: delayBase + 0.1,
-                  duration: 0.5,
-                  ease: 'easeInOut'
-                }}
+              <div
                 style={{
                   position: 'absolute',
-                  left: 0,
                   top: 0,
+                  left: 0,
+                  bottom: 0,
                   width: '3px',
-                  backgroundColor: item.color
+                  background: item.color
                 }}
               />
 
-              {/* Icon pops in with scale */}
               <motion.div
-                initial={{ scale: 0 }}
+                initial={{ scale: 0.8 }}
                 animate={isInView ? { scale: 1 } : {}}
-                transition={{
-                  type: 'spring',
-                  stiffness: 200,
-                  damping: 12,
-                  delay: delayBase + 0.2
+                transition={{ duration: 0.3, delay: delayBase + 0.1 }}
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
+                  background: `${item.color}15`,
+                  border: `1px solid ${item.color}30`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  marginTop: '2px'
                 }}
-                style={{ display: 'flex', alignItems: 'center', marginTop: '2px' }}
               >
-                {item.type === 'info' ? (
-                  <motion.div>
+                {item.type === 'win' && <Sparkles className="w-5 h-5" style={{ color: item.color }} />}
+                {item.type === 'tip' && (
+                  <motion.div
+                    animate={{ rotate: [0, -10, 10, -5, 5, 0] }}
+                    transition={{ repeat: Infinity, repeatDelay: 4, duration: 1.5 }}
+                  >
                     <Lightbulb className="w-5 h-5" style={{ color: item.color }} />
                   </motion.div>
-                ) : (
+                )}
+                {item.type === 'insight' && <TrendingUp className="w-5 h-5" style={{ color: item.color }} />}
+                {item.type === 'warning' && (
                   <motion.div
-                    animate={{
-                      rotate: [-3, 3, -3, 0]
-                    }}
-                    transition={{
-                      duration: 4,
-                      repeat: Infinity,
-                      ease: 'easeInOut'
-                    }}
+                    animate={{ scale: [1, 1.15, 1] }}
+                    transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
                   >
                     <AlertTriangle className="w-5 h-5" style={{ color: item.color }} />
                   </motion.div>
                 )}
               </motion.div>
 
-              {/* Text content */}
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#f0fdf4' }}>{item.title}</h4>
+                  <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>{item.title}</h4>
                   <span
                     style={{
                       fontSize: '10px',
@@ -225,15 +198,14 @@ export default function AIChatInsights({ insightsList = [] }: AIChatInsightsProp
                       fontFamily: 'JetBrains Mono, monospace',
                       padding: '2px 6px',
                       borderRadius: '4px',
-                      background: item.type === 'info' ? 'rgba(59, 130, 246, 0.1)' : 'rgba(249, 115, 22, 0.1)',
                       color: item.color,
-                      fontWeight: 600
+                      background: `${item.color}15`
                     }}
                   >
                     {item.subtitle}
                   </span>
                 </div>
-                <p style={{ margin: 0, fontSize: '13px', color: 'rgba(240, 253, 244, 0.7)', lineHeight: 1.6 }}>
+                <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6 }}>
                   <BlurTypewriter text={item.body} delayOffset={delayBase + 0.3} />
                 </p>
               </div>
