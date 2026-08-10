@@ -438,9 +438,9 @@ export default function BentoExerciseCard({
               className={`play-btn ${isClicked ? 'clicked' : ''}`}
               onClick={handlePlayClick}
               style={{
-                borderColor: themeColor,
-                background: isHovered ? themeColor : 'transparent',
-                color: isHovered ? '#0a0a0a' : themeColor
+                borderColor: 'var(--accent, #C8F135)',
+                background: isHovered ? 'var(--accent, #C8F135)' : 'transparent',
+                color: isHovered ? '#0a0a0a' : 'var(--accent, #C8F135)'
               }}
             >
               {ripples.map((r) => (
@@ -458,8 +458,8 @@ export default function BentoExerciseCard({
               className="completion-fill"
               style={{
                 width: `${progressBarWidth}%`,
-                background: themeColor,
-                boxShadow: `0 0 6px ${themeColor}60`
+                background: 'var(--accent, #C8F135)',
+                boxShadow: '0 0 6px rgba(var(--accent-rgb, 200, 241, 53), 0.6)'
               }}
             />
           </div>

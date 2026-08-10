@@ -2011,8 +2011,8 @@ select.el-v2-sort-select {
 
 .bento-card:hover .bento-card-duration-badge {
   background: rgba(0, 0, 0, 0.85);
-  color: #c8f04d;
-  box-shadow: 0 0 8px rgba(200, 240, 77, 0.2);
+  color: var(--accent, #c8f04d);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb, 200, 240, 77), 0.2);
 }
 
 .fav-btn {
@@ -2261,9 +2261,9 @@ select.el-v2-sort-select {
 }
 
 .bento-card-tags span.diff-lbl {
-  background: rgba(200, 240, 77, 0.1);
-  color: #c8f04d;
-  border: 1px solid rgba(200, 240, 77, 0.2);
+  background: rgba(var(--accent-rgb, 200, 240, 77), 0.1);
+  color: var(--accent, #c8f04d);
+  border: 1px solid rgba(var(--accent-rgb, 200, 240, 77), 0.2);
 }
 
 .bento-card-title {
