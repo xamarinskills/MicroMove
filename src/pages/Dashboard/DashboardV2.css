@@ -600,6 +600,21 @@
   margin-top: 4px;
 }
 
+.dv2-streak-period-select {
+  background: rgba(15, 17, 24, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--accent, #C8F135);
+  font-size: 0.65rem;
+  border-radius: 6px;
+  padding: 2px 6px;
+  cursor: pointer;
+  outline: none;
+}
+
+.mini-ring-track {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
 /* Overlay of health gauge on character */
 .dv2-hero-orb-overlay {
   position: absolute;
