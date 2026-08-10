@@ -2362,6 +2362,8 @@ html.light-theme .streak-timeline-panel,
 html.light-theme .cinematic-sessions-card,
 html.light-theme .cinematic-chart-panel,
 html.light-theme .narrative-chart-panel,
+html.light-theme .achievement-showcase-panel,
+html.light-theme .holographic-donut-panel,
 html.light-theme .kpi {
   background: #FFFFFF !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
@@ -2389,7 +2391,8 @@ html.light-theme .zone-card-name,
 html.light-theme .recovery-score-val,
 html.light-theme .rec-name,
 html.light-theme .tg-percentage,
-html.light-theme .pill-val-large {
+html.light-theme .pill-val-large,
+html.light-theme .donut-center-count {
   color: #0F172A !important;
 }
 
@@ -2417,8 +2420,42 @@ html.light-theme .pill-lbl-small,
 html.light-theme .tg-label,
 html.light-theme .heatmap-grid-labels span,
 html.light-theme .legend-text,
-html.light-theme .chart-col-label {
+html.light-theme .chart-col-label,
+html.light-theme .donut-center-label,
+html.light-theme .legend-row-name,
+html.light-theme .badge-locked-label {
   color: #64748B !important;
+}
+
+html.light-theme .showcase-stats-badge {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .badge-card-box {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light-theme .badge-card-box.badge-earned:hover {
+  background: #F8FAFC !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+}
+
+html.light-theme .badge-progress-track {
+  background: #E2E8F0 !important;
+}
+
+html.light-theme .legend-row.is-row-hovered {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .view-all-badges-btn {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.1) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+  color: var(--accent) !important;
 }
 
 html.light-theme .chart-target-line {

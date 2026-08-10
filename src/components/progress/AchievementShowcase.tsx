@@ -154,10 +154,10 @@ export default function AchievementShowcase({ earnedBadges = [], inProgressBadge
       <div className="showcase-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <h3 className="showcase-title" style={{ margin: 0 }}>Milestone Badges</h3>
-          <div className="showcase-stats-badge" style={{ display: 'inline-flex', alignItems: 'center', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '100px', padding: '4px 12px', fontSize: '11px' }}>
-            <span className="stats-earned-count" style={{ color: '#facc15', fontWeight: 600 }}>{earnedBadges.length} earned</span>
+          <div className="showcase-stats-badge" style={{ display: 'inline-flex', alignItems: 'center', borderRadius: '100px', padding: '4px 12px', fontSize: '11px' }}>
+            <span className="stats-earned-count" style={{ color: 'var(--accent)', fontWeight: 600 }}>{earnedBadges.length} earned</span>
             <span className="stats-divider" style={{ margin: '0 6px', opacity: 0.4 }}>·</span>
-            <span className="stats-progress-count" style={{ color: '#86efac' }}>{inProgressBadges.length} in progress</span>
+            <span className="stats-progress-count" style={{ color: 'var(--text-muted)' }}>{inProgressBadges.length} in progress</span>
           </div>
         </div>
       </div>
@@ -242,9 +242,9 @@ export default function AchievementShowcase({ earnedBadges = [], inProgressBadge
             marginLeft: '12px',
             padding: '12px 24px',
             borderRadius: '100px',
-            border: '1px solid rgba(74, 222, 128, 0.4)',
-            background: 'rgba(74, 222, 128, 0.05)',
-            color: '#4ade80',
+            border: '1px solid rgba(var(--accent-rgb, 132, 204, 22), 0.3)',
+            background: 'rgba(var(--accent-rgb, 132, 204, 22), 0.08)',
+            color: 'var(--accent)',
             fontFamily: 'Inter, sans-serif',
             fontSize: '13px',
             fontWeight: 600,

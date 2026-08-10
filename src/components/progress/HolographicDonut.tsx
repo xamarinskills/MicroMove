@@ -39,7 +39,7 @@ export default function HolographicDonut({ sessionsList }: HolographicDonutProps
 
     if (total === 0) {
       return [
-        { name: 'Breathing', count: 0, pct: 0, color: '#c8ff00' },
+        { name: 'Breathing', count: 0, pct: 0, color: 'var(--accent)' },
         { name: 'Neck & Shoulders', count: 0, pct: 0, color: '#00ff88' },
         { name: 'Back & Core', count: 0, pct: 0, color: '#a855f7' },
         { name: 'Legs & Circulation', count: 0, pct: 0, color: '#ff6b35' },
@@ -48,7 +48,7 @@ export default function HolographicDonut({ sessionsList }: HolographicDonutProps
     }
 
     return [
-      { name: 'Breathing', count: breathing, pct: Math.round((breathing / total) * 100), color: '#c8ff00' },
+      { name: 'Breathing', count: breathing, pct: Math.round((breathing / total) * 100), color: 'var(--accent)' },
       { name: 'Neck & Shoulders', count: neck, pct: Math.round((neck / total) * 100), color: '#00ff88' },
       { name: 'Back & Core', count: back, pct: Math.round((back / total) * 100), color: '#a855f7' },
       { name: 'Legs & Circulation', count: legs, pct: Math.round((legs / total) * 100), color: '#ff6b35' },
