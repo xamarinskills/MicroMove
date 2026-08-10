@@ -17,12 +17,12 @@
 .progress-container {
   padding: 8px;
   min-height: 100vh;
-  background: #050508f2 !important;
+  background: var(--bg) !important;
 }
 
 /* ── Global HUD elements ── */
 .highlight-lime {
-  color: var(--accent-lime);
+  color: var(--accent);
 }
 
 .highlight-teal {
@@ -113,8 +113,8 @@
 /* ── 1. Cinematic Hero Card (matches reference image) ── */
 .ch-card {
   position: relative;
-  background: #0D1117;
-  border: 1px solid #1E2330;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 16px;
   margin-bottom: 20px;
   overflow: hidden;
@@ -145,7 +145,7 @@
 .ch-bg-vignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #0D1117 0%, #0D1117 30%, transparent 80%);
+  background: linear-gradient(90deg, var(--card) 0%, var(--card) 30%, transparent 80%);
 }
 
 /* Floating lime orbs */
@@ -231,24 +231,24 @@
 .ch-gauge-number {
   font-size: 64px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
-  text-shadow: 0 0 24px rgba(200, 255, 0, 0.2);
+  text-shadow: 0 0 24px rgba(var(--accent-rgb, 200, 255, 0), 0.2);
 }
 
 .ch-gauge-label {
   font-size: 11px;
   font-weight: 500;
-  color: #9CA3AF;
+  color: var(--muted);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
 .ch-gauge-heart {
   font-size: 13px;
-  color: #C8F042;
+  color: var(--accent);
   line-height: 1;
   margin-top: 2px;
 }
@@ -264,7 +264,7 @@
 .ch-headline {
   font-size: 26px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text);
   line-height: 1.25;
   margin: 0;
 }
@@ -272,13 +272,13 @@
 .ch-subline {
   font-size: 15px;
   font-weight: 400;
-  color: #ffffff;
+  color: var(--text);
   margin: 0;
   line-height: 1.4;
 }
 
 .ch-lime-pct {
-  color: #C8F042;
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -378,10 +378,10 @@
 
 .biopod-card {
   position: relative;
-  background: rgba(10, 10, 18, 0.85) !important;
+  background: var(--card) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--border) !important;
   border-radius: 16px !important;
   padding: 20px 24px;
   flex: 1 1 0px;
@@ -391,7 +391,7 @@
   flex-direction: column;
   gap: 12px;
   overflow: hidden;
-  box-shadow: none;
+  box-shadow: var(--shadow-card, none);
 }
 
 .biopod-skeleton-card {
@@ -503,7 +503,7 @@
 
 /* Trend Colors */
 .trend-lime {
-  color: var(--accent-lime);
+  color: var(--accent);
 }
 
 .trend-ember {
