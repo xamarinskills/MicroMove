@@ -194,9 +194,9 @@ describe('Topbar component', () => {
     expect(days.some(d => heading.includes(d))).toBe(true)
   })
 
-  it('renders "Export Report" button', () => {
+  it('does not render "Export Report" button', () => {
     renderWithProviders(<Topbar />)
-    expect(screen.getByRole('button', { name: /Export Report/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Export Report/i })).not.toBeInTheDocument()
   })
 
   it('renders "Start Break Now" primary button', () => {
