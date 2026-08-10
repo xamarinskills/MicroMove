@@ -2774,6 +2774,74 @@ html.light-theme .ep-start-cta:hover:not(:disabled) {
   filter: brightness(1.06) !important;
 }
 
+/* Timer Badge (Light Theme & Accent Colour) */
+html.light-theme .ep-timer-wrap {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .ep-timer-label {
+  color: #64748B !important;
+}
+
+html.light-theme .ep-ring-time {
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-ring-track {
+  stroke: #E2E8F0 !important;
+}
+
+html.light-theme .ep-ring-fill {
+  stroke: var(--accent) !important;
+}
+
+/* AI Coach Bubble (Light Theme & Accent Colour) */
+html.light-theme .ep-coach-bubble-lg,
+html.light-theme .ep-coach-bubble {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-coach-text {
+  color: #475569 !important;
+}
+
+/* Muscles Targeted Card (Light Theme & Accent Colour) */
+html.light-theme .ep-muscle-wrap {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .ep-muscle-label {
+  color: #0F172A !important;
+}
+
+/* Feeling Row (Light Theme & Accent Colour) */
+html.light-theme .ep-inline-mood {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .ep-inline-mood-label {
+  color: #64748B !important;
+}
+
+/* Ghost / Recheck Button (Light Theme & Accent Colour) */
+html.light-theme .ep-btn-ghost {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .ep-btn-ghost:hover {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+}
+
 html.light-theme .dv2-badges-title {
   color: #0F172A !important;
 }

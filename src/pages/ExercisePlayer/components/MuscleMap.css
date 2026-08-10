@@ -8,12 +8,12 @@
 .muscle-map-svg {
   width: 120px;
   height: 240px;
-  filter: drop-shadow(0 0 20px rgba(200, 241, 53, 0));
+  filter: drop-shadow(0 0 20px rgba(var(--accent-rgb, 200, 241, 53), 0));
   transition: filter 0.4s ease;
 }
 
 .muscle-map:has(.mm-active) .muscle-map-svg {
-  filter: drop-shadow(0 0 16px rgba(200, 241, 53, 0.15));
+  filter: drop-shadow(0 0 16px rgba(var(--accent-rgb, 200, 241, 53), 0.25));
 }
 
 .mm-base {
@@ -23,11 +23,16 @@
   transition: fill 0.5s ease, filter 0.5s ease;
 }
 
+html.light-theme .mm-base {
+  fill: #E2E8F0 !important;
+  stroke: #CBD5E1 !important;
+}
+
 .mm-active {
-  fill: #C8F135;
-  stroke: rgba(200, 241, 53, 0.6);
+  fill: var(--accent, #C8F135);
+  stroke: rgba(var(--accent-rgb, 200, 241, 53), 0.6);
   stroke-width: 1;
-  filter: drop-shadow(0 0 6px rgba(200, 241, 53, 0.5));
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb, 200, 241, 53), 0.5));
   animation: mm-pulse 2.5s ease-in-out infinite;
 }
 
@@ -51,11 +56,15 @@
   color: var(--muted, #9AA0AE);
 }
 
+html.light-theme .muscle-legend-item {
+  color: #475569 !important;
+}
+
 .muscle-legend-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #C8F135;
-  box-shadow: 0 0 6px rgba(200, 241, 53, 0.6);
+  background: var(--accent, #C8F135);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb, 200, 241, 53), 0.6);
   flex-shrink: 0;
 }
