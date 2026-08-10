@@ -5,6 +5,7 @@ import { useAuthStore } from '../../store/auth.store';
 import { supabase } from '../../lib/supabase';
 import { api } from '../../lib/api';
 import { SaveActionDock } from '../../components/SaveActionDock';
+import { speechEngine } from '../../services/ai/speechEngine';
 import './Settings.css';
 
 /* ── Animated Settings Navigation Data & Helper Components ── */
@@ -1410,37 +1411,75 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
   );
 };
 
-const AccessibilitySection = ({ local, updateField }: any) => (
-  <section className="settings-section active">
-    <SectionHeader id="Accessibility" label="Inclusive design options" title="Accessibility" subtitle="MicroMove is designed to work for everyone. Adjust these settings to suit your needs." />
+const AccessibilitySection = ({ local, updateField }: any) => {
+  const currentVol = local?.preferences?.volume ?? 60;
+  const currentVoice = local?.accessibility?.audio_voice || "Off";
 
-    <SettingCard icon="👁️" title="Visual" subtitle="Contrast, motion, and visual display options" iconBg="rgba(53,241,200,.1)">
-      <SettingRow title="Reduce motion" subtitle="Disable parallax effects, blob animations, and complex transitions"><ToggleSwitch checked={local?.accessibility?.reduce_motion ?? false} onChange={(e) => updateField('accessibility', 'accessibility.reduce_motion', e.target.checked)} ariaLabel="Reduce motion" /></SettingRow>
-      <SettingRow title="High contrast mode" subtitle="Increase border and text contrast for better legibility"><ToggleSwitch checked={local?.accessibility?.high_contrast ?? false} onChange={(e) => updateField('accessibility', 'accessibility.high_contrast', e.target.checked)} ariaLabel="High contrast mode" /></SettingRow>
-      <SettingRow title="Colour-blind safe palette" subtitle="Replace colour-coded statuses with shape-based indicators"><ToggleSwitch checked={local?.accessibility?.color_blind ?? false} onChange={(e) => updateField('accessibility', 'accessibility.color_blind', e.target.checked)} ariaLabel="Colour-blind safe palette" /></SettingRow>
-      <SettingRow title="Custom cursor" subtitle="Use MicroMove's branded cursor (lime dot + ring)"><ToggleSwitch checked={local?.accessibility?.custom_cursor ?? true} onChange={(e) => updateField('accessibility', 'accessibility.custom_cursor', e.target.checked)} ariaLabel="Custom cursor" /></SettingRow>
-    </SettingCard>
+  const handleTestVolume = () => {
+    (window as any).microMoveAudio?.playChime?.();
+  };
 
-    <SettingCard icon="🔊" title="Audio & Input" subtitle="Sound, voice, and keyboard preferences" iconBg="rgba(140,53,241,.1)">
-      <SettingRow title="Audio coaching voice" subtitle="Spoken exercise instructions during breaks">
-        <select className="form-sel" style={{ width: '160px' }} onChange={(e) => updateField('accessibility', 'accessibility.audio_voice', e.target.value)} value={local?.accessibility?.audio_voice || "Off"}>
-          <option>Off</option>
-          <option>Voice (EN-US)</option>
-          <option>Voice (EN-GB)</option>
-          <option>Voice (EN-AU)</option>
-        </select>
-      </SettingRow>
-      <SettingRow title="Alert volume" subtitle="Volume of notification chimes and UI sounds">
-        <div className="slider-wrap" style={{ width: '160px' }}>
-          <input type="range" min="0" max="100" value={local?.preferences?.volume || 60} onChange={(e) => updateField('accessibility', 'preferences.volume', parseInt(e.target.value, 10))} aria-label="Alert volume" />
-          <span className="slider-val">{local?.preferences?.volume || 60}%</span>
-        </div>
-      </SettingRow>
-      <SettingRow title="Keyboard shortcuts" subtitle="Enable global hotkeys (H=Home, 1–7 for pages, ⌘K for search)"><ToggleSwitch checked={local?.accessibility?.keyboard_shortcuts ?? true} onChange={(e) => updateField('accessibility', 'accessibility.keyboard_shortcuts', e.target.checked)} ariaLabel="Keyboard shortcuts" /></SettingRow>
-      <SettingRow title="Screen reader support" subtitle="Enhanced ARIA labels and keyboard navigation for screen readers"><ToggleSwitch checked={local?.accessibility?.screen_reader ?? false} onChange={(e) => updateField('accessibility', 'accessibility.screen_reader', e.target.checked)} ariaLabel="Screen reader support" /></SettingRow>
-    </SettingCard>
-  </section>
-);
+  const handleTestVoice = () => {
+    if (currentVoice === 'Off') return;
+    speechEngine.setVoicePreference(currentVoice, currentVol);
+    speechEngine.speakStep(1, "Ready to start your movement break");
+  };
+
+  return (
+    <section className="settings-section active">
+      <SectionHeader id="Accessibility" label="Inclusive design options" title="Accessibility" subtitle="MicroMove is designed to work for everyone. Adjust these settings to suit your needs." />
+
+      <SettingCard icon="👁️" title="Visual" subtitle="Contrast, motion, and visual display options" iconBg="rgba(53,241,200,.1)">
+        <SettingRow title="Reduce motion" subtitle="Disable parallax effects, blob animations, and complex transitions"><ToggleSwitch checked={local?.accessibility?.reduce_motion ?? false} onChange={(e) => updateField('accessibility', 'accessibility.reduce_motion', e.target.checked)} ariaLabel="Reduce motion" /></SettingRow>
+        <SettingRow title="High contrast mode" subtitle="Increase border and text contrast for better legibility"><ToggleSwitch checked={local?.accessibility?.high_contrast ?? false} onChange={(e) => updateField('accessibility', 'accessibility.high_contrast', e.target.checked)} ariaLabel="High contrast mode" /></SettingRow>
+        <SettingRow title="Colour-blind safe palette" subtitle="Replace colour-coded statuses with shape-based indicators"><ToggleSwitch checked={local?.accessibility?.color_blind ?? false} onChange={(e) => updateField('accessibility', 'accessibility.color_blind', e.target.checked)} ariaLabel="Colour-blind safe palette" /></SettingRow>
+        <SettingRow title="Custom cursor" subtitle="Use MicroMove's branded cursor (lime dot + ring)"><ToggleSwitch checked={local?.accessibility?.custom_cursor ?? true} onChange={(e) => updateField('accessibility', 'accessibility.custom_cursor', e.target.checked)} ariaLabel="Custom cursor" /></SettingRow>
+      </SettingCard>
+
+      <SettingCard icon="🔊" title="Audio & Input" subtitle="Sound, voice, and keyboard preferences" iconBg="rgba(140,53,241,.1)">
+        <SettingRow title="Audio coaching voice" subtitle="Spoken exercise instructions during breaks">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <select className="form-sel" style={{ width: '160px' }} onChange={(e) => updateField('accessibility', 'accessibility.audio_voice', e.target.value)} value={currentVoice}>
+              <option>Off</option>
+              <option>Voice (EN-US)</option>
+              <option>Voice (EN-GB)</option>
+              <option>Voice (EN-AU)</option>
+            </select>
+            <button
+              type="button"
+              className="sound-pill"
+              style={{ padding: '6px 12px', fontSize: '0.75rem', cursor: 'pointer', borderRadius: '8px', opacity: currentVoice === 'Off' ? 0.5 : 1 }}
+              onClick={handleTestVoice}
+              disabled={currentVoice === 'Off'}
+              aria-label="Preview audio voice"
+            >
+              ▶ Test
+            </button>
+          </div>
+        </SettingRow>
+        <SettingRow title="Alert volume" subtitle="Volume of notification chimes and UI sounds">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="slider-wrap" style={{ width: '160px' }}>
+              <input type="range" min="0" max="100" value={currentVol} onChange={(e) => updateField('accessibility', 'preferences.volume', parseInt(e.target.value, 10))} aria-label="Alert volume" />
+              <span className="slider-val">{currentVol}%</span>
+            </div>
+            <button
+              type="button"
+              className="sound-pill"
+              style={{ padding: '6px 12px', fontSize: '0.75rem', cursor: 'pointer', borderRadius: '8px' }}
+              onClick={handleTestVolume}
+              aria-label="Test alert chime volume"
+            >
+              🔔 Test
+            </button>
+          </div>
+        </SettingRow>
+        <SettingRow title="Keyboard shortcuts" subtitle="Enable global hotkeys (H=Home, 1–7 for pages, ⌘K for search)"><ToggleSwitch checked={local?.accessibility?.keyboard_shortcuts ?? true} onChange={(e) => updateField('accessibility', 'accessibility.keyboard_shortcuts', e.target.checked)} ariaLabel="Keyboard shortcuts" /></SettingRow>
+        <SettingRow title="Screen reader support" subtitle="Enhanced ARIA labels and keyboard navigation for screen readers"><ToggleSwitch checked={local?.accessibility?.screen_reader ?? false} onChange={(e) => updateField('accessibility', 'accessibility.screen_reader', e.target.checked)} ariaLabel="Screen reader support" /></SettingRow>
+      </SettingCard>
+    </section>
+  );
+};
 
 const IntegrationsSection = ({ local, updateField, showToast }: any) => {
   const conns = local?.integrations?.connections || [];

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion, AnimatePresence, useMotionValue, useTransform, useSpring } from 'framer-motion'
+import { useEffectiveReduceMotion } from '../../hooks/useEffectiveReduceMotion'
 import LottieRaw from 'lottie-react'
 const Lottie = (LottieRaw as any).default || LottieRaw
 import {
@@ -111,7 +112,7 @@ interface TodaySession {
 // ── Health Score SVG Orb ─────────────────────────────────────────────────────
 const CIRC = 2 * Math.PI * 54
 function HealthOrb({ score }: { score: number | null }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useEffectiveReduceMotion()
   const circRef = useRef<SVGCircleElement>(null)
   const [disp, setDisp] = useState(0)
   const safe = typeof score === 'number' && !isNaN(score) ? score : 0
@@ -220,7 +221,7 @@ function HeroSection({ data, hydrationData, onOpenHealthModal }: { data: any; hy
   // 1. Mouse & Spotlight values
   const containerRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useEffectiveReduceMotion()
 
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
@@ -624,7 +625,7 @@ function MissionCard({ missions, onComplete }: {
   missions: any[]
   onComplete?: (missionType: string) => void
 }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useEffectiveReduceMotion()
 
   const tasks = (missions || []).map(m => ({
     id: m.id,
@@ -734,7 +735,7 @@ function MiniProgressRing({
 }: {
   value: number; max?: number; color: string; text: string
 }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useEffectiveReduceMotion()
   const pct = Math.min(100, Math.max(0, (value / max) * 100))
   const offset = MINI_CIRC * (1 - pct / 100)
 
@@ -771,7 +772,7 @@ function KpiCard({
 }: {
   name: string; value: string; sub: string; subClass?: string; fillColor: string; fillPct: number; tag?: string; rawValue?: number; maxVal?: number; actionButton?: React.ReactNode; onClick?: () => void
 }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useEffectiveReduceMotion()
 
   return (
     <motion.div
@@ -860,7 +861,7 @@ function StreakWeekCard({ streakDays, completedDates }: { streakDays: number; co
     )
   }
 
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useEffectiveReduceMotion()
 
   return (
     <motion.div
@@ -951,7 +952,7 @@ function StreakWeekCard({ streakDays, completedDates }: { streakDays: number; co
 
 // ── Interactive Timeline Node Item with Cursor Repulsion & Idle Float ────────
 function TimelineNodeItem({ node, index }: { node: any; index: number }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useEffectiveReduceMotion()
   const [offset, setOffset] = useState({ x: 0, y: 0 })
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -1025,7 +1026,7 @@ function TimelineNodeItem({ node, index }: { node: any; index: number }) {
 
 // ── Single Wave Line Draw Activity Timeline ──────────────────────────────────
 function ActivityTimeline({ activities, nextSession, todaySchedule }: { activities: any[]; nextSession: any; todaySchedule?: any[] }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useEffectiveReduceMotion()
 
   const nodes = React.useMemo<any[]>(() => {
     // If todaySchedule is present, map directly from it!
@@ -1313,7 +1314,7 @@ function AIInsightCard({
   painTracker: any[]
   healthScore: number | null
 }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useEffectiveReduceMotion()
   const [showRecs, setShowRecs] = useState(false)
 
   // Find general insight
