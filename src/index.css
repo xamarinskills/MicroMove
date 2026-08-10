@@ -2364,11 +2364,40 @@ html.light-theme .cinematic-chart-panel,
 html.light-theme .narrative-chart-panel,
 html.light-theme .achievement-showcase-panel,
 html.light-theme .holographic-donut-panel,
+html.light-theme .ch-card,
 html.light-theme .kpi {
   background: #FFFFFF !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
   box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03) !important;
   color: #0F172A !important;
+}
+
+html.light-theme .ch-bg-vignette {
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF 35%, transparent 85%) !important;
+}
+
+html.light-theme .ch-gauge-track {
+  stroke: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .ch-ai-bubble {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .ch-bot-avatar {
+  background: #E2E8F0 !important;
+  border-color: #CBD5E1 !important;
+}
+
+html.light-theme .ch-bot-text {
+  color: #334155 !important;
+}
+
+html.light-theme .ch-lime-pct,
+html.light-theme .ch-gauge-heart,
+html.light-theme .ch-cursor {
+  color: var(--accent) !important;
 }
 
 html.light-theme .chart-title,

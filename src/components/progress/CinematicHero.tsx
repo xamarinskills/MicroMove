@@ -106,13 +106,14 @@ export default function CinematicHero({ displayName, healthScore = 0, totalBreak
               fill="none"
               stroke="rgba(255,255,255,0.06)"
               strokeWidth="14"
+              className="ch-gauge-track"
             />
 
             {/* ── Progress arc using Framer pathLength ── */}
             <motion.circle
               cx="130" cy="130" r="116"
               fill="none"
-              stroke="#C8FF00"
+              stroke="var(--accent)"
               strokeWidth="14"
               strokeLinecap="round"
               filter="url(#arc-glow)"
@@ -153,7 +154,7 @@ export default function CinematicHero({ displayName, healthScore = 0, totalBreak
                     cx="130"
                     cy="14" /* top of orbit ring: 130 - 116 */
                     r={size}
-                    fill="#C8FF00"
+                    fill="var(--accent)"
                     opacity={opacity}
                     filter="url(#particle-glow)"
                   />
@@ -225,7 +226,7 @@ export default function CinematicHero({ displayName, healthScore = 0, totalBreak
                 <rect x="12" y="21" width="12" height="2" rx="1" fill="#475569"/>
                 {/* Antenna */}
                 <line x1="18" y1="10" x2="18" y2="6" stroke="#475569" strokeWidth="1.5"/>
-                <circle cx="18" cy="5" r="2" fill="#C8F042"/>
+                <circle cx="18" cy="5" r="2" fill="var(--accent)"/>
                 {/* Ears */}
                 <rect x="5" y="15" width="3" height="5" rx="1" fill="#1E293B" stroke="#334155" strokeWidth="1"/>
                 <rect x="28" y="15" width="3" height="5" rx="1" fill="#1E293B" stroke="#334155" strokeWidth="1"/>

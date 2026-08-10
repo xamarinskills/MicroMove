@@ -287,8 +287,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: #151A26;
-  border: 1px solid #2A3042;
+  background: var(--card2, #151A26);
+  border: 1px solid var(--border, #2A3042);
   border-radius: 12px;
   padding: 14px 16px;
   margin-top: 4px;
@@ -299,8 +299,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #1E293B;
-  border: 1px solid #334155;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -310,14 +310,14 @@
 .ch-bot-text {
   font-size: 13.5px;
   font-weight: 400;
-  color: #D1D5DB;
+  color: var(--text-secondary);
   line-height: 1.55;
   margin: 0;
 }
 
 .ch-cursor {
   display: inline-block;
-  color: #C8F042;
+  color: var(--accent);
   animation: chBlink 1s step-end infinite;
   margin-left: 1px;
 }
