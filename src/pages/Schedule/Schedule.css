@@ -652,10 +652,10 @@ input[type=range]:active::-webkit-slider-thumb {
   left: 0;
   height: 18px;
   border-radius: 100px 0 0 100px;
-  background: rgba(var(--accent-rgb, 204, 255, 0), 0.15);
-  /* Translucent track glow base */
+  background: rgba(239, 68, 68, 0.15);
+  /* Light transparent red track glow base */
   z-index: 2;
-  box-shadow: 0 0 12px rgba(var(--accent-rgb, 204, 255, 0), 0.5);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
   overflow: hidden;
 }
 
@@ -3186,7 +3186,8 @@ html.light-theme .bi-rail {
 }
 
 html.light-theme .bi-fill {
-  background: linear-gradient(90deg, #22c55e, var(--accent, #84CC16)) !important;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.18), rgba(248, 113, 113, 0.3)) !important;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.2) !important;
 }
 
 html.light-theme .bi-thumb {

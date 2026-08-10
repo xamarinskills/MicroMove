@@ -435,10 +435,10 @@ function BreakIntervalSection({
               {/* Dual-layered SVG wave to simulate shifting liquid light */}
               <div className="bi-wave-container">
                 <svg className="bi-wave-svg wave1" viewBox="0 0 200 20" preserveAspectRatio="none">
-                  <path d="M 0 10 Q 25 4, 50 10 T 100 10 T 150 10 T 200 10 L 200 20 L 0 20 Z" fill="var(--accent)" />
+                  <path d="M 0 10 Q 25 4, 50 10 T 100 10 T 150 10 T 200 10 L 200 20 L 0 20 Z" fill="rgba(239, 68, 68, 0.35)" />
                 </svg>
                 <svg className="bi-wave-svg wave2" viewBox="0 0 200 20" preserveAspectRatio="none">
-                  <path d="M 0 10 Q 25 16, 50 10 T 100 10 T 150 10 T 200 10 L 200 20 L 0 20 Z" fill="var(--accent)" opacity="0.55" />
+                  <path d="M 0 10 Q 25 16, 50 10 T 100 10 T 150 10 T 200 10 L 200 20 L 0 20 Z" fill="rgba(239, 68, 68, 0.2)" />
                 </svg>
               </div>
             </div>
