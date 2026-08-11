@@ -521,7 +521,7 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
         <div className="form-grp">
           <div className="plan-pill" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid var(--border)' }}>
             <div>
-              <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.95rem' }}>{planName}</div>
+              <div style={{ fontWeight: 600, color: 'var(--text, #fff)', fontSize: '0.95rem' }}>{planName}</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>{planSub}</div>
             </div>
             <span style={{ background: 'var(--accent)', color: '#000', padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700 }}>

@@ -1732,3 +1732,195 @@
     font-size: 1.2rem;
   }
 }
+
+/* ═════════════════════════════════════════════════════════════════════
+   LIGHT THEME OVERRIDES — SETTINGS PAGE & PROFILE/ACCOUNT SECTIONS
+   ═════════════════════════════════════════════════════════════════════ */
+
+html.light-theme .settings-page-shell {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .settings-topbar {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.light-theme .tb-app,
+html.light-theme .tb-sep,
+html.light-theme .tb-section-label {
+  color: #64748B !important;
+}
+
+html.light-theme .tb-pg,
+html.light-theme .tb-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .tb-btn {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .tb-btn:hover {
+  border-color: var(--accent, #84CC16) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .settings-nav {
+  background: #FFFFFF !important;
+  border-right-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.light-theme .sn-head {
+  color: #64748B !important;
+}
+
+html.light-theme .sn-item {
+  color: #475569 !important;
+}
+
+html.light-theme .sn-item:hover {
+  background: rgba(15, 23, 42, 0.05) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .sn-item.active {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.14) !important;
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .sn-item.active::before {
+  background: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .sec-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .sec-sub,
+html.light-theme .sec-badge {
+  color: #64748B !important;
+}
+
+html.light-theme .sec-pill {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.14) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+  color: #0F172A !important;
+}
+
+/* Cards & Sections */
+html.light-theme .scard {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light-theme .scard:hover {
+  border-color: rgba(15, 23, 42, 0.2) !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07) !important;
+}
+
+html.light-theme .settings-page-shell .scard-head {
+  border-bottom-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.light-theme .scard-t {
+  color: #0F172A !important;
+}
+
+html.light-theme .scard-s {
+  color: #64748B !important;
+}
+
+/* Form Elements & Inputs */
+html.light-theme .form-lbl {
+  color: #475569 !important;
+}
+
+html.light-theme .form-inp,
+html.light-theme .form-sel {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .form-inp:focus,
+html.light-theme .form-sel:focus {
+  border-color: var(--accent, #84CC16) !important;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 132, 204, 22), 0.2) !important;
+}
+
+html.light-theme .form-inp::placeholder {
+  color: #94A3B8 !important;
+}
+
+html.light-theme .form-hint {
+  color: #64748B !important;
+}
+
+/* Avatar Section */
+html.light-theme .avatar-section {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .avatar-name {
+  color: #0F172A !important;
+}
+
+html.light-theme .avatar-sub {
+  color: #64748B !important;
+}
+
+html.light-theme .avatar-big {
+  color: #07080D !important;
+  background: linear-gradient(135deg, var(--accent, #84CC16), #A3E635) !important;
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb, 132, 204, 22), 0.35) !important;
+}
+
+/* Buttons */
+html.light-theme .btn-sm-settings {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .btn-sm-settings:hover {
+  background: #E2E8F0 !important;
+  border-color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .btn-sm-settings.pri {
+  background: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+}
+
+html.light-theme .btn-sm-settings.pri:hover {
+  filter: brightness(1.06) !important;
+  box-shadow: 0 6px 18px rgba(var(--accent-rgb, 132, 204, 22), 0.45) !important;
+}
+
+/* Subscription Plan Pill */
+html.light-theme .plan-pill {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .plan-pill div div:first-child {
+  color: #0F172A !important;
+}
+
+html.light-theme .plan-pill div div:last-child {
+  color: #64748B !important;
+}
+
+html.light-theme .plan-pill span {
+  background: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+}
