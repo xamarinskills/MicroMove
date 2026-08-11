@@ -2742,13 +2742,13 @@ html.light-theme .vault-tabs-fixed-container .vault-tab.active {
 
 .cin-unlock-card {
   background: #111118;
-  border: 1px solid rgba(200, 255, 0, 0.2);
+  border: 1px solid rgba(var(--accent-rgb, 200, 255, 0), 0.25);
   border-radius: 24px;
   padding: 48px 40px;
   max-width: 400px;
   width: 90vw;
   text-align: center;
-  box-shadow: 0 0 60px rgba(200, 255, 0, 0.08), 0 40px 80px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 60px rgba(var(--accent-rgb, 200, 255, 0), 0.12), 0 40px 80px rgba(0, 0, 0, 0.6);
 }
 
 .cin-unlock-hex {
@@ -2766,7 +2766,7 @@ html.light-theme .vault-tabs-fixed-container .vault-tab.active {
   inset: 0;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 16px rgba(200, 255, 0, 0.5));
+  filter: drop-shadow(0 0 16px rgba(var(--accent-rgb, 200, 255, 0), 0.5));
 }
 
 .cin-unlock-icon {
@@ -2793,7 +2793,7 @@ html.light-theme .vault-tabs-fixed-container .vault-tab.active {
   position: absolute;
   inset: -10px;
   border-radius: 50%;
-  border: 2px solid rgba(200, 255, 0, 0.6);
+  border: 2px solid rgba(var(--accent-rgb, 200, 255, 0), 0.6);
   opacity: 0;
   pointer-events: none;
 }
@@ -2809,14 +2809,14 @@ html.light-theme .vault-tabs-fixed-container .vault-tab.active {
   font-size: 0.68rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--cin-lime);
+  color: var(--accent, #c8ff00);
 }
 
 .cin-unlock-name {
   font-family: var(--cin-display, sans-serif);
   font-size: 1.8rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text, #fff);
   margin: 0;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -2824,7 +2824,7 @@ html.light-theme .vault-tabs-fixed-container .vault-tab.active {
 
 .cin-unlock-desc {
   font-size: 0.82rem;
-  color: var(--cin-muted);
+  color: var(--muted, #8e8e93);
   line-height: 1.65;
   margin: 0;
 }
@@ -2833,8 +2833,8 @@ html.light-theme .vault-tabs-fixed-container .vault-tab.active {
   font-family: var(--cin-mono, monospace);
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--cin-lime);
-  background: rgba(200, 255, 0, 0.08);
+  color: var(--accent, #c8ff00);
+  background: rgba(var(--accent-rgb, 200, 255, 0), 0.12);
   border-radius: 100px;
   padding: 4px 14px;
   display: inline-block;
@@ -2844,8 +2844,8 @@ html.light-theme .vault-tabs-fixed-container .vault-tab.active {
 .cin-unlock-dismiss {
   margin-top: 8px;
   padding: 12px 28px;
-  background: var(--cin-lime);
-  color: #000;
+  background: var(--accent, #c8ff00);
+  color: #07080d;
   border: none;
   border-radius: 100px;
   font-size: 0.88rem;
@@ -2857,8 +2857,46 @@ html.light-theme .vault-tabs-fixed-container .vault-tab.active {
 }
 
 .cin-unlock-dismiss:hover {
-  box-shadow: 0 0 24px rgba(200, 255, 0, 0.45);
+  box-shadow: 0 0 24px rgba(var(--accent-rgb, 200, 255, 0), 0.45);
   transform: translateY(-1px);
+}
+
+/* Light Theme Overrides for CinematicUnlockOverlay */
+html.light-theme .cin-unlock-overlay {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+}
+
+html.light-theme .cin-unlock-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 0 50px rgba(var(--accent-rgb, 132, 204, 22), 0.2), 0 25px 60px rgba(15, 23, 42, 0.15);
+}
+
+html.light-theme .cin-unlock-name {
+  color: #0F172A;
+}
+
+html.light-theme .cin-unlock-desc {
+  color: #64748B;
+}
+
+html.light-theme .cin-unlock-eyebrow {
+  color: var(--accent, #84CC16);
+}
+
+html.light-theme .cin-unlock-pts {
+  color: var(--accent, #84CC16);
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.16);
+}
+
+html.light-theme .cin-unlock-dismiss {
+  background: var(--accent, #84CC16);
+  color: #07080D;
+}
+
+html.light-theme .cin-unlock-dismiss:hover {
+  box-shadow: 0 6px 24px rgba(var(--accent-rgb, 132, 204, 22), 0.45);
 }
 
 /* ── Reduced motion overrides ─────────────────────────────────────────── */
