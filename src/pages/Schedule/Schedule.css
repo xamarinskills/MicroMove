@@ -3306,11 +3306,23 @@ html.light-theme .notif-icon {
 }
 
 /* 4. Display & Sound Section */
+html.light-theme .row-label {
+  color: var(--text, #0F172A) !important;
+  font-weight: 600 !important;
+}
+
 html.light-theme .pill,
 html.light-theme .sound-pill {
   background: #F1F5F9 !important;
   border: 1px solid rgba(15, 23, 42, 0.12) !important;
   color: #475569 !important;
+}
+
+html.light-theme .pill:hover,
+html.light-theme .sound-pill:hover {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.1) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: var(--text, #0F172A) !important;
 }
 
 html.light-theme .pill.active,
@@ -3319,6 +3331,7 @@ html.light-theme .sound-pill.active {
   border-color: var(--accent, #84CC16) !important;
   color: #07080D !important;
   font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
 }
 
 html.light-theme .toggle-wrap {
@@ -3326,12 +3339,12 @@ html.light-theme .toggle-wrap {
 }
 
 html.light-theme .toggle-label {
-  color: #0F172A !important;
-  font-weight: 500 !important;
+  color: var(--text, #0F172A) !important;
+  font-weight: 600 !important;
 }
 
 html.light-theme .toggle-desc {
-  color: #64748B !important;
+  color: var(--muted, #64748B) !important;
 }
 
 html.light-theme .toggle-slider {
@@ -3340,6 +3353,7 @@ html.light-theme .toggle-slider {
 
 html.light-theme .toggle input:checked + .toggle-slider {
   background: var(--accent, #84CC16) !important;
+  box-shadow: 0 0 10px rgba(var(--accent-rgb, 132, 204, 22), 0.4) !important;
 }
 
 html.light-theme .toggle input:checked + .toggle-slider::after {
@@ -3352,7 +3366,11 @@ html.light-theme .vol-slider-wrap {
 }
 
 html.light-theme .vol-icon {
-  color: #475569 !important;
+  color: var(--muted, #64748B) !important;
+}
+
+html.light-theme .vol-slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--accent, #84CC16) var(--pct, 50%), rgba(15, 23, 42, 0.12) var(--pct, 50%)) !important;
 }
 
 /* Stat Cards & Summary Widgets */
