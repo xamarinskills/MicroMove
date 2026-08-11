@@ -1386,7 +1386,7 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
               onClick={() => handleSwatch(s.color)}
             />
           ))}
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.8rem', color: 'var(--muted)', background: 'rgba(255,255,255,0.04)', padding: '6px 12px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <label className="custom-swatch-picker" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.8rem', color: 'var(--muted)', background: 'rgba(255,255,255,0.04)', padding: '6px 12px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.08)' }}>
             <span>Custom:</span>
             <input
               type="color"
