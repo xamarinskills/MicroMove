@@ -26,9 +26,9 @@ export default function LegacySection({
   const locked = Math.max(0, totalCatalogue - totalEarned - inProgressCount);
 
   const rings = [
-    { radius: 130, strokeWidth: 14, pct: totalCatalogue > 0 ? totalEarned / totalCatalogue : 0, color: '#c8ff00', label: 'Earned', count: totalEarned },
-    { radius: 108, strokeWidth: 10, pct: totalCatalogue > 0 ? inProgressCount / totalCatalogue : 0, color: '#00f0ff', label: 'In Progress', count: inProgressCount },
-    { radius: 90,  strokeWidth: 8,  pct: totalCatalogue > 0 ? locked / totalCatalogue : 0,         color: 'rgba(255,255,255,0.18)', label: 'Locked', count: locked },
+    { radius: 130, strokeWidth: 14, pct: totalCatalogue > 0 ? totalEarned / totalCatalogue : 0, color: 'var(--accent, #c8ff00)', label: 'Earned', count: totalEarned },
+    { radius: 108, strokeWidth: 10, pct: totalCatalogue > 0 ? inProgressCount / totalCatalogue : 0, color: 'var(--accent2, #00f0ff)', label: 'In Progress', count: inProgressCount },
+    { radius: 90,  strokeWidth: 8,  pct: totalCatalogue > 0 ? locked / totalCatalogue : 0,         color: 'rgba(148, 163, 184, 0.25)', label: 'Locked', count: locked },
   ];
 
   // Trigger donut animation on scroll enter
@@ -87,10 +87,10 @@ export default function LegacySection({
   };
 
   const hudStats = [
-    { label: 'Earned', value: totalEarned, color: '#c8ff00', suffix: '' },
-    { label: 'In Progress', value: inProgressCount, color: '#00f0ff', suffix: '' },
-    { label: 'Locked', value: locked, color: 'rgba(255,255,255,0.35)', suffix: '' },
-    { label: 'Total XP', value: totalPoints, color: '#fbbf24', suffix: ' XP' },
+    { label: 'Earned', value: totalEarned, color: 'var(--accent, #c8ff00)', suffix: '' },
+    { label: 'In Progress', value: inProgressCount, color: 'var(--accent2, #00f0ff)', suffix: '' },
+    { label: 'Locked', value: locked, color: 'var(--muted, #64748b)', suffix: '' },
+    { label: 'Total XP', value: totalPoints, color: 'var(--accent4, #fbbf24)', suffix: ' XP' },
     { label: 'Current Streak', value: currentStreak, color: '#ff6b35', suffix: 'd' },
     { label: 'Best Streak', value: longestStreak, color: '#ff6b35', suffix: 'd' },
   ];
