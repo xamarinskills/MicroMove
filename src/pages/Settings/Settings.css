@@ -2084,3 +2084,63 @@ html.light-theme .sound-pill:hover:not(:disabled) {
   border-color: var(--accent, #84CC16) !important;
   color: #0F172A !important;
 }
+
+/* Integrations Section Light Theme Overrides */
+html.light-theme .integ-card {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .integ-card:hover {
+  border-color: rgba(15, 23, 42, 0.22) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .integ-card.connected {
+  border-color: var(--accent, #84CC16) !important;
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.08) !important;
+}
+
+html.light-theme .integ-ico {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .integ-name {
+  color: #0F172A !important;
+  font-weight: 600 !important;
+}
+
+html.light-theme .integ-st.ist-on {
+  color: var(--accent, #84CC16) !important;
+  font-weight: 600 !important;
+}
+
+html.light-theme .integ-st.ist-off {
+  color: #64748B !important;
+}
+
+html.light-theme .conn-btn {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .conn-btn:hover:not(:disabled) {
+  border-color: var(--accent, #84CC16) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .conn-btn.on {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.18) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .conn-btn.disabled,
+html.light-theme .conn-btn:disabled {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  color: #94A3B8 !important;
+}
