@@ -2144,3 +2144,57 @@ html.light-theme .conn-btn:disabled {
   border-color: rgba(15, 23, 42, 0.08) !important;
   color: #94A3B8 !important;
 }
+
+/* Security Section Light Theme Overrides */
+html.light-theme .sec-item {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .sec-item:hover {
+  border-color: var(--accent, #84CC16) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .sec-item div {
+  color: #0F172A !important;
+}
+
+html.light-theme .btn-sm-settings.danger {
+  background: rgba(239, 68, 68, 0.08) !important;
+  border: 1px solid rgba(239, 68, 68, 0.25) !important;
+  color: #DC2626 !important;
+}
+
+html.light-theme .btn-sm-settings.danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border-color: #DC2626 !important;
+  color: #B91C1C !important;
+}
+
+html.light-theme .confirm-ov {
+  background: rgba(15, 23, 42, 0.45) !important;
+}
+
+html.light-theme .confirm-box {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #0F172A !important;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15) !important;
+}
+
+html.light-theme .cb-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .cb-cancel {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .cb-confirm {
+  background: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+  font-weight: 700 !important;
+}
