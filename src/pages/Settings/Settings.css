@@ -1992,3 +1992,23 @@ html.light-theme .btn-qa-inline {
   border: 1px solid var(--accent, #84CC16) !important;
   color: #0F172A !important;
 }
+
+/* Pill Selectors (.psel) for Schedule & Breaks section */
+html.light-theme .psel {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .psel:hover {
+  background: #E2E8F0 !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .psel.active {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.18) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.55) !important;
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
