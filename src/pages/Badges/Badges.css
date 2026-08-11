@@ -410,6 +410,206 @@ html.light-theme .vault-state-box {
   color: var(--text, #0F172A);
 }
 
+/* ── Category Realms Light Theme Overrides ── */
+html.light-theme .realm-section {
+  background: transparent;
+}
+
+html.light-theme .realm-flip-front,
+html.light-theme .realm-flip-back {
+  background: var(--surface, #FFFFFF);
+  border-color: var(--border, rgba(15, 23, 42, 0.08));
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+}
+
+html.light-theme .realm-flip-card:hover .realm-flip-front,
+html.light-theme .realm-flip-card:hover .realm-flip-back {
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+}
+
+html.light-theme .realm-card-title {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .realm-card-tagline,
+html.light-theme .realm-flip-hint,
+html.light-theme .realm-back-label,
+html.light-theme .realm-back-desc,
+html.light-theme .realm-back-prog span {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .realm-back-prog-bar {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+/* ── Leaderboard Section Light Theme Overrides ── */
+html.light-theme .arena-hero {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .arena-title {
+  background: linear-gradient(90deg, #0F172A 0%, var(--accent, #84CC16) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.light-theme .arena-subtitle,
+html.light-theme .arena-scroll-indicator {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .arena-warriors {
+  color: var(--accent, #84CC16);
+}
+
+html.light-theme .podium-name {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .podium-xp {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .podium-avatar {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .podium-base {
+  background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+html.light-theme .climb-title {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .lb-climb-row {
+  background: var(--surface, #FFFFFF);
+  border-color: var(--border, rgba(15, 23, 42, 0.08));
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+}
+
+html.light-theme .lb-climb-row:hover {
+  border-color: var(--accent, #84CC16);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+html.light-theme .lb-climb-row.is-me {
+  background: linear-gradient(90deg, rgba(var(--accent-rgb, 132, 204, 22), 0.1) 0%, rgba(248, 250, 252, 0.95) 100%) !important;
+  border-color: var(--accent, #84CC16) !important;
+  box-shadow: 0 4px 16px rgba(var(--accent-rgb, 132, 204, 22), 0.15) !important;
+}
+
+html.light-theme .climb-rank {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .climb-avatar {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .climb-name {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .climb-badges {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .climb-badge-dot {
+  background: var(--accent, #84CC16);
+}
+
+html.light-theme .climb-xp {
+  color: var(--accent, #84CC16);
+}
+
+html.light-theme .sticky-rank-inner {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3);
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12), 0 0 20px rgba(var(--accent-rgb, 132, 204, 22), 0.1);
+}
+
+html.light-theme .sticky-rank-name,
+html.light-theme .sticky-stat-val {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .sticky-rank-eyebrow,
+html.light-theme .sticky-stat-lbl {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .sticky-rank-num,
+html.light-theme .sticky-stat-val.text-lime {
+  color: var(--accent, #84CC16);
+}
+
+html.light-theme .podium-info-panel {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 15px 35px rgba(15, 23, 42, 0.15);
+}
+
+html.light-theme .pip-item {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .pip-item:last-child {
+  color: var(--muted, #64748B);
+}
+
+/* ── Achievement Summary (Legacy) Light Theme Overrides ── */
+html.light-theme .legacy-section {
+  background: transparent;
+}
+
+html.light-theme .legacy-hud-item {
+  background: var(--surface, #FFFFFF);
+  border-color: var(--border, rgba(15, 23, 42, 0.08));
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+}
+
+html.light-theme .legacy-hud-lbl {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .legacy-btn-secondary {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .legacy-btn-secondary:hover {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+html.light-theme .donut-center-num {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .donut-center-lbl,
+html.light-theme .donut-legend-label {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .vault-tabs-fixed-container .vault-tabs {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+}
+
+html.light-theme .vault-tabs-fixed-container .vault-tab {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .vault-tabs-fixed-container .vault-tab.active {
+  color: var(--text, #0F172A);
+}
+
 /* ── Recent section ── */
 .recent-section {
   margin-bottom: 24px;
