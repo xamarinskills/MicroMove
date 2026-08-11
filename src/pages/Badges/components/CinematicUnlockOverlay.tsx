@@ -151,8 +151,8 @@ export default function CinematicUnlockOverlay({ badge, onDismiss, reduceMotion 
               <svg className="cin-hex-svg" viewBox="0 0 100 100">
                 <polygon
                   points="50,1 95,25 95,75 50,99 5,75 5,25"
-                  fill="rgba(200,255,0,0.06)"
-                  stroke="#c8ff00"
+                  fill="rgba(var(--accent-rgb, 200, 255, 0), 0.08)"
+                  stroke="var(--accent, #c8ff00)"
                   strokeWidth="1.5"
                 />
               </svg>
