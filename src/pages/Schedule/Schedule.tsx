@@ -1497,17 +1497,27 @@ export default function Schedule() {
                     fontWeight: 700,
                     cursor: 'pointer'
                   }}
-                  onClick={() => playSoundThemePreview(local.preferences.theme || 'chime', local.preferences.volume)}
+                  onClick={() => playSoundThemePreview(local?.preferences?.theme || local?.preferences?.sound_theme || 'chime', local.preferences.volume)}
                 >
                   🔊 Test Sound
                 </button>
               </div>
-              <div className="pill-row">
-                <button className={`pill ${local.preferences.theme === 'chime' ? 'active' : ''}`} onClick={() => { updatePref('theme', 'chime'); playSoundThemePreview('chime', local.preferences.volume); }}>🎵 Soft chime</button>
-                <button className={`pill ${local.preferences.theme === 'nature' ? 'active' : ''}`} onClick={() => { updatePref('theme', 'nature'); playSoundThemePreview('nature', local.preferences.volume); }}>🌊 Nature</button>
-                <button className={`pill ${local.preferences.theme === 'ping' ? 'active' : ''}`} onClick={() => { updatePref('theme', 'ping'); playSoundThemePreview('ping', local.preferences.volume); }}>⚡ Sharp ping</button>
-                <button className={`pill ${local.preferences.theme === 'minimal' ? 'active' : ''}`} onClick={() => { updatePref('theme', 'minimal'); playSoundThemePreview('minimal', local.preferences.volume); }}>🎹 Minimal</button>
-              </div>
+              {(() => {
+                const activeSoundTheme = local?.preferences?.theme || local?.preferences?.sound_theme || 'chime';
+                const setSoundTheme = (t: string) => {
+                  updatePref('theme', t);
+                  updatePref('sound_theme', t);
+                  playSoundThemePreview(t, local.preferences.volume);
+                };
+                return (
+                  <div className="pill-row">
+                    <button className={`pill ${activeSoundTheme === 'chime' ? 'active' : ''}`} onClick={() => setSoundTheme('chime')}>🎵 Soft chime</button>
+                    <button className={`pill ${activeSoundTheme === 'nature' ? 'active' : ''}`} onClick={() => setSoundTheme('nature')}>🌊 Nature</button>
+                    <button className={`pill ${activeSoundTheme === 'ping' ? 'active' : ''}`} onClick={() => setSoundTheme('ping')}>⚡ Sharp ping</button>
+                    <button className={`pill ${activeSoundTheme === 'minimal' ? 'active' : ''}`} onClick={() => setSoundTheme('minimal')}>🎹 Minimal</button>
+                  </div>
+                );
+              })()}
 
               <div className="row-label" style={{ marginTop: 18 }}>Options</div>
               <div className="toggle-wrap">
