@@ -41,50 +41,30 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 0 !important;
-  border-radius: 0 !important;
+  padding: 24px;
+  border-radius: 24px;
   font-family: var(--dv2-font-body);
   color: var(--dv2-text);
-  background: transparent !important;
+  background:
+    radial-gradient(ellipse 750px 450px at 75% 15%, rgba(200, 241, 53, .16), transparent 75%),
+    radial-gradient(ellipse 850px 550px at 85% 30%, rgba(65, 214, 240, .14), transparent 70%),
+    linear-gradient(165deg, #121522 0%, #080910 100%) !important;
   position: relative;
 }
 
 .dv2-dashboard::before {
-  display: none !important;
-}
-
-/* ── Light Theme Overrides ── */
-html.light-theme .dv2-dashboard {
-  color: var(--text, #0F172A);
-}
-
-html.light-theme .dv2-dashboard .hero,
-html.light-theme .hero.dv2-hero {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04) !important;
-}
-
-html.light-theme .hero-copy h1 {
-  color: #0F172A !important;
-}
-
-html.light-theme .hero-copy p {
-  color: #64748B !important;
-}
-
-html.light-theme .dv2-hero-side-panel {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border: 1px solid rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08) !important;
-}
-
-html.light-theme .dv2-hero-side-stat-label {
-  color: #64748B !important;
-}
-
-html.light-theme .dv2-hero-side-stat-val {
-  color: #0F172A !important;
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background-image:
+    radial-gradient(2px 2px at 15% 12%, rgba(200, 241, 53, .7), transparent),
+    radial-gradient(2px 2px at 82% 8%, rgba(65, 214, 240, .6), transparent),
+    radial-gradient(1.5px 1.5px at 70% 25%, rgba(255, 255, 255, .5), transparent),
+    radial-gradient(2px 2px at 30% 50%, rgba(200, 241, 53, .5), transparent),
+    radial-gradient(1.5px 1.5px at 88% 40%, rgba(255, 255, 255, .4), transparent),
+    radial-gradient(2px 2px at 10% 75%, rgba(65, 214, 240, .5), transparent);
+  pointer-events: none;
 }
 
 /* ==============================================
@@ -1525,9 +1505,9 @@ html.light-theme .dv2-hero-side-stat-val {
    MOTIVATIONAL IMAGE BANNER
    ═══════════════════════════════════════ */
 .dv2-motto-banner {
-  background: linear-gradient(135deg, rgba(var(--accent-rgb, 200, 241, 53), 0.08) 0%, rgba(10, 15, 26, 0.85) 100%), url('/src/assets/footer-banner-bg.png') no-repeat center center;
+  background: url('/src/assets/footer-banner-bg.png') no-repeat center center;
   background-size: cover;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: var(--dv2-radius-card);
   padding: 32px;
   display: flex;
@@ -1535,53 +1515,18 @@ html.light-theme .dv2-hero-side-stat-val {
   justify-content: center;
   min-height: 120px;
   position: relative;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
 .dv2-motto-text {
-  max-width: 550px;
+  max-width: 500px;
   font-family: var(--dv2-font-display);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--dv2-text);
-  line-height: 1.6;
+  line-height: 1.5;
   text-align: center;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
   z-index: 2;
-}
-
-.motto-accent {
-  color: var(--accent, #C8F135);
-  font-weight: 800;
-}
-
-.motto-highlight {
-  color: var(--dv2-accent-teal, #35F1C8);
-  font-weight: 800;
-}
-
-/* Light Theme Overrides for Motto Banner */
-html.light-theme .dv2-motto-banner {
-  background: linear-gradient(135deg, rgba(var(--accent-rgb, 132, 204, 22), 0.12) 0%, rgba(255, 255, 255, 0.95) 100%), url('/src/assets/footer-banner-bg.png') no-repeat center center !important;
-  background-size: cover !important;
-  border: 1px solid rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04) !important;
-}
-
-html.light-theme .dv2-motto-text {
-  color: var(--text, #0F172A) !important;
-  text-shadow: none !important;
-}
-
-html.light-theme .motto-accent {
-  color: var(--accent-dark, #3F6212) !important;
-  font-weight: 800 !important;
-}
-
-html.light-theme .motto-highlight {
-  color: #0284C7 !important;
-  font-weight: 800 !important;
 }
 
 /* ═══════════════════════════════════════
@@ -1722,4 +1667,194 @@ html.light-theme .motto-highlight {
   .dv2-grid-col-3 {
     grid-column: span 12;
   }
+}
+
+/* ═══════════════════════════════════════
+   LIGHT THEME OVERRIDES FOR DASHBOARD
+   ═══════════════════════════════════════ */
+html.light-theme .dv2-dashboard {
+  background: transparent !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-dashboard::before {
+  display: none;
+}
+
+html.light-theme .dv2-dashboard .hero,
+html.light-theme .hero.dv2-hero {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .hero-bg-glow {
+  background:
+    linear-gradient(to right, #FFFFFF 0%, #FFFFFF 18%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(to left, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 18%),
+    radial-gradient(ellipse 400px 250px at 58% 95%, rgba(132, 204, 22, 0.12), transparent 65%),
+    radial-gradient(ellipse 350px 200px at 80% 10%, rgba(14, 165, 233, 0.12), transparent 60%) !important;
+}
+
+html.light-theme .hero-copy h1 {
+  color: #0F172A !important;
+}
+
+html.light-theme .hero-copy p {
+  color: #475569 !important;
+}
+
+html.light-theme .hstat {
+  background: rgba(248, 250, 252, 0.95) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .hstat .hstat-val {
+  color: #0F172A !important;
+}
+
+html.light-theme .hstat .hstat-label {
+  color: #64748B !important;
+}
+
+html.light-theme .orb-inner .big {
+  color: #0F172A !important;
+}
+
+html.light-theme .orb-inner .lbl {
+  color: #64748B !important;
+}
+
+html.light-theme .premium-status-card {
+  background: rgba(248, 250, 252, 0.9) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .premium-status-card .sf-row {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .premium-status-card .sf-title {
+  color: #64748B !important;
+}
+
+html.light-theme .premium-status-card .sf-status {
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-hero-side-panel {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: -10px 10px 25px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .dv2-hero-side-stat-label {
+  color: #64748B !important;
+}
+
+html.light-theme .dv2-hero-side-stat-val {
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-side-bar {
+  background: rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .dv2-section-label {
+  color: #64748B !important;
+}
+
+html.light-theme .dv2-section-label::after {
+  background: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.light-theme .dv2-mission-card,
+html.light-theme .dv2-kpi-card,
+html.light-theme .dv2-streak-card,
+html.light-theme .dv2-timeline-card,
+html.light-theme .dv2-exercise-card,
+html.light-theme .dv2-progress-card,
+html.light-theme .dv2-badges-card {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light-theme .dv2-mission-subtitle,
+html.light-theme .dv2-next-break-label,
+html.light-theme .dv2-kpi-name,
+html.light-theme .dv2-kpi-sub,
+html.light-theme .dv2-streak-title,
+html.light-theme .dv2-streak-count span,
+html.light-theme .dv2-streak-day-label,
+html.light-theme .dv2-timeline-title,
+html.light-theme .dv2-timeline-time,
+html.light-theme .dv2-exercise-meta,
+html.light-theme .dv2-progress-stat-lbl {
+  color: #64748B !important;
+}
+
+html.light-theme .dv2-countdown,
+html.light-theme .dv2-kpi-value,
+html.light-theme .dv2-streak-count,
+html.light-theme .dv2-timeline-name,
+html.light-theme .dv2-exercise-title,
+html.light-theme .dv2-progress-title,
+html.light-theme .dv2-progress-stat-val,
+html.light-theme .dv2-badges-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-exercise-desc,
+html.light-theme .dv2-next-exercise-name {
+  color: #475569 !important;
+}
+
+html.light-theme .dv2-next-break-card {
+  background: linear-gradient(135deg, #FFFFFF, #F8FAFC) !important;
+  border-color: rgba(155, 89, 255, 0.25) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .dv2-snooze-btn {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .dv2-snooze-btn:hover {
+  background: rgba(15, 23, 42, 0.08) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-streak-day-dot {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #64748B !important;
+}
+
+html.light-theme .dv2-kpi-tag.today {
+  color: #64748B !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  background: rgba(15, 23, 42, 0.03) !important;
+}
+
+html.light-theme .dv2-progress-stats {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .ai-silhouette-box {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .dv2-badge-row-item {
+  background: rgba(15, 23, 42, 0.02) !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .mini-ring-track {
+  stroke: rgba(15, 23, 42, 0.08) !important;
 }

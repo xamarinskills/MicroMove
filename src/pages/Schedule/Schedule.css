@@ -2243,7 +2243,7 @@ input[type=range]:active::-webkit-slider-thumb {
   align-items: center;
   gap: 32px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+              inset 0 1px 0 rgba(255, 255, 255, 0.05);
   overflow: hidden;
   will-change: transform, opacity;
 }
@@ -2327,17 +2327,8 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 @keyframes particleFloatSlow {
-
-  0%,
-  100% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-
-  50% {
-    transform: translateY(-4px) scale(1);
-    opacity: 0.7;
-  }
+  0%, 100% { transform: translateY(0) scale(0.6); opacity: 0; }
+  50% { transform: translateY(-4px) scale(1); opacity: 0.7; }
 }
 
 .indicator-text {
@@ -2386,7 +2377,7 @@ input[type=range]:active::-webkit-slider-thumb {
   border-color: rgba(200, 241, 53, 0.2);
   color: #FFFFFF;
   box-shadow: 0 0 15px rgba(200, 241, 53, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+              inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 /* Save button: Premium Neon Lime */
@@ -2394,14 +2385,14 @@ input[type=range]:active::-webkit-slider-thumb {
   background: #C8F135;
   color: #101722;
   box-shadow: 0 4px 14px rgba(200, 241, 53, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+              inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .action-dock-btn.save:hover {
   background: #E8FF75;
   box-shadow: 0 6px 20px rgba(200, 241, 53, 0.55),
-    0 0 30px rgba(232, 255, 117, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+              0 0 30px rgba(232, 255, 117, 0.2),
+              inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 /* Specular sweep effect */
@@ -2456,19 +2447,9 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 @keyframes saveParticleBurst {
-  0% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-
-  50% {
-    opacity: 0.8;
-  }
-
-  100% {
-    transform: translateY(-10px) scale(0.2);
-    opacity: 0;
-  }
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  50% { opacity: 0.8; }
+  100% { transform: translateY(-10px) scale(0.2); opacity: 0; }
 }
 
 .action-dock-btn:disabled {
@@ -3325,23 +3306,11 @@ html.light-theme .notif-icon {
 }
 
 /* 4. Display & Sound Section */
-html.light-theme .row-label {
-  color: var(--text, #0F172A) !important;
-  font-weight: 600 !important;
-}
-
 html.light-theme .pill,
 html.light-theme .sound-pill {
   background: #F1F5F9 !important;
   border: 1px solid rgba(15, 23, 42, 0.12) !important;
   color: #475569 !important;
-}
-
-html.light-theme .pill:hover,
-html.light-theme .sound-pill:hover {
-  background: rgba(var(--accent-rgb, 132, 204, 22), 0.1) !important;
-  border-color: var(--accent, #84CC16) !important;
-  color: var(--text, #0F172A) !important;
 }
 
 html.light-theme .pill.active,
@@ -3350,7 +3319,6 @@ html.light-theme .sound-pill.active {
   border-color: var(--accent, #84CC16) !important;
   color: #07080D !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
 }
 
 html.light-theme .toggle-wrap {
@@ -3358,24 +3326,23 @@ html.light-theme .toggle-wrap {
 }
 
 html.light-theme .toggle-label {
-  color: var(--text, #0F172A) !important;
-  font-weight: 600 !important;
+  color: #0F172A !important;
+  font-weight: 500 !important;
 }
 
 html.light-theme .toggle-desc {
-  color: var(--muted, #64748B) !important;
+  color: #64748B !important;
 }
 
 html.light-theme .toggle-slider {
   background: #CBD5E1 !important;
 }
 
-html.light-theme .toggle input:checked+.toggle-slider {
+html.light-theme .toggle input:checked + .toggle-slider {
   background: var(--accent, #84CC16) !important;
-  box-shadow: 0 0 10px rgba(var(--accent-rgb, 132, 204, 22), 0.4) !important;
 }
 
-html.light-theme .toggle input:checked+.toggle-slider::after {
+html.light-theme .toggle input:checked + .toggle-slider::after {
   background: #07080D !important;
 }
 
@@ -3385,11 +3352,7 @@ html.light-theme .vol-slider-wrap {
 }
 
 html.light-theme .vol-icon {
-  color: var(--muted, #64748B) !important;
-}
-
-html.light-theme .vol-slider-wrap input[type=range]::-webkit-slider-runnable-track {
-  background: linear-gradient(to right, var(--accent, #84CC16) var(--pct, 50%), rgba(15, 23, 42, 0.12) var(--pct, 50%)) !important;
+  color: #475569 !important;
 }
 
 /* Stat Cards & Summary Widgets */
