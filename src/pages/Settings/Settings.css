@@ -2022,3 +2022,52 @@ html.light-theme .pain-info-bar {
 html.light-theme .pain-info-bar strong {
   color: #0F172A !important;
 }
+
+/* Appearance Section Light Theme Overrides */
+html.light-theme .theme-card {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html.light-theme .theme-card:hover {
+  border-color: rgba(15, 23, 42, 0.25) !important;
+}
+
+html.light-theme .theme-card.active {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.14) !important;
+  border: 1.5px solid var(--accent, #84CC16) !important;
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb, 132, 204, 22), 0.15) !important;
+}
+
+html.light-theme .theme-name {
+  color: #0F172A !important;
+  font-weight: 600 !important;
+}
+
+html.light-theme .theme-sub {
+  color: #64748B !important;
+}
+
+html.light-theme .theme-check {
+  background: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+}
+
+html.light-theme .custom-swatch-picker {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .font-size-preview {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html.light-theme .fsp-label {
+  color: #64748B !important;
+}
+
+html.light-theme .fsp-text {
+  color: #0F172A !important;
+}
