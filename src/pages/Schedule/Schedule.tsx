@@ -5,6 +5,7 @@ import { useScheduleSettings } from '../../hooks/useScheduleSettings';
 import { useDashboard } from '../../hooks/useDashboard';
 import { SaveActionDock } from '../../components/SaveActionDock';
 import { toast } from '../../components/ToastProvider';
+import TeacupThumb from './components/TeacupThumb';
 import './Schedule.css';
 
 /* ─── Section 3: Animated Notification Card ─── */
@@ -361,21 +362,24 @@ function BreakIntervalSection({
   onSnoozeMaxChange,
   handleMouseMove,
 }: BreakIntervalSectionProps) {
+  const numericVal = Number(value) || 45;
+  const pct = Math.max(0, Math.min(100, ((numericVal - 20) / (90 - 20)) * 100));
+
+  const [isDragging, setIsDragging] = useState(false);
+
   // Kinetic counter — animates the displayed number when value changes
-  const displayVal = useMotionValue(value);
+  const displayVal = useMotionValue(numericVal);
   const rounded = useTransform(displayVal, (v) => Math.round(v));
-  const [displayNumber, setDisplayNumber] = useState(value);
+  const [displayNumber, setDisplayNumber] = useState(numericVal);
 
   useEffect(() => {
-    const controls = fmAnimate(displayVal, value, {
+    const controls = fmAnimate(displayVal, numericVal, {
       duration: 0.35,
       ease: [0.175, 0.885, 0.32, 1.275],
     });
     const unsub = rounded.on('change', (v) => setDisplayNumber(Math.round(v)));
     return () => { controls.stop(); unsub(); };
-  }, [value]);
-
-  const pct = ((value - 20) / (90 - 20)) * 100;
+  }, [numericVal]);
 
   // Tick markers along the slider track
   const ticks = [20, 30, 40, 50, 60, 75, 90];
@@ -442,52 +446,20 @@ function BreakIntervalSection({
               </div>
             </div>
 
-            {/* Multi-layered radiant thumb with spring physics */}
-            <motion.div
-              className="bi-thumb"
-              style={{ left: `${pct}%` }}
-              whileHover="hover"
-              whileTap="active"
-              initial="default"
-              id="bi-thumb-handle"
-            >
-              <motion.span
-                className="bi-thumb-core"
-                variants={{
-                  default: { scale: 1 },
-                  hover: { scale: 1.1 },
-                  active: { scale: 1.15 }
-                }}
-                transition={{ type: 'spring', stiffness: 250, damping: 12 }}
-              />
-              <motion.span
-                className="bi-thumb-ring"
-                variants={{
-                  default: { scale: 1 },
-                  hover: { scale: 1.2 },
-                  active: { scale: 1.25 }
-                }}
-                transition={{ type: 'spring', stiffness: 250, damping: 12 }}
-              />
-              <motion.span
-                className="bi-thumb-glow"
-                variants={{
-                  default: { scale: 1, opacity: 0.3 },
-                  hover: { scale: 1.35, opacity: 0.55 },
-                  active: { scale: 1.45, opacity: 0.7 }
-                }}
-                transition={{ type: 'spring', stiffness: 250, damping: 12 }}
-              />
-              <span className="bi-thumb-aura" />
-            </motion.div>
+            {/* Draggable Teacup Thumb (☕ Shape with liquid fill & rising steam) */}
+            <TeacupThumb pct={pct} isDragging={isDragging} />
 
             {/* Transparent native input on top for drag interaction */}
             <input
               type="range"
               min="20"
               max="90"
-              value={value}
+              value={numericVal}
               onChange={(e) => onValueChange(Number(e.target.value))}
+              onMouseDown={() => setIsDragging(true)}
+              onMouseUp={() => setIsDragging(false)}
+              onTouchStart={() => setIsDragging(true)}
+              onTouchEnd={() => setIsDragging(false)}
               className="bi-native-input"
               style={{ '--pct': `${pct}%` } as any}
               id="break-interval-slider"
@@ -508,9 +480,7 @@ function BreakIntervalSection({
                 <div
                   key={t}
                   className={`bi-ruler-tick ${tickType} ${isActive ? 'active' : ''}`}
-                  style={{ left: `${tp}%`, cursor: 'pointer' }}
-                  onClick={() => onValueChange(t)}
-                  title={`Set interval to ${t} min`}
+                  style={{ left: `${tp}%` }}
                 />
               );
             })}
@@ -525,9 +495,7 @@ function BreakIntervalSection({
                 <span
                   key={t}
                   className={`bi-tick-label ${isActive ? 'active' : ''}`}
-                  style={{ left: `${tp}%`, cursor: 'pointer' }}
-                  onClick={() => onValueChange(t)}
-                  title={`Set interval to ${t} min`}
+                  style={{ left: `${tp}%` }}
                 >
                   {t} min
                 </span>
@@ -553,10 +521,8 @@ function BreakIntervalSection({
           ))}
           {/* Custom chip */}
           <motion.button
-            type="button"
             className={`bi-preset-chip ${![20, 30, 45, 60, 90].includes(value) ? 'active' : ''}`}
             id="bi-preset-custom"
-            onClick={() => onValueChange(value)}
             whileTap={{ scale: 0.95 }}
             whileHover={{ scale: 1.04, y: -3 }}
             transition={{ type: 'spring', stiffness: 300, damping: 18 }}

@@ -707,6 +707,51 @@ input[type=range]:active::-webkit-slider-thumb {
   }
 }
 
+/* Teacup Thumb Styling */
+.teacup-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 68px;
+  height: 72px;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  z-index: 10;
+  pointer-events: none;
+  transition: transform 0.15s ease-out;
+  will-change: transform, left;
+}
+
+.teacup-thumb:active {
+  cursor: grabbing;
+}
+
+.teacup-thumb.dragging {
+  transform: translate(-50%, -50%) scale(1.08) rotate(4deg);
+}
+
+.teacup-thumb .liquid-canvas,
+.teacup-thumb .steam-canvas,
+.teacup-thumb .svg-cup-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.teacup-thumb .liquid-canvas {
+  z-index: 1;
+}
+
+.teacup-thumb .svg-cup-layer {
+  z-index: 2;
+}
+
+.teacup-thumb .steam-canvas {
+  z-index: 3;
+}
+
 /* Custom Interactive Thumb */
 .bi-thumb {
   position: absolute;
@@ -835,53 +880,13 @@ input[type=range]:active::-webkit-slider-thumb {
 .bi-native-input {
   position: absolute;
   left: 0;
-  top: -15px;
+  top: 0;
   width: 100%;
-  height: 48px;
+  height: 100%;
   opacity: 0;
-  z-index: 10;
-  cursor: grab;
+  z-index: 5;
+  cursor: ew-resize;
   margin: 0 !important;
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  touch-action: none;
-}
-
-.bi-native-input:active {
-  cursor: grabbing;
-}
-
-.bi-native-input::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: transparent;
-  border: none;
-  cursor: grab;
-}
-
-.bi-native-input::-moz-range-thumb {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: transparent;
-  border: none;
-  cursor: grab;
-}
-
-.bi-native-input::-webkit-slider-runnable-track {
-  background: transparent;
-  border: none;
-  height: 100%;
-}
-
-.bi-native-input::-moz-range-track {
-  background: transparent;
-  border: none;
-  height: 100%;
 }
 
 /* Tick marks & Labels */
