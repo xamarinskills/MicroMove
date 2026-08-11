@@ -39,11 +39,14 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
       ctx.closePath();
       ctx.clip();
 
-      // Liquid gradient
+      // Liquid gradient with Green Tea accent fallback
+      const cssAccent = typeof window !== 'undefined' ? getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() : '';
+      const accentColor = cssAccent || '#C8F135';
+
       const grad = ctx.createLinearGradient(0, fillY, 0, 118);
-      grad.addColorStop(0, '#C8F135');
+      grad.addColorStop(0, accentColor);
       grad.addColorStop(0.5, '#84CC16');
-      grad.addColorStop(1, '#4D7C0F');
+      grad.addColorStop(1, '#3F6212');
 
       // Draw liquid body with wave on top
       ctx.beginPath();
