@@ -548,6 +548,43 @@ html.light-theme .sticky-stat-val.text-lime {
   color: var(--accent, #84CC16);
 }
 
+html.light-theme .podium-rank-badge {
+  background: var(--surface, #FFFFFF);
+  color: var(--text, #0F172A);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.12));
+}
+
+html.light-theme .gold-halo+.podium-rank-badge {
+  background: #fbbf24;
+  color: #000;
+}
+
+html.light-theme .silver-halo+.podium-rank-badge {
+  background: #a1a1aa;
+  color: #000;
+}
+
+html.light-theme .bronze-halo+.podium-rank-badge {
+  background: #cd7f32;
+  color: #000;
+}
+
+html.light-theme .podium-num {
+  color: rgba(15, 23, 42, 0.05);
+}
+
+html.light-theme .podium-base-1 .podium-num {
+  color: rgba(251, 191, 38, 0.15);
+}
+
+html.light-theme .podium-base-2 .podium-num {
+  color: rgba(161, 161, 170, 0.12);
+}
+
+html.light-theme .podium-base-3 .podium-num {
+  color: rgba(205, 127, 50, 0.12);
+}
+
 html.light-theme .podium-info-panel {
   background: rgba(255, 255, 255, 0.95);
   border-color: rgba(15, 23, 42, 0.12);
@@ -585,6 +622,10 @@ html.light-theme .legacy-btn-secondary {
 
 html.light-theme .legacy-btn-secondary:hover {
   background: rgba(15, 23, 42, 0.08);
+}
+
+html.light-theme .donut-chart-wrap {
+  --donut-track: rgba(15, 23, 42, 0.08);
 }
 
 html.light-theme .donut-center-num {
