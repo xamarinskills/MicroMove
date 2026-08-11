@@ -2071,3 +2071,16 @@ html.light-theme .fsp-label {
 html.light-theme .fsp-text {
   color: #0F172A !important;
 }
+
+/* Sound Pill Test Buttons for Accessibility section */
+html.light-theme .sound-pill {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .sound-pill:hover:not(:disabled) {
+  background: #E2E8F0 !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #0F172A !important;
+}
