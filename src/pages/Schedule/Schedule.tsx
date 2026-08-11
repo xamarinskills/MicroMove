@@ -6,6 +6,7 @@ import { useDashboard } from '../../hooks/useDashboard';
 import { SaveActionDock } from '../../components/SaveActionDock';
 import { toast } from '../../components/ToastProvider';
 import TeacupThumb from './components/TeacupThumb';
+import MusicWaveSlider from './components/MusicWaveSlider';
 import './Schedule.css';
 
 /* ─── Section 3: Animated Notification Card ─── */
@@ -424,85 +425,13 @@ function BreakIntervalSection({
       </div>
 
       <div className="scard-body">
-        {/* ── Liquid Neon Slider ── */}
-        <div className="bi-slider-wrap">
-          <div className="bi-slider-track-container">
-            {/* Background rail */}
-            <div className="bi-rail" />
-
-            {/* Filled neon track with liquid wave ripples */}
-            <div
-              className="bi-fill"
-              style={{ width: `${pct}%` }}
-            >
-              {/* Dual-layered SVG wave to simulate shifting liquid light */}
-              <div className="bi-wave-container">
-                <svg className="bi-wave-svg wave1" viewBox="0 0 200 20" preserveAspectRatio="none">
-                  <path d="M 0 10 Q 25 4, 50 10 T 100 10 T 150 10 T 200 10 L 200 20 L 0 20 Z" fill="rgba(239, 68, 68, 0.35)" />
-                </svg>
-                <svg className="bi-wave-svg wave2" viewBox="0 0 200 20" preserveAspectRatio="none">
-                  <path d="M 0 10 Q 25 16, 50 10 T 100 10 T 150 10 T 200 10 L 200 20 L 0 20 Z" fill="rgba(239, 68, 68, 0.2)" />
-                </svg>
-              </div>
-            </div>
-
-            {/* Draggable Teacup Thumb (☕ Shape with liquid fill & rising steam) */}
-            <TeacupThumb pct={pct} isDragging={isDragging} />
-
-            {/* Transparent native input on top for drag interaction */}
-            <input
-              type="range"
-              min="20"
-              max="90"
-              value={numericVal}
-              onChange={(e) => onValueChange(Number(e.target.value))}
-              onMouseDown={() => setIsDragging(true)}
-              onMouseUp={() => setIsDragging(false)}
-              onTouchStart={() => setIsDragging(true)}
-              onTouchEnd={() => setIsDragging(false)}
-              className="bi-native-input"
-              style={{ '--pct': `${pct}%` } as any}
-              id="break-interval-slider"
-            />
-          </div>
-
-          {/* 📏 Inch-scale Timeline Ruler Ticks */}
-          <div className="bi-ruler">
-            {Array.from({ length: 90 - 20 + 1 }, (_, index) => {
-              const t = 20 + index;
-              const tp = ((t - 20) / (90 - 20)) * 100;
-              const isMajor = [20, 30, 40, 50, 60, 75, 90].includes(t);
-              const isMedium = !isMajor && t % 5 === 0;
-              const tickType = isMajor ? 'major' : isMedium ? 'medium' : 'minor';
-              const isActive = t <= value;
-
-              return (
-                <div
-                  key={t}
-                  className={`bi-ruler-tick ${tickType} ${isActive ? 'active' : ''}`}
-                  style={{ left: `${tp}%` }}
-                />
-              );
-            })}
-          </div>
-
-          {/* Milestone labels */}
-          <div className="bi-ticks">
-            {ticks.map((t) => {
-              const tp = ((t - 20) / (90 - 20)) * 100;
-              const isActive = t === value;
-              return (
-                <span
-                  key={t}
-                  className={`bi-tick-label ${isActive ? 'active' : ''}`}
-                  style={{ left: `${tp}%` }}
-                >
-                  {t} min
-                </span>
-              );
-            })}
-          </div>
-        </div>
+        {/* ── Apple Music Wave Slider ── */}
+        <MusicWaveSlider
+          value={numericVal}
+          onChange={(val) => onValueChange(val)}
+          min={20}
+          max={90}
+        />
 
         {/* ── Quick Presets ── */}
         <div className="bi-presets-header">

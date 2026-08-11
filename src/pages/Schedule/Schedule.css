@@ -752,10 +752,10 @@ input[type=range]:active::-webkit-slider-thumb {
 
 .teacup-thumb .steam-canvas {
   position: absolute;
-  top: -24px;
+  top: -14px;
   left: 0;
-  width: 68px;
-  height: 96px;
+  width: 70px;
+  height: 100px;
   z-index: 3;
   pointer-events: none;
   overflow: visible !important;
