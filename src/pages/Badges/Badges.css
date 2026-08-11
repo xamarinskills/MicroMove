@@ -585,6 +585,23 @@ html.light-theme .podium-base-3 .podium-num {
   color: rgba(205, 127, 50, 0.12);
 }
 
+html.light-theme .gold-glow-text {
+  color: #d97706;
+}
+
+html.light-theme .podium-you-pill {
+  background: var(--accent, #84CC16);
+  color: #FFFFFF;
+}
+
+html.light-theme .top-10-ring {
+  border-color: var(--accent, #84CC16);
+}
+
+html.light-theme .gray-ring {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
 html.light-theme .podium-info-panel {
   background: rgba(255, 255, 255, 0.95);
   border-color: rgba(15, 23, 42, 0.12);
