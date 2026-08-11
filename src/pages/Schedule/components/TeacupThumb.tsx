@@ -159,14 +159,6 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
       animId = requestAnimationFrame(render);
     };
 
-        if (p.life >= p.maxLife) {
-          particles.splice(i, 1);
-        }
-      }
-
-      animId = requestAnimationFrame(render);
-    };
-
     render();
     return () => cancelAnimationFrame(animId);
   }, []);
