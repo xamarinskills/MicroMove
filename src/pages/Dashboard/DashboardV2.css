@@ -41,7 +41,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 24px;
+  padding: 0;
   border-radius: 24px;
   font-family: var(--dv2-font-body);
   color: var(--dv2-text);
@@ -1505,7 +1505,7 @@
    MOTIVATIONAL IMAGE BANNER
    ═══════════════════════════════════════ */
 .dv2-motto-banner {
-  background: url('/src/assets/footer-banner-bg.png') no-repeat center center;
+  background: url('../../assets/footer-banner-bg.png') no-repeat center center;
   background-size: cover;
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: var(--dv2-radius-card);
