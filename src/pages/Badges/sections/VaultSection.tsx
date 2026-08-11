@@ -154,7 +154,7 @@ export default function VaultSection({
               </button>
               {categories.map(cat => {
                 const count = totalCatalogue; // keep count references solid
-                const accent = cat.accent_color || '#C8F135';
+                const accent = cat.accent_color || 'var(--accent, #C8F135)';
                 const rgb = hexToRgb(accent);
                 return (
                   <button
@@ -212,7 +212,7 @@ export default function VaultSection({
                   const isSecret = badge.is_secret && !earned;
                   const status = earned ? 'earned' : progress > 0 ? 'in-progress' : 'locked';
 
-                  const accent = badge.accent_color || '#C8F135';
+                  const accent = badge.accent_color || 'var(--accent, #C8F135)';
                   const rgb = hexToRgb(accent);
                   const borderColor = earned
                     ? status === 'earned' ? `rgba(${rgb},0.5)` : accent

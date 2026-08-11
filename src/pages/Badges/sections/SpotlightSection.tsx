@@ -136,15 +136,15 @@ export default function SpotlightSection({ spotlightBadges, reduceMotion, onBadg
   };
 
   const accentForStatus = (status: string) => {
-    if (status === 'earned') return '#c8ff00';
-    if (status === 'in-progress') return '#00f0ff';
-    return 'rgba(255,255,255,0.2)';
+    if (status === 'earned') return 'var(--accent, #84cc16)';
+    if (status === 'in-progress') return 'var(--accent2, #00f0ff)';
+    return 'rgba(148, 163, 184, 0.2)';
   };
 
   const pillStyle = (status: string): React.CSSProperties => {
-    if (status === 'earned') return { background: 'rgba(200,255,0,0.1)', color: '#c8ff00' };
-    if (status === 'in-progress') return { background: 'rgba(0,240,255,0.1)', color: '#00f0ff' };
-    return { background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.4)' };
+    if (status === 'earned') return { background: 'rgba(var(--accent-rgb, 132, 204, 22), 0.12)', color: 'var(--accent, #84cc16)' };
+    if (status === 'in-progress') return { background: 'rgba(14, 165, 233, 0.12)', color: 'var(--accent2, #0ea5e9)' };
+    return { background: 'rgba(100, 116, 139, 0.12)', color: 'var(--muted, #64748b)' };
   };
 
   const pillLabel = (status: string) => {
