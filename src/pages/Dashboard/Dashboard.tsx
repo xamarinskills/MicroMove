@@ -24,6 +24,7 @@ import { slugifyExerciseName } from '../../utils/slugify'
 
 import heroCharacter from '../../assets/hero-character.png'
 import bodyDiagramBackNeon from '../../assets/body-diagram-back-neon.png'
+import footerBannerBg from '../../assets/footer-banner-bg.png'
 
 // Body region neon diagrams
 import pelvicAndHipImg from '../../assets/pelvic-and-hip.png'
@@ -2177,7 +2178,7 @@ export default function Dashboard() {
 
 
       {/* SECTION 6: MOTTO BANNER */}
-      <div className="dv2-motto-banner">
+      <div className="dv2-motto-banner" style={{ backgroundImage: `url(${footerBannerBg})` }}>
         <div className="dv2-motto-text">
           Your body is your most important asset.<br />
           Take care of it — one break at a time.
