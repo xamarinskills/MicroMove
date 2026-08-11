@@ -45,20 +45,32 @@ export function useScheduleSettings() {
     // If backend doesn't exist yet, we could fallback, but we assume it exists.
   });
 
-  const [localState, setLocalState] = useState<any>(null);
+  const normalizedServerState = useMemo(() => {
+    if (!serverState) return null;
+    return {
+      ...DEFAULT_SCHEDULE_SETTINGS,
+      ...serverState,
+      preferences: {
+        ...DEFAULT_SCHEDULE_SETTINGS.preferences,
+        ...(serverState?.preferences || {}),
+      },
+    };
+  }, [serverState]);
+
+  const [localState, setLocalState] = useState<any>(DEFAULT_SCHEDULE_SETTINGS);
 
   // Initialize or re-sync local state when server state arrives/changes
   useEffect(() => {
-    if (serverState) {
-      setLocalState(JSON.parse(JSON.stringify(serverState)));
+    if (normalizedServerState) {
+      setLocalState(JSON.parse(JSON.stringify(normalizedServerState)));
     }
-  }, [serverState]);
+  }, [normalizedServerState]);
 
-  // isDirty: strictly compares local to server state
+  // isDirty: strictly compares local to normalized server state
   const isDirty = useMemo(() => {
-    if (!serverState || !localState) return false;
-    return JSON.stringify(serverState) !== JSON.stringify(localState);
-  }, [serverState, localState]);
+    if (!normalizedServerState || !localState) return false;
+    return JSON.stringify(normalizedServerState) !== JSON.stringify(localState);
+  }, [normalizedServerState, localState]);
 
   // Deep update a field given a path (e.g. 'preferences.sound_mode' or 'work_start')
   const updateField = (path: string, value: any) => {
@@ -84,11 +96,19 @@ export function useScheduleSettings() {
   const saveMutation = useMutation({
     mutationFn: (newSettings: any) => api.patch(ROUTES.SCHED.settings, newSettings),
     onSuccess: (data) => {
+      const normalizedData = {
+        ...DEFAULT_SCHEDULE_SETTINGS,
+        ...data,
+        preferences: {
+          ...DEFAULT_SCHEDULE_SETTINGS.preferences,
+          ...(data?.preferences || {}),
+        },
+      };
       // Update React Query cache
-      queryClient.setQueryData(['scheduleSettings'], data);
+      queryClient.setQueryData(['scheduleSettings'], normalizedData);
       queryClient.invalidateQueries({ queryKey: ['settings'] });
       // Sync local state
-      setLocalState(JSON.parse(JSON.stringify(data)));
+      setLocalState(JSON.parse(JSON.stringify(normalizedData)));
       toast.success('Schedule settings saved successfully!');
     },
     onError: (err: any) => {
@@ -103,8 +123,8 @@ export function useScheduleSettings() {
   };
 
   const reset = () => {
-    if (serverState) {
-      setLocalState(JSON.parse(JSON.stringify(serverState)));
+    if (normalizedServerState) {
+      setLocalState(JSON.parse(JSON.stringify(normalizedServerState)));
     }
   };
 
