@@ -401,7 +401,7 @@ export default function LeaderboardTab({ leaderboard, loading, error, myRankData
                 {/* Glare Sweep */}
                 <div className="climb-row-sweep" />
 
-                <div className="climb-rank" style={{ color: isMe ? '#c8ff00' : isTop10 ? '#c8ff00' : 'rgba(255,255,255,0.45)' }}>
+                <div className="climb-rank" style={{ color: isMe || isTop10 ? 'var(--accent, #84CC16)' : 'var(--muted, #64748B)' }}>
                   {isMe ? 'YOU' : `#${entry.rank}`}
                 </div>
 
