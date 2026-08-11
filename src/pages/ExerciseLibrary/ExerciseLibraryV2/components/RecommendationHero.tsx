@@ -190,8 +190,8 @@ export default function RecommendationHero({
               }}
               whileHover={{
                 scale: 1.05,
-                borderColor: 'var(--lime)',
-                boxShadow: '0 4px 20px rgba(200, 241, 53, 0.15)'
+                borderColor: 'var(--accent, #C8F135)',
+                boxShadow: '0 4px 20px rgba(var(--accent-rgb, 200, 241, 53), 0.15)'
               }}
               style={{ transition: 'border-color 0.2s, box-shadow 0.2s' }}
             >
