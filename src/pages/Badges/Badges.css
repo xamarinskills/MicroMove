@@ -283,6 +283,133 @@ html.light-theme .sring-sub strong {
   color: var(--text, #0F172A);
 }
 
+/* ── Cinematic Section Headers Light Theme Overrides ── */
+html.light-theme .cin-section-eyebrow {
+  color: var(--accent, #84CC16);
+}
+
+html.light-theme .cin-section-title {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .cin-section-sub {
+  color: var(--muted, #64748B);
+}
+
+/* ── Featured Spotlight Light Theme Overrides ── */
+html.light-theme .spotlight-section {
+  background: linear-gradient(180deg, rgba(var(--accent-rgb, 132, 204, 22), 0.04) 0%, transparent 60%);
+}
+
+html.light-theme .spotlight-card {
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+}
+
+html.light-theme .spotlight-card:hover {
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+}
+
+html.light-theme .spotlight-badge-name {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .spotlight-badge-desc {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .spotlight-cat {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .spotlight-prog-bar {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+html.light-theme .spotlight-prog-labels {
+  color: var(--muted, #64748B);
+}
+
+/* ── The Legacy Vault Light Theme Overrides ── */
+html.light-theme .vault-section {
+  background: transparent;
+}
+
+html.light-theme .vault-tabs {
+  border-bottom-color: var(--border, rgba(15, 23, 42, 0.08));
+}
+
+html.light-theme .vault-tab {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .vault-tab.active {
+  color: var(--accent, #84CC16);
+  border-bottom-color: var(--accent, #84CC16);
+}
+
+html.light-theme .vault-filter-btn {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .vault-filter-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .vault-sort {
+  background: var(--surface, #FFFFFF);
+  border-color: var(--border, rgba(15, 23, 42, 0.12));
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .vault-badge-card {
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+}
+
+html.light-theme .vault-badge-card:hover {
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+}
+
+html.light-theme .vault-card-name-text,
+html.light-theme .vault-card-name {
+  color: var(--text, #0F172A);
+}
+
+html.light-theme .vault-card-desc-text,
+html.light-theme .vault-card-desc {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .vault-prog-bar,
+html.light-theme .vault-prog-bg {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+html.light-theme .vault-prog-text-row,
+html.light-theme .vault-prog-meta {
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .vault-card-footer {
+  border-top-color: rgba(15, 23, 42, 0.08);
+  color: var(--muted, #64748B);
+}
+
+html.light-theme .vault-badge-skeleton {
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.04) 25%, rgba(15, 23, 42, 0.08) 50%, rgba(15, 23, 42, 0.04) 75%);
+  border-color: rgba(15, 23, 42, 0.06);
+}
+
+html.light-theme .vault-state-box {
+  color: var(--text, #0F172A);
+}
+
 /* ── Recent section ── */
 .recent-section {
   margin-bottom: 24px;
