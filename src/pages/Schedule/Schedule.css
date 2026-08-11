@@ -3496,3 +3496,145 @@ html.light-theme .sched-node-core {
   background: #0F172A !important;
   box-shadow: 0 0 12px var(--accent, #84CC16) !important;
 }
+
+/* ─── Apple Music Wave Volume Slider (Sound Section) ─── */
+.music-wave-slider-container {
+  width: 100%;
+  margin-top: 14px;
+  position: relative;
+  background: rgba(16, 23, 34, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 16px 20px;
+  box-sizing: border-box;
+  backdrop-filter: blur(12px);
+}
+
+.music-wave-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.music-wave-icon {
+  font-size: 1.1rem;
+  color: var(--accent, #C8F135);
+  margin-right: 2px;
+}
+
+.music-wave-val-num {
+  font-family: 'JetBrains Mono', monospace, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text, #F0F2F8);
+}
+
+.music-wave-val-unit {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted, #6E7280);
+}
+
+.music-wave-slider-area {
+  position: relative;
+  width: 100%;
+  height: 90px;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.music-wave-slider-area.dragging {
+  cursor: grabbing;
+}
+
+.music-wave-slider-area canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.music-wave-ticks-row {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  margin-top: 8px;
+}
+
+.mw-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.mw-tick-line {
+  width: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: background 0.3s ease, height 0.3s ease;
+}
+
+.mw-tick.major .mw-tick-line {
+  height: 7px;
+}
+
+.mw-tick.minor .mw-tick-line {
+  height: 3px;
+  opacity: 0.5;
+}
+
+.mw-tick.active .mw-tick-line {
+  background: var(--accent, #C8F135);
+  height: 9px;
+  box-shadow: 0 0 6px rgba(var(--accent-rgb, 200, 241, 53), 0.8);
+}
+
+.mw-tick-label {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted, #64748B);
+  transition: color 0.3s ease;
+}
+
+.mw-tick.active .mw-tick-label {
+  color: var(--accent, #C8F135);
+}
+
+/* Light Theme Overrides */
+html.light-theme .music-wave-slider-container {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light-theme .music-wave-val-num {
+  color: #0F172A !important;
+}
+
+html.light-theme .music-wave-val-unit {
+  color: #64748B !important;
+}
+
+html.light-theme .mw-tick-line {
+  background: rgba(15, 23, 42, 0.15) !important;
+}
+
+html.light-theme .mw-tick.active .mw-tick-line {
+  background: var(--accent, #84CC16) !important;
+  box-shadow: 0 0 6px rgba(var(--accent-rgb, 132, 204, 22), 0.6) !important;
+}
+
+html.light-theme .mw-tick-label {
+  color: #64748B !important;
+}
+
+html.light-theme .mw-tick.active .mw-tick-label {
+  color: var(--accent, #84CC16) !important;
+}

@@ -6,6 +6,7 @@ import { useDashboard } from '../../hooks/useDashboard';
 import { SaveActionDock } from '../../components/SaveActionDock';
 import { toast } from '../../components/ToastProvider';
 import TeacupThumb from './components/TeacupThumb';
+import MusicWaveSlider from './components/MusicWaveSlider';
 import './Schedule.css';
 
 /* ─── Section 3: Animated Notification Card ─── */
@@ -1474,16 +1475,12 @@ export default function Schedule() {
                 <button className={`sound-pill ${local.preferences.sound_mode === 'vibrate' ? 'active' : ''}`} onClick={() => updatePref('sound_mode', 'vibrate')}>📳 Vibrate only</button>
                 <button className={`sound-pill ${local.preferences.sound_mode === 'silent' ? 'active' : ''}`} onClick={() => updatePref('sound_mode', 'silent')}>🔇 Silent</button>
               </div>
-              <div className="vol-slider-wrap" style={{ marginTop: 12 }}>
-                <span className="vol-icon">🔈</span>
-                <input
-                  type="range"
-                  min="0" max="100"
-                  value={local.preferences.volume}
-                  onChange={e => updatePref('volume', Number(e.target.value))}
-                  style={{ '--pct': `${local.preferences.volume}%` } as any}
-                />
-              </div>
+              <MusicWaveSlider
+                value={local.preferences.volume}
+                onChange={val => updatePref('volume', val)}
+                min={0}
+                max={100}
+              />
 
               <div className="row-label" style={{ marginTop: 18 }}>Sound theme</div>
               <div className="pill-row">
