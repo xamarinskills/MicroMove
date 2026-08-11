@@ -62,7 +62,7 @@ export default function MusicWaveSlider({
     pulseBounced: false,
   });
 
-  // Keep stateRef synced with external value changes when not dragging
+  // Keep stateRef synced with external value changes when not dragging (e.g. Discard or Reset)
   useEffect(() => {
     stateRef.current.minVal = min;
     stateRef.current.maxVal = max;
@@ -70,6 +70,10 @@ export default function MusicWaveSlider({
       stateRef.current.value = Math.max(min, Math.min(max, value));
       const pct = (stateRef.current.value - min) / (max - min);
       stateRef.current.targetFill = pct;
+      if (sliderAreaRef.current) {
+        const rect = sliderAreaRef.current.getBoundingClientRect();
+        stateRef.current.targetX = pct * rect.width;
+      }
     }
   }, [value, min, max]);
 
