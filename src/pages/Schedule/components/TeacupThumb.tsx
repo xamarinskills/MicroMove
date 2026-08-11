@@ -5,6 +5,20 @@ interface Props {
   isDragging?: boolean;
 }
 
+function resolveCssColor(cssVarName: string, fallback: string): string {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const temp = document.createElement('div');
+    temp.style.color = `var(${cssVarName}, ${fallback})`;
+    document.body.appendChild(temp);
+    const color = getComputedStyle(temp).color;
+    document.body.removeChild(temp);
+    return color || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function TeacupThumb({ pct, isDragging }: Props) {
   const liquidCanvasRef = useRef<HTMLCanvasElement>(null);
   const steamCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -40,8 +54,7 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
       ctx.clip();
 
       // Liquid gradient with Green Tea accent fallback
-      const cssAccent = typeof window !== 'undefined' ? getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() : '';
-      const accentColor = cssAccent || '#C8F135';
+      const accentColor = resolveCssColor('--accent', '#C8F135');
 
       const grad = ctx.createLinearGradient(0, fillY, 0, 118);
       grad.addColorStop(0, accentColor);
