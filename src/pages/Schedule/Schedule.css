@@ -624,6 +624,7 @@ input[type=range]:active::-webkit-slider-thumb {
 .bi-slider-wrap {
   margin: 24px 0 30px 0;
   position: relative;
+  overflow: visible !important;
 }
 
 .bi-slider-track-container {
@@ -634,6 +635,7 @@ input[type=range]:active::-webkit-slider-thumb {
   margin-bottom: 24px;
   display: flex;
   align-items: center;
+  overflow: visible !important;
 }
 
 .bi-rail {
@@ -718,6 +720,7 @@ input[type=range]:active::-webkit-slider-thumb {
   cursor: grab;
   z-index: 10;
   pointer-events: none;
+  overflow: visible !important;
   transition: transform 0.15s ease-out;
   will-change: transform, left;
 }
@@ -731,7 +734,6 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 .teacup-thumb .liquid-canvas,
-.teacup-thumb .steam-canvas,
 .teacup-thumb .svg-cup-layer {
   position: absolute;
   top: 0;
@@ -749,7 +751,14 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 .teacup-thumb .steam-canvas {
+  position: absolute;
+  top: -24px;
+  left: 0;
+  width: 68px;
+  height: 96px;
   z-index: 3;
+  pointer-events: none;
+  overflow: visible !important;
 }
 
 /* Custom Interactive Thumb */
