@@ -707,6 +707,51 @@ input[type=range]:active::-webkit-slider-thumb {
   }
 }
 
+/* Teacup Thumb Styling */
+.teacup-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 68px;
+  height: 72px;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  z-index: 10;
+  pointer-events: none;
+  transition: transform 0.15s ease-out;
+  will-change: transform, left;
+}
+
+.teacup-thumb:active {
+  cursor: grabbing;
+}
+
+.teacup-thumb.dragging {
+  transform: translate(-50%, -50%) scale(1.08) rotate(4deg);
+}
+
+.teacup-thumb .liquid-canvas,
+.teacup-thumb .steam-canvas,
+.teacup-thumb .svg-cup-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.teacup-thumb .liquid-canvas {
+  z-index: 1;
+}
+
+.teacup-thumb .svg-cup-layer {
+  z-index: 2;
+}
+
+.teacup-thumb .steam-canvas {
+  z-index: 3;
+}
+
 /* Custom Interactive Thumb */
 .bi-thumb {
   position: absolute;
