@@ -2179,8 +2179,8 @@ export default function Dashboard() {
       {/* SECTION 6: MOTTO BANNER */}
       <div className="dv2-motto-banner">
         <div className="dv2-motto-text">
-          Your body is your most important asset.<br />
-          Take care of it — one break at a time.
+          Your body is your <span className="motto-accent">most important asset</span>.<br />
+          Take care of it — <span className="motto-highlight">one break at a time</span>.
         </div>
       </div>
 
