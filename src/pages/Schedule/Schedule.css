@@ -624,7 +624,6 @@ input[type=range]:active::-webkit-slider-thumb {
 .bi-slider-wrap {
   margin: 24px 0 30px 0;
   position: relative;
-  overflow: visible !important;
 }
 
 .bi-slider-track-container {
@@ -635,7 +634,6 @@ input[type=range]:active::-webkit-slider-thumb {
   margin-bottom: 24px;
   display: flex;
   align-items: center;
-  overflow: visible !important;
 }
 
 .bi-rail {
@@ -720,7 +718,6 @@ input[type=range]:active::-webkit-slider-thumb {
   cursor: grab;
   z-index: 10;
   pointer-events: none;
-  overflow: visible !important;
   transition: transform 0.15s ease-out;
   will-change: transform, left;
 }
@@ -734,6 +731,7 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 .teacup-thumb .liquid-canvas,
+.teacup-thumb .steam-canvas,
 .teacup-thumb .svg-cup-layer {
   position: absolute;
   top: 0;
@@ -751,14 +749,7 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 .teacup-thumb .steam-canvas {
-  position: absolute;
-  top: -14px;
-  left: 0;
-  width: 70px;
-  height: 100px;
   z-index: 3;
-  pointer-events: none;
-  overflow: visible !important;
 }
 
 /* Custom Interactive Thumb */
@@ -2252,7 +2243,7 @@ input[type=range]:active::-webkit-slider-thumb {
   align-items: center;
   gap: 32px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5),
-              inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
   overflow: hidden;
   will-change: transform, opacity;
 }
@@ -2336,8 +2327,17 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 @keyframes particleFloatSlow {
-  0%, 100% { transform: translateY(0) scale(0.6); opacity: 0; }
-  50% { transform: translateY(-4px) scale(1); opacity: 0.7; }
+
+  0%,
+  100% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+
+  50% {
+    transform: translateY(-4px) scale(1);
+    opacity: 0.7;
+  }
 }
 
 .indicator-text {
@@ -2386,7 +2386,7 @@ input[type=range]:active::-webkit-slider-thumb {
   border-color: rgba(200, 241, 53, 0.2);
   color: #FFFFFF;
   box-shadow: 0 0 15px rgba(200, 241, 53, 0.05),
-              inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 /* Save button: Premium Neon Lime */
@@ -2394,14 +2394,14 @@ input[type=range]:active::-webkit-slider-thumb {
   background: #C8F135;
   color: #101722;
   box-shadow: 0 4px 14px rgba(200, 241, 53, 0.3),
-              inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .action-dock-btn.save:hover {
   background: #E8FF75;
   box-shadow: 0 6px 20px rgba(200, 241, 53, 0.55),
-              0 0 30px rgba(232, 255, 117, 0.2),
-              inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    0 0 30px rgba(232, 255, 117, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 /* Specular sweep effect */
@@ -2456,9 +2456,19 @@ input[type=range]:active::-webkit-slider-thumb {
 }
 
 @keyframes saveParticleBurst {
-  0% { transform: translateY(0) scale(0.6); opacity: 0; }
-  50% { opacity: 0.8; }
-  100% { transform: translateY(-10px) scale(0.2); opacity: 0; }
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translateY(-10px) scale(0.2);
+    opacity: 0;
+  }
 }
 
 .action-dock-btn:disabled {
@@ -3360,12 +3370,12 @@ html.light-theme .toggle-slider {
   background: #CBD5E1 !important;
 }
 
-html.light-theme .toggle input:checked + .toggle-slider {
+html.light-theme .toggle input:checked+.toggle-slider {
   background: var(--accent, #84CC16) !important;
   box-shadow: 0 0 10px rgba(var(--accent-rgb, 132, 204, 22), 0.4) !important;
 }
 
-html.light-theme .toggle input:checked + .toggle-slider::after {
+html.light-theme .toggle input:checked+.toggle-slider::after {
   background: #07080D !important;
 }
 
