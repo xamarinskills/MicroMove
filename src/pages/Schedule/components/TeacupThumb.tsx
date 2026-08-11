@@ -65,13 +65,14 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
       ctx.fill();
 
       // Liquid surface shimmer line
+      const isLight = document.documentElement.classList.contains('light-theme');
       ctx.beginPath();
       for (let x = 10; x <= 126; x += 2) {
         const y = fillY + Math.sin(x * frequency + waveOffset) * amplitude;
         if (x === 10) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.4)' : '#FFFFFF';
       ctx.lineWidth = 1.5;
       ctx.globalAlpha = 0.9;
       ctx.stroke();
@@ -122,6 +123,7 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
 
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isLight = document.documentElement.classList.contains('light-theme');
 
       if (Math.random() < 0.25 && particles.length < 15) {
         particles.push(createParticle());
@@ -142,10 +144,20 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius * (1 + progress * 0.6), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, p.alpha)})`;
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.4)';
+        ctx.fillStyle = isLight
+          ? `rgba(100, 116, 139, ${Math.max(0, p.alpha * 1.2)})`
+          : `rgba(255, 255, 255, ${Math.max(0, p.alpha)})`;
+        ctx.shadowColor = isLight ? 'rgba(100, 116, 139, 0.3)' : 'rgba(255, 255, 255, 0.4)';
         ctx.shadowBlur = 4;
         ctx.fill();
+
+        if (p.life >= p.maxLife) {
+          particles.splice(i, 1);
+        }
+      }
+
+      animId = requestAnimationFrame(render);
+    };
 
         if (p.life >= p.maxLife) {
           particles.splice(i, 1);
