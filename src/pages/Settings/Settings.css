@@ -2012,3 +2012,13 @@ html.light-theme .psel.active {
   color: #0F172A !important;
   font-weight: 700 !important;
 }
+
+html.light-theme .pain-info-bar {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.12) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .pain-info-bar strong {
+  color: #0F172A !important;
+}
