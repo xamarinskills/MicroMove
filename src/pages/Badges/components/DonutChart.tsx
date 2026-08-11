@@ -64,7 +64,7 @@ export default function DonutChart({ rings, centerCount, centerLabel = 'Total Ba
             cy={half}
             r={ring.radius}
             fill="none"
-            stroke="rgba(255,255,255,0.04)"
+            stroke="var(--donut-track, rgba(255,255,255,0.06))"
             strokeWidth={ring.strokeWidth}
           />
         ))}
