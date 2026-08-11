@@ -126,15 +126,15 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
     const particles: SteamParticle[] = [];
 
     const createParticle = (): SteamParticle => ({
-      x: 60 + (Math.random() * 28 - 14),
-      y: 72,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: -(Math.random() * 0.7 + 0.5),
+      x: 60 + (Math.random() * 30 - 15),
+      y: 34,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: -(Math.random() * 0.6 + 0.5),
       radius: Math.random() * 4 + 3,
       alpha: 0,
       maxAlpha: Math.random() * 0.35 + 0.15,
       life: 0,
-      maxLife: Math.random() * 60 + 45,
+      maxLife: Math.random() * 60 + 50,
     });
 
     const render = () => {
@@ -152,14 +152,14 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
         p.x += Math.sin(p.life * 0.08) * 0.5 + p.vx;
 
         const progress = p.life / p.maxLife;
-        if (progress < 0.25) {
-          p.alpha = (progress / 0.25) * p.maxAlpha;
+        if (progress < 0.3) {
+          p.alpha = (progress / 0.3) * p.maxAlpha;
         } else {
-          p.alpha = (1 - (progress - 0.25) / 0.75) * p.maxAlpha;
+          p.alpha = (1 - (progress - 0.3) / 0.7) * p.maxAlpha;
         }
 
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius * (1 + progress * 0.8), 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.radius * (1 + progress * 0.6), 0, Math.PI * 2);
         ctx.fillStyle = isLight
           ? `rgba(100, 116, 139, ${Math.max(0, p.alpha * 1.2)})`
           : `rgba(255, 255, 255, ${Math.max(0, p.alpha)})`;
@@ -187,7 +187,7 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
     >
       {/* Canvas Layers inside Thumb */}
       <canvas ref={liquidCanvasRef} className="liquid-canvas" width={136} height={144} />
-      <canvas ref={steamCanvasRef} className="steam-canvas" width={136} height={192} />
+      <canvas ref={steamCanvasRef} className="steam-canvas" width={136} height={144} />
 
       {/* SVG Glass Shell (Iconic ☕ Teacup Silhouette) */}
       <svg className="svg-cup-layer" viewBox="0 0 136 144" fill="none" xmlns="http://www.w3.org/2000/svg">
