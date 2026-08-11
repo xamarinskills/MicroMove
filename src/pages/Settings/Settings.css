@@ -2198,3 +2198,45 @@ html.light-theme .cb-confirm {
   color: #07080D !important;
   font-weight: 700 !important;
 }
+
+/* Privacy & Data Section Light Theme Overrides */
+html.light-theme .data-item {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .data-item:hover {
+  border-color: var(--accent, #84CC16) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light-theme .di-name {
+  color: #0F172A !important;
+  font-weight: 600 !important;
+}
+
+html.light-theme .di-sub {
+  color: #64748B !important;
+}
+
+html.light-theme .di-ico {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .danger-card {
+  background: rgba(239, 68, 68, 0.04) !important;
+  border: 1px solid rgba(239, 68, 68, 0.2) !important;
+}
+
+html.light-theme .danger-ico {
+  background: rgba(239, 68, 68, 0.12) !important;
+}
+
+html.light-theme .danger-t {
+  color: #DC2626 !important;
+}
+
+html.light-theme .danger-s {
+  color: #64748B !important;
+}
