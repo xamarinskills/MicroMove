@@ -3219,11 +3219,12 @@ html.light-theme .wh-time-option.selected {
 
 /* 2. Break Interval Section */
 html.light-theme .bi-readout-num {
-  color: #0F172A !important;
+  color: var(--accent, #84CC16) !important;
+  text-shadow: 0 0 12px rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
 }
 
 html.light-theme .bi-readout-unit {
-  color: #64748B !important;
+  color: var(--muted, #64748B) !important;
 }
 
 html.light-theme .bi-rail {
@@ -3233,6 +3234,21 @@ html.light-theme .bi-rail {
 html.light-theme .bi-fill {
   background: linear-gradient(90deg, rgba(239, 68, 68, 0.18), rgba(248, 113, 113, 0.3)) !important;
   box-shadow: 0 0 10px rgba(239, 68, 68, 0.2) !important;
+}
+
+/* Light Theme Teacup Thumb Overrides */
+html.light-theme .teacup-thumb .svg-cup-layer path[stroke="rgba(255, 255, 255, 0.3)"],
+html.light-theme .teacup-thumb .svg-cup-layer path[stroke="rgba(255, 255, 255, 0.35)"],
+html.light-theme .teacup-thumb .svg-cup-layer ellipse[stroke="rgba(255, 255, 255, 0.25)"] {
+  stroke: rgba(15, 23, 42, 0.28) !important;
+}
+
+html.light-theme .teacup-thumb .svg-cup-layer path[stroke="rgba(11, 14, 20, 0.9)"] {
+  stroke: rgba(248, 250, 252, 0.95) !important;
+}
+
+html.light-theme .teacup-thumb .svg-cup-layer ellipse[fill="rgba(255, 255, 255, 0.08)"] {
+  fill: rgba(15, 23, 42, 0.06) !important;
 }
 
 html.light-theme .bi-thumb {
