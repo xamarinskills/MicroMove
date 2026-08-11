@@ -7,6 +7,7 @@ import { SaveActionDock } from '../../components/SaveActionDock';
 import { toast } from '../../components/ToastProvider';
 import TeacupThumb from './components/TeacupThumb';
 import MusicWaveSlider from './components/MusicWaveSlider';
+import { playSoundThemePreview } from '../../utils/soundSynthesizer';
 import './Schedule.css';
 
 /* ─── Section 3: Animated Notification Card ─── */
@@ -1482,12 +1483,30 @@ export default function Schedule() {
                 max={100}
               />
 
-              <div className="row-label" style={{ marginTop: 18 }}>Sound theme</div>
+              <div className="row-label" style={{ marginTop: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span>Sound theme</span>
+                <button
+                  type="button"
+                  style={{
+                    fontSize: '11px',
+                    padding: '3px 10px',
+                    borderRadius: '12px',
+                    background: 'rgba(var(--accent-rgb, 200, 241, 53), 0.12)',
+                    border: '1px solid var(--accent, #C8F135)',
+                    color: 'var(--accent, #C8F135)',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => playSoundThemePreview(local.preferences.theme || 'chime', local.preferences.volume)}
+                >
+                  🔊 Test Sound
+                </button>
+              </div>
               <div className="pill-row">
-                <button className={`pill ${local.preferences.theme === 'chime' ? 'active' : ''}`} onClick={() => updatePref('theme', 'chime')}>🎵 Soft chime</button>
-                <button className={`pill ${local.preferences.theme === 'nature' ? 'active' : ''}`} onClick={() => updatePref('theme', 'nature')}>🌊 Nature</button>
-                <button className={`pill ${local.preferences.theme === 'ping' ? 'active' : ''}`} onClick={() => updatePref('theme', 'ping')}>⚡ Sharp ping</button>
-                <button className={`pill ${local.preferences.theme === 'minimal' ? 'active' : ''}`} onClick={() => updatePref('theme', 'minimal')}>🎹 Minimal</button>
+                <button className={`pill ${local.preferences.theme === 'chime' ? 'active' : ''}`} onClick={() => { updatePref('theme', 'chime'); playSoundThemePreview('chime', local.preferences.volume); }}>🎵 Soft chime</button>
+                <button className={`pill ${local.preferences.theme === 'nature' ? 'active' : ''}`} onClick={() => { updatePref('theme', 'nature'); playSoundThemePreview('nature', local.preferences.volume); }}>🌊 Nature</button>
+                <button className={`pill ${local.preferences.theme === 'ping' ? 'active' : ''}`} onClick={() => { updatePref('theme', 'ping'); playSoundThemePreview('ping', local.preferences.volume); }}>⚡ Sharp ping</button>
+                <button className={`pill ${local.preferences.theme === 'minimal' ? 'active' : ''}`} onClick={() => { updatePref('theme', 'minimal'); playSoundThemePreview('minimal', local.preferences.volume); }}>🎹 Minimal</button>
               </div>
 
               <div className="row-label" style={{ marginTop: 18 }}>Options</div>
