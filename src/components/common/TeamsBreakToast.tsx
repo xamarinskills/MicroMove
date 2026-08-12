@@ -81,44 +81,19 @@ export default function TeamsBreakToast() {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 30, scale: 0.95 }}
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-        style={{
-          position: 'fixed',
-          bottom: '24px',
-          right: '24px',
-          zIndex: 9999,
-          maxWidth: '380px',
-          width: 'calc(100vw - 48px)',
-          background: 'rgba(15, 18, 28, 0.96)',
-          border: '1px solid rgba(200, 241, 53, 0.3)',
-          borderRadius: '16px',
-          padding: '16px 20px',
-          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(200, 241, 53, 0.15)',
-          backdropFilter: 'blur(16px)',
-          color: '#FFFFFF',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px'
-        }}
+        className="break-alert-floating-card"
         role="alert"
         aria-live="polite"
       >
         {/* Banner Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', fontWeight: 700, color: '#C8F135' }}>
+        <div className="ba-header">
+          <div className="ba-eyebrow-wrap">
             <span style={{ fontSize: '1rem' }}>⏰</span>
-            <span>MICROMOVE BREAK ALERT</span>
+            <span className="ba-eyebrow">MICROMOVE BREAK ALERT</span>
           </div>
           <button
             onClick={() => setDismissedId(sessionId)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'rgba(255, 255, 255, 0.6)',
-              cursor: 'pointer',
-              fontSize: '1rem',
-              lineHeight: 1,
-              padding: '4px'
-            }}
+            className="ba-close-btn"
             aria-label="Dismiss notification"
           >
             ✕
@@ -127,33 +102,21 @@ export default function TeamsBreakToast() {
 
         {/* Banner Body */}
         <div>
-          <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#FFFFFF', marginBottom: '4px' }}>
+          <h3 className="ba-title">
             {exerciseName}
-          </div>
-          <div style={{ fontSize: '0.83rem', color: 'rgba(255, 255, 255, 0.7)', lineHeight: 1.4 }}>
+          </h3>
+          <p className="ba-msg">
             {isStartingNow
               ? 'Break is starting now! Take 90 seconds to stretch & recharge.'
               : `Upcoming break in ${diffMins} min${diffMins > 1 ? 's' : ''}. Get ready!`}
-          </div>
+          </p>
         </div>
 
         {/* Banner Actions */}
-        <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
+        <div className="ba-actions">
           <button
             onClick={() => navigate(`/exercise/${exerciseSlug}/start`)}
-            style={{
-              flex: 1,
-              background: 'var(--lime, #C8F135)',
-              color: '#0A0D14',
-              fontWeight: 800,
-              fontSize: '0.82rem',
-              padding: '10px 16px',
-              borderRadius: '100px',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'transform 0.15s ease',
-              boxShadow: '0 4px 14px rgba(200, 241, 53, 0.3)'
-            }}
+            className="ba-btn-primary"
             data-testid="break-toast-start-btn"
           >
             🏃 Start Break Now (90s)
@@ -161,17 +124,8 @@ export default function TeamsBreakToast() {
           <button
             onClick={handleSnooze}
             disabled={snoozing}
-            style={{
-              background: 'rgba(255, 255, 255, 0.08)',
-              color: 'rgba(255, 255, 255, 0.8)',
-              fontWeight: 600,
-              fontSize: '0.82rem',
-              padding: '10px 14px',
-              borderRadius: '100px',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              cursor: snoozing ? 'not-allowed' : 'pointer',
-              opacity: snoozing ? 0.6 : 1
-            }}
+            className="ba-btn-snooze"
+            style={{ opacity: snoozing ? 0.6 : 1, cursor: snoozing ? 'not-allowed' : 'pointer' }}
             data-testid="break-toast-snooze-btn"
           >
             {snoozing ? '...' : 'Snooze 10m'}
