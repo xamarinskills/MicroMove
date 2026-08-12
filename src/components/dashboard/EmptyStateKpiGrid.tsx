@@ -122,6 +122,7 @@ export function KpiEmptyCard({ card, onAction }: { card: EmptyKpiCardData; onAct
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 2 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <div
+            className="dv2-kpi-icon-box"
             style={{
               width: 24,
               height: 24,
@@ -136,7 +137,7 @@ export function KpiEmptyCard({ card, onAction }: { card: EmptyKpiCardData; onAct
           >
             {card.icon}
           </div>
-          <span style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--dv2-text-sub, #A0AAC0)', textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: 'var(--dv2-font-mono, monospace)' }}>
+          <span className="dv2-kpi-badge" style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: 'var(--dv2-font-mono, monospace)' }}>
             {card.badge}
           </span>
         </div>
@@ -145,6 +146,7 @@ export function KpiEmptyCard({ card, onAction }: { card: EmptyKpiCardData; onAct
 
       {/* ── 3D Object Visual Canvas ── */}
       <div
+        className="dv2-kpi-canvas-3d"
         style={{
           height: 60,
           width: '100%',
@@ -165,10 +167,10 @@ export function KpiEmptyCard({ card, onAction }: { card: EmptyKpiCardData; onAct
 
       {/* ── Card Content ── */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2, zIndex: 2 }}>
-        <h3 style={{ fontSize: '0.8rem', fontWeight: 800, color: '#FFFFFF', margin: 0, lineHeight: 1.2, letterSpacing: '-0.01em', fontFamily: 'var(--dv2-font-display, sans-serif)' }}>
+        <h3 className="dv2-kpi-title" style={{ fontSize: '0.8rem', fontWeight: 800, margin: 0, lineHeight: 1.2, letterSpacing: '-0.01em', fontFamily: 'var(--dv2-font-display, sans-serif)' }}>
           {card.title}
         </h3>
-        <p style={{ fontSize: '0.62rem', color: 'var(--dv2-muted, #5A6478)', margin: 0, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <p className="dv2-kpi-subtext" style={{ fontSize: '0.62rem', margin: 0, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {card.subtext}
         </p>
       </div>
@@ -177,13 +179,13 @@ export function KpiEmptyCard({ card, onAction }: { card: EmptyKpiCardData; onAct
       <div style={{ zIndex: 2 }}>
         <button
           onClick={onAction}
+          className="dv2-kpi-cta-btn"
           style={{
             width: '100%',
             padding: '6px 10px',
             background: isHovered ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.05)',
             border: `1px solid ${isHovered ? card.accentColor : 'rgba(255, 255, 255, 0.1)'}`,
             borderRadius: 'var(--dv2-radius-pill, 100px)',
-            color: '#FFFFFF',
             fontSize: '0.68rem',
             fontWeight: 700,
             fontFamily: 'var(--dv2-font-body, sans-serif)',

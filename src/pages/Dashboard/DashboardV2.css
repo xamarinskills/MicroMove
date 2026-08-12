@@ -2105,3 +2105,63 @@ html.light-theme .hsm-footer-tip {
   background: #F8FAFC !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
 }
+
+/* ── 4 Telemetry Cards Styling (Rest Telemetry, Pain Reduction, Vital Intake, Cognitive Mode) ── */
+.dv2-kpi-badge {
+  color: var(--dv2-text-sub, #A0AAC0);
+}
+
+.dv2-kpi-title {
+  color: var(--dv2-text, #FFFFFF);
+}
+
+.dv2-kpi-subtext {
+  color: var(--dv2-muted, #5A6478);
+}
+
+.dv2-kpi-cta-btn {
+  color: var(--dv2-text, #FFFFFF);
+}
+
+/* Light Theme Overrides for the 4 Telemetry Cards */
+html.light-theme .dv2-kpi-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-kpi-badge {
+  color: #64748B !important;
+}
+
+html.light-theme .dv2-kpi-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-kpi-subtext {
+  color: #64748B !important;
+}
+
+html.light-theme .dv2-kpi-icon-box {
+  background: #F1F5F9 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .dv2-kpi-canvas-3d {
+  background: #F8FAFC !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .dv2-kpi-cta-btn {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .dv2-kpi-cta-btn:hover {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.16) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #0F172A !important;
+  box-shadow: 0 0 12px rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+}
