@@ -337,7 +337,7 @@ html.light-theme .vault-section {
 }
 
 html.light-theme .vault-tabs {
-  border-bottom-color: var(--border, rgba(15, 23, 42, 0.08));
+  border-bottom-color: var(--border, rgba(15, 23, 42, 0.12));
 }
 
 html.light-theme .vault-tab {
@@ -345,8 +345,12 @@ html.light-theme .vault-tab {
 }
 
 html.light-theme .vault-tab.active {
-  color: var(--accent, #84CC16);
-  border-bottom-color: var(--accent, #84CC16);
+  color: var(--accent, #84CC16) !important;
+  border-bottom-color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .vault-tab.active::after {
+  background: var(--accent, #84CC16) !important;
 }
 
 html.light-theme .vault-filter-btn {
@@ -360,20 +364,56 @@ html.light-theme .vault-filter-btn:hover {
   color: var(--text, #0F172A);
 }
 
+html.light-theme .vault-filter-btn.active {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.12) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: var(--accent, #84CC16) !important;
+  font-weight: 700 !important;
+}
+
 html.light-theme .vault-sort {
   background: var(--surface, #FFFFFF);
-  border-color: var(--border, rgba(15, 23, 42, 0.12));
+  border-color: var(--border, rgba(15, 23, 42, 0.14));
   color: var(--text, #0F172A);
 }
 
 html.light-theme .vault-badge-card {
   background: var(--surface, #FFFFFF);
-  border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
-  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.12));
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
 }
 
 html.light-theme .vault-badge-card:hover {
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12), 0 0 20px rgba(var(--accent-rgb, 132, 204, 22), 0.15);
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.35) !important;
+}
+
+html.light-theme .vault-cat-pill {
+  color: var(--accent, #84CC16) !important;
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.08) !important;
+  border: 1px solid rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .vault-status-pill.status-earned {
+  color: var(--accent, #84CC16) !important;
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.12) !important;
+  border: 1px solid rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .vault-status-pill.status-in-progress {
+  color: #0284C7 !important;
+  background: rgba(2, 132, 199, 0.1) !important;
+  border: 1px solid rgba(2, 132, 199, 0.25) !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .vault-status-pill.status-locked {
+  color: #64748B !important;
+  background: rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  font-weight: 600 !important;
 }
 
 html.light-theme .vault-card-name-text,
@@ -386,19 +426,68 @@ html.light-theme .vault-card-desc {
   color: var(--muted, #64748B);
 }
 
+html.light-theme .vault-difficulty {
+  color: #475569 !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .vault-difficulty.vd-beginner {
+  color: #059669 !important;
+}
+
+html.light-theme .vault-difficulty.vd-intermediate {
+  color: #D97706 !important;
+}
+
+html.light-theme .vault-difficulty.vd-advanced {
+  color: #DC2626 !important;
+}
+
 html.light-theme .vault-prog-bar,
 html.light-theme .vault-prog-bg {
-  background: rgba(15, 23, 42, 0.08);
+  background: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .vault-earned .vault-prog-fill {
+  background: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .vault-in-progress .vault-prog-fill {
+  background: #0284C7 !important;
+}
+
+html.light-theme .vault-locked .vault-prog-fill {
+  background: rgba(15, 23, 42, 0.08) !important;
 }
 
 html.light-theme .vault-prog-text-row,
 html.light-theme .vault-prog-meta {
-  color: var(--muted, #64748B);
+  color: #475569 !important;
+  font-weight: 600 !important;
 }
 
 html.light-theme .vault-card-footer {
   border-top-color: rgba(15, 23, 42, 0.08);
   color: var(--muted, #64748B);
+}
+
+html.light-theme .vault-footer-date {
+  color: var(--accent, #84CC16) !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .vault-footer-req {
+  color: #0284C7 !important;
+  font-weight: 700 !important;
+}
+
+html.light-theme .vault-footer-locked {
+  color: #64748B !important;
+}
+
+html.light-theme .cyan-pulse-ring {
+  border-color: rgba(2, 132, 199, 0.4) !important;
+  box-shadow: 0 0 16px rgba(2, 132, 199, 0.25) !important;
 }
 
 html.light-theme .vault-badge-skeleton {
