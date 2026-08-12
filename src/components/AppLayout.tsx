@@ -1030,114 +1030,43 @@ export default function AppLayout() {
 
       {/* ─── Simulated Micromove Break Alert Floating Popup (Bottom Right) ─── */}
       {showBreakAlertModal && (
-        <div
-          className="break-alert-floating-card"
-          style={{
-            position: 'fixed',
-            bottom: '24px',
-            right: '24px',
-            zIndex: 10000,
-            padding: '22px 24px',
-            textAlign: 'left',
-            width: '420px',
-            maxWidth: 'calc(100vw - 32px)',
-            background: 'rgba(14, 21, 33, 0.94)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255, 255, 255, 0.14)',
-            borderRadius: '20px',
-            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(200, 241, 53, 0.1)',
-            animation: 'slideUpFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
-          }}
-        >
+        <div className="break-alert-floating-card">
           {/* Header row */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '1.15rem' }}>⏰</span>
-              <span style={{
-                color: 'var(--accent, #c8f135)',
-                fontSize: '0.78rem',
-                fontWeight: 800,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase'
-              }}>
+          <div className="ba-header">
+            <div className="ba-eyebrow-wrap">
+              <span className="ba-icon">⏰</span>
+              <span className="ba-eyebrow">
                 MICROMOVE BREAK ALERT
               </span>
             </div>
             <button
               onClick={() => setShowBreakAlertModal(false)}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'rgba(255, 255, 255, 0.6)',
-                fontSize: '1.2rem',
-                cursor: 'pointer',
-                padding: '2px 6px',
-                borderRadius: '6px',
-                lineHeight: 1,
-                transition: 'color 0.15s'
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#fff')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255, 255, 255, 0.6)')}
+              className="ba-close-btn"
+              aria-label="Close"
             >
               ✕
             </button>
           </div>
 
           {/* Title */}
-          <h3 style={{
-            fontSize: '1.4rem',
-            fontWeight: 700,
-            color: '#ffffff',
-            margin: '0 0 6px 0',
-            lineHeight: 1.25
-          }}>
+          <h3 className="ba-title">
             {breakAlertData?.exerciseName || 'Physiological Sigh'}
           </h3>
 
           {/* Message */}
-          <p style={{
-            fontSize: '0.88rem',
-            color: 'rgba(255, 255, 255, 0.72)',
-            lineHeight: 1.5,
-            margin: '0 0 22px 0'
-          }}>
+          <p className="ba-msg">
             {breakAlertData?.message || 'Break is starting now! Take 90 seconds to stretch & recharge.'}
           </p>
 
           {/* Actions row */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="ba-actions">
             <button
               onClick={() => {
                 setShowBreakAlertModal(false);
                 const targetSlug = breakAlertData?.slug || slugifyExerciseName(breakAlertData?.exerciseName || 'seated-cat-cow');
                 navigate(`/exercise/${targetSlug}/start`);
               }}
-              style={{
-                flex: 1,
-                background: 'var(--accent, #c8f135)',
-                color: '#0a0f1d',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                padding: '11px 18px',
-                borderRadius: '9999px',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                boxShadow: '0 4px 16px rgba(200, 241, 53, 0.35)',
-                transition: 'transform 0.15s, box-shadow 0.15s'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-1px)';
-                e.currentTarget.style.boxShadow = '0 6px 22px rgba(200, 241, 53, 0.5)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 4px 16px rgba(200, 241, 53, 0.35)';
-              }}
+              className="ba-btn-primary"
             >
               🏃 Start Break Now ({breakAlertData?.duration || '90s'})
             </button>
@@ -1162,21 +1091,9 @@ export default function AppLayout() {
                   }
                 }
               }}
-              style={{
-                background: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
-                color: '#f1f5f9',
-                fontSize: '0.88rem',
-                fontWeight: 600,
-                padding: '11px 20px',
-                borderRadius: '9999px',
-                cursor: 'pointer',
-                transition: 'background 0.15s'
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)')}
-              onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)')}
+              className="ba-btn-snooze"
             >
-              Snooze
+              ⏱️ Snooze 10m
             </button>
           </div>
         </div>
