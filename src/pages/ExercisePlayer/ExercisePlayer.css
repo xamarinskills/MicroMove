@@ -2907,3 +2907,87 @@ html.light-theme .ep-btn-text-skip {
 html.light-theme .ep-btn-text-skip:hover {
   color: #0F172A !important;
 }
+
+/* ── Session Summary Screen (Session Complete!) Light Theme Overrides ── */
+html.light-theme .ep-summary-screen {
+  background: #F8FAFC !important;
+}
+
+html.light-theme .ep-summary-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12), 0 0 40px rgba(var(--accent-rgb, 132, 204, 22), 0.1) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-summary-title {
+  color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .ep-summary-subtitle {
+  color: #64748B !important;
+}
+
+html.light-theme .ep-summary-subtitle strong {
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-summary-streak {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.25) !important;
+  color: #D97706 !important;
+}
+
+html.light-theme .ep-stat-item {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .ep-stat-value {
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-stat-value.ep-stat-xp {
+  color: var(--accent, #84CC16) !important;
+  text-shadow: 0 0 20px rgba(var(--accent-rgb, 132, 204, 22), 0.35) !important;
+}
+
+html.light-theme .ep-stat-label {
+  color: #64748B !important;
+}
+
+html.light-theme .ep-mood-compare {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .ep-mood-compare-label {
+  color: #64748B !important;
+}
+
+html.light-theme .ep-mood-compare-arrow {
+  color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .ep-badge-hint {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #64748B !important;
+}
+
+html.light-theme .ep-badge-link {
+  color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .ep-btn-secondary {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .ep-btn-secondary:hover {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.14) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #0F172A !important;
+  box-shadow: 0 0 12px rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+}
