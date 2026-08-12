@@ -4872,3 +4872,50 @@ html.light-theme .qa-toast-msg {
 html.light-theme .qa-toast-close {
   color: #64748B !important;
 }
+
+/* ── 📐 Sidebar Toggle / Collapse Button (`aria-label="Collapse sidebar"`) ── */
+.sidebar-toggle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--text, #ffffff) !important;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  outline: none;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.16) !important;
+  border-color: rgba(var(--accent-rgb, 200, 241, 53), 0.4) !important;
+  color: var(--accent, #c8f135) !important;
+  box-shadow: 0 0 12px rgba(var(--accent-rgb, 200, 241, 53), 0.25) !important;
+}
+
+.sidebar-toggle-btn svg {
+  stroke: currentColor;
+  transition: transform 0.3s ease, stroke 0.2s ease;
+}
+
+/* Light Theme Overrides for Sidebar Toggle Button */
+html.light-theme .sidebar-toggle-btn {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #475569 !important;
+}
+
+html.light-theme .sidebar-toggle-btn:hover {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.16) !important;
+  border-color: var(--accent, #84CC16) !important;
+  color: #0F172A !important;
+  box-shadow: 0 2px 10px rgba(var(--accent-rgb, 132, 204, 22), 0.25) !important;
+}
+
+html.light-theme .sidebar-toggle-btn:hover svg {
+  stroke: var(--accent, #84CC16) !important;
+}

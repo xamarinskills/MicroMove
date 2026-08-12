@@ -294,7 +294,7 @@ function ToggleBtn({ isCollapsed, onClick }: { isCollapsed: boolean; onClick: ()
   return (
     <motion.button
       onClick={onClick}
-      whileHover={{ scale: 1.1, backgroundColor: 'rgba(200,245,96,0.12)' }}
+      whileHover={{ scale: 1.1, backgroundColor: 'rgba(var(--accent-rgb, 200, 241, 53), 0.16)' }}
       whileTap={{ scale: 0.93 }}
       transition={SPRING_ITEM}
       style={{
@@ -305,6 +305,7 @@ function ToggleBtn({ isCollapsed, onClick }: { isCollapsed: boolean; onClick: ()
         cursor: 'pointer', display: 'flex', alignItems: 'center',
         justifyContent: 'center', flexShrink: 0, outline: 'none',
       }}
+      className="sidebar-toggle-btn"
       aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
     >
       {/* Right chevron (expand) when collapsed, Left chevron (collapse) when expanded */}
