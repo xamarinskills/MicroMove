@@ -81,11 +81,21 @@
 }
 
 .indicator-status-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--accent, #C8F135);
-  box-shadow: 0 0 12px var(--accent, #C8F135);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb, 200, 241, 53), 0.7), 0 0 20px rgba(var(--accent-rgb, 200, 241, 53), 0.35);
+  animation: pulseGlow 2.2s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(var(--accent-rgb, 200, 241, 53), 0.6), 0 0 16px rgba(var(--accent-rgb, 200, 241, 53), 0.3);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(var(--accent-rgb, 200, 241, 53), 0.95), 0 0 30px rgba(var(--accent-rgb, 200, 241, 53), 0.5);
+  }
 }
 
 /* Floating micro particles near indicator */
@@ -274,9 +284,19 @@ html.light-theme .action-dock-ambient-glow {
   background: linear-gradient(180deg, rgba(var(--accent-rgb, 132, 204, 22), 0.04) 0%, transparent 100%);
 }
 
+html.light-theme .indicator-status-dot {
+  background: var(--accent, #84CC16) !important;
+  box-shadow: 0 0 10px rgba(var(--accent-rgb, 132, 204, 22), 0.7), 0 0 20px rgba(var(--accent-rgb, 132, 204, 22), 0.35) !important;
+}
+
+html.light-theme .indicator-particle {
+  background: var(--accent, #84CC16) !important;
+}
+
 html.light-theme .indicator-text {
-  color: var(--text, #0F172A);
-  text-shadow: none;
+  color: #0F172A !important;
+  text-shadow: none !important;
+  font-weight: 800 !important;
 }
 
 html.light-theme .action-dock-btn.discard {

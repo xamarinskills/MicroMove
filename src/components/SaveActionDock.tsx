@@ -76,15 +76,10 @@ export function SaveActionDock({
                 <motion.span
                   className="indicator-status-dot"
                   animate={{
-                    scale: [1, 1.25, 1],
-                    boxShadow: [
-                      '0 0 8px rgba(200, 241, 53, 0.4)',
-                      '0 0 16px rgba(200, 241, 53, 0.8)',
-                      '0 0 8px rgba(200, 241, 53, 0.4)',
-                    ],
+                    scale: [1, 1.3, 1],
                   }}
                   transition={{
-                    duration: 3,
+                    duration: 2.2,
                     repeat: Infinity,
                     ease: 'easeInOut',
                   }}
