@@ -683,15 +683,37 @@ export default function ExerciseLibraryV2() {
     return allExercises.slice(0, 5)
   })()
 
-  // ── Completed recently (uses enriched API fields — no name-matching) ──
-  const completedRecently = useMemo(() => {
+  // ── Completed Today (uses enriched API fields — filtered for Today in local timezone) ──
+  const completedToday = useMemo(() => {
     const recent = dashData?.recent_activity ?? []
     if (recent.length === 0) return []
+
+    const todayStr = new Date().toDateString()
 
     // Deduplicate by exercise_slug (keep only the most recent completion per exercise)
     const seen = new Set<string>()
     return recent
       .filter(activity => {
+        // 1. Must be completed
+        if (activity.completed === false) return false
+
+        // 2. Filter for Today in local timezone
+        const dateStr = activity.time_iso || activity.completed_at || activity.scheduled_at
+        if (!dateStr) return false
+        try {
+          const parsedDate = new Date(dateStr)
+          if (isNaN(parsedDate.getTime())) {
+            if (activity.time && !activity.time.toLowerCase().includes('today')) {
+              return false
+            }
+          } else if (parsedDate.toDateString() !== todayStr) {
+            return false
+          }
+        } catch {
+          return false
+        }
+
+        // 3. Deduplicate by exercise_slug or title
         const key = activity.exercise_slug || activity.title?.toLowerCase().trim()
         if (!key || seen.has(key)) return false
         seen.add(key)
@@ -889,23 +911,54 @@ export default function ExerciseLibraryV2() {
         </div>
       </div>
 
-      {/* Completed Recently Section */}
-      <div style={{ marginBottom: '32px' }}>
+      {/* Completed Today Section */}
+      <div style={{ marginBottom: '32px' }} data-testid="completed-recently-section">
         <div className="el-v2-section-head">
-          <h3>Completed Recently</h3>
+          <h3 data-testid="completed-recently-title">Completed Today</h3>
           <span
             onClick={() => navigate('/progress')}
             className="view-all"
             style={{ cursor: 'pointer' }}
+            data-testid="completed-recently-view-all"
           >
             View all
           </span>
         </div>
 
-        {completedRecently.length === 0 ? (
-          <div className="el-v2-done-empty">
-            <span>🏃</span>
-            <p>No completed exercises yet.<br />Start your first break!</p>
+        {completedToday.length === 0 ? (
+          <div className="el-v2-done-empty" data-testid="completed-recently-empty">
+            <span style={{ fontSize: '2.2rem', margin: '0 0 4px 0' }}>🏃</span>
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '1rem', fontWeight: 700 }}>
+              No completed exercises today
+            </h4>
+            <p style={{ margin: '0 0 16px 0', fontSize: '0.82rem', maxWidth: '340px' }}>
+              Your first micro-break is waiting. Take 60–90 seconds to move, reset, and recharge.
+            </p>
+            <button
+              className="el-v2-start-break-btn"
+              data-testid="completed-recently-start-btn"
+              onClick={() => {
+                if (featuredExercise?.slug) {
+                  openExercise(featuredExercise.slug)
+                } else {
+                  openExercise('seated-cat-cow')
+                }
+              }}
+              style={{
+                background: 'var(--accent)',
+                color: '#07080D',
+                border: 'none',
+                borderRadius: '100px',
+                padding: '9px 20px',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 4px 16px rgba(var(--accent-rgb, 200, 241, 53), 0.25)',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              Start a Micro-Break
+            </button>
           </div>
         ) : (
           <motion.div
@@ -914,7 +967,7 @@ export default function ExerciseLibraryV2() {
             initial="hidden"
             animate="show"
           >
-            {completedRecently.map((c, idx) => {
+            {completedToday.map((c, idx) => {
               const slug = c.exercise_slug || c.title?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'stretch'
               const difficultyLabel = c.difficulty
                 ? c.difficulty.charAt(0).toUpperCase() + c.difficulty.slice(1)
@@ -929,7 +982,7 @@ export default function ExerciseLibraryV2() {
                   role="button"
                   tabIndex={0}
                   aria-label={`Replay ${c.title}`}
-                  data-testid={`done-card-${idx}`}
+                  data-testid="completed-recently-card"
                   onClick={() => navigate(`/exercise/${slug}/start`)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') navigate(`/exercise/${slug}/start`)

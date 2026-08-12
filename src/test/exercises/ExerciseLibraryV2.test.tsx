@@ -148,4 +148,50 @@ describe('ExerciseLibraryV2 Component Tests', () => {
       expect(screen.getAllByText("Arch and round spine.").length).toBeGreaterThanOrEqual(1)
     })
   })
+
+  it('renders Completed Today section with empty state when no exercises completed today', async () => {
+    renderWithProviders(<ExerciseLibraryV2 />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("completed-recently-title")).toHaveTextContent("Completed Today")
+      expect(screen.getByTestId("completed-recently-empty")).toBeInTheDocument()
+      expect(screen.getByText("No completed exercises today")).toBeInTheDocument()
+      expect(screen.getByTestId("completed-recently-start-btn")).toBeInTheDocument()
+    })
+  })
+
+  it('renders completed exercise cards when exercises are completed today', async () => {
+    const todayIso = new Date().toISOString()
+    const mockDashboardWithCompletions = {
+      ...mockDashboardStats,
+      recent_activity: [
+        {
+          id: 'sess-101',
+          title: 'Chin Tucks',
+          completed: true,
+          completed_at: todayIso,
+          time_iso: todayIso,
+          time: 'Today at 02:15 PM',
+          exercise_slug: 'chin-tucks',
+          duration_sec: 45,
+          difficulty: 'beginner',
+          category_name: 'Neck & Upper Back',
+          xp_earned: 200
+        }
+      ]
+    }
+
+    server.use(
+      http.get(`${BASE}/api/dashboard`, () => {
+        return HttpResponse.json({ success: true, data: mockDashboardWithCompletions })
+      })
+    )
+
+    renderWithProviders(<ExerciseLibraryV2 />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("completed-recently-title")).toHaveTextContent("Completed Today")
+      expect(screen.getAllByTestId("completed-recently-card").length).toBe(1)
+    })
+  })
 })

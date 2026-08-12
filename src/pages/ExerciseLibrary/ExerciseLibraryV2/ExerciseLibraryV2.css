@@ -2639,3 +2639,52 @@ html.light-theme .el-v2-stat-pill .val {
 html.light-theme .el-v2-stat-pill .val span {
   color: var(--accent, #84CC16) !important;
 }
+
+/* ── Light Theme Overrides for Completed Today Cards & Empty State ── */
+html.light-theme .el-v2-done-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .el-v2-done-card .name {
+  color: #0F172A !important;
+}
+
+html.light-theme .el-v2-done-card .meta {
+  color: #64748B !important;
+}
+
+html.light-theme .el-v2-done-card .xp {
+  color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .el-v2-done-check {
+  background: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+}
+
+html.light-theme .el-v2-done-empty {
+  background: #FFFFFF !important;
+  border: 1px dashed rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light-theme .el-v2-done-empty h4 {
+  color: #0F172A !important;
+}
+
+html.light-theme .el-v2-done-empty p {
+  color: #64748B !important;
+}
+
+html.light-theme .el-v2-start-break-btn {
+  background: var(--accent, #84CC16) !important;
+  color: #07080D !important;
+  box-shadow: 0 4px 16px rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+}
+
+html.light-theme .el-v2-start-break-btn:hover {
+  filter: brightness(1.08) !important;
+  box-shadow: 0 6px 20px rgba(var(--accent-rgb, 132, 204, 22), 0.45) !important;
+}
