@@ -16,6 +16,23 @@
   --text-muted: #9ca3af;
 }
 
+/* Remove default .dash-content padding on Challenges page */
+.dash-content:has(.challenges-coming-soon-wrapper) {
+  padding: 0 !important;
+}
+
+/* Fallback margin compensation for browsers without :has support */
+@supports not (selector(:has(*))) {
+  .challenges-coming-soon-wrapper {
+    margin: -28px -32px;
+  }
+  @media (max-width: 768px) {
+    .challenges-coming-soon-wrapper {
+      margin: -16px;
+    }
+  }
+}
+
 /* Page Reset & Core Scroll Styling */
 .challenges-coming-soon-wrapper {
   background-color: var(--bg-dark-1);
