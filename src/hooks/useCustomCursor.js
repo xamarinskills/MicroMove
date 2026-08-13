@@ -17,11 +17,11 @@ export function useCustomCursor(enabled = true) {
     document.documentElement.classList.remove('system-cursor');
     if (dotRef.current) {
       dotRef.current.style.display = '';
-      dotRef.current.style.opacity = '0';
+      dotRef.current.style.opacity = '1';
     }
     if (ringRef.current) {
       ringRef.current.style.display = '';
-      ringRef.current.style.opacity = '0';
+      ringRef.current.style.opacity = '1';
     }
 
     // Hide custom cursor on touch devices to avoid interference
