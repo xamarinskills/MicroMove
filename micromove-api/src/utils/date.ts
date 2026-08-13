@@ -6,7 +6,7 @@
 export function parseRelativeDate(val: string): Date {
   if (!val) return new Date(NaN);
   
-  const match = val.trim().match(/^(\d+)([dwm])$/i);
+  const match = val.trim().match(/^(\d+)([dwmy])$/i);
   if (match) {
     const amount = parseInt(match[1], 10);
     const unit = match[2].toLowerCase();
@@ -18,6 +18,8 @@ export function parseRelativeDate(val: string): Date {
       date.setDate(date.getDate() - amount * 7);
     } else if (unit === 'm') {
       date.setMonth(date.getMonth() - amount);
+    } else if (unit === 'y') {
+      date.setFullYear(date.getFullYear() - amount);
     }
     return date;
   }
