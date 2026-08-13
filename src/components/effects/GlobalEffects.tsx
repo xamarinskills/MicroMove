@@ -35,73 +35,7 @@ export default function GlobalEffects() {
       }, 1000)
     ];
 
-    // 2. Custom Cursor Lerp Loop (Desktop only)
-    let animationFrameId: number;
-    const isDesktop = window.matchMedia('(pointer: fine)').matches;
-
-    if (isDesktop) {
-      body.classList.add('custom-cursor-active');
-
-      const handleMouseMove = (e: MouseEvent) => {
-        mouseRef.current = { x: e.clientX, y: e.clientY };
-      };
-
-      const handleMouseDown = () => setIsClicked(true);
-      const handleMouseUp = () => setIsClicked(false);
-
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mousedown', handleMouseDown);
-      window.addEventListener('mouseup', handleMouseUp);
-
-      // Event delegation for hover links
-      const handleMouseOver = (e: MouseEvent) => {
-        const target = e.target as HTMLElement;
-        if (target) {
-          const interactive = target.closest('a, button, select, input, [role="button"], .period-sel, .tb-notif');
-          if (interactive) {
-            setIsHovered(true);
-          }
-        }
-      };
-
-      const handleMouseOut = (e: MouseEvent) => {
-        const target = e.target as HTMLElement;
-        if (target) {
-          const interactive = target.closest('a, button, select, input, [role="button"], .period-sel, .tb-notif');
-          if (interactive) {
-            setIsHovered(false);
-          }
-        }
-      };
-
-      window.addEventListener('mouseover', handleMouseOver);
-      window.addEventListener('mouseout', handleMouseOut);
-
-      // Render Loop
-      const updateCursor = () => {
-        const dx = mouseRef.current.x - lerpRef.current.x;
-        const dy = mouseRef.current.y - lerpRef.current.y;
-        
-        lerpRef.current.x += dx * 0.12;
-        lerpRef.current.y += dy * 0.12;
-
-        if (cursorRef.current) {
-          cursorRef.current.style.transform = `translate3d(${lerpRef.current.x}px, ${lerpRef.current.y}px, 0) translate(-50%, -50%)`;
-        }
-
-        animationFrameId = requestAnimationFrame(updateCursor);
-      };
-
-      animationFrameId = requestAnimationFrame(updateCursor);
-
       return () => {
-        window.removeEventListener('mousemove', handleMouseMove);
-        window.removeEventListener('mousedown', handleMouseDown);
-        window.removeEventListener('mouseup', handleMouseUp);
-        window.removeEventListener('mouseover', handleMouseOver);
-        window.removeEventListener('mouseout', handleMouseOut);
-        cancelAnimationFrame(animationFrameId);
-        body.classList.remove('custom-cursor-active');
         timers.forEach(t => clearTimeout(t));
       };
     }
@@ -111,7 +45,7 @@ export default function GlobalEffects() {
     };
   }, []);
 
-  // 3. Scroll and Parallax Custom Property Tracker
+  // 2. Scroll and Parallax Custom Property Tracker
   useEffect(() => {
     const handleScroll = () => {
       document.documentElement.style.setProperty('--scroll-y', `${window.scrollY}px`);
@@ -121,7 +55,7 @@ export default function GlobalEffects() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // 4. Viewport IntersectionObserver Reveal Scanner
+  // 3. Viewport IntersectionObserver Reveal Scanner
   useEffect(() => {
     const observerOptions = {
       root: null,
@@ -176,8 +110,6 @@ export default function GlobalEffects() {
     };
   }, []);
 
-  const isDesktop = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches;
-
   return (
     <>
       {/* Absolute Full Screen Load sequence Overlay */}
@@ -185,14 +117,6 @@ export default function GlobalEffects() {
         <div 
           className="global-page-loader" 
           style={{ opacity: loaderOpacity }}
-        />
-      )}
-
-      {/* Lerped custom cursor element */}
-      {isDesktop && (
-        <div
-          ref={cursorRef}
-          className={`cursor-dot-follower ${isHovered ? 'cursor-hovered' : ''} ${isClicked ? 'cursor-clicked' : ''}`}
         />
       )}
     </>
