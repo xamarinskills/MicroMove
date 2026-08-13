@@ -83,6 +83,17 @@ export function useDashboard() {
       qc.invalidateQueries({ queryKey: ['hydration-today'] })
       qc.invalidateQueries({ queryKey: ['missions-today'] })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
+
+      // Trigger server-side hydration alert evaluation after each water log.
+      // The engine is idempotent — cooldown + daily-limit prevent duplicate alerts.
+      // After evaluation, refresh the notification bell so any new alert appears immediately.
+      api.post('/api/hydration/evaluate-alert', {})
+        .then(() => {
+          qc.invalidateQueries({ queryKey: ['notifications-topbar'] })
+        })
+        .catch(() => {
+          // Best-effort — evaluation failure is non-critical
+        })
     }
   })
 

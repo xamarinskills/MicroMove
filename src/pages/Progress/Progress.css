@@ -362,7 +362,7 @@
 /* ── 3. Bio-Pod Cards & Sparklines ── */
 .biopod-strip-container {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   margin-bottom: 24px;
   width: 100%;
   overflow-x: auto;

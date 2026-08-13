@@ -1,16 +1,9 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import './GlobalEffects.css';
 
 export default function GlobalEffects() {
   const [isLoaderVisible, setIsLoaderVisible] = useState(true);
   const [loaderOpacity, setLoaderOpacity] = useState(1);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isClicked, setIsClicked] = useState(false);
-
-  // Custom cursor coordinates
-  const mouseRef = useRef({ x: 0, y: 0 });
-  const lerpRef = useRef({ x: 0, y: 0 });
-  const cursorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // 1. Page Load Sequencing

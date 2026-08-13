@@ -546,9 +546,9 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
                       className={`tb-notif-item ${notif.status === 'unread' ? 'unread' : ''}`}
                       onClick={() => handleNotificationClick(notif.id, notif.url)}
                     >
-                      <div className="tb-notif-item-icon">
+                      <div className="tb-notif-item-icon" aria-hidden="true">
                         {notif.type === 'break' ? '🏃' :
-                          notif.type === 'hydration' ? '💧' :
+                          notif.type === 'hydration' || notif.type === 'hydration_alert' ? '💧' :
                             notif.type === 'posture' ? '🪑' :
                               notif.type === 'badge' ? '🏅' :
                                 notif.type === 'streak' ? '🔥' : '🔔'}
