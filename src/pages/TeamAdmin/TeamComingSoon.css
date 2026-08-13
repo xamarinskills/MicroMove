@@ -6,6 +6,26 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Share+Tech+Mono&family=Orbitron:wght@400;600;700&display=swap');
 
+/* Remove default .dash-content padding on Team page */
+.dash-content:has(.tcs-root),
+.dash-content:has(.team-page) {
+  padding: 0 !important;
+}
+
+/* Fallback margin compensation for browsers without :has support */
+@supports not (selector(:has(*))) {
+  .tcs-root,
+  .team-page {
+    margin: -28px -32px;
+  }
+  @media (max-width: 768px) {
+    .tcs-root,
+    .team-page {
+      margin: -16px;
+    }
+  }
+}
+
 /* ── Root ──────────────────────────────────────────────────────────────────── */
 .tcs-root {
   position: relative;

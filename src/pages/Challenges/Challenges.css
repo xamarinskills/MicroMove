@@ -738,3 +738,131 @@
     opacity: 0.3 !important;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   CHALLENGES PAGE — LIGHT THEME & ACCENT COLOUR OVERRIDES
+   ════════════════════════════════════════════════════════════════ */
+
+html.light-theme .challenges-coming-soon-wrapper {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html.light-theme .scroll-progress {
+  background: linear-gradient(90deg, var(--accent, #84CC16), #38BDF8) !important;
+}
+
+html.light-theme .cinematic-preloader {
+  background-color: #F8FAFC !important;
+}
+
+html.light-theme .coming-soon-badge {
+  color: var(--accent, #84CC16) !important;
+  text-shadow: 0 0 10px rgba(var(--accent-rgb, 132, 204, 22), 0.4) !important;
+}
+
+html.light-theme .preloader-line {
+  background: linear-gradient(90deg, transparent, var(--accent, #84CC16), transparent) !important;
+}
+
+html.light-theme .cinematic-title {
+  background: linear-gradient(90deg, #0F172A 0%, var(--accent, #84CC16) 50%, #0F172A 100%) !important;
+  background-size: 200% auto !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+html.light-theme .cinematic-subtitle {
+  color: #64748B !important;
+  text-shadow: none !important;
+}
+
+html.light-theme .scroll-indicator {
+  color: #64748B !important;
+}
+
+html.light-theme .indicator-mouse {
+  border-color: #0F172A !important;
+}
+
+html.light-theme .indicator-wheel {
+  background-color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .cards-section {
+  background: linear-gradient(to bottom, #F8FAFC 0%, #F1F5F9 100%) !important;
+}
+
+html.light-theme .section-divider {
+  filter: drop-shadow(0 0 5px rgba(var(--accent-rgb, 132, 204, 22), 0.3)) !important;
+}
+
+html.light-theme .feature-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light-theme .feature-card:hover {
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12), 0 0 30px rgba(var(--accent-rgb, 132, 204, 22), 0.15) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
+}
+
+html.light-theme .card-border-rect {
+  stroke: var(--accent, #84CC16) !important;
+  opacity: 0.4 !important;
+}
+
+html.light-theme .feature-card:hover .card-border-rect {
+  opacity: 0.9 !important;
+}
+
+html.light-theme .card-icon-wrapper {
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.06) !important;
+  border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.2) !important;
+}
+
+html.light-theme .feature-card:hover .card-icon-wrapper {
+  border-color: var(--accent, #84CC16) !important;
+  background: rgba(var(--accent-rgb, 132, 204, 22), 0.12) !important;
+}
+
+html.light-theme .card-title {
+  color: #0F172A !important;
+}
+
+html.light-theme .feature-card:hover .card-title {
+  color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .card-desc {
+  color: #64748B !important;
+}
+
+html.light-theme .bottom-banner-section {
+  background-color: #F1F5F9 !important;
+  border-top-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .banner-container {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light-theme .banner-icon-box {
+  background: #F8FAFC !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .banner-heading {
+  color: #0F172A !important;
+}
+
+html.light-theme .typewriter-text {
+  border-right-color: var(--accent, #84CC16) !important;
+}
+
+html.light-theme .banner-sub {
+  color: #64748B !important;
+}
