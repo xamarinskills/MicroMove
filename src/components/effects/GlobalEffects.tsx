@@ -35,11 +35,6 @@ export default function GlobalEffects() {
       }, 1000)
     ];
 
-      return () => {
-        timers.forEach(t => clearTimeout(t));
-      };
-    }
-
     return () => {
       timers.forEach(t => clearTimeout(t));
     };
