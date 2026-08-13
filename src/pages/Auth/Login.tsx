@@ -183,13 +183,14 @@ export default function Login() {
       if (error) throw error;
       return data;
     },
-    onSuccess: async (data: any) => {
+    onSuccess: async () => {
       setIsSuccess(true);
 
       // Delay navigation to show success morph checkmark and glow burst
       await new Promise((resolve) => setTimeout(resolve, 800));
 
-      useAuthStore.getState().setUser(data.user);
+      // Refresh session from backend/metadata so display_name and plan are immediately populated
+      await useAuthStore.getState().refreshSession();
       navigate('/dashboard');
     },
     onError: (err: any) => {

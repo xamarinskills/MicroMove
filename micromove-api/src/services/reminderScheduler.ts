@@ -3,6 +3,7 @@ import { env } from '@/config/env';
 import { logger } from '@/utils/logger';
 import { sendPushNotification } from '@/services/pushNotification';
 import { generateDailySchedule } from '@/services/scheduler';
+import { evaluateHydrationAlert } from '@/services/hydrationAlertService';
 
 let reminderIntervalId: NodeJS.Timeout | null = null;
 
@@ -115,40 +116,12 @@ export async function processReminders(): Promise<void> {
         }
       }
 
-      // ── 3. Hydration Reminders ──
-      // R6.1: Skip entirely if user has disabled hydration notifications
-      if (!hydrationNotifsEnabled) continue;
-
-      // Check if user has logged hydration in the last 2 hours.
-      const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString();
-      const { data: recentHydration } = await supabaseAdmin
-        .from('hydration_logs')
-        .select('id')
-        .eq('user_id', userId)
-        .gte('logged_at', twoHoursAgo)
-        .limit(1);
-
-      if (!recentHydration || recentHydration.length === 0) {
-        // Double check: don't spam reminders if they met their goal today
-        const todayStr = now.toISOString().split('T')[0];
-        const { data: dailySummary } = await supabaseAdmin
-          .from('hydration_daily_summary')
-          .select('goal_met')
-          .eq('user_id', userId)
-          .eq('date', todayStr)
-          .maybeSingle();
-
-        if (!dailySummary?.goal_met) {
-          logger.info(`Sending hydration reminder to user`, { userId });
-          await sendPushNotification(
-            userId,
-            'Stay Hydrated! 💧',
-            'You haven\'t logged water in the last 2 hours. Take a sip to keep your focus sharp!',
-            '/dashboard',
-            'hydration'
-          );
-        }
-      }
+      // ── 3. Hydration Alerts — delegated to the smart alert engine ──────────
+      // The engine handles: goal check, time-aware progress target,
+      // cooldown (120m), daily limit (4/day), DND, quiet hours, recent-log gate,
+      // idempotency, notification persistence, and push delivery.
+      // `notif_hyd` preference is checked inside the engine — no need to guard here.
+      await evaluateHydrationAlert(userId, now);
     }
   } catch (err: any) {
     logger.error('Error in wellness reminders job', { error: err.message });

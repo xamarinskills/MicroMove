@@ -7,6 +7,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useAuthStore } from '../store/auth.store';
+import ExitPortalLogout from './auth/ExitPortalLogout';
 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -491,9 +492,10 @@ function SidebarBody({
             background: 'var(--card2, rgba(255,255,255,0.03))', border: '1px solid var(--border, rgba(255,255,255,0.05))',
             borderRadius: '16px', padding: isOpen ? '12px' : '10px 6px',
             display: 'flex', alignItems: 'center', gap: '10px',
-            cursor: 'default', overflow: 'hidden',
+            cursor: 'default', overflow: 'visible',
             justifyContent: isOpen ? 'flex-start' : 'center',
             transition: 'padding 0.2s ease',
+            position: 'relative',
           }}
         >
           <UserAvatar initials={initials} />
@@ -504,7 +506,7 @@ function SidebarBody({
                 animate={{ opacity: 1, x: 0, width: 'auto' }}
                 exit={{ opacity: 0, x: -8, width: 0 }}
                 transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-                style={{ overflow: 'hidden', whiteSpace: 'nowrap', minWidth: 0 }}
+                style={{ overflow: 'hidden', whiteSpace: 'nowrap', minWidth: 0, flex: 1 }}
               >
                 <div className="sidebar-profile-name" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text, #ffffff)', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {displayName}
@@ -518,6 +520,9 @@ function SidebarBody({
               </motion.div>
             )}
           </AnimatePresence>
+
+          {/* MicroMove Cinematic Exit Portal Logout Control */}
+          <ExitPortalLogout isSidebarCollapsed={!isOpen} />
         </motion.div>
       </div>
     </div>

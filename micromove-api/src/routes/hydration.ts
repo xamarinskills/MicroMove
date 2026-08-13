@@ -6,6 +6,7 @@ import { writeLimiter, generalLimiter } from '@/middleware/rateLimiter';
 import { handleValidationErrors } from '@/middleware/validate';
 import { logger } from '@/utils/logger';
 import { supabaseAdmin } from '@/config/supabase';
+import { evaluateHydrationAlert } from '@/services/hydrationAlertService';
 
 const router = Router();
 
@@ -327,6 +328,39 @@ router.get(
       }
 
       return success(res, history, 'Hydration history retrieved');
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+
+/**
+ * POST /api/hydration/evaluate-alert
+ *
+ * Manually triggers the server-side hydration alert evaluation for the
+ * authenticated user. Called by the frontend after a hydration log is created
+ * so that any freshly-resolved alert can appear in the notification bell
+ * without waiting for the next scheduler tick.
+ *
+ * This endpoint is idempotent — calling it multiple times in quick succession
+ * will NOT generate duplicate notifications because the engine's cooldown and
+ * daily-limit checks prevent it.
+ *
+ * Security: user_id is always derived from req.user!.id — never from req.body.
+ */
+router.post(
+  '/evaluate-alert',
+  generalLimiter,
+  requireAuth,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+      logger.info('hydration_evaluate_alert_requested', { userId });
+
+      const result = await evaluateHydrationAlert(userId);
+
+      return success(res, result, 'Hydration alert evaluation complete');
     } catch (err) {
       return next(err);
     }

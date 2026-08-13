@@ -115,7 +115,10 @@ export default function TeamsBreakToast() {
         {/* Banner Actions */}
         <div className="ba-actions">
           <button
-            onClick={() => navigate(`/exercise/${exerciseSlug}/start`)}
+            onClick={() => {
+              setDismissedId(sessionId);
+              navigate(`/exercise/${exerciseSlug}/start`);
+            }}
             className="ba-btn-primary"
             data-testid="break-toast-start-btn"
           >
