@@ -49,10 +49,11 @@ router.get(
          const userId = req.user!.id;
          const { metric, from, to } = req.query;
 
-         const validMetrics = ['weight_kg', 'reps', 'sets', 'duration_sec', 'distance_m', 'mobility_score', 'pain_score', 'custom'];
+         const validMetrics = ['weight_kg', 'reps', 'sets', 'duration_sec', 'distance_m', 'mobility_score', 'pain_score', 'health_score', 'custom'];
          if (metric && !validMetrics.includes(metric as string)) {
             return success(res, {
                logs: [],
+               data_points: [],
                trend: {
                   first_value: null,
                   last_value: null,
@@ -75,13 +76,52 @@ router.get(
             return error(res, 'Invalid date string configurations mapped inside query payload', 400, ErrorCodes.VALIDATION_ERROR);
          }
 
+         // Special handling for health_score (not stored in progress_logs metric_type enum)
+         if (metric === 'health_score') {
+            // Fetch pain_score logs in range to anchor dates and calculate health score trend
+            let painQuery = userClient
+               .from('progress_logs')
+               .select('value, recorded_at')
+               .eq('user_id', userId)
+               .eq('metric', 'pain_score')
+               .order('recorded_at', { ascending: true });
+
+            if (parsedFrom) painQuery = painQuery.gte('recorded_at', parsedFrom.toISOString());
+            if (parsedTo) painQuery = painQuery.lte('recorded_at', parsedTo.toISOString());
+
+            const { data: painLogs } = await painQuery;
+
+            // Compute health_score points based on baseline consistency & pain score inverse
+            const dataPoints = (painLogs || []).map((log: any) => {
+               const painVal = Number(log.value) || 5;
+               const painContribution = ((10 - painVal) / 10) * 35;
+               const baseConsistency = 45; // baseline active completion
+               const baseStreak = 15;
+               const computedScore = Math.max(10, Math.min(100, Math.round(baseConsistency + painContribution + baseStreak)));
+               return {
+                  date: log.recorded_at,
+                  value: computedScore
+               };
+            });
+
+            return success(res, {
+               logs: [],
+               data_points: dataPoints,
+               trend: {
+                  first_value: dataPoints.length > 0 ? dataPoints[0].value : null,
+                  last_value: dataPoints.length > 0 ? dataPoints[dataPoints.length - 1].value : null,
+                  change_pct: null
+               }
+            }, 'Metrics mapping fetched successfully');
+         }
+
          let query = userClient
             .from('progress_logs')
             .select('*')
             .eq('user_id', userId)
             .order('recorded_at', { ascending: true }); // chronological
 
-         if (metric) query = query.eq('metric', metric);
+         if (metric) query = query.eq('metric', metric as string);
          if (parsedFrom) query = query.gte('recorded_at', parsedFrom.toISOString());
          if (parsedTo) query = query.lte('recorded_at', parsedTo.toISOString());
 
@@ -91,6 +131,7 @@ router.get(
             logger.error('Failed fetching progress explicit matrices mapping logs array', { error: dbError, userId });
             return success(res, {
                logs: [],
+               data_points: [],
                trend: {
                   first_value: null,
                   last_value: null,
@@ -99,7 +140,7 @@ router.get(
             }, 'Metrics mapping fetched successfully');
          }
 
-         // Calculate overarching tracking global drift constraints map seamlessly
+         // Calculate overarching tracking trend pct
          let changePct = null;
          if (data && data.length > 1) {
             const first = Number(data[0].value);

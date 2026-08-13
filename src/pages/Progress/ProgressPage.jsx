@@ -57,7 +57,9 @@ export default function ProgressPage() {
     heatmap,
     sessions,
     badges,
-    aiInsights
+    aiInsights,
+    trendRange,
+    setTrendRange
   } = useProgress();
 
   const overviewData = overview.data;
@@ -236,6 +238,8 @@ export default function ProgressPage() {
               <NarrativeTrendChart
                 healthDataPoints={healthTrend.data?.data_points || []}
                 painDataPoints={painTrend.data?.data_points || []}
+                selectedRange={trendRange}
+                onRangeChange={setTrendRange}
               />
             </div>
           )}

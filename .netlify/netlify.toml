@@ -7,10 +7,10 @@ headers = []
 [functions."*"]
 
 [build]
-publish = "/Users/sumit/Documents/Posture/Test/micromove-react/dist"
-publishOrigin = "ui"
+publish = "/Users/sumit/Documents/Posture/Test/dist"
+publishOrigin = "config"
 commandOrigin = "config"
-command = "npm install && npm run build --mode production"
+command = "npm install && npm run build -- --mode production"
 
 [build.environment]
 VITE_ENV = "production"

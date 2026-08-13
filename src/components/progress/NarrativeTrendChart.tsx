@@ -20,13 +20,27 @@ interface DataPoint {
 interface NarrativeTrendChartProps {
   healthDataPoints: { date?: string; week_label?: string; value: number }[];
   painDataPoints: { date?: string; week_label?: string; value: number }[];
+  selectedRange?: '7d' | '30d' | '90d' | '1y';
+  onRangeChange?: (range: '7d' | '30d' | '90d' | '1y') => void;
 }
 
 export default function NarrativeTrendChart({
   healthDataPoints,
-  painDataPoints
+  painDataPoints,
+  selectedRange,
+  onRangeChange
 }: NarrativeTrendChartProps) {
-  const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d' | '1y'>('90d');
+  const [internalTimeRange, setInternalTimeRange] = useState<'7d' | '30d' | '90d' | '1y'>('90d');
+
+  const timeRange = selectedRange || internalTimeRange;
+
+  const handleRangeClick = (range: '7d' | '30d' | '90d' | '1y') => {
+    if (onRangeChange) {
+      onRangeChange(range);
+    } else {
+      setInternalTimeRange(range);
+    }
+  };
 
   // Viewport detection for draw animation
   const containerRef = useRef(null);
@@ -56,26 +70,13 @@ export default function NarrativeTrendChart({
         : `Pt ${idx + 1}`;
       return {
         name: label,
-        health: item.health ?? 84, // default fallback
-        pain: item.pain ?? 3.2 // default fallback
+        health: item.health ?? (item.pain != null ? Math.max(10, Math.min(100, Math.round(100 - item.pain * 8))) : 84),
+        pain: item.pain ?? 3.2
       };
     });
   };
 
-  const mergedData = mergeData();
-
-  // Filter based on selected range
-  const getFilteredData = () => {
-    let limit = 90;
-    if (timeRange === '7d') limit = 7;
-    else if (timeRange === '30d') limit = 30;
-    else if (timeRange === '90d') limit = 90;
-    else if (timeRange === '1y') limit = 90; // All available 90 days
-
-    return mergedData.slice(-limit);
-  };
-
-  const chartData = getFilteredData();
+  const chartData = mergeData();
 
   // Find crossover intersection point (visually: health Y aligns with pain Y * 10)
   const findCrossover = (): { x: string; y: number } | null => {
@@ -196,7 +197,7 @@ export default function NarrativeTrendChart({
               <button
                 key={range}
                 className={`toggle-btn ${isActive ? 'is-active' : 'is-inactive'}`}
-                onClick={() => setTimeRange(range)}
+                onClick={() => handleRangeClick(range)}
               >
                 {label}
               </button>
