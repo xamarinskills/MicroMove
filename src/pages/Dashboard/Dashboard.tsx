@@ -2178,7 +2178,9 @@ export default function Dashboard() {
 
 
       {/* SECTION 6: MOTTO BANNER */}
-      <div className="dv2-motto-banner" style={{ backgroundImage: `url(${footerBannerBg})` }}>
+      <div className="dv2-motto-banner">
+        <img src={footerBannerBg} alt="MicroMove Motto Banner" className="dv2-motto-bg-img" />
+        <div className="dv2-motto-overlay" />
         <div className="dv2-motto-text">
           Your body is your most important asset.<br />
           Take care of it — one break at a time.
