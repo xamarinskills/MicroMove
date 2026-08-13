@@ -35,6 +35,10 @@ export function useCustomCursor(enabled = true) {
     let my = window.innerHeight / 2;
     let rx = mx;
     let ry = my;
+    let lastMx = mx;
+    let lastMy = my;
+    let speed = 0;
+    let angle = 0;
     let animId;
     let hasMoved = false;
 
@@ -47,17 +51,60 @@ export function useCustomCursor(enabled = true) {
         if (ringRef.current) ringRef.current.style.opacity = '1';
       }
       if (dotRef.current) {
-        // GPU accelerated transform mapping
+        // Core 7px orb moves instantly to pointer position
         dotRef.current.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
       }
     };
 
     const animate = () => {
-      rx += (mx - rx) * 0.16;
-      ry += (my - ry) * 0.16;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+      // Calculate velocity vector & speed
+      const vx = mx - lastMx;
+      const vy = my - lastMy;
+      const dist = Math.sqrt(vx * vx + vy * vy);
+
+      if (dist > 0.5) {
+        angle = Math.atan2(vy, vx) * (180 / Math.PI);
+        speed = speed * 0.4 + dist * 0.6;
+      } else {
+        speed *= 0.8;
+        if (speed < 0.05) speed = 0;
       }
+
+      lastMx = mx;
+      lastMy = my;
+
+      // Smooth lag / lerp for the 18px outer pulse ring
+      rx += (mx - rx) * 0.22;
+      ry += (my - ry) * 0.22;
+
+      const ringEl = ringRef.current;
+      if (ringEl) {
+        const time = performance.now() / 1000;
+        const isActive = ringEl.classList.contains('active');
+
+        if (speed > 0.8) {
+          // MOVING: Ring elongates in direction of movement (●··)
+          const stretch = Math.min(speed * 0.038, 0.75); // up to 1.75x stretch
+          const scaleX = (isActive ? 1.4 : 1) * (1 + stretch);
+          const scaleY = (isActive ? 1.4 : 1) * (1 / (1 + stretch * 0.45));
+
+          ringEl.classList.add('moving');
+          ringEl.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) rotate(${angle.toFixed(1)}deg) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+          ringEl.style.opacity = '0.92';
+        } else {
+          // IDLE: 7px core orb + 18px translucent ring breathing every 2 seconds
+          ringEl.classList.remove('moving');
+
+          // Breathe pulse period: 2 seconds
+          const breathePhase = Math.sin(time * Math.PI);
+          const breatheScale = (isActive ? 1.4 : 1.0) * (1 + breathePhase * 0.14);
+          const breatheOpacity = 0.75 + breathePhase * 0.2;
+
+          ringEl.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${breatheScale.toFixed(3)})`;
+          ringEl.style.opacity = breatheOpacity.toFixed(3);
+        }
+      }
+
       animId = requestAnimationFrame(animate);
     };
 
