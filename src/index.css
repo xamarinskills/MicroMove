@@ -118,25 +118,53 @@ body::before {
   opacity: 0.4;
 }
 
-/* ─── MicroMove Motion Pulse Custom Cursor ─── */
+/* ─── MicroMove Motion Trail Custom Cursor ─── */
 html:not(.system-cursor),
 html:not(.system-cursor) body,
 html:not(.system-cursor) * {
   cursor: none !important;
 }
 
+:root {
+  --cursor-scale: 1;
+  --accent-glow: rgba(200, 241, 53, 0.45);
+  --accent-dim: rgba(200, 241, 53, 0.15);
+}
+
+html.light-theme {
+  --accent-glow: rgba(132, 204, 22, 0.45);
+  --accent-dim: rgba(132, 204, 22, 0.15);
+}
+
+.cursor-trail-particle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  background: var(--accent, #C8F135);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) translate(-50%, -50%);
+  z-index: 999997;
+  will-change: transform, opacity;
+}
+
+.cursor-core,
 .cursor {
   position: fixed;
   top: 0;
   left: 0;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   background: var(--accent, #C8F135);
   border-radius: 50%;
   pointer-events: none;
   z-index: 999999;
-  transform: translate3d(0, 0, 0) translate(-50%, -50%);
-  box-shadow: 0 0 8px rgba(var(--accent-rgb, 200, 241, 53), 0.75);
+  transform: translate3d(0, 0, 0) translate(-50%, -50%) scale(var(--cursor-scale, 1));
+  box-shadow: 0 0 12px var(--accent-glow), 0 0 24px var(--accent-dim);
+  transition: transform 0.15s ease-out, width 0.3s ease, height 0.3s ease;
   will-change: transform;
 }
 
@@ -144,25 +172,23 @@ html:not(.system-cursor) * {
   position: fixed;
   top: 0;
   left: 0;
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid rgba(var(--accent-rgb, 200, 241, 53), 0.5);
-  background: rgba(var(--accent-rgb, 200, 241, 53), 0.05);
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--accent, #C8F135);
   border-radius: 50%;
   pointer-events: none;
   z-index: 999998;
-  transform: translate3d(0, 0, 0) translate(-50%, -50%);
-  box-shadow: 0 0 10px rgba(var(--accent-rgb, 200, 241, 53), 0.15);
-  transition: border-color 0.2s, background-color 0.2s, width 0.2s, height 0.2s;
+  transform: translate3d(0, 0, 0) translate(-50%, -50%) scale(var(--cursor-scale, 1));
+  opacity: 0.4;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: transform, opacity;
 }
 
 .cursor-ring.active {
-  width: 28px;
-  height: 28px;
-  border-color: rgba(var(--accent-rgb, 200, 241, 53), 0.85);
-  background: rgba(var(--accent-rgb, 200, 241, 53), 0.12);
-  box-shadow: 0 0 16px rgba(var(--accent-rgb, 200, 241, 53), 0.35);
+  transform: translate3d(0, 0, 0) translate(-50%, -50%) scale(1.5);
+  opacity: 0.85;
+  border-color: var(--accent, #C8F135);
+  box-shadow: 0 0 16px var(--accent-glow);
 }
 
 /* ─── Keyframe Animations ─── */
