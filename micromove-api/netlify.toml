@@ -1,6 +1,5 @@
 [build]
-  # dist/ is pre-built locally and uploaded via Netlify API deploy.
-  # No build command needed — Netlify just bundles the uploaded function files.
+  command         = "npm run build"
   publish         = "public"
   functions       = "netlify/functions"
 
