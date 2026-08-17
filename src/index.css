@@ -3807,31 +3807,6 @@ html.color-blind-safe .fbc-status-locked::before {
   font-weight: 900;
 }
 
-/* ═══════════════════════════════════════════
-   SYSTEM CURSOR RESTORATION OVERRIDES
-   ═══════════════════════════════════════════ */
-html.system-cursor,
-html.system-cursor body,
-html.system-cursor * {
-  cursor: auto !important;
-}
-
-html.system-cursor a,
-html.system-cursor button,
-html.system-cursor select,
-html.system-cursor label,
-html.system-cursor [role="button"],
-html.system-cursor .cat-tab,
-html.system-cursor .sound-pill {
-  cursor: pointer !important;
-}
-
-html.system-cursor input[type="text"],
-html.system-cursor input[type="tel"],
-html.system-cursor input[type="time"],
-html.system-cursor textarea {
-  cursor: text !important;
-}
 
 /* ═══════════════════════════════════════════
    BREAK MODAL STYLES (SHARED)
@@ -5008,4 +4983,97 @@ html.light-theme .sidebar-toggle-btn:hover {
 
 html.light-theme .sidebar-toggle-btn:hover svg {
   stroke: var(--accent, #84CC16) !important;
+}
+
+/* ───────────────────────────────────────────────────────────── */
+/*  Purple Arrowhead Custom Cursor — Absolute Universal Hide    */
+/* ───────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after,
+html,
+body,
+a,
+button,
+input,
+select,
+textarea,
+label,
+[role="button"],
+[tabindex],
+iframe,
+canvas,
+svg,
+path {
+  cursor: none !important;
+}
+
+
+
+.custom-arrow-cursor-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 999999;
+  will-change: transform;
+  transform-origin: 0 0;
+  transition: opacity 0.2s ease;
+  overflow: visible !important;
+}
+
+.custom-arrow-cursor-svg {
+  display: block;
+  width: 40px;
+  height: 44px;
+  transform-origin: 0 0;
+  overflow: visible !important;
+}
+
+.custom-arrow-path {
+  fill: var(--accent, #C084FC);
+  stroke: #FFFFFF;
+  stroke-width: 1.3px;
+  filter: drop-shadow(0 6px 14px rgba(var(--accent-rgb, 147, 51, 234), 0.5));
+  transition: fill 0.3s ease, stroke 0.3s ease, filter 0.3s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: 0 0;
+  overflow: visible !important;
+}
+
+
+/* Hover & Click Animations */
+.custom-arrow-cursor-wrap.is-hovering .custom-arrow-path {
+  transform: scale(1.25) rotate(-6deg);
+  filter: drop-shadow(0 8px 22px rgba(var(--accent-rgb, 192, 132, 252), 0.75));
+}
+
+.custom-arrow-cursor-wrap.is-clicking .custom-arrow-path {
+  transform: scale(0.85) rotate(4deg);
+}
+
+/* Light Theme Dynamic Adaptation */
+html.light-theme .custom-arrow-path,
+[data-theme="light"] .custom-arrow-path {
+  stroke: #0F172A;
+  stroke-width: 1.4px;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.3));
+}
+
+html.light-theme .custom-arrow-cursor-wrap.is-hovering .custom-arrow-path,
+[data-theme="light"] .custom-arrow-cursor-wrap.is-hovering .custom-arrow-path {
+  filter: drop-shadow(0 8px 22px rgba(var(--accent-rgb, 132, 204, 22), 0.5));
+}
+
+/* Fading Motion Particle Trail (Dynamic Accent Color) */
+.cursor-arrow-particle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 999998;
+  border-radius: 50%;
+  background: var(--accent, #C084FC);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb, 192, 132, 252), 0.7);
+  will-change: transform, opacity;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
 }
