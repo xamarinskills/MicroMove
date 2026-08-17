@@ -567,11 +567,19 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
               <button className="btn-sm-settings" onClick={() => {
                 const u = useAuthStore.getState().user;
                 if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic_plus' });
-              }}>Set Basic Plus Plan</button>
+              }}>Set Basic+ Plan</button>
               <button className="btn-sm-settings" onClick={() => {
                 const u = useAuthStore.getState().user;
                 if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro' });
               }}>Set Pro Plan</button>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro_plus' });
+              }}>Set Pro+ Plan</button>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'team' });
+              }}>Set Team Plan</button>
               <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
               <button className="btn-sm-settings pri" onClick={triggerMicromoveBreak}>⏰ MICROMOVE BREAK ALERT</button>
               <button className="btn-sm-settings dev-danger" onClick={() => {
