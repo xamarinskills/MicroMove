@@ -5,6 +5,7 @@ import { requireAuth } from '@/middleware/auth';
 import { writeLimiter } from '@/middleware/rateLimiter';
 import { handleValidationErrors } from '@/middleware/validate';
 import { logger } from '@/utils/logger';
+import { supabaseAdmin } from '@/config/supabase';
 
 const router = Router({ mergeParams: true });
 
@@ -94,6 +95,12 @@ router.patch(
         }
       }
 
+      // ── Ownership check via user client (RLS enforcement) ──────────────────
+      // We deliberately use a temporary user-scoped client ONLY for the
+      // ownership read — so RLS guarantees the caller can only complete their
+      // own sessions. The UPDATE itself uses supabaseAdmin so the
+      // handle_session_completion trigger fires as postgres (SECURITY DEFINER)
+      // and can INSERT into xp_transactions without auth.uid() being NULL.
       const { createClient } = await import('@supabase/supabase-js');
       const userClient = createClient(
         process.env.SUPABASE_URL!,
@@ -129,7 +136,11 @@ router.patch(
 
       const resolvedCompletedAt = completed_at ?? new Date(serverNow).toISOString();
 
-      const { data: updated, error: updateErr } = await userClient
+      // ── UPDATE via supabaseAdmin ────────────────────────────────────────────
+      // Using service-role client so the handle_session_completion trigger
+      // can INSERT into xp_transactions and user_badges without RLS blocking
+      // auth.uid() (which is NULL in trigger context with anon key calls).
+      const { data: updated, error: updateErr } = await supabaseAdmin
         .from('scheduled_sessions')
         .update({
           status: 'completed',
@@ -137,6 +148,7 @@ router.patch(
           mood_after: mood_after ?? null
         })
         .eq('id', sessionId)
+        .eq('user_id', userId)          // belt-and-suspenders ownership guard
         .select('id, status, completed_at, mood_after, duration_min, title')
         .single();
 
@@ -180,10 +192,10 @@ router.patch(
         })
       };
 
-      // Execute both insertions in background
+      // Execute both insertions in background (admin client bypasses RLS cleanly)
       Promise.all([
-        userClient.from('progress_logs').insert(logsToInsert),
-        userClient.from('xp_transactions').insert({
+        supabaseAdmin.from('progress_logs').insert(logsToInsert),
+        supabaseAdmin.from('xp_transactions').insert({
           user_id: userId,
           amount: 200,
           reason: 'session_complete',
