@@ -23,7 +23,7 @@
 // ---------------------------------------------------------------------------
 
 /**
- * @typedef {'free'|'basic'|'basic_plus'|'pro'|'team'} UserPlan
+ * @typedef {'free'|'basic'|'basic_plus'|'pro'|'pro_plus'|'team'} UserPlan
  * @typedef {'user'|'admin'|'team_admin'} UserRole
  */
 
@@ -466,11 +466,11 @@
 // ---------------------------------------------------------------------------
 
 /**
- * @typedef {'free'|'basic'|'basic_plus'|'pro'|'team'} UserPlan
+ * @typedef {'free'|'basic'|'basic_plus'|'pro'|'pro_plus'|'team'} UserPlan
  */
 
 /** @type {Record<UserPlan, number>} */
-export const PLAN_RANK = { free: 0, basic: 1, basic_plus: 1.5, pro: 2, team: 3 };
+export const PLAN_RANK = { free: 0, basic: 1, basic_plus: 1.5, pro: 2, pro_plus: 2.5, team: 3 };
 
 /**
  * Returns true if the user's plan meets or exceeds the required plan.

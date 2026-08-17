@@ -122,7 +122,10 @@ export function useDashboard() {
   const plan = data?.user.plan ?? 'free'
   const isBypass = (import.meta.env.DEV || import.meta.env.VITE_ENV === 'development' || import.meta.env.VITE_BYPASS_TIER_CHECKS === 'true') && import.meta.env.MODE !== 'test'
   const isPremium   = isBypass || plan !== 'free'
-  const isBasicPlus = isBypass || ['basic', 'pro', 'team'].includes(plan)
+  const isBasicPlus = isBypass || ['basic_plus', 'pro', 'pro_plus', 'team'].includes(plan)
+  const isPro       = isBypass || ['pro', 'pro_plus', 'team'].includes(plan)
+  const isProPlus   = isBypass || ['pro_plus', 'team'].includes(plan)
+  const isTeam      = isBypass || plan === 'team'
 
   // ── Data-presence guards (used to conditionally render premium widgets) ──
   const hasWeeklyData  = (data?.weekly_progress?.length  ?? 0) > 0
@@ -165,6 +168,9 @@ export function useDashboard() {
     // Plan helpers
     isPremium,
     isBasicPlus,
+    isPro,
+    isProPlus,
+    isTeam,
 
     // Data-presence guards
     hasWeeklyData,
