@@ -12,9 +12,9 @@ export default function AuthSplitLayout({ children, leftPanel }) {
       <div className="auth-split-left">
         <AnimatedBackground variant="split" />
         
-        <Link className="left-logo" to="/">
-          <div className="logo-dot"></div>
-          Micro<span>Move</span>
+        <Link className="left-logo" to="/" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <img src="/favicon-32x32.png" alt="MicroMove" style={{ width: '28px', height: '28px', borderRadius: '7px', objectFit: 'cover' }} />
+          <span>Micro<span>Move</span></span>
         </Link>
         
         {leftPanel}
