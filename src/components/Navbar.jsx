@@ -4,7 +4,10 @@ import { Link } from 'react-router-dom';
 export default function Navbar() {
   return (
     <nav>
-      <div className="nav-logo">Micro<span>Move</span></div>
+      <Link to="/" className="nav-logo" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+        <img src="/favicon-32x32.png" alt="MicroMove" style={{ width: '28px', height: '28px', borderRadius: '7px', objectFit: 'cover' }} />
+        <span>Micro<span>Move</span></span>
+      </Link>
       <ul className="nav-links">
         <li><a href="#features">Features</a></li>
         <li><a href="#exercises">Exercises</a></li>

@@ -353,19 +353,33 @@ function SidebarBody({
         justifyContent: isOpen ? 'space-between' : 'center',
         padding: '20px 16px 16px', flexShrink: 0, position: 'relative', zIndex: 1,
       }}>
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-              className="sidebar-logo-text"
-              style={{ fontFamily: 'var(--font-display, "Inter", sans-serif)', fontWeight: 800, fontSize: '1.2rem', letterSpacing: '-0.03em', color: 'var(--text, #ffffff)', whiteSpace: 'nowrap' }}
-            >
-              Micro<span style={{ color: 'var(--accent)' }}>Move</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <img
+            src="/favicon-32x32.png"
+            alt="MicroMove"
+            style={{
+              width: '28px',
+              height: '28px',
+              borderRadius: '7px',
+              objectFit: 'cover',
+              flexShrink: 0,
+              boxShadow: '0 2px 10px rgba(0,0,0,0.3)',
+            }}
+          />
+          <AnimatePresence>
+            {isOpen && (
+              <motion.div
+                initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
+                className="sidebar-logo-text"
+                style={{ fontFamily: 'var(--font-display, "Inter", sans-serif)', fontWeight: 800, fontSize: '1.2rem', letterSpacing: '-0.03em', color: 'var(--text, #ffffff)', whiteSpace: 'nowrap' }}
+              >
+                Micro<span style={{ color: 'var(--accent)' }}>Move</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Desktop toggle button (inside header) */}
         {onToggle && (

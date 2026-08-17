@@ -117,7 +117,10 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
     <div className="printable-report-wrapper" data-testid="printable-report">
       {/* ────────────────── PAGE 1: COVER ────────────────── */}
       <div className="report-page">
-        <div className="cover-logo">MicroMove</div>
+        <div className="cover-logo" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <img src="/favicon-32x32.png" alt="MicroMove" style={{ width: '28px', height: '28px', borderRadius: '7px', objectFit: 'cover' }} />
+          <span>MicroMove</span>
+        </div>
         
         <div className="report-body">
           <h2 className="cover-title">Weekly AI Wellness<br />Report</h2>
@@ -183,7 +186,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 2: EXECUTIVE SUMMARY ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Week at a glance</span>
         </div>
 
@@ -362,7 +365,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 3: MOVEMENT ANALYTICS ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Break rhythm and calendar consistency</span>
         </div>
 
@@ -463,7 +466,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 4: HEALTH INSIGHTS ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Score, pain, hydration, focus, consistency</span>
         </div>
 
@@ -545,7 +548,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 5: PAIN ANALYSIS ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Body map and severity tracking</span>
         </div>
 
@@ -636,7 +639,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 6: EXERCISE ANALYTICS ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Category distribution and movement quality</span>
         </div>
 
@@ -751,7 +754,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 7: ACHIEVEMENTS ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Badges, challenges, XP, leaderboard</span>
         </div>
 
@@ -837,7 +840,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 8: AI WELLNESS ANALYSIS ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Personalized intelligence and recommendations</span>
         </div>
 
@@ -917,7 +920,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 9: PERSONALIZED RECOMMENDATIONS ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Next best micro-breaks</span>
         </div>
 
@@ -981,7 +984,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 10: MONTHLY COMPARISON ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Current vs previous performance</span>
         </div>
 
@@ -1070,7 +1073,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
       {/* ────────────────── PAGE 11: SUMMARY ────────────────── */}
       <div className="report-page">
         <div className="report-header">
-          <span className="logo">MicroMove</span>
+          <span className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><img src="/favicon-16x16.png" alt="MicroMove" style={{ width: '14px', height: '14px', borderRadius: '3px', objectFit: 'cover' }} />MicroMove</span>
           <span className="section-tag">Closing report</span>
         </div>
 

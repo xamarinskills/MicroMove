@@ -26,8 +26,9 @@ export default function AuthCardLayout({
 
       {/* NAV */}
       <div className="card-nav">
-        <Link className="nav-logo" to="/">
-          Micro<span>Move</span>
+        <Link className="nav-logo" to="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+          <img src="/favicon-32x32.png" alt="MicroMove" style={{ width: '28px', height: '28px', borderRadius: '7px', objectFit: 'cover' }} />
+          <span>Micro<span>Move</span></span>
         </Link>
         {navActionLabel && navActionTo && (
           <Link className="nav-link" to={navActionTo}>
