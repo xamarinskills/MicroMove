@@ -132,32 +132,37 @@ html:not(.system-cursor) * {
   left: 0;
   width: 8px;
   height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
   background: var(--accent, #C8F135);
   border-radius: 50%;
   pointer-events: none;
-  z-index: 999999;
-  transform: translate(-50%, -50%);
+  z-index: 9999999;
   box-shadow:
     0 0 10px var(--accent, #C8F135),
     0 0 22px rgba(var(--accent-rgb, 200, 241, 53), 0.35);
-  transition: width 0.2s ease, height 0.2s ease, box-shadow 0.2s ease;
-  will-change: left, top;
+  transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease, box-shadow 0.2s ease, opacity 0.15s ease;
+  will-change: transform;
 }
 
 .cursor-core.active {
   width: 6px;
   height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
   box-shadow:
     0 0 14px var(--accent, #C8F135),
     0 0 32px rgba(var(--accent-rgb, 200, 241, 53), 0.5);
 }
 
 .cursor-core.clicked {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
   box-shadow:
-    0 0 20px var(--accent, #C8F135),
-    0 0 40px rgba(var(--accent-rgb, 200, 241, 53), 0.6);
+    0 0 24px var(--accent, #C8F135),
+    0 0 45px rgba(var(--accent-rgb, 200, 241, 53), 0.65);
 }
 
 /* 24px translucent ring — lerps behind mouse */
@@ -167,37 +172,52 @@ html:not(.system-cursor) * {
   left: 0;
   width: 24px;
   height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
   border: 1.5px solid rgba(var(--accent-rgb, 200, 241, 53), 0.45);
   background: rgba(var(--accent-rgb, 200, 241, 53), 0.04);
   border-radius: 50%;
   pointer-events: none;
-  z-index: 999997;
-  transform: translate(-50%, -50%);
+  z-index: 9999998;
   box-shadow: 0 0 8px rgba(var(--accent-rgb, 200, 241, 53), 0.12);
-  transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, background 0.22s ease;
-  will-change: left, top;
+  transition: width 0.22s ease, height 0.22s ease, margin 0.22s ease, border-color 0.22s ease, background 0.22s ease, opacity 0.15s ease;
+  will-change: transform;
 }
 
 .cursor-ring.active {
-  width: 36px;
-  height: 36px;
-  border-color: rgba(var(--accent-rgb, 200, 241, 53), 0.75);
-  background: rgba(var(--accent-rgb, 200, 241, 53), 0.10);
-  box-shadow: 0 0 18px rgba(var(--accent-rgb, 200, 241, 53), 0.28);
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  margin-top: -19px;
+  border-color: rgba(var(--accent-rgb, 200, 241, 53), 0.85);
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.12);
+  box-shadow: 0 0 20px rgba(var(--accent-rgb, 200, 241, 53), 0.35);
 }
 
-/* 4px trail particles — fade out behind movement */
+/* Trail particles — fade out behind movement */
 .cursor-trail-particle {
   position: fixed;
+  top: 0;
+  left: 0;
   width: 4px;
   height: 4px;
+  margin-left: -2px;
+  margin-top: -2px;
   background: var(--accent, #C8F135);
   border-radius: 50%;
   pointer-events: none;
-  z-index: 999996;
-  transform: translate(-50%, -50%);
+  z-index: 9999997;
   opacity: 0;
-  will-change: left, top, opacity, width, height;
+  will-change: transform, opacity;
+}
+
+@media print {
+  .mm-custom-cursor-layer,
+  .cursor-core,
+  .cursor-ring,
+  .cursor-trail-particle {
+    display: none !important;
+  }
 }
 
 /* ─── Keyframe Animations ─── */
