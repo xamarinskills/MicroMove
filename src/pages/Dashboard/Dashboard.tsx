@@ -1772,62 +1772,86 @@ function RecentBadges() {
   const { userBadges, catalogue, totalEarned } = useBadges()
   const earnedList = userBadges.data?.earned ?? []
   const catalogueList = catalogue.data ?? []
+  const isLoading = userBadges.isLoading
 
-  // Combine earned badges with catalogue data
-  const badgesToDisplay = earnedList.length > 0
-    ? earnedList.slice(0, 3).map((eb) => {
-      const cat = catalogueList.find((c) => c.id === eb.badge_id || c.name === eb.name)
-      return {
-        title: eb.name || cat?.name || 'Achievement',
-        desc: cat?.description || `${eb.points ?? cat?.points ?? 50} XP earned`,
-        emoji: cat?.emoji || '🏆',
-      }
-    })
-    : [
-      { title: 'On Track', desc: '5 sessions this week', lottie: lottieOnTrack },
-      { title: 'Hydration Pro', desc: 'Logged 6/6 glasses', lottie: lottieHydration },
-      { title: 'Streak Master', desc: '6 days active', lottie: lottieStreak },
-    ]
-
-  const displayCount = totalEarned > 0 ? totalEarned : 3
+  // Map earned badges → display items (real data only — no placeholders)
+  const badgesToDisplay = earnedList.slice(0, 3).map((eb) => {
+    const cat = catalogueList.find((c) => c.id === eb.badge_id || c.name === eb.name)
+    return {
+      title: eb.name || cat?.name || 'Achievement',
+      desc: cat?.description || `${eb.points ?? cat?.points ?? 50} XP earned`,
+      emoji: cat?.emoji || '🏆',
+    }
+  })
 
   return (
     <div className="dv2-badges-card" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
       <div>
         <div className="dv2-badges-header">
           <div className="dv2-badges-title">Recent Badges</div>
-          <div className="dv2-badges-count">{displayCount} Unlocked</div>
+          {totalEarned > 0 && (
+            <div className="dv2-badges-count">{totalEarned} Unlocked</div>
+          )}
         </div>
 
-        <div className="dv2-badges-grid" style={{ marginTop: 10 }}>
-          {badgesToDisplay.map((b, i) => (
-            <motion.div
-              key={i}
-              whileHover={{ scale: 1.05 }}
-              className="dv2-badge-row-item"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '10px 12px',
-                borderRadius: 12,
-                position: 'relative',
-              }}
-            >
-              <div style={{ width: 38, height: 38, flexShrink: 0, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {(b as any).lottie ? (
-                  <Lottie animationData={(b as any).lottie} loop={true} style={{ width: '100%', height: '100%' }} />
-                ) : (
-                  <div style={{ fontSize: '1.5rem' }}>{(b as any).emoji || '🏆'}</div>
-                )}
-              </div>
-              <div>
-                <div style={{ fontFamily: 'var(--dv2-font-body)', fontWeight: 700, fontSize: '0.78rem', color: 'var(--dv2-text)' }}>{b.title}</div>
-                <div style={{ fontSize: '0.65rem', color: 'var(--dv2-muted)' }}>{b.desc}</div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        {/* Loading skeleton */}
+        {isLoading && (
+          <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {[1, 2, 3].map((i) => (
+              <div key={i} style={{ height: 54, borderRadius: 12, background: 'rgba(255,255,255,0.05)', animation: 'pulse 1.5s ease-in-out infinite' }} />
+            ))}
+          </div>
+        )}
+
+        {/* Empty state — no badges yet */}
+        {!isLoading && earnedList.length === 0 && (
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '28px 16px',
+            gap: 10,
+            textAlign: 'center',
+          }}>
+            <div style={{ fontSize: '2rem' }}>🏅</div>
+            <div style={{ fontFamily: 'var(--dv2-font-body)', fontWeight: 700, fontSize: '0.82rem', color: 'var(--dv2-text)' }}>
+              No badges yet
+            </div>
+            <div style={{ fontSize: '0.68rem', color: 'var(--dv2-muted)', maxWidth: 180, lineHeight: 1.5 }}>
+              Complete your first exercise to start earning badges and XP!
+            </div>
+          </div>
+        )}
+
+        {/* Real earned badges */}
+        {!isLoading && badgesToDisplay.length > 0 && (
+          <div className="dv2-badges-grid" style={{ marginTop: 10 }}>
+            {badgesToDisplay.map((b, i) => (
+              <motion.div
+                key={i}
+                whileHover={{ scale: 1.05 }}
+                className="dv2-badge-row-item"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  position: 'relative',
+                }}
+              >
+                <div style={{ width: 38, height: 38, flexShrink: 0, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ fontSize: '1.5rem' }}>{b.emoji}</div>
+                </div>
+                <div>
+                  <div style={{ fontFamily: 'var(--dv2-font-body)', fontWeight: 700, fontSize: '0.78rem', color: 'var(--dv2-text)' }}>{b.title}</div>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--dv2-muted)' }}>{b.desc}</div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
