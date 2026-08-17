@@ -32,6 +32,11 @@ dist-ssr
 # Local config & cache files
 .env.vercel.production
 .env.vercel.api
+
+# Environment files with secrets — never commit these
+.env.development
+.env.production
+.env.staging
 .vite
 
 # E2E Test artifacts

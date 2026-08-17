@@ -33,6 +33,7 @@ import hydrationRouter from './routes/hydration';
 import xpRouter from './routes/xp';
 import missionsRouter from './routes/missions';
 import aiRouter from './routes/ai';
+import healthCoachRouter from './routes/healthCoach';
 
 /**
  * Creates and configures the Express application.
@@ -108,6 +109,8 @@ export function createApp(): Application {
     }
     next();
   });
+  // /api/ai handles base64 image uploads (posture check) — needs larger limit
+  app.use('/api/ai', express.json({ limit: '2mb' }));
   app.use(express.json({ limit: '10kb' }));
   app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 
@@ -177,6 +180,7 @@ export function createApp(): Application {
   app.use('/api/xp', xpRouter);
   app.use('/api/missions', missionsRouter);
   app.use('/api/ai', aiRouter);
+  app.use('/api/ai', healthCoachRouter);
 
   // ── 10. Swagger Docs ────────────────────────────────────────────────────
   app.get('/api-docs.json', (_req: Request, res: Response) => res.json(swaggerSpec));

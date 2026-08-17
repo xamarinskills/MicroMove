@@ -52,7 +52,7 @@ function createLimiter(
  */
 export const authLimiter: RateLimitRequestHandler = createLimiter({
   windowMs:               15 * 60 * 1000,
-  max:                    50, // Increased for development testing
+  max:                    10, // 10 attempts / 15 min — prevents password spraying
   skipSuccessfulRequests: false,
   message:
     'Too many login attempts from this IP. Please wait 15 minutes and try again.',

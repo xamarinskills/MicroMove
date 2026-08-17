@@ -69,8 +69,13 @@ function groqBody(messages, model, stream, opts = {}) {
 // ── GLMService class ─────────────────────────────────────────────────────────
 class GLMService {
   constructor() {
-    this.geminiKey = import.meta.env.VITE_GEMINI_API_KEY || '';
-    this.groqKey   = import.meta.env.VITE_GROQ_API_KEY   || '';
+    // Keys have been moved to the backend (micromove-api).
+    // glmService no longer reads VITE_GEMINI_API_KEY / VITE_GROQ_API_KEY
+    // to prevent secret exposure in the browser bundle.
+    // Direct AI calls (health-coach, analyze-workout) now go through
+    // POST /api/ai/health-coach and POST /api/ai/analyze-workout.
+    this.geminiKey = '';
+    this.groqKey   = '';
 
     this.geminiModel = AI_CONFIG.gemini.defaultModel;
     this.groqModel   = AI_CONFIG.groq.defaultModel;
@@ -98,7 +103,7 @@ class GLMService {
     if (this._hasGroq()) {
       return this._groqChat(messages, options);
     }
-    throw new Error('No AI provider configured. Add VITE_GEMINI_API_KEY or VITE_GROQ_API_KEY.');
+    throw new Error('AI calls must go through the backend proxy (/api/ai/*). Keys are server-side only.');
   }
 
   // ── Streaming ──────────────────────────────────────────────────────────────

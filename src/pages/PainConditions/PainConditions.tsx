@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import DOMPurify from 'dompurify';
 import { useConditions, Condition } from '../../hooks/useConditions';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -960,7 +961,7 @@ export default function PainConditions() {
                     
                     <div className="drawer-section">
                       <div className="ds-title">Description</div>
-                      <div className="cause-box" dangerouslySetInnerHTML={{__html: drawerCondition.data.full_cause || drawerCondition.data.description || drawerCondition.data.short_cause || ''}} />
+                      <div className="cause-box" dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(drawerCondition.data.full_cause || drawerCondition.data.description || drawerCondition.data.short_cause || '')}} />
                     </div>
                     
                     {drawerCondition.data.solutions && drawerCondition.data.solutions.length > 0 && (
