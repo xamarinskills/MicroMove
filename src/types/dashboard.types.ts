@@ -41,12 +41,14 @@ export interface NextSession {
 }
 
 export interface WeeklyProgress {
-  day:       string    // "Mon" | "Tue" etc.
-  value:     number    // 0–100 percentage of target
-  breaks:    number    // actual count
-  target:    number
-  is_today:  boolean
-  is_future: boolean
+  day:                string    // "Mon" | "Tue" etc.
+  value:              number    // 0–100 percentage of target
+  breaks:             number    // actual count
+  target:             number
+  is_today:           boolean
+  is_future:          boolean
+  health_gained?:     number    // dynamic health points earned
+  pain_reduction_pct?: number   // dynamic pain reduction %
 }
 
 export interface HealthScore {
@@ -72,14 +74,22 @@ export interface TodaySession {
 }
 
 export interface RecentActivity {
-  id:          string
-  icon:        string
-  icon_color:  string
-  title:       string
-  meta:        string
-  time:        string   // "9:02 AM"
-  time_iso?:   string
-  completed:   boolean
+  id:             string
+  icon:           string
+  icon_color:     string
+  title:          string
+  meta:           string
+  time:           string    // e.g. "Today at 2:30 PM"
+  time_iso?:      string    // ISO 8601 timestamp
+  completed:      boolean
+  // Enriched exercise fields (populated when metadata.exercise_id is available)
+  exercise_id?:   string | null
+  exercise_slug?: string | null
+  duration_sec?:  number
+  difficulty?:    'beginner' | 'intermediate' | 'advanced'
+  category_name?: string
+  category_icon?: string
+  xp_earned?:     number
 }
 
 export interface PainTrackerEntry {
@@ -96,16 +106,28 @@ export interface PainTrackerEntry {
 // Root dashboard response
 // ---------------------------------------------------------------------------
 
+export interface HydrationTelemetry {
+  today_intake_ml: number;
+  daily_goal_ml: number;
+  glasses_today: number;
+  target_glasses: number;
+  glass_size_ml: number;
+}
+
 export interface DashboardData {
   user:             DashboardUser
   stats:            DashboardStats
   next_session:     NextSession | null
   weekly_progress:  WeeklyProgress[]
+  monthly_progress?: WeeklyProgress[]
+  six_month_progress?: WeeklyProgress[]
   health_score:     HealthScore | null
   pain_trend:       PainTrend[]
   today_schedule:   TodaySession[]
   recent_activity:  RecentActivity[]
   pain_tracker:     PainTrackerEntry[]
+  hydration?:       HydrationTelemetry
+  widget_layout?:   string[]
 }
 
 // ---------------------------------------------------------------------------

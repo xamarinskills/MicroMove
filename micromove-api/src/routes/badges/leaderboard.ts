@@ -1,11 +1,84 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { supabaseAdmin } from '@/config/supabase';
 import { success, error, ErrorCodes } from '@/utils/response';
-import { optionalAuth } from '@/middleware/auth';
+import { optionalAuth, requireAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
 import { logger } from '@/utils/logger';
 
 const router = Router();
+
+/**
+ * @swagger
+ * /api/badges/leaderboard/me:
+ *   get:
+ *     summary: Get the current user's leaderboard rank and stats
+ *     tags:
+ *       - Badges
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: My leaderboard info retrieved successfully.
+ */
+router.get(
+  '/me',
+  generalLimiter,
+  requireAuth,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+
+      // 1. Fetch all user streaks to calculate rank
+      const { data: streaks, error: streakErr } = await supabaseAdmin
+        .from('user_streaks')
+        .select('user_id, total_points')
+        .order('total_points', { ascending: false });
+
+      if (streakErr) {
+        logger.error('Failed to fetch streaks for rank calculation', { error: streakErr });
+        return error(res, 'Failed to load user rank', 500, ErrorCodes.INTERNAL_ERROR);
+      }
+
+      const idx = (streaks || []).findIndex((s: any) => s.user_id === userId);
+      const rank = idx !== -1 ? idx + 1 : (streaks || []).length + 1;
+      const totalUsers = (streaks || []).length || 1;
+      const percentile = Math.max(1, Math.round((rank / totalUsers) * 100));
+      const myStreak = idx !== -1 ? streaks![idx] : null;
+
+      // 2. Fetch my badge count
+      const { count: badgeCount, error: countErr } = await supabaseAdmin
+        .from('user_badges')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', userId);
+
+      if (countErr) {
+        logger.error('Failed to count user badges', { error: countErr });
+      }
+
+      // 3. Fetch latest profile
+      const { data: profile } = await supabaseAdmin
+        .from('profiles')
+        .select('display_name, avatar_url')
+        .eq('id', userId)
+        .maybeSingle();
+
+      return success(res, {
+        rank,
+        user: {
+          display_name: profile?.display_name ?? req.user!.display_name ?? 'Anonymous',
+          avatar_url: profile?.avatar_url ?? null,
+        },
+        points: myStreak?.total_points ?? 0,
+        badge_count: badgeCount ?? 0,
+        percentile,
+      }, 'My leaderboard rank retrieved successfully');
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+
 
 /**
  * @swagger
@@ -157,6 +230,7 @@ router.get(
         .slice(0, limit)
         .map((row: any, idx: number) => ({
           rank: idx + 1,
+          user_id: row.user_id,
           user: {
             display_name: profileMap[row.user_id]?.display_name ?? 'Anonymous',
             avatar_url: profileMap[row.user_id]?.avatar_url ?? null,

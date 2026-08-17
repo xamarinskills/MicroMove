@@ -1,9 +1,195 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { useSettings } from '../../hooks/useSettings';
 import { useAuthStore } from '../../store/auth.store';
 import { supabase } from '../../lib/supabase';
 import { api } from '../../lib/api';
+import { SaveActionDock } from '../../components/SaveActionDock';
+import { speechEngine } from '../../services/ai/speechEngine';
+import { hexToRgb } from '../../utils/hexToRgb';
 import './Settings.css';
+
+/* ── Animated Settings Navigation Data & Helper Components ── */
+
+interface NavItemConfig {
+  id: string;
+  icon: string;
+  label: string;
+  badge?: string;
+}
+
+const NAV_SECTIONS_CONFIG: { title: string; items: NavItemConfig[] }[] = [
+  {
+    title: 'Preferences',
+    items: [
+      { id: 'profile', icon: '👤', label: 'Profile & Account' },
+      { id: 'notifications', icon: '🔔', label: 'Notifications' },
+      { id: 'schedule', icon: '📅', label: 'Schedule & Breaks' },
+      { id: 'exercises', icon: '🏋️', label: 'Exercise Preferences' },
+    ],
+  },
+  {
+    title: 'Personalisation',
+    items: [
+      { id: 'appearance', icon: '🎨', label: 'Appearance' },
+      { id: 'accessibility', icon: '♿', label: 'Accessibility' },
+    ],
+  },
+  {
+    title: 'System',
+    items: [
+      { id: 'integrations', icon: '🔗', label: 'Integrations' },
+      { id: 'security', icon: '🔐', label: 'Security' },
+      { id: 'privacy', icon: '🛡️', label: 'Privacy & Data', badge: '!' },
+    ],
+  },
+];
+
+const EMOJI_HOVER_VARIANTS: Record<string, any> = {
+  profile: {
+    hover: { scale: [1, 1.2, 1], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  notifications: {
+    hover: { rotate: [0, -12, 10, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  schedule: {
+    hover: { y: [0, -4, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  exercises: {
+    hover: {
+      scale: [1, 1.15, 1],
+      filter: ['brightness(1)', 'brightness(1.2)', 'brightness(1)'],
+      transition: { type: 'spring', stiffness: 400, damping: 15 },
+    },
+  },
+  appearance: {
+    hover: { rotate: [0, 20, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  accessibility: {
+    hover: {
+      scale: [1, 1.1, 1],
+      opacity: [1, 0.75, 1],
+      transition: { type: 'spring', stiffness: 400, damping: 15 },
+    },
+  },
+  integrations: {
+    hover: { rotate: [0, 180, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  security: {
+    hover: { rotate: [0, -8, 8, 0], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+  privacy: {
+    hover: { scale: [1, 1.12, 1], transition: { type: 'spring', stiffness: 400, damping: 15 } },
+  },
+};
+
+function SettingsNavItem({
+  item,
+  sectionIndex,
+  itemIndex,
+  isActive,
+  isDirty,
+  onClick,
+}: {
+  item: NavItemConfig;
+  sectionIndex: number;
+  itemIndex: number;
+  isActive: boolean;
+  isDirty: boolean;
+  onClick: () => void;
+}) {
+  const [isHovered, setIsHovered] = useState(false);
+  const iconVariant = EMOJI_HOVER_VARIANTS[item.id] || { hover: { scale: 1.1 } };
+
+  return (
+    <motion.button
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        type: 'spring',
+        stiffness: 120,
+        damping: 22,
+        delay: sectionIndex * 0.12 + (itemIndex + 1) * 0.04,
+      }}
+      className={`sn-item ${isActive ? 'active' : ''}`}
+      onClick={onClick}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      whileHover="hover"
+      whileTap={{ scale: 0.98 }}
+    >
+      <motion.span className="sn-ico" variants={iconVariant}>
+        {item.icon}
+      </motion.span>
+      <span className="sn-lbl">{item.label}</span>
+
+      {isDirty && (
+        <span
+          className="sn-dirty-dot"
+          style={{
+            width: 6,
+            height: 6,
+            background: 'var(--accent)',
+            borderRadius: '50%',
+            marginLeft: 'auto',
+            marginRight: item.badge ? '8px' : '0',
+          }}
+        />
+      )}
+
+      {item.badge && (
+        <motion.span
+          className="sn-badge"
+          variants={
+            item.id === 'privacy'
+              ? { hover: { y: [0, -4, 0], scale: [1, 1.25, 1], transition: { type: 'spring', stiffness: 400, damping: 15 } } }
+              : undefined
+          }
+        >
+          {item.badge}
+        </motion.span>
+      )}
+
+      <motion.span
+        className="sn-chevron"
+        initial={{ opacity: 0, x: 6 }}
+        animate={isHovered || isActive ? { opacity: 1, x: 0 } : { opacity: 0, x: 6 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+      >
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </motion.span>
+    </motion.button>
+  );
+}
+
+function SettingsNavHeader({ title, sectionIndex }: { title: string; sectionIndex: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        type: 'spring',
+        stiffness: 120,
+        damping: 22,
+        delay: sectionIndex * 0.12,
+      }}
+      className="sn-head"
+    >
+      {title}
+    </motion.div>
+  );
+}
 
 /* ── Shared UI Components ── */
 
@@ -63,7 +249,7 @@ const SectionHeader = ({ id, label, title, subtitle }: any) => (
       <div className="sec-pill">{id}</div>
       <div className="sec-badge">{label}</div>
     </div>
-    <h1 className="sec-title">{title}</h1>
+    <h2 className="sec-title">{title}</h2>
     <p className="sec-sub">{subtitle}</p>
   </>
 );
@@ -153,6 +339,58 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
     showToast('✓ Photo removed! Click Save to apply.');
   };
 
+  // Dev mode flag for developer-only testing utilities
+  const isDevMode =
+    import.meta.env.DEV ||
+    import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).VITE_ENABLE_DEV_TOOLS === 'true' ||
+    (window as any).QA_MODE === 'true';
+
+  // Trigger production-grade Micromove Break Notification flow
+  // (Fires backend push endpoint + browser notification + chime + floating break widget + toast)
+  const triggerMicromoveBreak = async () => {
+    try {
+      // 1. Dispatch push via backend API (gracefully handles non-push setups)
+      api.post('/api/settings/notifications/test-break', {}).catch(() => {});
+
+      // 2. Dispatch break alert modal + audio chime
+      window.dispatchEvent(
+        new CustomEvent('trigger-qa-notification', {
+          detail: {
+            action: 'triggerBreakAlert',
+            type: 'break_alert',
+            title: '⏰ MICROMOVE BREAK ALERT',
+            exerciseName: 'Physiological Sigh',
+            message: 'Break is starting now! Take 90 seconds to stretch & recharge.',
+            exerciseDuration: '90s',
+            exerciseSlug: 'physiological-sigh',
+            icon: '⏰',
+            soundEnabled: true,
+          },
+        })
+      );
+
+      showToast('⏰ Micromove Break Alert triggered!');
+    } catch (err: any) {
+      showToast('❌ Break alert trigger failed: ' + (err.message || 'Unknown error'));
+    }
+  };
+
+  // Dispatch custom QA notification helper for testing suite
+  const dispatchTestingSuiteEvent = (detail: {
+    action?: string;
+    type?: string;
+    title: string;
+    message: string;
+    icon: string;
+  }) => {
+    window.dispatchEvent(
+      new CustomEvent('trigger-qa-notification', {
+        detail: { ...detail, soundEnabled: true },
+      })
+    );
+  };
+
   return (
     <section className="settings-section active">
       <SectionHeader id="Profile" label="Account & personal info" title="Profile & Account" subtitle="Manage your personal information, plan, and account preferences." />
@@ -234,7 +472,7 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
       >
         <div className="form-grp">
           <label className="form-lbl">Email Address</label>
-          <input className="form-inp" type="email" value={local?.profile?.email || "alex.kim@company.com"} readOnly />
+          <input className="form-inp" type="email" value={local?.profile?.email || user?.email || ''} readOnly />
           <div className="form-hint">A verification email will be sent if you change this.</div>
         </div>
         <div className="form-grp">
@@ -248,58 +486,58 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
             onChange={(e) => updateField('profile', 'profile.timezone', e.target.value)} 
             value={
               (() => {
-                const tz = local?.profile?.timezone || "";
-                if (tz.includes("Eastern Time") || tz === "America/New_York") return "America/New_York";
-                if (tz.includes("Central Time") || tz === "America/Chicago") return "America/Chicago";
-                if (tz.includes("Mountain Time") || tz === "America/Denver") return "America/Denver";
-                if (tz.includes("Pacific Time") || tz === "America/Los_Angeles") return "America/Los_Angeles";
-                if (tz.includes("London") || tz === "Europe/London") return "Europe/London";
-                if (tz.includes("Central European") || tz === "Europe/Paris") return "Europe/Paris";
-                if (tz.includes("India") || tz === "Asia/Kolkata") return "Asia/Kolkata";
-                if (tz.includes("China") || tz === "Asia/Shanghai") return "Asia/Shanghai";
-                if (tz.includes("Japan") || tz === "Asia/Tokyo") return "Asia/Tokyo";
-                return "America/New_York"; // Default
+                const tz = local?.profile?.timezone;
+                if (!tz || tz === 'auto') {
+                  try {
+                    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+                  } catch {
+                    return 'UTC';
+                  }
+                }
+                return tz;
               })()
             }
           >
-            <option value="America/New_York">UTC-05:00 Eastern Time (ET)</option>
-            <option value="America/Chicago">UTC-06:00 Central Time (CT)</option>
-            <option value="America/Denver">UTC-07:00 Mountain Time (MT)</option>
-            <option value="America/Los_Angeles">UTC-08:00 Pacific Time (PT)</option>
-            <option value="Europe/London">UTC+00:00 GMT / London</option>
-            <option value="Europe/Paris">UTC+01:00 Central European Time</option>
-            <option value="Asia/Kolkata">UTC+05:30 India Standard Time</option>
-            <option value="Asia/Shanghai">UTC+08:00 China Standard Time</option>
-            <option value="Asia/Tokyo">UTC+09:00 Japan Standard Time</option>
+            <option value="UTC">UTC (Coordinated Universal Time)</option>
+            <option value="America/New_York">Eastern Time (US &amp; Canada)</option>
+            <option value="America/Chicago">Central Time (US &amp; Canada)</option>
+            <option value="America/Denver">Mountain Time (US &amp; Canada)</option>
+            <option value="America/Los_Angeles">Pacific Time (US &amp; Canada)</option>
+            <option value="Europe/London">London (GMT / BST)</option>
+            <option value="Europe/Paris">Paris, Berlin, Rome (CET / CEST)</option>
+            <option value="Asia/Kolkata">India (IST)</option>
+            <option value="Asia/Tokyo">Tokyo, Seoul (JST / KST)</option>
+            <option value="Australia/Sydney">Sydney, Melbourne (AEST / AEDT)</option>
           </select>
         </div>
       </SettingCard>
 
-      <div className="plan-card">
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '5px' }}>
-            <span className="plan-badge">{planBadge}</span>
-            <span className="plan-name">{planName}</span>
-          </div>
-          <div className="plan-sub">{planSub}</div>
-          <div className="plan-features">
-            <div className="plan-feat">Unlimited breaks</div>
-            <div className="plan-feat">50+ exercises</div>
-            <div className="plan-feat">Pain tracking</div>
-            <div className="plan-feat">Health score</div>
-            <div className="plan-feat">Badge system</div>
-            <div className="plan-feat">Calendar sync</div>
+      <SettingCard 
+        icon="💳" 
+        title="Subscription Plan" 
+        subtitle="Manage your billing, plan features, and team seats" 
+        iconBg="rgba(241,169,53,.1)"
+      >
+        <div className="form-grp">
+          <div className="plan-pill" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <div>
+              <div style={{ fontWeight: 600, color: 'var(--text, #fff)', fontSize: '0.95rem' }}>{planName}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>{planSub}</div>
+            </div>
+            <span style={{ background: 'var(--accent)', color: '#000', padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700 }}>
+              {planBadge}
+            </span>
           </div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
           <button className="btn-sm-settings pri" onClick={() => showToast('Opening billing portal…')}>Manage Plan</button>
           <button className="btn-sm-settings" onClick={() => showToast('Opening invoice…')}>View Invoice</button>
           <button className="btn-sm-settings" onClick={() => window.location.href = 'mailto:sales@micromove.com'}>Contact Sales</button>
         </div>
-      </div>
+      </SettingCard>
       
-      {/* DEVELOPMENT TOOLS - ONLY VISIBLE IN DEV ENVIRONMENT */}
-      {import.meta.env.DEV && (
+      {/* DEVELOPMENT TOOLS - ONLY VISIBLE IN DEV/QA ENVIRONMENT */}
+      {isDevMode && (
         <div 
           className="scard" 
           style={{ marginTop: '24px', border: '1px dashed var(--accent)', background: 'rgba(200,241,53,0.05)' }}
@@ -313,39 +551,233 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
             </div>
             <div>
               <div className="scard-t" style={{ color: 'var(--accent)' }}>Developer Tools</div>
-              <div className="scard-s">Test plan gates and error boundaries (Dev Only)</div>
+              <div className="scard-s">Notification testing playground, plan gates, and error boundaries (Dev Only)</div>
             </div>
           </div>
-          <div className="scard-body" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <button className="btn-sm-settings" onClick={() => {
-              const u = useAuthStore.getState().user;
-              if (u) useAuthStore.getState().setUser({ ...u, plan: 'free' });
-            }}>Set Free Plan</button>
-            <button className="btn-sm-settings" onClick={() => {
-              const u = useAuthStore.getState().user;
-              if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic' });
-            }}>Set Basic Plan</button>
-            <button className="btn-sm-settings" onClick={() => {
-              const u = useAuthStore.getState().user;
-              if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic_plus' });
-            }}>Set Basic Plus Plan</button>
-            <button className="btn-sm-settings" onClick={() => {
-              const u = useAuthStore.getState().user;
-              if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro' });
-            }}>Set Pro Plan</button>
-            <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
-            <button className="btn-sm-settings dev-danger" onClick={() => {
-              // Simulate 401 error by dispatching a custom event
-              fetch('/api/trigger-401').catch(() => {
-                window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
-              });
-              setTimeout(() => {
-                window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
-              }, 500);
-            }}>Trigger 401 Error</button>
+          <div className="scard-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Core Dev Controls & Push/Break Triggers */}
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'free' });
+              }}>Set Free Plan</button>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic' });
+              }}>Set Basic Plan</button>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic_plus' });
+              }}>Set Basic Plus Plan</button>
+              <button className="btn-sm-settings" onClick={() => {
+                const u = useAuthStore.getState().user;
+                if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro' });
+              }}>Set Pro Plan</button>
+              <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
+              <button className="btn-sm-settings pri" onClick={triggerMicromoveBreak}>⏰ MICROMOVE BREAK ALERT</button>
+              <button className="btn-sm-settings dev-danger" onClick={() => {
+                // Simulate 401 error by dispatching a custom event
+                fetch('/api/trigger-401').catch(() => {
+                  window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
+                });
+                setTimeout(() => {
+                  window.dispatchEvent(new CustomEvent('api-error', { detail: { status: 401 } }));
+                }, 500);
+              }}>Trigger 401 Error</button>
+            </div>
+
+            {/* 🧪 Notification Testing Suite Subsection */}
+            <div style={{ paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                🧪 Notification Testing Suite
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button 
+                  className="btn-sm-settings pri" 
+                  onClick={triggerMicromoveBreak}
+                  title="Fires bottom-right Micromove Break Alert card with Start Break Now + Snooze buttons"
+                >
+                  ⏰ Break Alert Card
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      title: '🪑 Posture Check Required',
+                      message: 'Sit up straight, roll your shoulders back & uncross your legs.',
+                      icon: '🪑'
+                    });
+                    showToast('🪑 Posture check reminder fired');
+                  }}
+                  title="Fires posture alignment check reminder toast"
+                >
+                  🪑 Posture Check
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'hydration',
+                      title: '💧 Hydration Reminder',
+                      message: 'Time to drink a glass of water (250ml) to stay focused.',
+                      icon: '💧'
+                    });
+                    showToast('💧 Hydration reminder toast fired');
+                  }}
+                  title="Fires hydration water break reminder toast"
+                >
+                  💧 Hydration Alert
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      title: '👁️ Eye Break 20-20-20',
+                      message: 'Look at an object 20 feet away for 20 seconds to rest your eyes.',
+                      icon: '👁️'
+                    });
+                    showToast('👁️ Eye break 20-20-20 reminder fired');
+                  }}
+                  title="Fires 20-20-20 eye strain protection reminder toast"
+                >
+                  👁️ Eye Break
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'streak',
+                      title: '🔥 Streak Risk Warning',
+                      message: 'Only 2 hours left in your work day! Complete 1 break to save your streak.',
+                      icon: '🔥'
+                    });
+                    showToast('🔥 Streak risk alert fired');
+                  }}
+                  title="Fires streak risk warning alert toast"
+                >
+                  🔥 Streak Risk
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'badge',
+                      title: 'Badge Unlocked!',
+                      message: 'You earned the Posture Master badge 🎖️',
+                      icon: '🏆'
+                    });
+                    showToast('🏆 Badge unlock celebration modal fired');
+                  }}
+                  title="Fires badge unlock celebration modal dialog"
+                >
+                  🏆 Badge Modal
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'success',
+                      title: '🎉 Break Completed!',
+                      message: 'Great job! 60s break logged & +25 XP earned.',
+                      icon: '🎉'
+                    });
+                    showToast('🎉 Exercise completion success modal fired');
+                  }}
+                  title="Fires exercise completion success modal dialog"
+                >
+                  🎉 Success Modal
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'widget',
+                      title: 'MicroMove Reminder',
+                      message: 'Movement break due: click ball to start 🏃',
+                      icon: '🧩'
+                    });
+                    showToast('🧩 Desktop floating break widget ball triggered');
+                  }}
+                  title="Fires desktop floating break widget ball"
+                >
+                  🧩 Floating Widget
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      action: 'triggerBrowserNotification',
+                      title: 'MicroMove Desktop Banner',
+                      message: 'Your next posture break starts in 10 minutes.',
+                      icon: '🖥️'
+                    });
+                    showToast('🖥️ Desktop system notification banner requested');
+                  }}
+                  title="Fires browser native system notification banner"
+                >
+                  🖥️ Desktop Banner
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={triggerTestPush}
+                  title="Triggers web push notification via backend API & service worker"
+                >
+                  🔔 Web Push
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      action: 'playChime',
+                      title: 'Sound Alert',
+                      message: 'Playing Web Audio chime tone',
+                      icon: '🔊'
+                    });
+                    showToast('🔊 Playing sound chime tone...');
+                  }}
+                  title="Fires Web Audio API chime tone alert"
+                >
+                  🔊 Sound Chime
+                </button>
+                <button 
+                  className="btn-sm-settings" 
+                  onClick={async () => {
+                    try {
+                      await api.post('/api/settings/notifications/test-email', {});
+                      showToast('📧 Test summary email logged & sent');
+                    } catch {
+                      showToast('📧 Simulated email notification dispatched');
+                    }
+                    dispatchTestingSuiteEvent({
+                      title: 'Daily Summary Email Sent 📧',
+                      message: 'Your daily health summary report has been emailed to your address.',
+                      icon: '📧'
+                    });
+                  }}
+                  title="Fires simulated/backend email alert notification"
+                >
+                  📧 Summary Email
+                </button>
+                <button 
+                  className="btn-sm-settings danger" 
+                  onClick={() => {
+                    dispatchTestingSuiteEvent({
+                      type: 'critical',
+                      title: '🚨 Critical Alert: Slouching Detected',
+                      message: 'Slouching posture detected for >3 minutes. Reset position immediately.',
+                      icon: '🚨'
+                    });
+                    showToast('🚨 Critical posture warning alert fired');
+                  }}
+                  title="Fires high-priority critical system alert toast"
+                >
+                  🚨 Critical Alert
+                </button>
+              </div>
+            </div>
           </div>
           <div style={{ padding: '0 16px 16px', fontSize: '0.8rem', color: 'var(--muted)' }}>
-            Note: 401 Error triggers require proper queryClient context to be fully accurate, but this button provides an approximation.
+            Note: Developer Tools &amp; Notification Testing Playground are strictly gated and only visible in dev/QA environments.
           </div>
         </div>
       )}
@@ -582,6 +1014,21 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
         >
           <div className="qa-grid">
             <button 
+              className="btn-qa-card qa-break-alert" 
+              onClick={() => dispatchTestEvent({ 
+                type: 'break_alert', 
+                title: '⏰ MICROMOVE BREAK ALERT', 
+                exerciseName: 'Physiological Sigh', 
+                message: 'Break is starting now! Take 90 seconds to stretch & recharge.', 
+                exerciseDuration: '90s', 
+                exerciseSlug: 'physiological-sigh',
+                icon: '⏰' 
+              })}
+            >
+              <span className="btn-qa-icon">⏰</span>
+              <span>Test Break Alert Modal</span>
+            </button>
+            <button 
               className="btn-qa-card qa-bell" 
               onClick={() => dispatchTestEvent({ action: 'triggerBrowserNotification', title: 'MicroMove Test Notification', message: 'Your next break starts in 10 minutes.' })}
             >
@@ -610,18 +1057,39 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
               <span>Test Badge Unlocked</span>
             </button>
             <button 
-              className="btn-qa-card qa-streak" 
-              onClick={() => dispatchTestEvent({ type: 'streak', title: '🔥 Streak Safe', message: 'Complete one more break today to keep your streak.', icon: '🔥' })}
+              className="btn-qa-card qa-posture" 
+              onClick={() => dispatchTestEvent({ title: '🪑 Posture Check Required', message: 'Sit up straight, roll your shoulders back & uncross your legs.', icon: '🪑' })}
             >
-              <span className="btn-qa-icon">🔥</span>
-              <span>Test Streak Reminder</span>
+              <span className="btn-qa-icon">🪑</span>
+              <span>Test Posture Check</span>
             </button>
             <button 
               className="btn-qa-card qa-hydration" 
-              onClick={() => dispatchTestEvent({ type: 'hydration', title: '💧 Drink Water', message: 'Stay hydrated.', icon: '💧' })}
+              onClick={() => dispatchTestEvent({ type: 'hydration', title: '💧 Drink Water', message: 'Time to drink a glass of water (250ml) to stay focused.', icon: '💧' })}
             >
               <span className="btn-qa-icon">💧</span>
               <span>Test Hydration Reminder</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-eyebreak" 
+              onClick={() => dispatchTestEvent({ title: '👁️ Eye Break 20-20-20', message: 'Look at an object 20 feet away for 20 seconds to rest your eyes.', icon: '👁️' })}
+            >
+              <span className="btn-qa-icon">👁️</span>
+              <span>Test Eye Break 20-20-20</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-streak" 
+              onClick={() => dispatchTestEvent({ type: 'streak', title: '🔥 Streak Risk Warning', message: 'Only 2 hours left in your work day! Complete 1 break to save streak.', icon: '🔥' })}
+            >
+              <span className="btn-qa-icon">🔥</span>
+              <span>Test Streak Risk Warning</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-badge" 
+              onClick={() => dispatchTestEvent({ type: 'badge' })}
+            >
+              <span className="btn-qa-icon">🏆</span>
+              <span>Test Badge Unlocked</span>
             </button>
             <button 
               className="btn-qa-card qa-success" 
@@ -629,6 +1097,20 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
             >
               <span className="btn-qa-icon">🎉</span>
               <span>Test Success Modal</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-email" 
+              onClick={() => dispatchTestEvent({ title: 'Daily Summary Email Sent 📧', message: 'Your daily health summary report has been emailed to your address.', icon: '📧' })}
+            >
+              <span className="btn-qa-icon">📧</span>
+              <span>Test Summary Email</span>
+            </button>
+            <button 
+              className="btn-qa-card qa-critical" 
+              onClick={() => dispatchTestEvent({ type: 'critical', title: '🚨 Critical Alert: Slouching Detected', message: 'Slouching posture detected for >3 minutes. Reset position immediately.', icon: '🚨' })}
+            >
+              <span className="btn-qa-icon">🚨</span>
+              <span>Test Critical Alert</span>
             </button>
           </div>
         </SettingCard>
@@ -853,15 +1335,38 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
     { color: '#358CF1', name: 'Blue', class: 'swatch-a6' }
   ];
 
+  const isCustomAccent = swatches.every(s => s.color.toLowerCase() !== globalAccent.toLowerCase());
+
   const handleSwatch = (color: string) => {
     updateField('appearance', 'appearance.accent', color);
     document.documentElement.style.setProperty('--accent', color);
+    document.documentElement.style.setProperty('--accent-rgb', hexToRgb(color));
     showToast('Accent colour updated');
   };
 
   const handleTheme = (t: string) => {
     updateField('appearance', 'appearance.theme', t);
-    showToast(`Theme set to ${t} (preview only)`);
+    const root = document.documentElement;
+    if (t === 'dark') {
+      root.classList.add('dark-theme');
+      root.classList.remove('light-theme');
+      root.setAttribute('data-theme', 'dark');
+    } else if (t === 'light') {
+      root.classList.add('light-theme');
+      root.classList.remove('dark-theme');
+      root.setAttribute('data-theme', 'light');
+    } else {
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      if (isDark) {
+        root.classList.add('dark-theme');
+        root.classList.remove('light-theme');
+      } else {
+        root.classList.add('light-theme');
+        root.classList.remove('dark-theme');
+      }
+    }
+    showToast(`Theme set to ${t}`);
   };
 
   return (
@@ -893,26 +1398,37 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
 
       <SettingCard icon="🎨" title="Accent Colour" subtitle="The main highlight colour used throughout the app" iconBg="rgba(200,241,53,.1)">
         <div className="srow-sub" style={{ marginBottom: '14px' }}>Select your preferred accent colour — affects buttons, progress bars, active states, and streaks.</div>
-        <div className="swatch-row">
+        <div className="swatch-row" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           {swatches.map(s => (
             <div
               key={s.color}
-              className={`swatch ${s.class} ${globalAccent === s.color ? 'active' : ''}`}
+              className={`swatch ${s.class} ${globalAccent.toLowerCase() === s.color.toLowerCase() ? 'active' : ''}`}
               style={{ background: s.color, color: s.color }}
               title={s.name}
               onClick={() => handleSwatch(s.color)}
             />
           ))}
+          <label className={`custom-swatch-picker ${isCustomAccent ? 'active' : ''}`}>
+            <span>Custom:</span>
+            <input
+              type="color"
+              value={globalAccent.startsWith('#') ? globalAccent : '#C8F135'}
+              onChange={(e) => handleSwatch(e.target.value)}
+              style={{ width: '24px', height: '24px', padding: 0, border: 'none', background: 'none', cursor: 'pointer', borderRadius: '50%' }}
+              title="Pick custom color"
+            />
+          </label>
         </div>
       </SettingCard>
 
       <SettingCard icon="🔤" title="Text Size & Density" subtitle="Adjust for comfort and reading preference" iconBg="rgba(53,140,241,.1)">
         <SettingRow title="Font size" subtitle="Base size for all text in the app">
-          <div className="slider-wrap" style={{ width: '180px' }}>
+          <div className="slider-wrap" style={{ width: '220px' }}>
             <input type="range" min="12" max="20" value={fontSize} onChange={(e) => updateField('appearance', 'appearance.font_size', parseInt(e.target.value, 10))} />
             <span className="slider-val">{fontSize}px</span>
           </div>
         </SettingRow>
+
         <div className="font-size-preview">
           <div className="fsp-label">Preview</div>
           <div className="fsp-text" style={{ fontSize: `${fontSize}px` }}>Move More. Hurt Less. Work Better.</div>
@@ -930,37 +1446,75 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
   );
 };
 
-const AccessibilitySection = ({ local, updateField }: any) => (
-  <section className="settings-section active">
-    <SectionHeader id="Accessibility" label="Inclusive design options" title="Accessibility" subtitle="MicroMove is designed to work for everyone. Adjust these settings to suit your needs." />
+const AccessibilitySection = ({ local, updateField }: any) => {
+  const currentVol = local?.preferences?.volume ?? 60;
+  const currentVoice = local?.accessibility?.audio_voice || "Off";
 
-    <SettingCard icon="👁️" title="Visual" subtitle="Contrast, motion, and visual display options" iconBg="rgba(53,241,200,.1)">
-      <SettingRow title="Reduce motion" subtitle="Disable parallax effects, blob animations, and complex transitions"><ToggleSwitch checked={local?.accessibility?.reduce_motion ?? false} onChange={(e) => updateField('accessibility', 'accessibility.reduce_motion', e.target.checked)} ariaLabel="Reduce motion" /></SettingRow>
-      <SettingRow title="High contrast mode" subtitle="Increase border and text contrast for better legibility"><ToggleSwitch checked={local?.accessibility?.high_contrast ?? false} onChange={(e) => updateField('accessibility', 'accessibility.high_contrast', e.target.checked)} ariaLabel="High contrast mode" /></SettingRow>
-      <SettingRow title="Colour-blind safe palette" subtitle="Replace colour-coded statuses with shape-based indicators"><ToggleSwitch checked={local?.accessibility?.color_blind ?? false} onChange={(e) => updateField('accessibility', 'accessibility.color_blind', e.target.checked)} ariaLabel="Colour-blind safe palette" /></SettingRow>
-      <SettingRow title="Custom cursor" subtitle="Use MicroMove's branded cursor (lime dot + ring)"><ToggleSwitch checked={local?.accessibility?.custom_cursor ?? true} onChange={(e) => updateField('accessibility', 'accessibility.custom_cursor', e.target.checked)} ariaLabel="Custom cursor" /></SettingRow>
-    </SettingCard>
+  const handleTestVolume = () => {
+    (window as any).microMoveAudio?.playChime?.();
+  };
 
-    <SettingCard icon="🔊" title="Audio & Input" subtitle="Sound, voice, and keyboard preferences" iconBg="rgba(140,53,241,.1)">
-      <SettingRow title="Audio coaching voice" subtitle="Spoken exercise instructions during breaks">
-        <select className="form-sel" style={{ width: '160px' }} onChange={(e) => updateField('accessibility', 'accessibility.audio_voice', e.target.value)} value={local?.accessibility?.audio_voice || "Off"}>
-          <option>Off</option>
-          <option>Voice (EN-US)</option>
-          <option>Voice (EN-GB)</option>
-          <option>Voice (EN-AU)</option>
-        </select>
-      </SettingRow>
-      <SettingRow title="Alert volume" subtitle="Volume of notification chimes and UI sounds">
-        <div className="slider-wrap" style={{ width: '160px' }}>
-          <input type="range" min="0" max="100" value={local?.preferences?.volume || 60} onChange={(e) => updateField('accessibility', 'preferences.volume', parseInt(e.target.value, 10))} aria-label="Alert volume" />
-          <span className="slider-val">{local?.preferences?.volume || 60}%</span>
-        </div>
-      </SettingRow>
-      <SettingRow title="Keyboard shortcuts" subtitle="Enable global hotkeys (H=Home, 1–7 for pages, ⌘K for search)"><ToggleSwitch checked={local?.accessibility?.keyboard_shortcuts ?? true} onChange={(e) => updateField('accessibility', 'accessibility.keyboard_shortcuts', e.target.checked)} ariaLabel="Keyboard shortcuts" /></SettingRow>
-      <SettingRow title="Screen reader support" subtitle="Enhanced ARIA labels and keyboard navigation for screen readers"><ToggleSwitch checked={local?.accessibility?.screen_reader ?? false} onChange={(e) => updateField('accessibility', 'accessibility.screen_reader', e.target.checked)} ariaLabel="Screen reader support" /></SettingRow>
-    </SettingCard>
-  </section>
-);
+  const handleTestVoice = () => {
+    if (currentVoice === 'Off') return;
+    speechEngine.setVoicePreference(currentVoice, currentVol);
+    speechEngine.speakStep(1, "Ready to start your movement break");
+  };
+
+  return (
+    <section className="settings-section active">
+      <SectionHeader id="Accessibility" label="Inclusive design options" title="Accessibility" subtitle="MicroMove is designed to work for everyone. Adjust these settings to suit your needs." />
+
+      <SettingCard icon="👁️" title="Visual" subtitle="Contrast, motion, and visual display options" iconBg="rgba(53,241,200,.1)">
+        <SettingRow title="Reduce motion" subtitle="Disable parallax effects, blob animations, and complex transitions"><ToggleSwitch checked={local?.accessibility?.reduce_motion ?? false} onChange={(e) => updateField('accessibility', 'accessibility.reduce_motion', e.target.checked)} ariaLabel="Reduce motion" /></SettingRow>
+        <SettingRow title="High contrast mode" subtitle="Increase border and text contrast for better legibility"><ToggleSwitch checked={local?.accessibility?.high_contrast ?? false} onChange={(e) => updateField('accessibility', 'accessibility.high_contrast', e.target.checked)} ariaLabel="High contrast mode" /></SettingRow>
+        <SettingRow title="Colour-blind safe palette" subtitle="Replace colour-coded statuses with shape-based indicators"><ToggleSwitch checked={local?.accessibility?.color_blind ?? false} onChange={(e) => updateField('accessibility', 'accessibility.color_blind', e.target.checked)} ariaLabel="Colour-blind safe palette" /></SettingRow>
+        <SettingRow title="Custom cursor" subtitle="Use MicroMove's branded cursor (lime dot + ring)"><ToggleSwitch checked={local?.accessibility?.custom_cursor ?? true} onChange={(e) => updateField('accessibility', 'accessibility.custom_cursor', e.target.checked)} ariaLabel="Custom cursor" /></SettingRow>
+      </SettingCard>
+
+      <SettingCard icon="🔊" title="Audio & Input" subtitle="Sound, voice, and keyboard preferences" iconBg="rgba(140,53,241,.1)">
+        <SettingRow title="Audio coaching voice" subtitle="Spoken exercise instructions during breaks">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <select className="form-sel" style={{ width: '160px' }} onChange={(e) => updateField('accessibility', 'accessibility.audio_voice', e.target.value)} value={currentVoice}>
+              <option>Off</option>
+              <option>Voice (EN-US)</option>
+              <option>Voice (EN-GB)</option>
+              <option>Voice (EN-AU)</option>
+            </select>
+            <button
+              type="button"
+              className="sound-pill"
+              style={{ padding: '6px 12px', fontSize: '0.75rem', cursor: 'pointer', borderRadius: '8px', opacity: currentVoice === 'Off' ? 0.5 : 1 }}
+              onClick={handleTestVoice}
+              disabled={currentVoice === 'Off'}
+              aria-label="Preview audio voice"
+            >
+              ▶ Test
+            </button>
+          </div>
+        </SettingRow>
+        <SettingRow title="Alert volume" subtitle="Volume of notification chimes and UI sounds">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="slider-wrap" style={{ width: '160px' }}>
+              <input type="range" min="0" max="100" value={currentVol} onChange={(e) => updateField('accessibility', 'preferences.volume', parseInt(e.target.value, 10))} aria-label="Alert volume" />
+              <span className="slider-val">{currentVol}%</span>
+            </div>
+            <button
+              type="button"
+              className="sound-pill"
+              style={{ padding: '6px 12px', fontSize: '0.75rem', cursor: 'pointer', borderRadius: '8px' }}
+              onClick={handleTestVolume}
+              aria-label="Test alert chime volume"
+            >
+              🔔 Test
+            </button>
+          </div>
+        </SettingRow>
+        <SettingRow title="Keyboard shortcuts" subtitle="Enable global hotkeys (H=Home, 1–7 for pages, ⌘K for search)"><ToggleSwitch checked={local?.accessibility?.keyboard_shortcuts ?? true} onChange={(e) => updateField('accessibility', 'accessibility.keyboard_shortcuts', e.target.checked)} ariaLabel="Keyboard shortcuts" /></SettingRow>
+        <SettingRow title="Screen reader support" subtitle="Enhanced ARIA labels and keyboard navigation for screen readers"><ToggleSwitch checked={local?.accessibility?.screen_reader ?? false} onChange={(e) => updateField('accessibility', 'accessibility.screen_reader', e.target.checked)} ariaLabel="Screen reader support" /></SettingRow>
+      </SettingCard>
+    </section>
+  );
+};
 
 const IntegrationsSection = ({ local, updateField, showToast }: any) => {
   const conns = local?.integrations?.connections || [];
@@ -1446,7 +2000,7 @@ const SecuritySection = ({
   );
 };
 
-const PrivacySection = ({ local, updateField, showToast, openConfirm }: any) => (
+const PrivacySection = ({ local, updateField, showToast, openConfirm, onOpenReport }: any) => (
   <section className="settings-section active">
     <SectionHeader id="Privacy" label="Data & permissions" title="Privacy & Data" subtitle="Control what data MicroMove collects, how it's used, and what you share with your team." />
 
@@ -1466,7 +2020,14 @@ const PrivacySection = ({ local, updateField, showToast, openConfirm }: any) => 
       <div className="data-item">
         <div className="di-ico">📊</div>
         <div style={{ flex: 1 }}><div className="di-name">Monthly Wellness Report (PDF)</div><div className="di-sub">March 2025 report — 267 breaks, pain −57%, health score 85</div></div>
-        <button className="btn-sm-settings" onClick={() => showToast('Downloading report…')}>Download</button>
+        <button
+          className="btn-sm-settings"
+          data-testid="settings-report-download-btn"
+          onClick={() => {
+            if (onOpenReport) onOpenReport();
+            else window.dispatchEvent(new CustomEvent('open-report-preview'));
+          }}
+        >Download</button>
       </div>
       <div className="data-item">
         <div className="di-ico">🔐</div>
@@ -1495,6 +2056,7 @@ export default function SettingsPage() {
   const [activeSection, setActiveSection] = useState('profile');
   const [toast, setToast] = useState({ show: false, msg: '' });
   const [confirm, setConfirm] = useState({ show: false, action: null, title: '', sub: '', btn: '' });
+  const [navOpen, setNavOpen] = useState(false);
   
   const {
     local,
@@ -1682,47 +2244,59 @@ export default function SettingsPage() {
         {/* Full-width topbar spanning settings-nav + content */}
         <div className="settings-topbar">
           <div className="tb-l">
+            <button
+              className="tb-hamburger"
+              onClick={() => setNavOpen(v => !v)}
+              aria-label="Open settings menu"
+              data-testid="settings-hamburger"
+            >
+              <span /><span /><span />
+            </button>
             <div className="tb-crumb">
               <span className="tb-app">MicroMove</span>
               <span className="tb-sep">/</span>
               <span>⚙️</span>
               <span className="tb-pg">Settings</span>
+              <span className="tb-sep tb-sep-mobile">/</span>
+              <span className="tb-pg tb-section-label">{navItems.find(n => n.id === activeSection)?.label}</span>
             </div>
           </div>
-          <div className="tb-r">
-            <button className="tb-btn" onClick={() => showToast('Keyboard shortcuts: S=Save, Esc=Discard')}>
-              <span>⌨️</span> <span className="kbd">S</span> to save
-            </button>
-            <button className="tb-btn" onClick={handleSave} style={{ background: 'rgba(200,241,53,.08)', borderColor: 'rgba(200,241,53,.2)', color: 'var(--accent)' }}>
-              ✓ Save Changes
-            </button>
-          </div>
         </div>
+
 
         {/* The row below the topbar: nav + content side by side */}
         <div className="settings-body-row">
 
+          {/* Mobile nav overlay */}
+          {navOpen && (
+            <div className="settings-nav-overlay" onClick={() => setNavOpen(false)} />
+          )}
+
           {/* Inner settings navigation sidebar */}
-          <nav className="settings-nav">
-            {navItems.map((n, i) => {
-              if (n.sec === 'head') return <div key={i} className="sn-head">{n.label}</div>;
-              if (n.sec === 'div') return <div key={i} className="sn-divider"></div>;
-              
-              const isSectionDirty = dirtyMap[n.id!];
-              
-              return (
-                <button
-                  key={n.id}
-                  className={`sn-item ${activeSection === n.id ? 'active' : ''}`}
-                  onClick={() => setActiveSection(n.id!)}
-                >
-                  <span className="sn-ico">{n.icon}</span>
-                  <span className="sn-lbl">{n.label}</span>
-                  {isSectionDirty && <span className="sn-dirty-dot" style={{ width: 6, height: 6, background: 'var(--accent)', borderRadius: '50%', marginLeft: 'auto', marginRight: n.badge ? '8px' : '0' }}></span>}
-                  {n.badge && <span className="sn-badge">{n.badge}</span>}
-                </button>
-              );
-            })}
+          <nav className={`settings-nav${navOpen ? ' nav-open' : ''}`}>
+            {NAV_SECTIONS_CONFIG.map((sec, sIdx) => (
+              <React.Fragment key={sec.title}>
+                {sIdx > 0 && <div className="sn-divider" />}
+                <SettingsNavHeader title={sec.title} sectionIndex={sIdx} />
+                {sec.items.map((item, iIdx) => {
+                  const isSectionDirty = dirtyMap[item.id];
+                  return (
+                    <SettingsNavItem
+                      key={item.id}
+                      item={item}
+                      sectionIndex={sIdx}
+                      itemIndex={iIdx}
+                      isActive={activeSection === item.id}
+                      isDirty={!!isSectionDirty}
+                      onClick={() => {
+                        setActiveSection(item.id);
+                        setNavOpen(false);
+                      }}
+                    />
+                  );
+                })}
+              </React.Fragment>
+            ))}
           </nav>
 
           {/* Main content area */}
@@ -1749,7 +2323,7 @@ export default function SettingsPage() {
                     signOutOthersMutation={signOutOthersMutation}
                   />
                 )}
-                {activeSection === 'privacy' && <PrivacySection local={local} updateField={updateField} showToast={showToast} openConfirm={openConfirm} />}
+                {activeSection === 'privacy' && <PrivacySection local={local} updateField={updateField} showToast={showToast} openConfirm={openConfirm} onOpenReport={() => window.dispatchEvent(new CustomEvent('open-report-preview'))} />}
               </div>{/* settings-content */}
             </div>{/* settings-body */}
           </div>{/* settings-main-area */}
@@ -1758,18 +2332,12 @@ export default function SettingsPage() {
 
 
       {/* Save Bar */}
-      <div className={`save-bar ${isDirty ? 'show' : ''}`}>
-        <div className="sb-info">
-          <div className="sb-dot"></div>
-          <span>You have unsaved changes in {activeSection}</span>
-        </div>
-        <div className="sb-btns">
-          <button className="discard-btn" onClick={handleDiscard}>Discard</button>
-          <button className="save-btn" onClick={handleSave}>
-            <span>✓</span> Save Changes
-          </button>
-        </div>
-      </div>
+      <SaveActionDock
+        isDirty={isDirty}
+        onSave={handleSave}
+        onDiscard={handleDiscard}
+        label={`UNSAVED CHANGES IN ${activeSection.toUpperCase()}`}
+      />
 
       {/* Toast */}
       <div className={`settings-toast ${toast.show ? 'show' : ''}`}>

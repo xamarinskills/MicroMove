@@ -1254,3 +1254,224 @@ input.has-icon {
   background: rgba(255,255,255,0.03);
 }
 
+/* --- Cinematic Animations System --- */
+
+/* Floating Input Labels */
+.field.floating {
+  position: relative;
+  padding-top: 18px;
+}
+
+.field.floating .field-label {
+  margin-bottom: 0;
+  display: block;
+}
+
+.field.floating .label-text {
+  position: absolute;
+  left: 14px;
+  top: 30px; /* aligns inside the input field */
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--muted);
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.3s ease;
+  transform-origin: left top;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.field.floating.focused .label-text,
+.field.floating.has-value .label-text {
+  transform: translateY(-24px) scale(0.85);
+  color: var(--accent);
+}
+
+.field.floating .extra-label-text {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 0.72rem;
+}
+
+/* Input Focus Glow */
+.field.floating input:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 20px rgba(200, 255, 0, 0.15) !important;
+}
+
+/* Password visibility rotated icon */
+.input-icon {
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.2s !important;
+}
+.input-icon.rotated {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+/* Validation shake on error */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-10px); }
+  40%, 80% { transform: translateX(10px); }
+}
+.field.shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+/* Submit Button Ripple and Success Morph */
+.btn-submit {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+              height 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+              border-radius 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+              background-color 0.3s ease, 
+              box-shadow 0.3s ease, 
+              transform 0.2s ease !important;
+}
+
+.btn-submit .ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: ripple-animation 0.6s cubic-bezier(0.1, 0.8, 0.3, 1);
+  pointer-events: none;
+}
+
+@keyframes ripple-animation {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Success Morph state */
+.btn-submit.btn-success {
+  width: 48px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--accent) !important;
+  box-shadow: 0 0 35px var(--accent) !important;
+  color: #07080D !important;
+  min-width: 0 !important;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: transparent;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn-submit.btn-success .success-burst {
+  animation: burst 0.8s ease-out forwards;
+}
+
+@keyframes burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    border-width: 8px;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.5);
+    border-width: 0px;
+    opacity: 0;
+  }
+}
+
+/* SVG Spinner and Success Morph checkmark path */
+.spinner-svg {
+  animation: rotate-spinner 2s linear infinite;
+  width: 20px;
+  height: 20px;
+}
+
+.spinner-svg .path {
+  stroke: #07080D;
+  stroke-linecap: round;
+  animation: dash-spinner 1.5s ease-in-out infinite;
+}
+
+@keyframes rotate-spinner {
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes dash-spinner {
+  0% {
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -35;
+  }
+  100% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -124;
+  }
+}
+
+.success-checkmark {
+  width: 20px;
+  height: 20px;
+  stroke: #07080D;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: draw-checkmark 0.4s ease-out 0.2s forwards;
+}
+
+@keyframes draw-checkmark {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Testimonial float */
+.testi-float {
+  animation: testi-bob 4s ease-in-out infinite;
+}
+
+@keyframes testi-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Feature Checkmark Draw */
+.feat-checkmark {
+  width: 16px;
+  height: 16px;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+}
+
+/* GSAP animated text container */
+.char-wrapper {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+

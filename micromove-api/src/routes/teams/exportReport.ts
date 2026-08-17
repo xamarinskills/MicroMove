@@ -5,6 +5,7 @@ import { requireAuth } from '@/middleware/auth';
 import { requireTeamRole } from '@/middleware/teamRole';
 import { strictLimiter } from '@/middleware/rateLimiter';
 import { logger } from '@/utils/logger';
+import PDFDocument from 'pdfkit';
 
 const router = Router({ mergeParams: true });
 
@@ -188,6 +189,70 @@ router.get(
           total_points: m.total_points,
           sessions_period: m.sessions_period
         }));
+
+      if (req.query.format === 'pdf') {
+        const doc = new PDFDocument({ margin: 50 });
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="team-wellness-report-${team.slug}.pdf"`);
+        doc.pipe(res);
+
+        // ── Title Header ──
+        doc.fontSize(20).fillColor('#0F172A').text('MicroMove Team Wellness Report', { align: 'center' });
+        doc.moveDown(0.5);
+        doc.fontSize(12).fillColor('#64748B').text(`Team: ${team.name}`, { align: 'center' });
+        doc.text(`Generated: ${generatedAt.toLocaleDateString()} | Period: ${periodStart.toLocaleDateString()} to ${periodEnd.toLocaleDateString()}`, { align: 'center' });
+        doc.moveDown(1.5);
+
+        // ── Section 1: Overview stats ──
+        doc.fontSize(14).fillColor('#0F172A').text('1. Overview Statistics');
+        doc.rect(50, doc.y, 500, 1).fill('#E2E8F0');
+        doc.moveDown(0.5);
+        
+        doc.fontSize(10).fillColor('#334155');
+        doc.text(`Total Members: ${memberIds.length}`);
+        doc.text(`Active Members (this period): ${activeMembers}`);
+        doc.text(`Total Completed Breaks (this period): ${totalSessions}`);
+        doc.text(`Average Pain Score: ${avgPainScore !== null ? `${avgPainScore} / 10` : 'N/A'}`);
+        doc.text(`Participation Rate: ${Math.round((activeMembers / memberIds.length) * 100)}%`);
+        doc.moveDown(1.5);
+
+        // ── Section 2: Top Performers ──
+        doc.fontSize(14).fillColor('#0F172A').text('2. Top Performers (Leaderboard)');
+        doc.rect(50, doc.y, 500, 1).fill('#E2E8F0');
+        doc.moveDown(0.5);
+
+        doc.fontSize(10).fillColor('#334155');
+        topPerformers.forEach((p: any) => {
+          doc.text(`#${p.rank} — ${p.display_name || 'Anonymous User'} (${p.total_points} points, ${p.sessions_period} breaks completed)`);
+        });
+        doc.moveDown(1.5);
+
+        // ── Section 3: Member Details ──
+        doc.fontSize(14).fillColor('#0F172A').text('3. Detailed Member Breakdown');
+        doc.rect(50, doc.y, 500, 1).fill('#E2E8F0');
+        doc.moveDown(0.5);
+
+        doc.fontSize(10).fillColor('#334155');
+        enrichedMembers.forEach((m: any) => {
+          const painText = m.pain_score !== null ? `${m.pain_score}/10` : 'N/A';
+          doc.text(`• ${m.display_name || 'Anonymous User'} | Streak: ${m.current_streak} days | Sessions: ${m.sessions_period} | Pain: ${painText}`);
+        });
+
+        // ── Footer ──
+        const pageCount = doc.bufferedPageRange().count;
+        for (let i = 0; i < pageCount; i++) {
+          doc.switchToPage(i);
+          doc.fontSize(8).fillColor('#94A3B8').text(
+            'MicroMove Platform Wellness Report — Confidential Coach/Admin View',
+            50,
+            doc.page.height - 35,
+            { align: 'center' }
+          );
+        }
+
+        doc.end();
+        return;
+      }
 
       return success(res, {
         report: {

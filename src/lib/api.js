@@ -4,7 +4,12 @@
 
 import { supabase } from './supabase';
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5001';
+const DEFAULT_PROD_API = 'https://micromove-api.vercel.app';
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const isRemoteHost = typeof window !== 'undefined' && window.location && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
+const BASE = (rawApiUrl && rawApiUrl.trim() !== '')
+  ? rawApiUrl.trim()
+  : (import.meta.env.PROD || isRemoteHost ? DEFAULT_PROD_API : 'http://localhost:5001');
 
 // ---------------------------------------------------------------------------
 // Error class
@@ -49,13 +54,23 @@ async function request(method, path, body) {
     headers['Authorization'] = `Bearer ${session.access_token}`;
   }
 
-  const res = await fetch(BASE + path, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (err) {
+    throw new ApiError('ERR_NETWORK', err?.message || 'Failed to fetch', 0);
+  }
 
-  const json = await res.json();
+  let json;
+  try {
+    json = await res.json();
+  } catch {
+    throw new ApiError('ERR_INVALID_RESPONSE', 'Invalid JSON response from server', res.status);
+  }
 
   if (!json.success) {
     throw new ApiError(
@@ -111,9 +126,17 @@ export const ROUTES = {
     startSession:    (id) => `/api/dashboard/sessions/${id}/start`,
     /** @param {string} id */
     completeSession: (id) => `/api/dashboard/sessions/${id}/complete`,
+    /** @param {string} id */
+    snoozeSession:   (id) => `/api/dashboard/sessions/${id}/snooze`,
     painScore:               '/api/dashboard/pain-score',
     painLogs:                '/api/dashboard/pain-logs',
     realtimeConfig:          '/api/dashboard/realtime-config',
+    aiInsight:               '/api/dashboard/ai-insight',
+    aiInsightRefresh:        '/api/dashboard/ai-insight/refresh',
+    focusToday:              '/api/dashboard/focus/today',
+    focusLogBreak:           '/api/dashboard/focus/log-break',
+    focusScore:              (period = 'today') => `/api/dashboard/focus/score?period=${period}`,
+    focusScoreBreakdown:     (period = 'today') => `/api/dashboard/focus/score/breakdown?period=${period}`,
   },
 
   EX: {
@@ -129,13 +152,15 @@ export const ROUTES = {
   },
 
   SCHED: {
-    sessions:      '/api/schedule/sessions',
-    settings:      '/api/schedule/settings',
-    plans:         '/api/schedule/plans',
+    sessions:         '/api/schedule/sessions',
+    settings:         '/api/schedule/settings',
+    plans:            '/api/schedule/plans',
     /** @param {string} id */
-    patchSession:  (id) => `/api/schedule/sessions/${id}`,
+    patchSession:     (id) => `/api/schedule/sessions/${id}`,
     /** @param {string} id */
-    deleteSession: (id) => `/api/schedule/sessions/${id}`,
+    deleteSession:    (id) => `/api/schedule/sessions/${id}`,
+    /** @param {string} id */
+    sessionExercises: (id) => `/api/schedule/sessions/${id}/exercises`,
   },
 
   COND: {
@@ -168,6 +193,7 @@ export const ROUTES = {
     /** @param {string} badgeId */
     notify:     (badgeId) => `/api/badges/user/${badgeId}/notify`,
     leaderboard:'/api/badges/leaderboard',
+    leaderboardMe: '/api/badges/leaderboard/me',
   },
 
   CHAL: {
@@ -212,6 +238,25 @@ export const ROUTES = {
     changePassword:  '/api/settings/security/password',
     listSessions:    '/api/settings/security/sessions',
     revokeSession:   (id) => `/api/settings/security/sessions/${id}`,
+    layout:          '/api/settings/layout',
+  },
+
+  HYDRATION: {
+    today:   '/api/hydration/today',
+    log:     '/api/hydration/log',
+    goal:    '/api/hydration/goal',
+    history: '/api/hydration/history',
+  },
+
+  XP: {
+    total:   '/api/xp/total',
+    history: '/api/xp/history',
+    award:   '/api/xp/award',
+  },
+
+  MISSIONS: {
+    today:    '/api/missions/today',
+    complete: '/api/missions/complete',
   },
 
   BILL: {
@@ -222,5 +267,21 @@ export const ROUTES = {
     cancel:         '/api/billing/subscription/cancel',
     invoices:       '/api/billing/invoices',
     paymentMethods: '/api/billing/payment-methods',
+  },
+
+  NOTIF: {
+    list:        '/api/notifications',
+    readAll:     '/api/notifications/read-all',
+    preferences: '/api/notifications/preferences',
+    /** @param {string} id */
+    markRead:   (id) => `/api/notifications/${id}/read`,
+  },
+
+  DEVICES: {
+    register: '/api/devices',
+  },
+
+  AI: {
+    postureCheck: '/api/ai/posture-check',
   },
 };

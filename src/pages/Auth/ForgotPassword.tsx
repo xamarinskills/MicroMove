@@ -6,24 +6,46 @@ import AuthCardLayout from '../../components/auth/AuthCardLayout';
 import InputField from '../../components/auth/InputField';
 import SubmitButton from '../../components/auth/SubmitButton';
 import { api, ROUTES } from '../../lib/api';
+import { supabase } from '../../lib/supabase';
 import './Auth.css';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [success, setSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const { mutate: forgotPassword, isPending } = useMutation({
-    mutationFn: () => api.post(ROUTES.AUTH.forgotPassword, { email }),
-    onSettled: () => {
-      // ALWAYS onSuccess (even 400), backend always returns 200, 
-      // show success state regardless of response.
+    mutationFn: async () => {
+      try {
+        return await api.post(ROUTES.AUTH.forgotPassword, { email });
+      } catch (err: any) {
+        // Fallback to direct Supabase Auth SDK if API server is unreachable/offline
+        const redirectTo = `${window.location.origin}/auth/reset-password`;
+        const { error: supabaseErr } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo,
+        });
+
+        if (supabaseErr) {
+          throw supabaseErr;
+        }
+
+        return { success: true, message: 'Reset link sent via Supabase fallback' };
+      }
+    },
+    onSuccess: () => {
+      setErrorMsg('');
       setSuccess(true);
+    },
+    onError: (err: any) => {
+      const msg = err?.message || 'Failed to send reset link. Please check your connection and try again.';
+      setErrorMsg(msg);
     }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
+    setErrorMsg('');
     forgotPassword();
   };
 
@@ -61,9 +83,17 @@ export default function ForgotPassword() {
               required
               autoFocus
             />
-            <SubmitButton loading={isPending} style={{ marginTop: '24px' }}>
+
+            {errorMsg && (
+              <div className="alert error-box show" style={{ marginBottom: '16px', marginTop: '12px' }}>
+                <span>⚠️</span> <span>{errorMsg}</span>
+              </div>
+            )}
+
+            <SubmitButton loading={isPending} success={success} style={{ marginTop: '24px' }}>
               Send Reset Link
             </SubmitButton>
+
           </form>
 
           <Link to="/login" className="back-link">← Back to sign in</Link>
@@ -102,3 +132,4 @@ export default function ForgotPassword() {
     </AuthCardLayout>
   );
 }
+

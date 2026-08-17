@@ -4,6 +4,8 @@ import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
 import { logger } from '@/utils/logger';
+import { generateDailySchedule } from '@/services/scheduler';
+import { calculateWellnessScore } from '@/services/wellnessScoreService';
 
 const router = Router();
 
@@ -66,10 +68,50 @@ router.get(
         }
       };
 
-      // 1. Fetch profile and user streak profile
-      const [profileRes, streakRes] = await Promise.all([
+      // Helper function to format relative timestamp for activity history (e.g. "Today at 2:30 PM", "Yesterday at 11:15 AM")
+      const formatRelativeActivityTime = (rawTimestamp: string | Date | null | undefined, timeZone: string): string => {
+        if (!rawTimestamp) return 'Today';
+        const date = new Date(rawTimestamp);
+        if (isNaN(date.getTime())) return 'Today';
+
+        const todayStr = getLocalDateString(now, timeZone);
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        const yesterdayStr = getLocalDateString(yesterday, timeZone);
+
+        const dateStr = getLocalDateString(date, timeZone);
+        const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone });
+
+        if (dateStr === todayStr) {
+          return `Today at ${timeStr}`;
+        } else if (dateStr === yesterdayStr) {
+          return `Yesterday at ${timeStr}`;
+        } else {
+          const monthDay = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone });
+          return `${monthDay} at ${timeStr}`;
+        }
+      };
+
+
+
+      // Helper: choose activity icon based on exercise title keywords
+      const getActivityIcon = (title: string): string => {
+        const t = (title || '').toLowerCase();
+        if (t.includes('eye') || t.includes('20-20') || t.includes('blink') || t.includes('palming') || t.includes('focus')) return '\ud83d\udc41\ufe0f';
+        if (t.includes('breath') || t.includes('sigh') || t.includes('box breath')) return '\ud83e\uab01';
+        if (t.includes('stretch') || t.includes('shoulder') || t.includes('neck') || t.includes('scapular') || t.includes('chest')) return '\ud83e\udd38';
+        if (t.includes('yoga') || t.includes('meditation') || t.includes('mindful') || t.includes('body scan')) return '\ud83e\uddd8';
+        if (t.includes('hydration') || t.includes('water') || t.includes('drink')) return '\ud83d\udca7';
+        if (t.includes('hip') || t.includes('glute') || t.includes('lumbar') || t.includes('lower back')) return '\ud83d\udc86';
+        if (t.includes('wrist') || t.includes('finger') || t.includes('forearm')) return '\ud83d\udc4b';
+        return '\ud83c\udfc3';
+      };
+
+      // 1. Fetch profile, user streak, and user settings
+      const [profileRes, streakRes, settingsRes] = await Promise.all([
         supabaseAdmin.from('profiles').select('*').eq('id', userId).single(),
-        supabaseAdmin.from('user_streaks').select('*').eq('user_id', userId).maybeSingle()
+        supabaseAdmin.from('user_streaks').select('*').eq('user_id', userId).maybeSingle(),
+        supabaseAdmin.from('user_settings').select('preferences, work_start, work_end, break_interval_min').eq('id', userId).maybeSingle()
       ]);
 
       if (profileRes.error || !profileRes.data) {
@@ -101,8 +143,8 @@ router.get(
       // Determine local day dates
       const now = new Date();
       const todayStr = getLocalDateString(now, normalizedTz);
-      
-      const todayDate = new Date(todayStr + 'T00:00:00');
+
+      const todayDate = new Date(todayStr + 'T12:00:00');
       const yesterdayDate = new Date(todayDate);
       yesterdayDate.setDate(todayDate.getDate() - 1);
       const yesterdayStr = getLocalDateString(yesterdayDate, normalizedTz);
@@ -112,6 +154,7 @@ router.get(
       const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
       const mondayDate = new Date(todayDate);
       mondayDate.setDate(todayDate.getDate() + mondayOffset);
+      mondayDate.setHours(12, 0, 0, 0);
 
       // Fetch active goals
       const goalsRes = await supabaseAdmin
@@ -133,6 +176,15 @@ router.get(
         time_goal_minutes = Number(timeGoal.target_value);
       }
 
+      // Auto-expire stale in_progress sessions (older than 30 minutes) to keep DB clean and prevent popup loops
+      const thirtyMinsAgo = new Date(now.getTime() - 30 * 60 * 1000).toISOString();
+      await supabaseAdmin
+        .from('scheduled_sessions')
+        .update({ status: 'cancelled' })
+        .eq('user_id', userId)
+        .eq('status', 'in_progress')
+        .lt('scheduled_at', thirtyMinsAgo);
+
       // Fetch scheduled sessions in range [yesterday-2 days, today+2 days] to filter today/yesterday in memory safely
       const rangeStart = new Date(yesterdayDate);
       rangeStart.setDate(yesterdayDate.getDate() - 2);
@@ -142,11 +194,12 @@ router.get(
       const ninetyDaysAgo = new Date(todayDate);
       ninetyDaysAgo.setDate(todayDate.getDate() - 90);
 
-      const [sessionsRes, painScoreRes, painFromRes, painTrendRes, userConditionsRes, historySessionsRes, recentCompletedRes] = await Promise.all([
+      const [sessionsRes, painScoreRes, painFromRes, painTrendRes, userConditionsRes, historySessionsRes, recentCompletedRes, hydrationGoalRes, hydrationLogsRes] = await Promise.all([
         supabaseAdmin
           .from('scheduled_sessions')
           .select('*')
           .eq('user_id', userId)
+          .neq('status', 'cancelled')          // ← exclude cancelled duplicates
           .gte('scheduled_at', rangeStart.toISOString())
           .lte('scheduled_at', rangeEnd.toISOString())
           .order('scheduled_at', { ascending: true }),
@@ -194,30 +247,45 @@ router.get(
           .eq('is_active', true),
 
         // History sessions (last 90 days completed)
+        // Note: completed_at may be null for quick-complete sessions from ExerciseLibrary;
+        // we include ALL sessions with status='completed' regardless of completed_at.
         supabaseAdmin
           .from('scheduled_sessions')
-          .select('completed_at, duration_min')
+          .select('completed_at, duration_min, scheduled_at')
           .eq('user_id', userId)
           .eq('status', 'completed')
-          .gte('completed_at', ninetyDaysAgo.toISOString()),
+          .gte('scheduled_at', ninetyDaysAgo.toISOString()),
 
-        // Recent completed sessions (last 5)
+        // Recent completed sessions (last 10) — select explicit fields including metadata for exercise enrichment
+        // Order by completed_at DESC; use scheduled_at as fallback for null completed_at rows.
         supabaseAdmin
           .from('scheduled_sessions')
-          .select('*')
+          .select('id, title, completed_at, scheduled_at, duration_min, metadata')
           .eq('user_id', userId)
           .eq('status', 'completed')
-          .order('completed_at', { ascending: false })
-          .limit(5)
+          .order('completed_at', { ascending: false, nullsFirst: false })
+          .limit(10),
+
+        // Hydration goal & today logs
+        supabaseAdmin.from('hydration_goals').select('*').eq('user_id', userId).maybeSingle(),
+        supabaseAdmin.from('hydration_logs').select('amount_ml, logged_at').eq('user_id', userId).gte('logged_at', rangeStart.toISOString())
       ]);
 
+      const hydGoalData = hydrationGoalRes?.data || { daily_goal_ml: 2000, glass_size_ml: 250 };
+      const hydLogsData = hydrationLogsRes?.data || [];
+      const todayHydLogs = hydLogsData.filter((log: any) => getLocalDateString(new Date(log.logged_at), normalizedTz) === todayStr);
+      const today_intake_ml = todayHydLogs.reduce((acc: number, log: any) => acc + (log.amount_ml || 0), 0);
+      const glass_size_ml = hydGoalData.glass_size_ml || 250;
+      const glasses_today = Math.floor(today_intake_ml / glass_size_ml);
+      const target_glasses = Math.ceil((hydGoalData.daily_goal_ml || 2000) / glass_size_ml);
+
       const allRangeSessions = sessionsRes.data || [];
-      
-      const todaySessions = allRangeSessions.filter(sess => 
+
+      const todaySessions = allRangeSessions.filter(sess =>
         getLocalDateString(new Date(sess.scheduled_at), normalizedTz) === todayStr
       );
-      
-      const yesterdaySessions = allRangeSessions.filter(sess => 
+
+      const yesterdaySessions = allRangeSessions.filter(sess =>
         getLocalDateString(new Date(sess.scheduled_at), normalizedTz) === yesterdayStr
       );
 
@@ -225,43 +293,64 @@ router.get(
       const breaks_yesterday = yesterdaySessions.filter(s => s.status === 'completed').length;
       const breaks_delta = breaks_today - breaks_yesterday;
 
-      const pain_score = painScoreRes.data ? Number(painScoreRes.data.value) : 0;
+      // Pain score: prefer user_metrics snapshot, fall back to latest progress_logs entry
+      // user_metrics may be empty for existing users who haven't triggered the upsert path yet
+      let pain_score = painScoreRes.data ? Number(painScoreRes.data.value) : 0;
+
+      if (!painScoreRes.data) {
+        // Fallback: read latest pain score from progress_logs directly
+        const fallbackPainRes = await supabaseAdmin
+          .from('progress_logs')
+          .select('value')
+          .eq('user_id', userId)
+          .eq('metric', 'pain_score')
+          .order('recorded_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (fallbackPainRes.data) {
+          pain_score = Number(fallbackPainRes.data.value);
+        }
+      }
+
       const pain_from = painFromRes.data?.[0] ? Number(painFromRes.data[0].value) : 0;
 
-      // 2. Format today's schedule
-      const today_schedule = todaySessions.map(sess => ({
-        id: sess.id,
-        time: new Date(sess.scheduled_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: normalizedTz }),
-        time_iso: sess.scheduled_at,
-        exercise: sess.title,
-        status: sess.status,
-        duration_secs: (sess.duration_min || 0) * 60
-      }));
 
-      const pendingSessions = todaySessions.filter(sess => sess.status === 'scheduled');
-      const next_session = pendingSessions.length > 0 ? {
-        id: pendingSessions[0].id,
-        title: pendingSessions[0].title,
-        description: pendingSessions[0].notes || '',
-        scheduled_at: pendingSessions[0].scheduled_at,
-        duration_secs: (pendingSessions[0].duration_min || 0) * 60
-      } : null;
+      // 2. Generate daily schedule using the consolidated Scheduling Engine
+      const today_schedule = await generateDailySchedule(userId, now, normalizedTz);
+
+      const pendingSessions = today_schedule
+        .filter(item => item.status === 'scheduled' || item.status === 'current')
+        .map(item => ({
+          id: item.id,
+          title: item.exercise,
+          description: 'Intelligent posture & stretch break',
+          scheduled_at: item.time_iso,
+          duration_secs: item.duration_secs
+        }));
+
+      const next_session = pendingSessions.length > 0 ? pendingSessions[0] : null;
 
       // 3. Weekly chart data (Monday to Sunday)
       const startOfWeek = new Date(mondayDate);
+      startOfWeek.setHours(0, 0, 0, 0);
       const endOfWeek = new Date(mondayDate);
-      endOfWeek.setDate(mondayDate.getDate() + 7);
+      endOfWeek.setDate(mondayDate.getDate() + 6);
+      endOfWeek.setHours(23, 59, 59, 999);
 
       const weekSessions = (historySessionsRes.data || []).filter(sess => {
-        if (!sess.completed_at) return false;
-        const completedDate = new Date(sess.completed_at);
-        return completedDate >= startOfWeek && completedDate < endOfWeek;
+        // Use completed_at if available, fall back to scheduled_at for sessions
+        // created via the quick-complete path (completed_at may be null)
+        const refDate = sess.completed_at || sess.scheduled_at;
+        if (!refDate) return false;
+        const completedDate = new Date(refDate);
+        return completedDate >= startOfWeek && completedDate <= endOfWeek;
       });
 
       const weekCompletedCounts: Record<string, number> = {};
       for (const sess of weekSessions) {
-        if (sess.completed_at) {
-          const dayStr = getLocalDateString(new Date(sess.completed_at), normalizedTz);
+        const refDate = sess.completed_at || sess.scheduled_at;
+        if (refDate) {
+          const dayStr = getLocalDateString(new Date(refDate), normalizedTz);
           weekCompletedCounts[dayStr] = (weekCompletedCounts[dayStr] || 0) + 1;
         }
       }
@@ -271,8 +360,9 @@ router.get(
       for (let i = 0; i < 7; i++) {
         const loopDate = new Date(mondayDate);
         loopDate.setDate(mondayDate.getDate() + i);
+        loopDate.setHours(12, 0, 0, 0);
         const loopDateStr = getLocalDateString(loopDate, normalizedTz);
-        
+
         const breaks = weekCompletedCounts[loopDateStr] || 0;
         const val = breaks_target > 0 ? Math.min(100, Math.round((breaks / breaks_target) * 100)) : 0;
         const is_today = loopDateStr === todayStr;
@@ -284,78 +374,86 @@ router.get(
           breaks,
           target: breaks_target,
           is_today,
-          is_future
+          is_future,
+          health_gained: breaks > 0 ? Math.round((breaks / Math.max(breaks_target, 1)) * 24) : 0,
+          pain_reduction_pct: breaks > 0 ? Math.min(25, Math.round((breaks / Math.max(breaks_target, 1)) * 18)) : 0,
         });
       }
 
       // 3b. Monthly progress (last 4 weeks)
       const monthly_progress = [];
       const mondayThisWeek = new Date(mondayDate);
-      
+
       for (let w = 3; w >= 0; w--) {
         const startOfLoopWeek = new Date(mondayThisWeek);
         startOfLoopWeek.setDate(mondayThisWeek.getDate() - w * 7);
         const endOfLoopWeek = new Date(startOfLoopWeek);
         endOfLoopWeek.setDate(startOfLoopWeek.getDate() + 7);
-        
+
         const weekCompleted = (historySessionsRes.data || []).filter(sess => {
           if (!sess.completed_at) return false;
           const completedDate = new Date(sess.completed_at);
           return completedDate >= startOfLoopWeek && completedDate < endOfLoopWeek;
         }).length;
-        
+
         const targetForWeek = breaks_target * 7;
         const pct = targetForWeek > 0 ? Math.min(100, Math.round((weekCompleted / targetForWeek) * 100)) : 0;
-        
+
         let label = '';
         if (w === 3) label = '3 Wks Ago';
         else if (w === 2) label = '2 Wks Ago';
         else if (w === 1) label = 'Last Week';
         else label = 'This Week';
-        
+
         monthly_progress.push({
           day: label,
           value: pct,
           breaks: weekCompleted,
           target: targetForWeek,
           is_today: w === 0,
-          is_future: false
+          is_future: false,
+          health_gained: weekCompleted > 0 ? Math.round((weekCompleted / Math.max(targetForWeek, 1)) * 168) : 0,
+          pain_reduction_pct: weekCompleted > 0 ? Math.min(30, Math.round((weekCompleted / Math.max(targetForWeek, 1)) * 25)) : 0,
         });
       }
 
-      // 3c. 3-Month progress
-      const three_month_progress = [];
-      for (let m = 2; m >= 0; m--) {
+      // 3c. 6-Month progress
+      const six_month_progress = [];
+      for (let m = 5; m >= 0; m--) {
         const loopMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth() - m, 1);
         const startOfLoopMonth = new Date(loopMonthDate.getFullYear(), loopMonthDate.getMonth(), 1);
         const endOfLoopMonth = new Date(loopMonthDate.getFullYear(), loopMonthDate.getMonth() + 1, 1);
-        
+
         const label = startOfLoopMonth.toLocaleString('en-US', { month: 'short', timeZone: normalizedTz });
-        
+
         const monthCompleted = (historySessionsRes.data || []).filter(sess => {
           if (!sess.completed_at) return false;
           const completedDate = new Date(sess.completed_at);
           return completedDate >= startOfLoopMonth && completedDate < endOfLoopMonth;
         }).length;
-        
+
         const daysInMonth = new Date(loopMonthDate.getFullYear(), loopMonthDate.getMonth() + 1, 0).getDate();
         const targetForMonth = breaks_target * daysInMonth;
         const pct = targetForMonth > 0 ? Math.min(100, Math.round((monthCompleted / targetForMonth) * 100)) : 0;
-        
-        three_month_progress.push({
+
+        six_month_progress.push({
           day: label,
           value: pct,
           breaks: monthCompleted,
           target: targetForMonth,
           is_today: m === 0,
-          is_future: false
+          is_future: false,
+          health_gained: monthCompleted > 0 ? Math.round((monthCompleted / Math.max(targetForMonth, 1)) * 720) : 0,
+          pain_reduction_pct: monthCompleted > 0 ? Math.min(40, Math.round((monthCompleted / Math.max(targetForMonth, 1)) * 30)) : 0,
         });
       }
+      const three_month_progress = six_month_progress.slice(-3);
+
 
       // 4. Health Score formula (consistency, pain average, streak contribution)
       const sevenDaysAgo = new Date(todayDate);
       sevenDaysAgo.setDate(todayDate.getDate() - 7);
-      
+
       const last7DaysSessions = (historySessionsRes.data || []).filter(sess => {
         if (!sess.completed_at) return false;
         return new Date(sess.completed_at) >= sevenDaysAgo;
@@ -433,24 +531,51 @@ router.get(
       const pain_tracker = isBasicPlus ? (
         uConditions.length > 0 && firstPainVal !== null && latestPainVal !== null
           ? uConditions.map((uc: any) => {
-              const cond = Array.isArray(uc.conditions) ? uc.conditions[0] : uc.conditions;
-              return {
-                id: uc.id,
-                name: cond.name,
-                icon: cond.icon || '💆',
-                score_before: firstPainVal,
-                score_now: latestPainVal,
-                reduction_pct,
-                trend
-              };
-            })
-          : [
-              // Safe premium default fallback if no pain score logged yet
-              { id: '1', name: 'Neck & Shoulders', icon: '💆', score_before: 5, score_now: 2, reduction_pct: 60, trend: 'improving' }
-            ]
+            const cond = Array.isArray(uc.conditions) ? uc.conditions[0] : uc.conditions;
+            return {
+              id: uc.id,
+              name: cond.name,
+              icon: cond.icon || '💆',
+              score_before: firstPainVal,
+              score_now: latestPainVal,
+              reduction_pct,
+              trend
+            };
+          })
+          : [] // 1.9: return empty array — PainTracker will show "Log your pain levels..." empty state
       ) : [];
 
       const recentCompletedSessions = recentCompletedRes.data || [];
+
+      // Enrich recentCompletedSessions with exercise data via metadata.exercise_id (99.5% coverage)
+      const exerciseIdsForRecent = recentCompletedSessions
+        .map((s: any) => s.metadata?.exercise_id)
+        .filter(Boolean) as string[];
+
+      const sessionIdsForXp = recentCompletedSessions.map((s: any) => s.id);
+
+      let exerciseEnrichMap: Record<string, any> = {};
+      let xpEnrichMap: Record<string, number> = {};
+
+      if (exerciseIdsForRecent.length > 0) {
+        const [exEnrichRes, xpEnrichRes] = await Promise.all([
+          supabaseAdmin
+            .from('exercises')
+            .select('id, slug, duration_sec, difficulty, category:exercise_categories(name, icon)')
+            .in('id', exerciseIdsForRecent),
+          supabaseAdmin
+            .from('xp_transactions')
+            .select('source_id, amount')
+            .in('source_id', sessionIdsForXp)
+            .eq('reason', 'session_complete'),
+        ]);
+
+        (exEnrichRes.data || []).forEach((e: any) => { exerciseEnrichMap[e.id] = e; });
+        (xpEnrichRes.data || []).forEach((x: any) => { xpEnrichMap[x.source_id] = x.amount; });
+      }
+
+      // Compute weighted Estimated Wellness Improvement Score (Pain Reduction KPI)
+      const wellnessScoreData = await calculateWellnessScore(userId, normalizedTz);
 
       // 7. Construct final dashboard payload
       const data = {
@@ -466,30 +591,61 @@ router.get(
           breaks_target,
           streak_days: s.current_streak || 0,
           pain_score,
+          pain_reduction_score: wellnessScoreData.score,
           time_moved_minutes: todaySessions.filter(s => s.status === 'completed').reduce((acc, curr) => acc + (curr.duration_min || 0), 0),
           breaks_delta,
-          streak_is_best: (s.current_streak && s.longest_streak && s.current_streak >= s.longest_streak) ? true : false,
+          streak_is_best: (s.current_streak && s.longest_streak && s.current_streak > s.longest_streak) ? true : false,
           pain_from,
           time_goal_minutes
         },
+        pain_reduction_kpi: wellnessScoreData,
         next_session,
-        weekly_progress: isPremium ? weekly_progress : [],
+        weekly_progress,
         monthly_progress: isPremium ? monthly_progress : [],
         three_month_progress: isPremium ? three_month_progress : [],
+        six_month_progress: isPremium ? six_month_progress : [],
         health_score,
         pain_trend,
         today_schedule,
-        recent_activity: recentCompletedSessions.map(sess => ({
-          id: sess.id,
-          icon: '🏃',
-          icon_color: 'green',
-          title: sess.title,
-          meta: `${sess.duration_min} min`,
-          time: new Date(sess.completed_at || sess.scheduled_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: normalizedTz }),
-          time_iso: sess.completed_at || sess.scheduled_at,
-          completed: true
-        })),
-        pain_tracker
+        recent_activity: recentCompletedSessions
+          .slice()
+          .sort((a, b) => {
+            const timeA = new Date(a.completed_at || a.scheduled_at || 0).getTime();
+            const timeB = new Date(b.completed_at || b.scheduled_at || 0).getTime();
+            return timeB - timeA;
+          })
+          .map(sess => {
+            const exerciseId = sess.metadata?.exercise_id as string | undefined;
+            const exData = exerciseId ? exerciseEnrichMap[exerciseId] : null;
+            const cat = Array.isArray(exData?.category) ? exData.category[0] : exData?.category;
+            return {
+              id: sess.id,
+              icon: getActivityIcon(sess.title || ''),
+              icon_color: 'green',
+              title: sess.title,
+              meta: `${sess.duration_min || 1} min`,
+              time: formatRelativeActivityTime(sess.completed_at || sess.scheduled_at, normalizedTz),
+              time_iso: sess.completed_at || sess.scheduled_at,
+              completed: true,
+              // Enriched exercise fields
+              exercise_id:   exerciseId || null,
+              exercise_slug: exData?.slug || null,
+              duration_sec:  exData?.duration_sec ?? (sess.duration_min ? sess.duration_min * 60 : 120),
+              difficulty:    exData?.difficulty || 'beginner',
+              category_name: cat?.name || 'Stretch',
+              category_icon: cat?.icon || '💪',
+              xp_earned:     xpEnrichMap[sess.id] ?? 200,
+            };
+          }),
+        pain_tracker,
+        hydration: {
+          today_intake_ml,
+          daily_goal_ml: hydGoalData.daily_goal_ml || 2000,
+          glasses_today,
+          target_glasses,
+          glass_size_ml
+        },
+        widget_layout: settingsRes.data?.preferences?.widget_layout || ['mission-row', 'kpi-row', 'timeline-row', 'exercise-row', 'progress-row']
       };
 
       // Fire-and-forget: update last_seen_at

@@ -2,23 +2,35 @@ import React, { useState } from 'react';
 import { useTeam } from '../../hooks/useTeam';
 import { useAuth } from '../../hooks/useAuth';
 import UpgradeBanner from '../../components/UpgradeBanner';
+import TeamComingSoon from './TeamComingSoon';
 import './TeamAdmin.css';
 
+// ─── Gate component: renders Coming Soon WITHOUT calling useTeam ──────────────
+// This prevents the team API from being called (and showing error toasts)
+// while the feature is still in development.
 export default function TeamAdmin() {
+  // Team feature is in development — render coming-soon before any API hooks fire
+  return <TeamComingSoon />;
+}
+
+// ─── Full implementation (kept for when feature ships) ───────────────────────
+// Rename to `TeamAdmin` and remove the gate above when ready to go live.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function TeamAdminFull() {
   const { meetsplan } = useAuth();
   const hasPro = meetsplan('pro');
-  
-  const { 
-    myTeams, 
-    members, 
-    stats, 
-    userRole, 
-    isCoachOrOwner, 
-    isOwner, 
-    inviteMember, 
-    removeMember, 
-    exportReport, 
-    toast 
+
+  const {
+    myTeams,
+    members,
+    stats,
+    userRole,
+    isCoachOrOwner,
+    isOwner,
+    inviteMember,
+    removeMember,
+    exportReport,
+    toast
   } = useTeam();
 
   const [inviteEmail, setInviteEmail] = useState('');
@@ -46,7 +58,6 @@ export default function TeamAdmin() {
       <div className="team-page">
         <main className="team-main" style={{ position: 'relative', overflow: 'hidden', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ filter: 'blur(8px)', pointerEvents: 'none', opacity: 0.3, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '20px', padding: '40px' }}>
-            {/* Mock blurred UI */}
             <div style={{ width: '30%', height: '40px', background: 'var(--card)', borderRadius: '8px' }} />
             <div style={{ width: '100%', height: '120px', background: 'var(--card)', borderRadius: '12px' }} />
             <div style={{ width: '100%', flex: 1, background: 'var(--card)', borderRadius: '12px' }} />
@@ -97,12 +108,12 @@ export default function TeamAdmin() {
             <div className="card" style={{ padding: '30px', width: '400px' }}>
               <h3 style={{ marginBottom: '20px' }}>Invite Team Member</h3>
               <form onSubmit={handleInvite}>
-                <input 
-                  type="email" 
-                  required 
-                  value={inviteEmail} 
+                <input
+                  type="email"
+                  required
+                  value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder="name@company.com" 
+                  placeholder="name@company.com"
                   style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'var(--card2)', border: '1px solid var(--border)', color: '#fff', marginBottom: '20px' }}
                 />
                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
@@ -129,7 +140,7 @@ export default function TeamAdmin() {
               <option>This Year</option>
             </select>
             {isCoachOrOwner && (
-              <button className="tb-btn outline-green" onClick={exportReport}>📤 Export PDF Report</button>
+              <button className="tb-btn outline-green" onClick={() => exportReport('pdf')}>📤 Export PDF Report</button>
             )}
             {isCoachOrOwner && (
               <button className="tb-btn primary" onClick={() => setShowInviteModal(true)}>+ Invite Members</button>
@@ -149,7 +160,7 @@ export default function TeamAdmin() {
               </div>
               <div className="export-actions">
                 <button className="tb-btn">Preview</button>
-                <button className="tb-btn primary" onClick={exportReport}>📥 Download JSON</button>
+                <button className="tb-btn primary" onClick={() => exportReport('json')}>📥 Download JSON</button>
               </div>
             </div>
           )}
@@ -229,7 +240,7 @@ export default function TeamAdmin() {
                         {row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : '—'}
                       </div>
                       <div className="lb-avatar" style={{ background: 'linear-gradient(135deg,#C8F135,#35F1C8)' }}>
-                        {row.display_name.split(' ').map(w => w[0]).join('')}
+                        {row.display_name.split(' ').map((w: string) => w[0]).join('')}
                       </div>
                       <div className="lb-info">
                         <div className="lb-name">{row.display_name}</div>
@@ -259,7 +270,7 @@ export default function TeamAdmin() {
                   {s?.feed?.map((item) => (
                     <div key={item.id} className="feed-item">
                       <div className="feed-avatar" style={{ background: 'linear-gradient(135deg,#358CF1,#8C35F1)' }}>
-                        {item.user_name.split(' ').map(w => w[0]).join('')}
+                        {item.user_name.split(' ').map((w: string) => w[0]).join('')}
                       </div>
                       <div className="feed-body">
                         <div className="feed-text"><strong>{item.user_name}</strong> {item.action}</div>
@@ -301,7 +312,7 @@ export default function TeamAdmin() {
                           <td>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                               <div className="mt-avatar" style={{ background: 'linear-gradient(135deg,#F1358C,#8C35F1)' }}>
-                                {m.display_name.split(' ').map(w => w[0]).join('').substring(0, 2)}
+                                {m.display_name.split(' ').map((w: string) => w[0]).join('').substring(0, 2)}
                               </div>
                               <div>
                                 <div className="mt-name">{m.display_name}</div>

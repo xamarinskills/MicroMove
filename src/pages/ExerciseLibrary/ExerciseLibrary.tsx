@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useExercises, type Exercise, type DifficultyFilter } from '../../hooks/useExercises'
 import { api, ROUTES } from '../../lib/api'
-import { inv }          from '../../lib/queryClient'
+import { inv } from '../../lib/queryClient'
 import { useDashboard } from '../../hooks/useDashboard'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import './ExerciseLibrary.css'
@@ -21,59 +21,59 @@ const DIFF_PIPS: Record<string, number> = {
 // ── Theme color → card background (20% alpha) ─────────────────────────────────
 function themeColorToBg(hex: string): string {
   // Convert #RRGGBB to rgba with low alpha
-  const r = parseInt(hex.slice(1,3),16)
-  const g = parseInt(hex.slice(3,5),16)
-  const b = parseInt(hex.slice(5,7),16)
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
   return `rgba(${r},${g},${b},0.07)`
 }
 
 // ── Theme color → badge bg (semi-transparent) ─────────────────────────────────
 function themeColorToBadgeBg(hex: string): string {
-  const r = parseInt(hex.slice(1,3),16)
-  const g = parseInt(hex.slice(3,5),16)
-  const b = parseInt(hex.slice(5,7),16)
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
   return `rgba(${r},${g},${b},0.12)`
 }
 
 // ── Short display names for filter chips (matches page3_exercise_library.html reference) ──
 const CAT_SHORT_NAME: Record<string, string> = {
-  'neck-upper-back':  'Neck',
-  'lower-back-core':  'Back',
-  'shoulders-chest':  'Shoulders',
-  'wrists-forearms':  'Wrist',
+  'neck-upper-back': 'Neck',
+  'lower-back-core': 'Back',
+  'shoulders-chest': 'Shoulders',
+  'wrists-forearms': 'Wrist',
   'hips-hip-flexors': 'Hips',
-  'legs-ankles':      'Legs',
-  'eyes-focus':       'Eyes',
-  'breathing-mindset':'Breathing',
-  'full-body-flow':   'Full Body',
-  'posture-reset':    'Posture',
+  'legs-ankles': 'Legs',
+  'eyes-focus': 'Eyes',
+  'breathing-mindset': 'Breathing',
+  'full-body-flow': 'Full Body',
+  'posture-reset': 'Posture',
 }
 
 // ── Short badge name for exercise card (UPPERCASE) ────────────────────────────
 const CAT_BADGE_NAME: Record<string, string> = {
-  'neck-upper-back':  'NECK',
-  'lower-back-core':  'BACK',
-  'shoulders-chest':  'SHOULDERS',
-  'wrists-forearms':  'WRIST',
+  'neck-upper-back': 'NECK',
+  'lower-back-core': 'BACK',
+  'shoulders-chest': 'SHOULDERS',
+  'wrists-forearms': 'WRIST',
   'hips-hip-flexors': 'HIPS',
-  'legs-ankles':      'LEGS',
-  'eyes-focus':       'EYES & FOCUS',
-  'breathing-mindset':'BREATHING',
-  'full-body-flow':   'FULL BODY FLOW',
-  'posture-reset':    'POSTURE',
+  'legs-ankles': 'LEGS',
+  'eyes-focus': 'EYES & FOCUS',
+  'breathing-mindset': 'BREATHING',
+  'full-body-flow': 'FULL BODY FLOW',
+  'posture-reset': 'POSTURE',
 }
 
 // ── Difficulty filter labels ──────────────────────────────────────────────────
 const DIFF_OPTIONS: { key: DifficultyFilter; label: string }[] = [
-  { key: 'all',          label: 'All'      },
-  { key: 'beginner',     label: 'Gentle'   },
+  { key: 'all', label: 'All' },
+  { key: 'beginner', label: 'Gentle' },
   { key: 'intermediate', label: 'Moderate' },
-  { key: 'advanced',     label: 'Active'   },
+  { key: 'advanced', label: 'Active' },
 ]
 
 // ── SVG Ring constants (re-used from BreakModal) ──────────────────────────────
 const RADIUS = 54
-const CIRC   = 2 * Math.PI * RADIUS
+const CIRC = 2 * Math.PI * RADIUS
 
 // ── Reps display helper ───────────────────────────────────────────────────────
 function repsLabel(ex: Exercise): string {
@@ -85,12 +85,12 @@ function repsLabel(ex: Exercise): string {
 // ── Format mm:ss ──────────────────────────────────────────────────────────────
 function fmt(sec: number) {
   const m = Math.floor(sec / 60), s = sec % 60
-  return `${m}:${s.toString().padStart(2,'0')}`
+  return `${m}:${s.toString().padStart(2, '0')}`
 }
 
 // ── Ring stroke colour ────────────────────────────────────────────────────────
 function ringColor(pct: number) {
-  if (pct > 0.5)  return 'var(--accent,#00d4aa)'
+  if (pct > 0.5) return 'var(--accent,#00d4aa)'
   if (pct > 0.25) return '#F1A935'
   return '#ef4444'
 }
@@ -160,7 +160,7 @@ function DiffPips({ difficulty }: { difficulty: Exercise['difficulty'] }) {
   const count = DIFF_PIPS[difficulty] ?? 1
   return (
     <div className="diff-pips">
-      {[0,1,2].map(i => (
+      {[0, 1, 2].map(i => (
         <div key={i} className={`diff-pip${i < count ? ' on' : ''}`} />
       ))}
     </div>
@@ -171,17 +171,17 @@ function DiffPips({ difficulty }: { difficulty: Exercise['difficulty'] }) {
 function ExerciseCard({
   exercise, index, isFav, onFav, onStart, isPremiumLocked, onLocked,
 }: {
-  exercise:        Exercise
-  index:           number
-  isFav:           boolean
-  onFav:           (id: string) => void
-  onStart:         (ex: Exercise) => void
+  exercise: Exercise
+  index: number
+  isFav: boolean
+  onFav: (id: string) => void
+  onStart: (ex: Exercise) => void
   isPremiumLocked: boolean
-  onLocked:        () => void
+  onLocked: () => void
 }) {
   const themeColor = exercise.category.theme_color
-  const bgColor    = themeColor ? themeColorToBg(themeColor) : 'rgba(255,255,255,.04)'
-  const badgeBg    = themeColor ? themeColorToBadgeBg(themeColor) : 'rgba(200,241,53,.12)'
+  const bgColor = themeColor ? themeColorToBg(themeColor) : 'rgba(255,255,255,.04)'
+  const badgeBg = themeColor ? themeColorToBadgeBg(themeColor) : 'rgba(200,241,53,.12)'
   const badgeColor = themeColor ?? 'var(--accent)'
 
   const isFeatured = exercise.is_featured && (exercise.slug === 'seated-cat-cow' || exercise.slug === 'five-minute-desk-flow')
@@ -252,28 +252,28 @@ function ExerciseModal({
   exerciseId, isOpen, onClose, onNext,
 }: {
   exerciseId: string | null
-  isOpen:     boolean
-  onClose:    () => void
-  onNext:     () => void
+  isOpen: boolean
+  onClose: () => void
+  onNext: () => void
 }) {
   // Fetch full detail (steps etc.) on open
   const detailQuery = useQuery<Exercise>({
-    queryKey:  ['exercise', exerciseId],
-    queryFn:   () => api.get<Exercise>(ROUTES.EX.detail(exerciseId!)),
-    enabled:   !!exerciseId && isOpen,
+    queryKey: ['exercise', exerciseId],
+    queryFn: () => api.get<Exercise>(ROUTES.EX.detail(exerciseId!)),
+    enabled: !!exerciseId && isOpen,
     staleTime: 5 * 60_000,
   })
 
   const ex = detailQuery.data
 
   // ── Timer state ─────────────────────────────────────────────────────────────
-  const totalSecs  = ex?.duration_sec ?? 90
-  const steps      = ex?.instructions?.split('\n').filter(Boolean) ?? []
+  const totalSecs = ex?.duration_sec ?? 90
+  const steps = ex?.instructions?.split('\n').filter(Boolean) ?? []
   const secsPerStep = steps.length > 0 ? Math.floor(totalSecs / steps.length) : totalSecs
 
-  const [timeLeft,    setTimeLeft]    = useState(totalSecs)
-  const [isRunning,   setIsRunning]   = useState(false)
-  const [isDone,      setIsDone]      = useState(false)
+  const [timeLeft, setTimeLeft] = useState(totalSecs)
+  const [isRunning, setIsRunning] = useState(false)
+  const [isDone, setIsDone] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const modalRef = useRef<HTMLDivElement>(null)
@@ -352,9 +352,9 @@ function ExerciseModal({
     onSuccess: () => { inv.dashboard(); onClose() },
   })
 
-  const pct       = timeLeft / totalSecs
+  const pct = timeLeft / totalSecs
   const svgOffset = CIRC * (1 - pct)
-  const stroke    = ringColor(pct)
+  const stroke = ringColor(pct)
 
   return (
     <div
@@ -471,8 +471,8 @@ export default function ExerciseLibrary() {
   const { data: dashData } = useDashboard()
 
   // Modal state
-  const [openExId,   setOpenExId]   = useState<string | null>(null)
-  const [modalOpen,  setModalOpen]  = useState(false)
+  const [openExId, setOpenExId] = useState<string | null>(null)
+  const [modalOpen, setModalOpen] = useState(false)
 
   const openExercise = useCallback((id: string) => {
     setOpenExId(id); setModalOpen(true)
@@ -498,9 +498,9 @@ export default function ExerciseLibrary() {
     setOpenExId(others[Math.floor(Math.random() * others.length)].id)
   }
 
-  const exList     = exercises.data?.exercises ?? []
-  const totalCount = exercises.data?.total      ?? 0
-  const catList    = categories.data            ?? []
+  const exList = exercises.data?.exercises ?? []
+  const totalCount = exercises.data?.total ?? 0
+  const catList = categories.data ?? []
 
   return (
     <div className="el-page">

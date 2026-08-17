@@ -13,29 +13,29 @@ import type { NextSession } from '../../types/dashboard.types'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 // ── SVG Ring constants ────────────────────────────────────────────────────────
-const RADIUS  = 54
-const CIRC    = 2 * Math.PI * RADIUS   // ≈ 339.3
+const RADIUS = 54
+const CIRC = 2 * Math.PI * RADIUS   // ≈ 339.3
 
 // ── Mood options ──────────────────────────────────────────────────────────────
 const MOODS = [
-  { value: 5, emoji: '😄', label: 'Great'   },
-  { value: 4, emoji: '🙂', label: 'Good'    },
-  { value: 3, emoji: '😐', label: 'OK'      },
-  { value: 2, emoji: '😕', label: 'Meh'     },
+  { value: 5, emoji: '😄', label: 'Great' },
+  { value: 4, emoji: '🙂', label: 'Good' },
+  { value: 3, emoji: '😐', label: 'OK' },
+  { value: 2, emoji: '😕', label: 'Meh' },
   { value: 1, emoji: '😣', label: 'Painful' },
 ]
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 interface Props {
-  session:  NextSession
-  isOpen:   boolean
-  onClose:  () => void
-  onNext:   () => void
+  session: NextSession
+  isOpen: boolean
+  onClose: () => void
+  onNext: () => void
 }
 
 // ── Helper: ring stroke colour based on time remaining ───────────────────────
 function ringColor(pct: number): string {
-  if (pct > 0.5)  return 'var(--accent,#00d4aa)'
+  if (pct > 0.5) return 'var(--accent,#00d4aa)'
   if (pct > 0.25) return '#F1A935'
   return '#ef4444'
 }
@@ -63,12 +63,12 @@ export default function BreakModal({ session, isOpen, onClose, onNext }: Props) 
   const secsPerStep = Math.floor(totalSecs / steps.length)
 
   // ── State ──────────────────────────────────────────────────────────────────
-  const [timeLeft,    setTimeLeft]    = useState(totalSecs)
-  const [isRunning,   setIsRunning]   = useState(false)
-  const [isDone,      setIsDone]      = useState(false)
+  const [timeLeft, setTimeLeft] = useState(totalSecs)
+  const [isRunning, setIsRunning] = useState(false)
+  const [isDone, setIsDone] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
-  const [moodAfter,   setMoodAfter]   = useState<number | null>(null)
-  const [showDone,    setShowDone]    = useState(false)
+  const [moodAfter, setMoodAfter] = useState<number | null>(null)
+  const [showDone, setShowDone] = useState(false)
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const modalRef = useRef<HTMLDivElement>(null)
@@ -76,9 +76,9 @@ export default function BreakModal({ session, isOpen, onClose, onNext }: Props) 
   useFocusTrap(modalRef, isOpen, onClose)
 
   // Derived
-  const pct       = timeLeft / totalSecs
+  const pct = timeLeft / totalSecs
   const svgOffset = CIRC * (1 - pct)   // matches spec: CIRC*(1-timeLeft/totalSecs)
-  const stroke    = ringColor(pct)
+  const stroke = ringColor(pct)
 
   // ── Timer ──────────────────────────────────────────────────────────────────
   const clearTimer = useCallback(() => {
@@ -98,8 +98,8 @@ export default function BreakModal({ session, isOpen, onClose, onNext }: Props) 
           return 0
         }
         // Advance step when crossing each step threshold
-        const elapsed    = totalSecs - (prev - 1)
-        const nextStep   = Math.min(Math.floor(elapsed / secsPerStep), steps.length - 1)
+        const elapsed = totalSecs - (prev - 1)
+        const nextStep = Math.min(Math.floor(elapsed / secsPerStep), steps.length - 1)
         setCurrentStep(nextStep)
         return prev - 1
       })
@@ -167,8 +167,8 @@ export default function BreakModal({ session, isOpen, onClose, onNext }: Props) 
   // ── Complete mutation ──────────────────────────────────────────────────────
   const { mutate: completeBreak, isPending: completing } = useMutation({
     mutationFn: () => api.patch(ROUTES.DASH.completeSession(session.id), {
-      mood_after:    moodAfter,
-      completed_at:  new Date().toISOString(),
+      mood_after: moodAfter,
+      completed_at: new Date().toISOString(),
     }),
     onSuccess: () => {
       inv.dashboard()
@@ -190,8 +190,8 @@ export default function BreakModal({ session, isOpen, onClose, onNext }: Props) 
   })
 
   // Format mm:ss
-  const mins    = Math.floor(timeLeft / 60)
-  const secs    = timeLeft % 60
+  const mins = Math.floor(timeLeft / 60)
+  const secs = timeLeft % 60
   const display = `${mins}:${secs.toString().padStart(2, '0')}`
 
   // ── Render ─────────────────────────────────────────────────────────────────

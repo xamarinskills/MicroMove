@@ -129,6 +129,20 @@ export function useBadges() {
     staleTime: 2 * 60 * 1000,
   });
 
+  // 5. My Rank — lazy loaded when tab is switched
+  const myRank = useQuery<{
+    rank: number;
+    user: { display_name: string; avatar_url: string | null };
+    points: number;
+    badge_count: number;
+    percentile: number;
+  }>({
+    queryKey: ['badges', 'leaderboard', 'me'],
+    queryFn: () => api.get(ROUTES.BADGE.leaderboardMe),
+    enabled: leaderboardEnabled,
+    staleTime: 2 * 60 * 1000,
+  });
+
   // Track whether we are currently showing or have already queued a badge this session.
   // useRef survives re-renders without causing them.
   const celebrationQueuedRef = useRef(false);
@@ -200,6 +214,7 @@ export function useBadges() {
     userBadges,
     unnotified,
     leaderboard,
+    myRank,
     // State
     showCelebration,
     setShowCelebration,

@@ -6,17 +6,23 @@ import type { TodaySession } from '../../types/dashboard.types'
 interface Props { sessions: TodaySession[] }
 
 const STATUS_CONFIG = {
-  completed:   { dot: 'done',   label: 'Done',        badge: 'sched-status-done' },
-  in_progress: { dot: 'now',    label: 'Now',         badge: 'sched-status-now'  },
-  scheduled:   { dot: 'future', label: '',             badge: ''                  },
-  skipped:     { dot: 'future', label: 'Skipped',     badge: 'sched-status-done' },
-  cancelled:   { dot: 'future', label: 'Cancelled',   badge: 'sched-status-done' },
+  completed: { dot: 'done', label: 'Done', badge: 'sched-status-done' },
+  in_progress: { dot: 'now', label: 'Now', badge: 'sched-status-now' },
+  scheduled: { dot: 'future', label: '', badge: '' },
+  skipped: { dot: 'future', label: 'Skipped', badge: 'sched-status-done' },
+  cancelled: { dot: 'future', label: 'Cancelled', badge: 'sched-status-done' },
 } as const
 
 type SessionStatus = keyof typeof STATUS_CONFIG
 
 export default function TodaySchedule({ sessions }: Props) {
   const qc = useQueryClient()
+
+  // Filter out any hydration reminder items — hydration is notification-only
+  const displaySessions = (sessions || []).filter(s =>
+    (s as any).type !== 'hyd' &&
+    !s.exercise?.toLowerCase().includes('hydration')
+  )
 
   const { mutate: startSession, isPending: starting, variables: startingId } = useMutation({
     mutationFn: (id: string) => api.patch(ROUTES.DASH.startSession(id), {}),
@@ -27,7 +33,7 @@ export default function TodaySchedule({ sessions }: Props) {
     onSuccess: () => inv.dashboard(),
   })
 
-  if (!sessions.length) {
+  if (!displaySessions.length) {
     return (
       <div className="upcoming-card">
         <div className="card-title">Today's Schedule</div>
@@ -42,20 +48,20 @@ export default function TodaySchedule({ sessions }: Props) {
     <div className="upcoming-card">
       <div className="card-title">Today's Schedule</div>
       <div className="card-sub" style={{ fontSize: '0.72rem', color: 'var(--muted)', marginTop: 2 }}>
-        {sessions.length} breaks · All day
+        {displaySessions.length} breaks · All day
       </div>
 
       <div className="schedule-timeline">
-        {sessions.map((s, i) => {
+        {displaySessions.map((s, i) => {
           const cfg = STATUS_CONFIG[(s.status as SessionStatus)] ?? STATUS_CONFIG.scheduled
-          const isStarting   = starting   && startingId   === s.id
+          const isStarting = starting && startingId === s.id
           const isCompleting = completing && completingId === s.id
 
           // dot content: index+1 for future, ✓ for done, ▶ for in_progress
           const dotContent =
-            s.status === 'completed'   ? '✓'  :
-            s.status === 'in_progress' ? '▶'  :
-            String(i + 1)
+            s.status === 'completed' ? '✓' :
+              s.status === 'in_progress' ? '▶' :
+                String(i + 1)
 
           return (
             <div className="sched-item" key={s.id}>
@@ -67,9 +73,9 @@ export default function TodaySchedule({ sessions }: Props) {
                 </div>
               </div>
 
-              {s.status === 'completed'   && <div className="sched-status-done">Done</div>}
+              {s.status === 'completed' && <div className="sched-status-done">Done</div>}
               {s.status === 'in_progress' && <div className="sched-status-now">Now</div>}
-              {s.status === 'scheduled'   && (
+              {s.status === 'scheduled' && (
                 <button
                   className="live-btn"
                   style={{ padding: '4px 12px', fontSize: '0.72rem' }}

@@ -27,20 +27,34 @@ function showBadgeCelebration() {
 
   const el = document.createElement('div')
   el.id = 'badge-celebration'
-  el.innerHTML = `
-    <div style="
-      position:fixed;top:24px;right:24px;z-index:9999;
-      background:var(--card,#1a1d2e);border:1px solid var(--accent,#00d4aa);
-      border-radius:16px;padding:18px 24px;display:flex;align-items:center;gap:14px;
-      box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideInRight .4s cubic-bezier(.34,1.56,.64,1);
-    ">
-      <span style="font-size:2rem">🏅</span>
-      <div>
-        <div style="font-weight:700;color:var(--accent,#00d4aa);font-size:.95rem">New Badge Earned!</div>
-        <div style="font-size:.8rem;color:var(--muted,#8891a4);margin-top:2px">Check your achievements</div>
-      </div>
-    </div>
+
+  const card = document.createElement('div')
+  card.style.cssText = `
+    position:fixed;top:24px;right:24px;z-index:9999;
+    background:var(--card,#1a1d2e);border:1px solid var(--accent,#00d4aa);
+    border-radius:16px;padding:18px 24px;display:flex;align-items:center;gap:14px;
+    box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideInRight .4s cubic-bezier(.34,1.56,.64,1);
   `
+
+  const icon = document.createElement('span')
+  icon.style.fontSize = '2rem'
+  icon.textContent = '🏅'
+
+  const textWrap = document.createElement('div')
+
+  const title = document.createElement('div')
+  title.style.cssText = 'font-weight:700;color:var(--accent,#00d4aa);font-size:.95rem'
+  title.textContent = 'New Badge Earned!'
+
+  const subtitle = document.createElement('div')
+  subtitle.style.cssText = 'font-size:.8rem;color:var(--muted,#8891a4);margin-top:2px'
+  subtitle.textContent = 'Check your achievements'
+
+  textWrap.appendChild(title)
+  textWrap.appendChild(subtitle)
+  card.appendChild(icon)
+  card.appendChild(textWrap)
+  el.appendChild(card)
   document.body.appendChild(el)
 
   celebrationTimeout = setTimeout(() => {
@@ -80,8 +94,9 @@ export function useDashboardRealtime() {
         .channel(`sessions-${user_id}`)
         .on(
           'postgres_changes',
-          { event: 'UPDATE', schema: 'public', table: 'scheduled_sessions', filter: `user_id=eq.${user_id}` },
-          () => { inv.dashboard() }
+          // Listen for ALL events (INSERT for ExerciseLibrary quick-complete, UPDATE for ExercisePlayer full flow)
+          { event: '*', schema: 'public', table: 'scheduled_sessions', filter: `user_id=eq.${user_id}` },
+          () => { inv.allOnComplete() }
         )
         .subscribe(),
 

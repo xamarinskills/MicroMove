@@ -42,25 +42,15 @@ export default class ErrorBoundary extends Component<Props, State> {
       }
       
       return (
-        <div style={{
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          minHeight: '400px', padding: '40px', textAlign: 'center', color: '#fff',
-          fontFamily: 'Inter, sans-serif'
-        }}>
-          <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🚨</div>
-          <h2 style={{ fontSize: '1.5rem', marginBottom: '8px', fontWeight: 600 }}>Something went wrong</h2>
-          <p style={{ color: 'rgba(255,255,255,0.6)', marginBottom: '24px', maxWidth: '400px', lineHeight: 1.5 }}>
+        <div className="eb-container">
+          <div className="eb-icon">🚨</div>
+          <h2 className="eb-title">Something went wrong</h2>
+          <p className="eb-desc">
             We've encountered an unexpected error rendering this section. Our team has been notified.
           </p>
           <button 
+            className="eb-btn"
             onClick={() => window.location.reload()}
-            style={{
-              background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)',
-              color: '#fff', padding: '10px 24px', borderRadius: '8px', cursor: 'pointer',
-              fontWeight: 500, transition: 'background 0.2s'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
-            onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
           >
             Reload Page
           </button>

@@ -21,6 +21,63 @@ export function useSettings() {
     queryFn: () => api.get('/api/settings'),
   });
 
+  // ── 3.10 + 3.11: Apply appearance settings to the DOM when they change ──────
+  // Font size scaling (3.10)
+  useEffect(() => {
+    const fontSizePx = local?.appearance?.font_size
+    if (!fontSizePx) return
+    // Apply to root so rem units scale everywhere
+    document.documentElement.style.fontSize = `${fontSizePx}px`
+  }, [local?.appearance?.font_size])
+
+  // System theme detection & class syncing
+  useEffect(() => {
+    const theme = local?.appearance?.theme
+    if (!theme) return
+
+    try {
+      localStorage.setItem('mm_theme_pref', theme)
+    } catch (e) {}
+
+    const applyTheme = (isDark: boolean) => {
+      const root = document.documentElement;
+      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      if (isDark) {
+        root.classList.add('dark-theme');
+        root.classList.remove('light-theme');
+      } else {
+        root.classList.add('light-theme');
+        root.classList.remove('dark-theme');
+      }
+    }
+
+    if (theme === 'auto') {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)')
+      applyTheme(mq.matches)
+      const listener = (e: MediaQueryListEvent) => applyTheme(e.matches)
+      mq.addEventListener('change', listener)
+      return () => mq.removeEventListener('change', listener)
+    } else {
+      applyTheme(theme === 'dark')
+    }
+  }, [local?.appearance?.theme])
+
+  // Accent color CSS variable syncing
+  useEffect(() => {
+    const accent = local?.appearance?.accent;
+    if (!accent) return;
+
+    const hexToRgb = (hex: string) => {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const num = parseInt(c, 16);
+      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+    };
+
+    document.documentElement.style.setProperty('--accent', accent);
+    document.documentElement.style.setProperty('--accent-rgb', hexToRgb(accent));
+  }, [local?.appearance?.accent]);
+
   // Deep clone to local when server state changes
   useEffect(() => {
     if (serverState) {
@@ -28,6 +85,7 @@ export function useSettings() {
       setDirtyMap({});
     }
   }, [serverState]);
+
 
   const updateField = (section: string, path: string, value: any) => {
     setLocal((prev: any) => {
@@ -99,6 +157,8 @@ export function useSettings() {
         exercise_position: ex.position ?? [],
         exercise_randomise: ex.randomise ?? true,
         pain_areas: ex.pain_areas ?? [],
+        posture_check_enabled: ex.posture_check_enabled ?? true,
+        always_skip_readiness: ex.always_skip_readiness ?? false,
       };
     } else if (section === 'accessibility') {
       payload = {

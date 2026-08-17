@@ -123,12 +123,20 @@ export default function PainChart({ trend, isBasicPlus }: Props) {
         {labels.map((l, i) => <span key={i}>{l}</span>)}
       </div>
 
-      {filteredTrend.length > 1 && (
-        <div className="pain-insight">
-          📉 Down from <strong>{filteredTrend[0].score.toFixed(1)}</strong> to{' '}
-          <strong>{filteredTrend[filteredTrend.length - 1].score.toFixed(1)}</strong> — great progress!
-        </div>
-      )}
+      {filteredTrend.length > 1 && (() => {
+        const first = filteredTrend[0].score
+        const last = filteredTrend[filteredTrend.length - 1].score
+        let insightMsg: string
+        if (last < first) {
+          insightMsg = `📉 Down from ${first.toFixed(1)} to ${last.toFixed(1)} — great progress!`
+        } else if (last > first) {
+          insightMsg = `📈 Up from ${first.toFixed(1)} to ${last.toFixed(1)} — consider logging more sessions.`
+        } else {
+          insightMsg = `➡️ Stable at ${last.toFixed(1)} — maintain your current routine!`
+        }
+        return <div className="pain-insight">{insightMsg}</div>
+      })()}
+
     </div>
   )
 }

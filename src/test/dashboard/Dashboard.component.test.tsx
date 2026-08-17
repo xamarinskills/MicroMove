@@ -54,6 +54,11 @@ vi.mock('../../store/auth.store', () => ({
   }),
 }))
 
+vi.mock('lottie-react', () => ({
+  default: () => <div data-testid="mock-lottie" />,
+  __esModule: true
+}))
+
 // ── Import components AFTER mocks ─────────────────────────────────────────────
 import { Routes, Route } from 'react-router-dom'
 import AppLayout from '../../components/AppLayout'
@@ -189,9 +194,9 @@ describe('Topbar component', () => {
     expect(days.some(d => heading.includes(d))).toBe(true)
   })
 
-  it('renders "Export Report" button', () => {
+  it('does not render "Export Report" button', () => {
     renderWithProviders(<Topbar />)
-    expect(screen.getByRole('button', { name: /Export Report/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Export Report/i })).not.toBeInTheDocument()
   })
 
   it('renders "Start Break Now" primary button', () => {
@@ -567,53 +572,15 @@ describe('Dashboard full page integration', () => {
   it('renders all 4 KPI cards', async () => {
     renderDashboard()
     await waitFor(() => {
-      expect(document.querySelectorAll('.kpi-card').length).toBe(4)
+      expect(document.querySelectorAll('.dv2-kpi-card').length).toBe(4)
     })
   })
 
-  it('renders onboarding card when localStorage has no completion flag', async () => {
-    localStorage.removeItem('onboarding_complete')
-    localStorage.removeItem('onboarding_data')
+  it('renders layout rows', async () => {
     renderDashboard()
     await waitFor(() => {
-      expect(document.querySelector('.onboard-card')).toBeInTheDocument()
-    })
-  })
-
-  it('hides onboarding card when onboarding_complete=true', async () => {
-    localStorage.setItem('onboarding_complete', 'true')
-    renderDashboard()
-    await waitFor(() => {
-      expect(document.querySelector('.onboard-card')).not.toBeInTheDocument()
-    })
-  })
-
-  it('shows "Start Setup →" link when no onboarding data', async () => {
-    localStorage.removeItem('onboarding_complete')
-    localStorage.removeItem('onboarding_data')
-    renderDashboard()
-    expect(await screen.findByRole('link', { name: /Start Setup/i })).toBeInTheDocument()
-  })
-
-  it('shows "Resume Step 2 →" link when partial onboarding data exists', async () => {
-    localStorage.removeItem('onboarding_complete')
-    localStorage.setItem('onboarding_data', JSON.stringify({ name: 'Alex' }))
-    renderDashboard()
-    expect(await screen.findByRole('link', { name: /Resume Step 2/i })).toBeInTheDocument()
-  })
-
-  it('main grid renders left and right columns', async () => {
-    renderDashboard()
-    await waitFor(() => {
-      expect(document.querySelector('.main-grid-left')).toBeInTheDocument()
-      expect(document.querySelector('.main-grid-right')).toBeInTheDocument()
-    })
-  })
-
-  it('activity row renders at the bottom', async () => {
-    renderDashboard()
-    await waitFor(() => {
-      expect(document.querySelector('.activity-row')).toBeInTheDocument()
+      expect(document.querySelector('.dv2-row-mission')).toBeInTheDocument()
+      expect(document.querySelector('.dv2-row-kpi')).toBeInTheDocument()
     })
   })
 })

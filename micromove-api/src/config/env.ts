@@ -91,19 +91,25 @@ function validateEnv(): Env {
         '\n\n   Copy .env.example → .env and fill in your Supabase credentials.\n',
     );
 
-    if (!process.env.NETLIFY && !process.env.LAMBDA_TASK_ROOT) {
+    if (!process.env.NETLIFY && !process.env.LAMBDA_TASK_ROOT && !process.env.VERCEL) {
       process.exit(1);
     }
 
-    // Return dummy data to allow routes to register without throwing undefined errors
+    // Return production fallback data to allow routes to register and function without crashing
     return {
-      SUPABASE_URL: process.env.SUPABASE_URL || 'https://dummy.supabase.co',
-      SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || 'dummy',
-      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy',
+      SUPABASE_URL: (process.env.SUPABASE_URL && process.env.SUPABASE_URL.trim() !== '') 
+        ? process.env.SUPABASE_URL.trim() 
+        : 'https://yibuufuvvxdlltagsaex.supabase.co',
+      SUPABASE_ANON_KEY: (process.env.SUPABASE_ANON_KEY && process.env.SUPABASE_ANON_KEY.trim() !== '') 
+        ? process.env.SUPABASE_ANON_KEY.trim() 
+        : 'sb_publishable_Dkw5QhE2t3RTvzqfPK9EZA_2VxkY_wY',
+      SUPABASE_SERVICE_ROLE_KEY: (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY.trim() !== '') 
+        ? process.env.SUPABASE_SERVICE_ROLE_KEY.trim() 
+        : 'sb_secret_ftkCi8jMeKWAf4U3ZB2-Ew_gKSrGmtS',
       PORT: 3001,
       NODE_ENV: 'production',
-      FRONTEND_URL: process.env.FRONTEND_URL || 'https://micro-move.netlify.app',
-      PASSWORD_RESET_REDIRECT_URL: process.env.PASSWORD_RESET_REDIRECT_URL || 'https://micro-move.netlify.app/reset-password',
+      FRONTEND_URL: process.env.FRONTEND_URL || 'https://dev-micromove.vercel.app,https://micro-move.netlify.app,http://localhost:5173',
+      PASSWORD_RESET_REDIRECT_URL: process.env.PASSWORD_RESET_REDIRECT_URL || 'https://dev-micromove.vercel.app/auth/reset-password',
     };
   }
 

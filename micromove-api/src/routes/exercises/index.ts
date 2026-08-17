@@ -2,8 +2,7 @@ import { Router } from 'express';
 import listRouter from './list';
 import categoriesRouter from './categories';
 import getByIdRouter from './getById';
-import addFavouriteRouter from './addFavourite';
-import removeFavouriteRouter from './removeFavourite';
+import favouriteRouter from './favourite';
 import listFavouritesRouter from './listFavourites';
 
 /**
@@ -23,8 +22,7 @@ const exercisesRouter = Router();
 exercisesRouter.use('/categories', categoriesRouter);
 exercisesRouter.use('/favourites', listFavouritesRouter);
 
-exercisesRouter.use('/:id/favourite', addFavouriteRouter);
-exercisesRouter.use('/:id/favourite', removeFavouriteRouter);
+exercisesRouter.use('/:id/favourite', favouriteRouter);
 exercisesRouter.use('/:id', getByIdRouter);
 
 exercisesRouter.use('/', listRouter);

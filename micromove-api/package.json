@@ -5,7 +5,8 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "nodemon --watch src --ext ts --exec ts-node -r tsconfig-paths/register src/server.ts",
-    "build": "ts-node -r tsconfig-paths/register src/config/generate-swagger.ts && tsc --project tsconfig.json && tsc-alias -p tsconfig.json",
+    "build": "tsc --project tsconfig.json && tsc-alias -p tsconfig.json",
+    "vercel-build": "npm run build",
     "start": "node dist/server.js",
     "test": "jest",
     "test:watch": "jest --watch",
@@ -18,6 +19,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.43.4",
+    "@types/pdfkit": "^0.17.6",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
@@ -28,6 +30,7 @@
     "helmet": "^7.1.0",
     "hpp": "^0.2.3",
     "morgan": "^1.10.0",
+    "pdfkit": "^0.19.1",
     "serverless-http": "^4.0.0",
     "stripe": "^22.0.2",
     "swagger-jsdoc": "^6.2.8",

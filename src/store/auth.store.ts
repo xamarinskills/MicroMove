@@ -60,13 +60,39 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return
       }
 
-      // Fetch enriched profile (plan, role, display_name) from our backend
-      const result = await api.get<{ profile: AuthUser; settings: unknown }>(
-        ROUTES.AUTH.me
-      )
-      get().setUser(result.profile)
+      try {
+        // Fetch enriched profile (plan, role, display_name) from our backend
+        const result = await api.get<{ profile: AuthUser; settings: unknown }>(
+          ROUTES.AUTH.me
+        )
+        if (result?.profile) {
+          get().setUser(result.profile)
+          return
+        }
+      } catch {
+        // Backend API network/server error — fall back to Supabase session metadata
+      }
+
+      // Construct resilient fallback user directly from Supabase session
+      const metadata = session.user.user_metadata || {}
+      const email = session.user.email || ''
+      const fallbackName =
+        metadata.display_name ||
+        metadata.full_name ||
+        metadata.first_name ||
+        (email ? email.split('@')[0] : 'User')
+
+      const fallbackUser: AuthUser = {
+        id:           session.user.id,
+        email,
+        display_name: fallbackName,
+        avatar_url:   metadata.avatar_url || null,
+        role:         'user',
+        plan:         'free',
+      }
+
+      get().setUser(fallbackUser)
     } catch {
-      // Network error or 401 — treat as unauthenticated
       get().clearUser()
     }
   },

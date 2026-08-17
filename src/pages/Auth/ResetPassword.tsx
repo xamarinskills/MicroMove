@@ -48,10 +48,19 @@ export default function ResetPassword() {
   };
 
   const { mutate: resetPassword, isPending } = useMutation({
-    mutationFn: () => api.patch(ROUTES.AUTH.resetPassword, { 
-      new_password: password, 
-      confirm_password: confirm 
-    }),
+    mutationFn: async () => {
+      try {
+        return await api.patch(ROUTES.AUTH.resetPassword, { 
+          new_password: password, 
+          confirm_password: confirm 
+        });
+      } catch (err: any) {
+        // Fallback to direct Supabase Auth SDK if API server is unreachable/offline
+        const { data, error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        return data;
+      }
+    },
     onSuccess: async () => {
       setSuccess(true);
       // Ensure we clear the recovery session locally
@@ -158,11 +167,13 @@ export default function ResetPassword() {
 
             <SubmitButton 
               loading={isPending} 
+              success={success}
               style={{ marginTop: '24px' }}
               disabled={!hasRecoverySession && !isPending} // Disable if no valid token
             >
               {!hasRecoverySession ? 'Waiting for secure link...' : 'Reset Password & Sign In'}
             </SubmitButton>
+
           </form>
         </>
       ) : (

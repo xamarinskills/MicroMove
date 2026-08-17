@@ -1,4 +1,8 @@
-/* TeamAdmin.css */
+/* Remove default .dash-content padding on Team page */
+.dash-content:has(.team-page),
+.dash-content:has(.tcs-root) {
+  padding: 0 !important;
+}
 
 .team-page {
   min-height: 100vh;

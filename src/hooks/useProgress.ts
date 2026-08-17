@@ -99,9 +99,14 @@ export interface SessionRow {
 
 // ── Hook ──────────────────────────────────────────────────────────────────
 
+export type TrendRange = '7d' | '30d' | '90d' | '1y';
+
 export function useProgress() {
   const [period, setPeriod] = useState<Period>('month');
   const [sessionFilter, setSessionFilter] = useState<SessionFilter>('today');
+  const [trendRange, setTrendRange] = useState<TrendRange>('90d');
+
+  const fromParam = trendRange === '1y' ? '365d' : trendRange;
 
   // ── 1. Overview (period-sensitive) ──────────────────────────────────────
   const overview = useQuery<ProgressOverview>({
@@ -116,24 +121,24 @@ export function useProgress() {
     staleTime: 5 * 60 * 1000,
   });
 
-  // ── 3. Pain trend (90 days) ──────────────────────────────────────────────
+  // ── 3. Pain trend (reactive to trendRange) ─────────────────────────────
   const painTrend = useQuery<MetricsResponse>({
-    queryKey: ['progress', 'pain-trend'],
-    queryFn: () => api.get(`${ROUTES.PROG.metrics}?metric=pain_score&from=90d`),
-    staleTime: 10 * 60 * 1000,
+    queryKey: ['progress', 'pain-trend', trendRange],
+    queryFn: () => api.get(`${ROUTES.PROG.metrics}?metric=pain_score&from=${fromParam}`),
+    staleTime: 5 * 60 * 1000,
   });
 
-  // ── 4. Health trend (90 days) ────────────────────────────────────────────
+  // ── 4. Health trend (reactive to trendRange) ───────────────────────────
   const healthTrend = useQuery<MetricsResponse>({
-    queryKey: ['progress', 'health-trend'],
-    queryFn: () => api.get(`${ROUTES.PROG.metrics}?metric=health_score&from=90d`),
-    staleTime: 10 * 60 * 1000,
+    queryKey: ['progress', 'health-trend', trendRange],
+    queryFn: () => api.get(`${ROUTES.PROG.metrics}?metric=health_score&from=${fromParam}`),
+    staleTime: 5 * 60 * 1000,
   });
 
   // ── 5. Heatmap (16 weeks) ────────────────────────────────────────────────
   const heatmap = useQuery<SessionsResponse>({
     queryKey: ['progress', 'heatmap'],
-    queryFn: () => api.get(`${ROUTES.PROG.sessions}?group_by=date&from=16w`),
+    queryFn: () => api.get(`${ROUTES.PROG.sessions}?group_by=day&from=16w`),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -174,6 +179,8 @@ export function useProgress() {
     setPeriod,
     sessionFilter,
     setSessionFilter,
+    trendRange,
+    setTrendRange,
 
     // Queries
     overview,

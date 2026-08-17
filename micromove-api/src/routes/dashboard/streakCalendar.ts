@@ -78,7 +78,7 @@ router.get(
         { global: { headers: { Authorization: `Bearer ${req.token}` } } }
       );
 
-      const [streakResult, sessionsResult, profileResult] = await Promise.all([
+      const [streakResult, sessionsResult, profileResult, settingsResult] = await Promise.all([
         userClient
           .from('user_streaks')
           .select('current_streak, highest_streak, last_active_date, total_sessions, total_points')
@@ -96,6 +96,12 @@ router.get(
         userClient
           .from('profiles')
           .select('timezone')
+          .eq('id', userId)
+          .maybeSingle(),
+
+        userClient
+          .from('user_settings')
+          .select('preferences')
           .eq('id', userId)
           .maybeSingle()
       ]);
@@ -160,6 +166,8 @@ router.get(
         total_points: 0
       };
 
+      const activeDays = settingsResult.data?.preferences?.active_days || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
       return success(res, {
         current_streak:    streak.current_streak || 0,
         longest_streak:    streak.highest_streak || 0,
@@ -169,6 +177,7 @@ router.get(
         current_month:     currentMonth,
         year_month:        monthParam,
         completed_dates:   Array.from(completedDatesSet).sort(),
+        active_days:       activeDays,
         total_days:        new Date(year, month, 0).getDate(),
         completed_count:   completedDatesSet.size,
         best_streak:       streak.highest_streak || 0

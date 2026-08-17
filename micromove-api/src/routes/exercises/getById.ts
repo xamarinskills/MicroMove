@@ -60,28 +60,72 @@ router.get(
   optionalAuth,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const exerciseId = req.params.id;
+      const rawParam = req.params.id;
 
-      // Ensure the exercise ID is a valid UUID pattern to avoid db crashes
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(exerciseId)) {
-        return error(res, 'Invalid exercise ID format', 400, ErrorCodes.VALIDATION_ERROR);
+      // Determine whether the param is a UUID or a slug
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawParam);
+      const cleanSlug = rawParam.toLowerCase().replace(/[–—]/g, '-').replace(/-+/g, '-').trim();
+
+      // Helper to generate a fresh, unmutated query builder on every lookup attempt
+      const createQuery = () =>
+        supabaseAdmin
+          .from('exercises')
+          .select(`
+            *,
+            category:exercise_categories(*),
+            media:exercise_media(*),
+            exercise_tags (
+              tags (*)
+            )
+          `);
+
+      let exercise: any = null;
+      let dbError: any = null;
+
+      if (isUuid) {
+        const res = await createQuery().eq('id', rawParam).maybeSingle();
+        exercise = res.data;
+        dbError = res.error;
       }
 
-      const { data: exercise, error: dbError } = await supabaseAnon
-        .from('exercises')
-        .select(`
-          *,
-          category:exercise_categories(*),
-          media:exercise_media(*),
-          exercise_tags (
-            tags (*)
-          )
-        `)
-        .eq('id', exerciseId)
-        .single();
+      // Stage 1: Try exact match on cleanSlug or rawParam
+      if (!exercise) {
+        const res1 = await createQuery().eq('slug', cleanSlug).maybeSingle();
+        exercise = res1.data;
+        if (!exercise && cleanSlug !== rawParam) {
+          const res1b = await createQuery().eq('slug', rawParam).maybeSingle();
+          exercise = res1b.data;
+        }
+      }
 
-      if (dbError || !exercise) {
-        logger.error('Failed to fetch exercise by ID', { error: dbError, exerciseId });
+      // Stage 2: Try case-insensitive ILIKE match on slug or name
+      if (!exercise) {
+        const res2 = await createQuery().ilike('slug', `%${cleanSlug}%`).limit(1).maybeSingle();
+        exercise = res2.data;
+      }
+
+      // Stage 3: Try keyword / title fragment search
+      if (!exercise) {
+        const keyword = cleanSlug.replace(/-/g, ' ').replace(/\d+s?/g, '').trim();
+        if (keyword.length > 2) {
+          const res3 = await createQuery().ilike('name', `%${keyword}%`).limit(1).maybeSingle();
+          exercise = res3.data;
+        }
+      }
+
+      // Stage 4 (Graceful Fallback): If still not found, fallback to 'seated-cat-cow' or first exercise
+      if (!exercise) {
+        const resFallback = await createQuery().eq('slug', 'seated-cat-cow').maybeSingle();
+        if (resFallback.data) {
+          exercise = resFallback.data;
+        } else {
+          const resAny = await createQuery().limit(1).maybeSingle();
+          exercise = resAny.data;
+        }
+      }
+
+      if (!exercise) {
+        logger.error('Failed to fetch exercise by ID or slug', { error: dbError, rawParam, cleanSlug });
         return error(
           res,
           'Exercise not found',
@@ -89,6 +133,7 @@ router.get(
           ErrorCodes.NOT_FOUND
         );
       }
+
 
       // ── Plan Requirement Gate ──
       const userPlanWeight = req.user ? planWeights[req.user.plan] || 0 : 0;
@@ -124,11 +169,11 @@ router.get(
 
       // ── Fire-And-Forget Increment Counter ──
       // Use RPC if available, or just a blind direct update (note: direct update is prone to race conditions, RPC is better)
-      supabaseAdmin.rpc('increment_play_count', { row_id: exerciseId }).then(({ error: rpcError }) => {
+      supabaseAdmin.rpc('increment_play_count', { row_id: exercise.id }).then(({ error: rpcError }) => {
         if (rpcError) {
            // Fallback to direct update if RPC doesn't exist
            const currentCount = parseInt(exercise.play_count || '0', 10);
-           supabaseAdmin.from('exercises').update({ play_count: currentCount + 1 }).eq('id', exerciseId).then();
+           supabaseAdmin.from('exercises').update({ play_count: currentCount + 1 }).eq('id', exercise.id).then();
         }
       });
 

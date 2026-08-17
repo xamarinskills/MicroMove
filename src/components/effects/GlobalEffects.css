@@ -1,0 +1,140 @@
+/* Global Effects Styling System */
+
+/* 1. Smooth scrolling root fallback */
+html {
+  scroll-behavior: smooth;
+}
+
+/* 2. Custom Cursor (Desktop Pointer Only) */
+@media (pointer: fine) {
+  .cursor-dot-follower {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    background-color: #c8ff00;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100000;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: difference;
+    transition: width 0.15s ease-out, height 0.15s ease-out, background-color 0.15s ease-out, border 0.15s ease-out;
+  }
+
+  .cursor-dot-follower.cursor-hovered {
+    width: 36px;
+    height: 36px;
+    background-color: transparent;
+    border: 1px solid rgba(200, 255, 0, 0.5);
+    box-shadow: 0 0 10px rgba(200, 255, 0, 0.2);
+    mix-blend-mode: normal;
+  }
+
+  .cursor-dot-follower.cursor-clicked {
+    width: 4px;
+    height: 4px;
+    background-color: #c8ff00;
+    mix-blend-mode: difference;
+  }
+}
+
+/* Hide default cursor globally on desktop if custom cursor active */
+body.custom-cursor-active {
+  cursor: none !important;
+}
+body.custom-cursor-active a,
+body.custom-cursor-active button,
+body.custom-cursor-active select,
+body.custom-cursor-active input,
+body.custom-cursor-active [role="button"] {
+  cursor: none !important;
+}
+
+/* 3. IntersectionObserver Reveals */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.25, 0.1, 0.25, 1), transform 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+[data-reveal].revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-reveal-child] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.25, 0.1, 0.25, 1), transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+[data-reveal-child].revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 4. Parallax Scroll Layers CSS hooks */
+.parallax-bg {
+  transform: translateY(calc(var(--scroll-y, 0) * 0.15px)) !important;
+}
+
+.parallax-hero {
+  transform: translateY(calc(var(--scroll-y, 0) * 0.4px)) !important;
+}
+
+/* 5. Glassmorphism Design System overrides */
+.premium-card,
+.pg-card {
+  background: rgba(255, 255, 255, 0.02) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+}
+
+.premium-card:hover,
+.pg-card:hover {
+  border-color: rgba(200, 255, 0, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(200, 255, 0, 0.02) !important;
+}
+
+/* 6. Page Loader & Load Sequence classes */
+.global-page-loader {
+  position: fixed;
+  inset: 0;
+  background-color: #000000;
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.5s ease-out;
+}
+
+body.stage-loading {
+  overflow: hidden;
+}
+
+/* Background particles reveal */
+body.stage-particles .cinematic-atmosphere-webgl {
+  opacity: 1;
+  transition: opacity 0.8s ease-in;
+}
+
+/* Hero reveal sequencing */
+body.stage-hero .hero-gauge-container,
+body.stage-hero .hero-title-typewriter {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.8s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Stats ribbon slide up */
+body.stage-stats .biopod-strip-container {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+}

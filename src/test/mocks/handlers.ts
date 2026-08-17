@@ -110,6 +110,34 @@ export const handlers = [
     })
   ),
 
+  // Focus score today
+  http.get(`${BASE}/api/dashboard/focus/today`, () =>
+    HttpResponse.json({
+      success: true,
+      data: { focus_score: 95, breaks_completed: 4, breaks_scheduled: 4 },
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+
+  // AI Health Coach insights
+  http.get(`${BASE}/api/dashboard/ai-insight`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [
+        {
+          id: 'insight-1',
+          type: 'tip',
+          title: 'Upper Back Fatigue Detected',
+          desc: 'Our poses show slight rounding. Try 3 Chest Openers.',
+          icon: '🧘'
+        }
+      ],
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+
   // Notifications
   http.get(`${BASE}/api/notifications`, () =>
     HttpResponse.json({
@@ -154,5 +182,125 @@ export const handlers = [
   // Auth me (fallback)
   http.get(`${BASE}/api/auth/me`, () =>
     HttpResponse.json({ success: true, data: { id: 'user-123', email: 'alex@micromove.io', display_name: 'Alex Kim', avatar_url: null, role: 'user', plan: 'pro' }, message: 'ok', timestamp: new Date().toISOString() })
+  ),
+
+  // Hydration
+  http.get(`${BASE}/api/hydration/today`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        date: '2026-06-29',
+        total_ml: 1000,
+        glasses_count: 4,
+        goal_ml: 2000,
+        glass_size: 250,
+        goal_glasses: 8,
+        pct: 50,
+        goal_met: false
+      },
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+  http.post(`${BASE}/api/hydration/log`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        log: { id: 'log-1', amount_ml: 250, source: 'manual' },
+        summary: { total_ml: 1250, glasses_count: 5, goal_ml: 2000, glass_size: 250, goal_glasses: 8, pct: 62, goal_met: false }
+      },
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+
+  // Missions
+  http.get(`${BASE}/api/missions/today`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [
+        { id: 'breaks', type: 'breaks', name: 'Complete 5 Breaks', current: 3, target: 5, completed: false, xp_value: 200 },
+        { id: '20-20-20', type: '20-20-20', name: '20-20-20 Rule', current: 0, target: 1, completed: false, xp_value: 50 },
+        { id: 'hydration', type: 'hydration', name: 'Drink 8 Glasses of Water', current: 4, target: 8, completed: false, xp_value: 100 }
+      ],
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+  http.post(`${BASE}/api/missions/complete`, () =>
+    HttpResponse.json({
+      success: true,
+      data: { id: 'comp-1', mission_type: '20-20-20', xp_awarded: 50, date: '2026-06-29' },
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+
+  // Layout
+  http.patch(`${BASE}/api/settings/layout`, () =>
+    HttpResponse.json({
+      success: true,
+      data: { preferences: { widget_layout: ['mission-row', 'kpi-row', 'timeline-row', 'exercise-row', 'progress-row'] } },
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+  http.get(`${BASE}/api/settings`, () =>
+    HttpResponse.json({
+      success: true,
+      data: { preferences: { widget_layout: ['mission-row', 'kpi-row', 'timeline-row', 'exercise-row', 'progress-row'] } },
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+  http.get(`${BASE}/api/badges`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [],
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+  http.get(`${BASE}/api/badges/user`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [],
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+  http.get(`${BASE}/api/badges/user/unnotified`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [],
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+  
+  // Conditions
+  http.get(`${BASE}/api/conditions`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [],
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+  http.get(`${BASE}/api/conditions/user`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [],
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
+  ),
+  http.get(`${BASE}/api/conditions/user/safe-exercises`, () =>
+    HttpResponse.json({
+      success: true,
+      data: { exercises: [] },
+      message: 'ok',
+      timestamp: new Date().toISOString()
+    })
   ),
 ]

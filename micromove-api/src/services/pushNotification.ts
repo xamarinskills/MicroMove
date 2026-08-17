@@ -7,22 +7,22 @@ import { supabaseAdmin } from '@/config/supabase';
 import { logger } from '@/utils/logger';
 
 // ── VAPID KEYS CONFIGURATION ──────────────────────────────────────────────────
-// Default fallback keys generated during build for out-of-the-box functionality
-const DEFAULT_VAPID_PUBLIC_KEY = 'BBef8ZBayyxbNYrZz6-VRWe49PazN-H8AltpmBVdmYJlQCcNktD7Jcx78OHdpIcV0yeVks2xqBI_eoF0xdylMM8';
-const DEFAULT_VAPID_PRIVATE_KEY = 'pDky8TWwQvlvz_GVxQUN03bAtLlJqLxtowRHiZ0RyCw';
+const vapidPublic = env.VAPID_PUBLIC_KEY;
+const vapidPrivate = env.VAPID_PRIVATE_KEY;
 
-const vapidPublic = env.VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY;
-const vapidPrivate = env.VAPID_PRIVATE_KEY || DEFAULT_VAPID_PRIVATE_KEY;
-
-try {
-  webpush.setVapidDetails(
-    'mailto:admin@micromove.com',
-    vapidPublic,
-    vapidPrivate
-  );
-  logger.info('Web Push VAPID details configured successfully');
-} catch (err: any) {
-  logger.error('Failed to configure Web Push VAPID details', { error: err.message });
+if (vapidPublic && vapidPrivate) {
+  try {
+    webpush.setVapidDetails(
+      'mailto:admin@micromove.com',
+      vapidPublic,
+      vapidPrivate
+    );
+    logger.info('Web Push VAPID details configured successfully');
+  } catch (err: any) {
+    logger.error('Failed to configure Web Push VAPID details', { error: err.message });
+  }
+} else {
+  logger.warn('Web Push VAPID keys not configured in environment. Web push notifications will be skipped.');
 }
 
 // ── FIREBASE ADMIN SDK CONFIGURATION ──────────────────────────────────────────
@@ -188,6 +188,10 @@ export async function sendPushNotification(
     // 2. Dispatch notifications concurrently
     const promises = devices.map(async (device) => {
       if (device.platform === 'web') {
+        if (!vapidPublic || !vapidPrivate) {
+          logger.warn('Skipping web push notification: VAPID keys not configured in environment', { deviceId: device.id });
+          return;
+        }
         try {
           const subscription = JSON.parse(device.token);
           const payload = JSON.stringify({ title, body, url });
