@@ -42,7 +42,7 @@ interface SigninProfile {
   display_name: string | null;
   avatar_url:   string | null;
   role:         'user' | 'coach' | 'admin';
-  plan:         'free' | 'basic' | 'pro' | 'team';
+  plan:         'free' | 'basic' | 'basic_plus' | 'pro' | 'pro_plus' | 'team';
   is_active:    boolean;
 }
 

@@ -23,7 +23,7 @@ declare global {
       /** From public.profiles.role — controls access to coach/admin features */
       role: 'user' | 'coach' | 'admin';
       /** From public.profiles.plan — controls feature availability */
-      plan: 'free' | 'basic' | 'pro' | 'team';
+      plan: 'free' | 'basic' | 'basic_plus' | 'pro' | 'pro_plus' | 'team';
       /** From public.profiles.display_name — UI display only */
       display_name: string;
     }

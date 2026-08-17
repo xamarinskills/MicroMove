@@ -369,7 +369,7 @@ async function verifyEmailHandler(req: Request, res: Response): Promise<void> {
         email:          user.email ?? email,
         display_name:   profile.display_name ?? '',
         role:           profile.role as 'user' | 'coach' | 'admin',
-        plan:           profile.plan as 'free' | 'basic' | 'pro' | 'team',
+        plan:           profile.plan as 'free' | 'basic' | 'basic_plus' | 'pro' | 'pro_plus' | 'team',
         email_verified: true,
       },
       is_new_user: isNewUser,

@@ -8,10 +8,12 @@ import { logger } from '@/utils/logger';
 const router = Router();
 
 const planWeights: Record<string, number> = {
-  free: 0,
-  basic: 1,
-  pro: 2,
-  team: 3
+  free:       0,
+  basic:      1,
+  basic_plus: 1.5,
+  pro:        2,
+  pro_plus:   2.5,
+  team:       3,
 };
 
 /**
