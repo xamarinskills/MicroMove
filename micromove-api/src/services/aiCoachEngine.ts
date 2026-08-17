@@ -197,8 +197,8 @@ Do not return any markdown formatting or wrapper around the JSON.`;
    */
   private static async callLLM(messages: { role: string; content: string }[]): Promise<string> {
     const openaiKey = process.env.OPENAI_API_KEY || '';
-    const geminiKey = process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || '';
-    const groqKey   = process.env.VITE_GROQ_API_KEY || process.env.GROQ_API_KEY || '';
+    const geminiKey = process.env.GEMINI_API_KEY || '';
+    const groqKey   = process.env.GROQ_API_KEY   || '';
 
     // 1. Try Gemini first (most likely key to be present and active)
     if (geminiKey) {

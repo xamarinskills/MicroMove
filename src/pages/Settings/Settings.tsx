@@ -343,7 +343,6 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
   const isDevMode =
     import.meta.env.DEV ||
     import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true' ||
-    (window as any).VITE_ENABLE_DEV_TOOLS === 'true' ||
     (window as any).QA_MODE === 'true';
 
   // Trigger production-grade Micromove Break Notification flow
@@ -789,7 +788,6 @@ const NotificationsSection = ({ local, updateField, showToast, registerPush, der
   const isDevMode =
     import.meta.env.DEV ||
     import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true' ||
-    (window as any).VITE_ENABLE_DEV_TOOLS === 'true' ||
     (window as any).QA_MODE === 'true';
 
   const dispatchTestEvent = (detail: any) => {
@@ -1523,7 +1521,6 @@ const IntegrationsSection = ({ local, updateField, showToast }: any) => {
   const isDevMode =
     import.meta.env.DEV ||
     import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true' ||
-    (window as any).VITE_ENABLE_DEV_TOOLS === 'true' ||
     (window as any).QA_MODE === 'true';
 
   const handleGoogleConnect = async () => {

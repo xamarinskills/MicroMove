@@ -282,6 +282,8 @@ export const ROUTES = {
   },
 
   AI: {
-    postureCheck: '/api/ai/posture-check',
+    postureCheck:   '/api/ai/posture-check',
+    healthCoach:    '/api/ai/health-coach',
+    analyzeWorkout: '/api/ai/analyze-workout',
   },
 };

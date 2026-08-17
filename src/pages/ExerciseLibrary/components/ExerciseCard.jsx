@@ -1,4 +1,5 @@
 import React from 'react';
+import DOMPurify from 'dompurify';
 
 export default function ExerciseCard({ 
   exercise, 
@@ -34,8 +35,8 @@ export default function ExerciseCard({
           </div>
         </div>
 
-        <div className="ex-card-name" dangerouslySetInnerHTML={{ __html: exercise.name }}></div>
-        <div className="ex-card-desc" dangerouslySetInnerHTML={{ __html: exercise.desc }}></div>
+        <div className="ex-card-name" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(exercise.name) }}></div>
+        <div className="ex-card-desc" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(exercise.desc) }}></div>
 
         <div className="ex-card-meta">
           <div className="ex-meta-item">⏱ {exercise.dur}s</div>

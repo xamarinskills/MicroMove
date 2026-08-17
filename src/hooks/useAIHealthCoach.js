@@ -1,8 +1,11 @@
 // src/hooks/useAIHealthCoach.js
-// React hook — manages messages, streaming state, and conversation history
+// React hook — manages messages, streaming state, and conversation history.
+// All AI calls go through the secure backend proxy at /api/ai/health-coach
+// and /api/ai/analyze-workout. Keys are NEVER loaded in the browser.
 
 import { useState, useRef, useCallback } from 'react';
-import { glmService } from '../services/ai/glmService.js';
+import { api } from '../lib/api.js';
+import { ROUTES } from '../lib/api.js';
 
 /**
  * @param {Object} userContext  - { userProfile, recentWorkouts }
@@ -11,19 +14,18 @@ export function useAIHealthCoach(userContext = {}) {
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [streamingText, setStreamingText] = useState('');
+  const [streamingText] = useState(''); // kept for API compat; backend is non-streaming
 
   // Persistent conversation history for multi-turn context (not in state to avoid re-renders)
   const conversationHistoryRef = useRef([]);
 
   // ── sendMessage ────────────────────────────────────────────────────────────
 
-  const sendMessage = useCallback(async (userMessage, options = {}) => {
+  const sendMessage = useCallback(async (userMessage, _options = {}) => {
     if (!userMessage?.trim() || isLoading) return;
 
     const trimmed = userMessage.trim();
     setError(null);
-    setStreamingText('');
 
     // Optimistically add the user message to the UI
     const userMsg = {
@@ -36,39 +38,21 @@ export function useAIHealthCoach(userContext = {}) {
     setIsLoading(true);
 
     try {
-      // Build messages array with system prompt + history
-      const messages = await glmService.healthCoachQuery(
-        trimmed,
+      const response = await api.post(ROUTES.AI.healthCoach, {
+        message: trimmed,
+        history: conversationHistoryRef.current,
         userContext,
-        conversationHistoryRef.current,
-      );
+      });
 
-      let finalText = '';
+      const finalText = response?.data?.reply ?? '';
 
-      if (options.stream === false) {
-        // Non-streaming path
-        finalText = await glmService.chat(messages, options);
-        setStreamingText('');
-      } else {
-        // Streaming path (default)
-        finalText = await glmService.chatStream(
-          messages,
-          (_chunk, accumulated) => {
-            setStreamingText(accumulated);
-          },
-          options,
-        );
-        setStreamingText('');
-      }
-
-      // Persist to conversation history
+      // Persist to conversation history (keep last 10 exchanges = 20 turns)
       conversationHistoryRef.current = [
         ...conversationHistoryRef.current,
-        { role: 'user', content: trimmed },
-        { role: 'assistant', content: finalText },
-      ].slice(-20); // Keep last 20 turns (10 exchanges)
+        { role: 'user',      content: trimmed    },
+        { role: 'assistant', content: finalText  },
+      ].slice(-20);
 
-      // Add assistant message to UI
       const assistantMsg = {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
@@ -82,7 +66,6 @@ export function useAIHealthCoach(userContext = {}) {
     } catch (err) {
       const errorText = err.message || 'Coach Micro encountered an error. Please try again.';
       setError(errorText);
-      setStreamingText('');
       return null;
     } finally {
       setIsLoading(false);
@@ -95,9 +78,7 @@ export function useAIHealthCoach(userContext = {}) {
     if (isLoading) return;
 
     setError(null);
-    setStreamingText('');
 
-    // Add a "thinking" user trigger message
     const triggerMsg = {
       id: `user-${Date.now()}`,
       role: 'user',
@@ -111,21 +92,16 @@ export function useAIHealthCoach(userContext = {}) {
       // Merge dashboard context into workout data
       const enrichedData = {
         ...workoutData,
-        streakDays: userContext.userProfile?.streakDays,
+        streakDays:  userContext.userProfile?.streakDays,
         healthScore: userContext.userProfile?.healthScore,
-        exercises: userContext.recentWorkouts?.map(w => w.exercise).filter(Boolean),
+        exercises:   userContext.recentWorkouts?.map(w => w.exercise).filter(Boolean),
       };
 
-      const messages = await glmService.analyzeWorkout(enrichedData);
+      const response = await api.post(ROUTES.AI.analyzeWorkout, {
+        workoutData: enrichedData,
+      });
 
-      let finalText = '';
-      finalText = await glmService.chatStream(
-        messages,
-        (_chunk, accumulated) => {
-          setStreamingText(accumulated);
-        },
-      );
-      setStreamingText('');
+      const finalText = response?.data?.reply ?? '';
 
       const analysisMsg = {
         id: `assistant-${Date.now()}`,
@@ -139,7 +115,6 @@ export function useAIHealthCoach(userContext = {}) {
 
     } catch (err) {
       setError(err.message || 'Unable to analyze workout right now. Please try again.');
-      setStreamingText('');
       return null;
     } finally {
       setIsLoading(false);
@@ -150,14 +125,13 @@ export function useAIHealthCoach(userContext = {}) {
 
   const clearChat = useCallback(() => {
     setMessages([]);
-    setStreamingText('');
     setError(null);
     conversationHistoryRef.current = [];
   }, []);
 
   return {
     messages,
-    streamingText,
+    streamingText, // always '' — backend is non-streaming; kept for API compat
     isLoading,
     error,
     sendMessage,

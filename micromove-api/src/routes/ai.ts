@@ -65,7 +65,7 @@ router.post(
         };
       };
 
-      const geminiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+      const geminiKey = process.env.GEMINI_API_KEY;
       if (!geminiKey) {
         logger.error('GEMINI_API_KEY not configured in server environment');
         return error(
