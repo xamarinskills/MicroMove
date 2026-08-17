@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/auth.store';
 import GlobalEffects from './components/effects/GlobalEffects';
+import Cursor from './components/Cursor';
 
 import ScrollToTop from './components/common/ScrollToTop';
 
@@ -65,6 +66,7 @@ export default function App() {
 
   return (
     <>
+      <Cursor />
       <ScrollToTop />
       <GlobalEffects />
       {isAuthenticated && <TeamsBreakToast />}

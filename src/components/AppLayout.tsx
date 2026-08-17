@@ -287,7 +287,7 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  const handleExport = () => window.print();
+  const handleExport = () => window.dispatchEvent(new CustomEvent('open-report-preview'));
   const handleStartBreak = () => navigate('/schedule');
 
   const [isBellHovered, setIsBellHovered] = useState(false);
@@ -602,6 +602,7 @@ export default function AppLayout() {
   const [showBadgeModal, setShowBadgeModal] = useState(false);
   const [showFloatingWidget, setShowFloatingWidget] = useState(false);
   const [showBreakAlertModal, setShowBreakAlertModal] = useState(false);
+  const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
   const [breakAlertData, setBreakAlertData] = useState<{
     exerciseName: string;
     message: string;
@@ -644,6 +645,20 @@ export default function AppLayout() {
 
   const streakDays = dashboardData?.stats?.streak_days || 0;
   const scheduleCount = dashboardData?.today_schedule?.length || 0;
+
+  // Listen for 'open-report-preview' events dispatched by child pages (e.g. Settings → Privacy & Data)
+  useEffect(() => {
+    const handler = () => setPrintPreviewOpen(true);
+    const escHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPrintPreviewOpen(false);
+    };
+    window.addEventListener('open-report-preview', handler);
+    document.addEventListener('keydown', escHandler);
+    return () => {
+      window.removeEventListener('open-report-preview', handler);
+      document.removeEventListener('keydown', escHandler);
+    };
+  }, []);
 
   useEffect(() => {
     if (!settings) return;
@@ -1099,8 +1114,42 @@ export default function AppLayout() {
         </div>
       )}
 
-      {/* Hidden printable wellness report matching attached designs */}
-      <PrintableReport dashboardData={dashboardData} />
+      {/* Cinematic dark wellness report preview modal */}
+      {printPreviewOpen && (
+        <div className="report-preview-overlay" role="dialog" aria-modal="true" aria-label="Wellness Report Preview" data-testid="print-preview-modal">
+          <div className="report-preview-topbar">
+            <div className="report-preview-title">
+              <span>●</span>
+              MicroMove — Weekly Wellness Report
+            </div>
+            <div className="report-preview-actions">
+              <button
+                className="report-preview-close"
+                onClick={() => setPrintPreviewOpen(false)}
+                data-testid="preview-close-btn"
+              >
+                ✕ Close
+              </button>
+              <button
+                className="report-preview-print"
+                onClick={() => window.print()}
+                data-testid="preview-print-btn"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="12" y1="12" x2="12" y2="18" />
+                  <polyline points="9 15 12 18 15 15" />
+                </svg>
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+          <div className="report-preview-scroll">
+            <PrintableReport dashboardData={dashboardData} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -55,8 +55,15 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
     year: 'numeric'
   })
 
+  // MicroMove cinematic accent palette
+  const LIME   = '#C8F135'
+  const CYAN   = '#35F1C8'
+  const PINK   = '#FF3D81'
+  const ORANGE = '#FF9F43'
+  const PURPLE = '#8B3DFF'
+
   // Static helper to generate circular rings with premium ticks
-  const renderTicksRing = (value: number, color = '#000000', size = 80) => {
+  const renderTicksRing = (value: number, color = LIME, size = 80) => {
     const totalTicks = 60
     const activeTicks = Math.round((value / 100) * totalTicks)
     const ticks = []
@@ -79,7 +86,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
           y1={y1}
           x2={x2}
           y2={y2}
-          stroke={isActive ? color : '#e2e8f0'}
+          stroke={isActive ? color : 'rgba(255,255,255,0.08)'}
           strokeWidth={isActive ? 2 : 1}
         />
       )
@@ -97,7 +104,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
     const path = type === 'up' 
       ? 'M 2 18 Q 12 12, 22 14 T 42 2' 
       : 'M 2 2 Q 12 8, 22 6 T 42 18'
-    const color = type === 'up' ? '#10b981' : '#ef4444'
+    const color = type === 'up' ? LIME : PINK
     return (
       <svg className="metric-card-chart" viewBox="0 0 44 20" fill="none">
         <path d={path} stroke={color} strokeWidth="2" strokeLinecap="round" />
@@ -107,7 +114,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
   }
 
   return (
-    <div className="printable-report-wrapper">
+    <div className="printable-report-wrapper" data-testid="printable-report">
       {/* ────────────────── PAGE 1: COVER ────────────────── */}
       <div className="report-page">
         <div className="cover-logo">MicroMove</div>
@@ -128,13 +135,13 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
             </div>
             
             <div className="cover-ring-container">
-              {renderTicksRing(healthScore, '#000000', 85)}
+              {renderTicksRing(healthScore, LIME, 85)}
               <div className="cover-ring-value">{healthScore}</div>
               <div className="cover-ring-label">Health Score</div>
             </div>
             
             <div className="cover-ring-container">
-              {renderTicksRing(80, '#000000', 85)}
+              {renderTicksRing(80, ORANGE, 85)}
               <div className="cover-ring-value">{streakDays}d</div>
               <div className="cover-ring-label">Streak</div>
             </div>
@@ -194,7 +201,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
                 <div className="metric-card-val">
                   {healthScore}/100
                 </div>
-                <div className="metric-card-change" style={{ color: '#10b981' }}>
+                <div className="metric-card-change" style={{ color: LIME }}>
                   +13 vs start
                 </div>
               </div>
@@ -227,7 +234,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
                 <span className="metric-card-label">Pain Reduction</span>
               </div>
               <div>
-                <div className="metric-card-val" style={{ color: '#ef4444' }}>
+                <div className="metric-card-val" style={{ color: PINK }}>
                   -{painReductionPct}%
                 </div>
                 <div className="metric-card-change">
@@ -248,7 +255,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
                 <div className="metric-card-val">
                   {focusScore}
                 </div>
-                <div className="metric-card-change" style={{ color: '#10b981' }}>
+                <div className="metric-card-change" style={{ color: CYAN }}>
                   +8 from last week
                 </div>
               </div>
@@ -284,7 +291,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
                 <div className="metric-card-val">
                   {timeMoved}m
                 </div>
-                <div className="metric-card-change" style={{ color: '#10b981' }}>
+                <div className="metric-card-change" style={{ color: LIME }}>
                   +21m vs prior week
                 </div>
               </div>
@@ -302,7 +309,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
                 <div className="metric-card-val">
                   {hydrationPct}%
                 </div>
-                <div className="metric-card-change" style={{ color: '#10b981' }}>
+                <div className="metric-card-change" style={{ color: CYAN }}>
                   +12% consistency
                 </div>
               </div>
@@ -375,7 +382,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
                       className="bar-chart-fill" 
                       style={{ 
                         height: `${heightPct}%`,
-                        background: val === 9 ? '#000000' : '#475569'
+                        background: val === 9 ? LIME : `rgba(200,241,53,${0.25 + (val / 10) * 0.55})`
                       }}
                     >
                       {val}
@@ -436,7 +443,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
                 const pct = Math.round((breaks / 10) * 100)
                 return (
                   <div key={idx} className="summary-dial-item">
-                    {renderTicksRing(pct, '#000000', 44)}
+                    {renderTicksRing(pct, LIME, 44)}
                     <span className="summary-dial-val">{breaks}</span>
                     <span className="summary-dial-day">{w.day}</span>
                   </div>
@@ -468,8 +475,8 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
             <div className="insight-chart-card">
               <span className="insight-chart-title">Health Score Trend</span>
               <svg className="insight-chart-svg" viewBox="0 0 160 50">
-                <path d="M 10 40 L 40 35 L 70 28 L 100 18 L 130 12 L 150 8" fill="none" stroke="#000000" strokeWidth="2.5" />
-                <circle cx="150" cy="8" r="4.5" fill="#000000" />
+                <path d="M 10 40 L 40 35 L 70 28 L 100 18 L 130 12 L 150 8" fill="none" stroke={LIME} strokeWidth="2.5" />
+                <circle cx="150" cy="8" r="4.5" fill={LIME} />
               </svg>
               <div className="insight-chart-footer">
                 <span className="insight-chart-val">{healthScore}</span>
@@ -481,11 +488,11 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
             <div className="insight-chart-card">
               <span className="insight-chart-title">Pain Reduction Trend</span>
               <svg className="insight-chart-svg" viewBox="0 0 160 50">
-                <path d="M 10 8 L 40 18 L 70 28 L 100 35 L 130 40 L 150 44" fill="none" stroke="#ef4444" strokeWidth="2.5" />
-                <circle cx="150" cy="44" r="4.5" fill="#ef4444" />
+                <path d="M 10 8 L 40 18 L 70 28 L 100 35 L 130 40 L 150 44" fill="none" stroke={PINK} strokeWidth="2.5" />
+                <circle cx="150" cy="44" r="4.5" fill={PINK} />
               </svg>
               <div className="insight-chart-footer">
-                <span className="insight-chart-val" style={{ color: '#ef4444' }}>{currentPain}</span>
+                <span className="insight-chart-val" style={{ color: PINK }}>{currentPain}</span>
                 <span className="insight-chart-lbl">current</span>
               </div>
             </div>
@@ -494,8 +501,8 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
             <div className="insight-chart-card">
               <span className="insight-chart-title">Hydration Trend</span>
               <svg className="insight-chart-svg" viewBox="0 0 160 50">
-                <path d="M 10 44 L 40 38 L 70 34 L 100 24 L 130 16 L 150 10" fill="none" stroke="#000000" strokeWidth="2.5" />
-                <circle cx="150" cy="10" r="4.5" fill="#000000" />
+                <path d="M 10 44 L 40 38 L 70 34 L 100 24 L 130 16 L 150 10" fill="none" stroke={CYAN} strokeWidth="2.5" />
+                <circle cx="150" cy="10" r="4.5" fill={CYAN} />
               </svg>
               <div className="insight-chart-footer">
                 <span className="insight-chart-val">{hydrationPct}</span>
@@ -507,8 +514,8 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
             <div className="insight-chart-card">
               <span className="insight-chart-title">Focus Trend</span>
               <svg className="insight-chart-svg" viewBox="0 0 160 50">
-                <path d="M 10 42 L 40 36 L 70 28 L 100 20 L 130 14 L 150 6" fill="none" stroke="#000000" strokeWidth="2.5" />
-                <circle cx="150" cy="6" r="4.5" fill="#000000" />
+                <path d="M 10 42 L 40 36 L 70 28 L 100 20 L 130 14 L 150 6" fill="none" stroke={PURPLE} strokeWidth="2.5" />
+                <circle cx="150" cy="6" r="4.5" fill={PURPLE} />
               </svg>
               <div className="insight-chart-footer">
                 <span className="insight-chart-val">{focusScore}</span>
@@ -551,34 +558,34 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
               {/* Premium minimalist vector body map illustration */}
               <svg className="pain-body-svg" viewBox="0 0 150 400">
                 {/* Head */}
-                <circle cx="75" cy="50" r="16" fill="none" stroke="#000000" strokeWidth="1.5" />
+                <circle cx="75" cy="50" r="16" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
                 {/* Neck Dot */}
-                <circle cx="75" cy="68" r="8" fill="#ef4444" />
-                <text x="90" y="70" fontSize="10" fontWeight="700">Neck</text>
+                <circle cx="75" cy="68" r="8" fill={PINK} opacity="0.9" />
+                <text x="90" y="70" fontSize="10" fontWeight="700" fill="rgba(255,255,255,0.7)">Neck</text>
                 
                 {/* Torso/Body outline */}
-                <rect x="63" y="68" width="24" height="180" rx="12" fill="none" stroke="#000000" strokeWidth="1.5" />
+                <rect x="63" y="68" width="24" height="180" rx="12" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
                 
                 {/* Left arm */}
-                <line x1="63" y1="80" x2="40" y2="220" stroke="#000000" strokeWidth="1.5" />
+                <line x1="63" y1="80" x2="40" y2="220" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
                 {/* Left Wrist dot */}
-                <circle cx="40" cy="220" r="8" fill="#ef4444" />
-                <text x="54" y="222" fontSize="10" fontWeight="700">Wrist</text>
+                <circle cx="40" cy="220" r="8" fill={PINK} opacity="0.9" />
+                <text x="54" y="222" fontSize="10" fontWeight="700" fill="rgba(255,255,255,0.7)">Wrist</text>
 
                 {/* Right arm */}
-                <line x1="87" y1="80" x2="110" y2="220" stroke="#000000" strokeWidth="1.5" />
+                <line x1="87" y1="80" x2="110" y2="220" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
 
                 {/* Lower back area dot */}
-                <circle cx="78" cy="225" r="7" fill="#f59e0b" />
-                <text x="82" y="228" fontSize="8" fontWeight="700">Lower back</text>
+                <circle cx="78" cy="225" r="7" fill={ORANGE} opacity="0.9" />
+                <text x="82" y="228" fontSize="8" fontWeight="700" fill="rgba(255,255,255,0.7)">Lower back</text>
                 
                 {/* Hip dot */}
-                <circle cx="88" cy="236" r="7" fill="#f59e0b" />
-                <text x="98" y="238" fontSize="10" fontWeight="700">Hip</text>
+                <circle cx="88" cy="236" r="7" fill={ORANGE} opacity="0.9" />
+                <text x="98" y="238" fontSize="10" fontWeight="700" fill="rgba(255,255,255,0.7)">Hip</text>
 
                 {/* Legs */}
-                <line x1="68" y1="248" x2="52" y2="330" stroke="#000000" strokeWidth="1.5" />
-                <line x1="82" y1="248" x2="98" y2="330" stroke="#000000" strokeWidth="1.5" />
+                <line x1="68" y1="248" x2="52" y2="330" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
+                <line x1="82" y1="248" x2="98" y2="330" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
               </svg>
             </div>
 
@@ -639,7 +646,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
           <div className="exercise-analytics-layout">
             <div className="completion-ring-card">
               <div className="completion-ring-svg-container">
-                {renderTicksRing(82, '#000000', 120)}
+                {renderTicksRing(82, LIME, 120)}
                 <div className="completion-ring-val">45</div>
                 <div className="completion-ring-lbl">Completion</div>
               </div>
@@ -790,7 +797,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
             <div className="challenge-card">
               <h3 className="chart-title" style={{ margin: 0 }}>Challenge Progress</h3>
               <div>
-                <div style={{ fontSize: '13px', fontWeight: 800, color: '#000000' }}>March Madness</div>
+                <div className="challenge-name" style={{ fontSize: '13px', fontWeight: 800 }}>March Madness</div>
                 <div className="progress-bar-track" style={{ marginTop: '8px', marginBottom: '8px' }}>
                   <div className="progress-bar-fill" style={{ width: '73%' }} />
                 </div>
@@ -1037,16 +1044,16 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
               <div className="comparison-trend-col">
                 <span className="comparison-trend-lbl">Health</span>
                 <svg className="comparison-trend-svg" viewBox="0 0 160 50">
-                  <path d="M 10 40 L 40 35 L 70 28 L 100 18 L 130 12 L 150 8" fill="none" stroke="#000000" strokeWidth="2.5" />
-                  <circle cx="150" cy="8" r="4.5" fill="#000000" />
+                  <path d="M 10 40 L 40 35 L 70 28 L 100 18 L 130 12 L 150 8" fill="none" stroke={LIME} strokeWidth="2.5" />
+                  <circle cx="150" cy="8" r="4.5" fill={LIME} />
                 </svg>
               </div>
 
               <div className="comparison-trend-col">
                 <span className="comparison-trend-lbl">Pain</span>
                 <svg className="comparison-trend-svg" viewBox="0 0 160 50">
-                  <path d="M 10 8 L 40 18 L 70 28 L 100 35 L 130 40 L 150 44" fill="none" stroke="#ef4444" strokeWidth="2.5" />
-                  <circle cx="150" cy="44" r="4.5" fill="#ef4444" />
+                  <path d="M 10 8 L 40 18 L 70 28 L 100 35 L 130 40 L 150 44" fill="none" stroke={PINK} strokeWidth="2.5" />
+                  <circle cx="150" cy="44" r="4.5" fill={PINK} />
                 </svg>
               </div>
             </div>
@@ -1072,7 +1079,7 @@ export default function PrintableReport({ dashboardData }: PrintableReportProps)
 
           <div className="closing-card">
             <div className="closing-ring-container">
-              {renderTicksRing(87, '#000000', 160)}
+              {renderTicksRing(87, LIME, 160)}
               <div className="closing-ring-val">87</div>
               <div className="closing-ring-lbl">Overall Wellness Score</div>
             </div>

@@ -1335,6 +1335,8 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
     { color: '#358CF1', name: 'Blue', class: 'swatch-a6' }
   ];
 
+  const isCustomAccent = swatches.every(s => s.color.toLowerCase() !== globalAccent.toLowerCase());
+
   const handleSwatch = (color: string) => {
     updateField('appearance', 'appearance.accent', color);
     document.documentElement.style.setProperty('--accent', color);
@@ -1344,7 +1346,27 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
 
   const handleTheme = (t: string) => {
     updateField('appearance', 'appearance.theme', t);
-    showToast(`Theme set to ${t} (preview only)`);
+    const root = document.documentElement;
+    if (t === 'dark') {
+      root.classList.add('dark-theme');
+      root.classList.remove('light-theme');
+      root.setAttribute('data-theme', 'dark');
+    } else if (t === 'light') {
+      root.classList.add('light-theme');
+      root.classList.remove('dark-theme');
+      root.setAttribute('data-theme', 'light');
+    } else {
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      if (isDark) {
+        root.classList.add('dark-theme');
+        root.classList.remove('light-theme');
+      } else {
+        root.classList.add('light-theme');
+        root.classList.remove('dark-theme');
+      }
+    }
+    showToast(`Theme set to ${t}`);
   };
 
   return (
@@ -1386,7 +1408,7 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
               onClick={() => handleSwatch(s.color)}
             />
           ))}
-          <label className="custom-swatch-picker" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.8rem', color: 'var(--muted)', background: 'rgba(255,255,255,0.04)', padding: '6px 12px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <label className={`custom-swatch-picker ${isCustomAccent ? 'active' : ''}`}>
             <span>Custom:</span>
             <input
               type="color"
@@ -1401,11 +1423,12 @@ const AppearanceSection = ({ local, updateField, showToast }: any) => {
 
       <SettingCard icon="🔤" title="Text Size & Density" subtitle="Adjust for comfort and reading preference" iconBg="rgba(53,140,241,.1)">
         <SettingRow title="Font size" subtitle="Base size for all text in the app">
-          <div className="slider-wrap" style={{ width: '180px' }}>
+          <div className="slider-wrap" style={{ width: '220px' }}>
             <input type="range" min="12" max="20" value={fontSize} onChange={(e) => updateField('appearance', 'appearance.font_size', parseInt(e.target.value, 10))} />
             <span className="slider-val">{fontSize}px</span>
           </div>
         </SettingRow>
+
         <div className="font-size-preview">
           <div className="fsp-label">Preview</div>
           <div className="fsp-text" style={{ fontSize: `${fontSize}px` }}>Move More. Hurt Less. Work Better.</div>
@@ -1977,7 +2000,7 @@ const SecuritySection = ({
   );
 };
 
-const PrivacySection = ({ local, updateField, showToast, openConfirm }: any) => (
+const PrivacySection = ({ local, updateField, showToast, openConfirm, onOpenReport }: any) => (
   <section className="settings-section active">
     <SectionHeader id="Privacy" label="Data & permissions" title="Privacy & Data" subtitle="Control what data MicroMove collects, how it's used, and what you share with your team." />
 
@@ -1997,7 +2020,14 @@ const PrivacySection = ({ local, updateField, showToast, openConfirm }: any) => 
       <div className="data-item">
         <div className="di-ico">📊</div>
         <div style={{ flex: 1 }}><div className="di-name">Monthly Wellness Report (PDF)</div><div className="di-sub">March 2025 report — 267 breaks, pain −57%, health score 85</div></div>
-        <button className="btn-sm-settings" onClick={() => showToast('Downloading report…')}>Download</button>
+        <button
+          className="btn-sm-settings"
+          data-testid="settings-report-download-btn"
+          onClick={() => {
+            if (onOpenReport) onOpenReport();
+            else window.dispatchEvent(new CustomEvent('open-report-preview'));
+          }}
+        >Download</button>
       </div>
       <div className="data-item">
         <div className="di-ico">🔐</div>
@@ -2293,7 +2323,7 @@ export default function SettingsPage() {
                     signOutOthersMutation={signOutOthersMutation}
                   />
                 )}
-                {activeSection === 'privacy' && <PrivacySection local={local} updateField={updateField} showToast={showToast} openConfirm={openConfirm} />}
+                {activeSection === 'privacy' && <PrivacySection local={local} updateField={updateField} showToast={showToast} openConfirm={openConfirm} onOpenReport={() => window.dispatchEvent(new CustomEvent('open-report-preview'))} />}
               </div>{/* settings-content */}
             </div>{/* settings-body */}
           </div>{/* settings-main-area */}
