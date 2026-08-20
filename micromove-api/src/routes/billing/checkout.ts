@@ -52,24 +52,35 @@ router.post(
   strictLimiter,
   requireAuth,
   [
-    body('plan_id').isUUID().withMessage('Valid plan_id is required'),
+    body('plan_id').optional().isUUID().withMessage('plan_id must be a UUID'),
+    body('plan_slug').optional().isString().withMessage('plan_slug must be a string'),
     body('billing_cycle').optional().isIn(['month', 'year']),
     body('coupon_code').optional().isString()
   ],
   handleValidationErrors,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { plan_id, billing_cycle: _billing_cycle = 'month', coupon_code: _coupon_code } = req.body;
+      const { plan_id, plan_slug, billing_cycle: _billing_cycle = 'month', coupon_code: _coupon_code } = req.body;
       const userId = req.user!.id;
       const email = req.user!.email;
 
-      // 1. Fetch subscription_plan
-      const { data: plan, error: planErr } = await supabaseAdmin
+      if (!plan_id && !plan_slug) {
+        return error(res, 'Either plan_id or plan_slug is required', 400, ErrorCodes.VALIDATION_ERROR);
+      }
+
+      // 1. Fetch subscription_plan by UUID or slug
+      let planQuery = supabaseAdmin
         .from('subscription_plans')
         .select('*')
-        .eq('id', plan_id)
-        .eq('is_active', true)
-        .single();
+        .eq('is_active', true);
+
+      if (plan_id) {
+        planQuery = planQuery.eq('id', plan_id);
+      } else {
+        planQuery = planQuery.eq('slug', plan_slug);
+      }
+
+      const { data: plan, error: planErr } = await planQuery.single();
 
       if (planErr || !plan) {
         return error(res, 'Plan not found or inactive', 404, ErrorCodes.NOT_FOUND);

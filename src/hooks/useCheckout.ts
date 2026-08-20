@@ -5,20 +5,30 @@
  *   - Indian users (Asia/Kolkata timezone) → Razorpay modal (UPI / Indian Cards)
  *   - International users → Stripe Checkout redirect
  *
+ * The hook sends the plan SLUG to the backend, which looks up the correct
+ * stripe_price_id / razorpay_plan_id from the subscription_plans table.
+ *
  * Usage:
- *   const { startCheckout, isLoading, error } = useCheckout();
- *   await startCheckout(planId, billingCycle);
+ *   const { startCheckout, isLoading, checkoutError } = useCheckout();
+ *   startCheckout({ planSlug: 'pro_monthly', billingCycle: 'month' });
  */
 import { useState, useCallback } from 'react';
 import { api } from '../lib/api.js';
 
-/** Razorpay plan IDs mapped from our internal plan slugs */
-const PLAN_SLUG_TO_DB_ID: Record<string, string> = {
-  // These UUIDs must match subscription_plans.id in Supabase
-  basic: 'da04139f-c49f-47e4-a3aa-b3143859a775',
-  basic_plus: '0c81a570-ab65-431c-b7d3-4500e13fe666',
-  pro_monthly: '97ce123d-19a2-4213-a611-252768d380f2',
-};
+/**
+ * Maps the Pricing page's `plan.id` values to the DB slug used in subscription_plans.
+ * Pricing.tsx uses: 'free' | 'basic' | 'basic_plus' | 'pro'
+ * DB slugs are:      'free' | 'basic' | 'basic_plus' | 'pro_monthly' | 'pro_annual'
+ */
+function resolveDbSlug(planId: string, billingCycle: 'month' | 'year'): string {
+  const slugMap: Record<string, { month: string; year: string }> = {
+    free:       { month: 'free',        year: 'free' },
+    basic:      { month: 'basic',       year: 'basic_annual' },
+    basic_plus: { month: 'basic_plus',  year: 'basic_plus_annual' },
+    pro:        { month: 'pro_monthly', year: 'pro_annual' },
+  };
+  return slugMap[planId]?.[billingCycle] ?? planId;
+}
 
 /** Returns true if the user's local timezone is India */
 function isIndianUser(): boolean {
@@ -30,14 +40,13 @@ function isIndianUser(): boolean {
   }
 }
 
-/** Dynamically load the Razorpay.js checkout script (avoids blocking initial load) */
+/** Dynamically load the Razorpay.js checkout script */
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
     if ((window as any).Razorpay) {
       resolve(true);
       return;
     }
-
     const script = document.createElement('script');
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
     script.async = true;
@@ -48,7 +57,8 @@ function loadRazorpayScript(): Promise<boolean> {
 }
 
 export interface CheckoutOptions {
-  planSlug: string;         // e.g. 'basic', 'basic_plus', 'pro_monthly'
+  /** plan.id from Pricing.tsx: 'basic' | 'basic_plus' | 'pro' */
+  planSlug: string;
   billingCycle?: 'month' | 'year';
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -62,16 +72,12 @@ export function useCheckout() {
   const startCheckout = useCallback(async (options: CheckoutOptions) => {
     const { planSlug, billingCycle = 'month', onSuccess, onCancel } = options;
 
-    const planId = PLAN_SLUG_TO_DB_ID[planSlug];
-    if (!planId) {
-      setCheckoutError('Unknown plan. Please try again.');
-      return;
-    }
-
     setIsLoading(true);
     setCheckoutError(null);
 
     try {
+      const dbSlug = resolveDbSlug(planSlug, billingCycle);
+
       if (india) {
         // ── RAZORPAY FLOW (Indian users) ──────────────────────────────────
         const loaded = await loadRazorpayScript();
@@ -80,7 +86,7 @@ export function useCheckout() {
         }
 
         const data = await api.post('/api/billing/razorpay/checkout', {
-          plan_id: planId,
+          plan_slug: dbSlug,
           billing_cycle: billingCycle,
         });
 
@@ -88,17 +94,12 @@ export function useCheckout() {
           key: data.key_id,
           subscription_id: data.subscription_id,
           name: 'MicroMove',
-          description: `${data.plan_name} Plan`,
+          description: `${data.plan_name ?? planSlug} Plan`,
           image: '/logo-square.png',
           currency: 'INR',
-          prefill: {
-            email: data.customer_email || '',
-          },
-          theme: {
-            color: '#7c3aed', // MicroMove purple accent
-          },
+          prefill: { email: data.customer_email || '' },
+          theme: { color: '#c8fa5f' },
           handler: () => {
-            // Payment success — webhook will activate subscription
             onSuccess?.();
             window.location.href = '/billing/success?gateway=razorpay';
           },
@@ -112,25 +113,29 @@ export function useCheckout() {
 
         const rzp = new (window as any).Razorpay(rzpOptions);
         rzp.open();
-        // Loading state cleared by modal dismiss handler or success
+        // isLoading cleared by modal dismiss or success redirect
 
       } else {
         // ── STRIPE FLOW (International users) ─────────────────────────────
         const data = await api.post('/api/billing/checkout', {
-          plan_id: planId,
+          plan_slug: dbSlug,
           billing_cycle: billingCycle,
         });
 
-        if (data.checkout_url) {
+        if (data?.data?.checkout_url) {
+          window.location.href = data.data.checkout_url;
+        } else if (data?.checkout_url) {
           window.location.href = data.checkout_url;
         } else {
-          throw new Error('No checkout URL received from server.');
+          throw new Error('No checkout URL received. Please try again.');
         }
       }
     } catch (err: any) {
-      const message =
-        err?.message || err?.data?.message || 'Payment failed. Please try again.';
-      setCheckoutError(message);
+      const msg =
+        err?.data?.message ||
+        err?.message ||
+        'Payment failed. Please try again.';
+      setCheckoutError(msg);
       setIsLoading(false);
     }
   }, [india]);
@@ -139,7 +144,7 @@ export function useCheckout() {
     startCheckout,
     isLoading,
     checkoutError,
-    /** true if the user is on an Indian timezone and will use Razorpay */
+    /** true if the user is on an Indian timezone → Razorpay */
     isIndianUser: india,
   };
 }

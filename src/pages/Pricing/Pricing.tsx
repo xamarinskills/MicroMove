@@ -360,7 +360,7 @@ export default function Pricing() {
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const [isAnnual, setIsAnnual] = useState(false);
-  const { startCheckout, isLoading: checkoutLoading, isIndianUser } = useCheckout();
+  const { startCheckout, isLoading: checkoutLoading, isIndianUser, checkoutError } = useCheckout();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({
     'grp-sched': true,
@@ -408,6 +408,23 @@ export default function Pricing() {
   const scrollToComparison = () => {
     const el = document.getElementById('comparison-section');
     el?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Show checkout errors in the toast system
+  useEffect(() => {
+    if (checkoutError) showToast(`⚠️ ${checkoutError}`);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutError]);
+
+  const handlePaidPlanCTA = (planId: string) => {
+    if (!user) {
+      navigate(`/signup?plan=${planId}`);
+      return;
+    }
+    startCheckout({
+      planSlug: planId,
+      billingCycle: isAnnual ? 'year' : 'month',
+    });
   };
 
   return (
