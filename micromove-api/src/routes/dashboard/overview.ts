@@ -97,14 +97,15 @@ router.get(
       // Helper: choose activity icon based on exercise title keywords
       const getActivityIcon = (title: string): string => {
         const t = (title || '').toLowerCase();
-        if (t.includes('eye') || t.includes('20-20') || t.includes('blink') || t.includes('palming') || t.includes('focus')) return '\ud83d\udc41\ufe0f';
-        if (t.includes('breath') || t.includes('sigh') || t.includes('box breath')) return '\ud83e\uab01';
-        if (t.includes('stretch') || t.includes('shoulder') || t.includes('neck') || t.includes('scapular') || t.includes('chest')) return '\ud83e\udd38';
-        if (t.includes('yoga') || t.includes('meditation') || t.includes('mindful') || t.includes('body scan')) return '\ud83e\uddd8';
-        if (t.includes('hydration') || t.includes('water') || t.includes('drink')) return '\ud83d\udca7';
-        if (t.includes('hip') || t.includes('glute') || t.includes('lumbar') || t.includes('lower back')) return '\ud83d\udc86';
-        if (t.includes('wrist') || t.includes('finger') || t.includes('forearm')) return '\ud83d\udc4b';
-        return '\ud83c\udfc3';
+        if (t.includes('eye') || t.includes('20-20') || t.includes('blink') || t.includes('palming') || t.includes('focus')) return '👁️';
+        if (t.includes('breath') || t.includes('sigh') || t.includes('box breath')) return '🌬️';
+        if (t.includes('ergo') || t.includes('posture') || t.includes('checklist') || t.includes('desk setup')) return '🪑';
+        if (t.includes('stretch') || t.includes('shoulder') || t.includes('neck') || t.includes('scapular') || t.includes('chest')) return '🤸';
+        if (t.includes('yoga') || t.includes('meditation') || t.includes('mindful') || t.includes('body scan')) return '🧘';
+        if (t.includes('hydration') || t.includes('water') || t.includes('drink')) return '💧';
+        if (t.includes('hip') || t.includes('glute') || t.includes('lumbar') || t.includes('back') || t.includes('spine') || t.includes('cat-cow')) return '🦸';
+        if (t.includes('wrist') || t.includes('finger') || t.includes('forearm')) return '🖐️';
+        return '🏃';
       };
 
       // 1. Fetch profile, user streak, and user settings
@@ -618,10 +619,19 @@ router.get(
             const exerciseId = sess.metadata?.exercise_id as string | undefined;
             const exData = exerciseId ? exerciseEnrichMap[exerciseId] : null;
             const cat = Array.isArray(exData?.category) ? exData.category[0] : exData?.category;
+
+            let iconColor = 'lime';
+            const t = (sess.title || '').toLowerCase();
+            if (t.includes('eye') || t.includes('20-20')) iconColor = 'teal';
+            else if (t.includes('breath') || t.includes('sigh')) iconColor = 'blue';
+            else if (t.includes('ergo') || t.includes('posture') || t.includes('checklist')) iconColor = 'gold';
+            else if (t.includes('wrist') || t.includes('forearm') || t.includes('hip')) iconColor = 'orange';
+            else if (t.includes('hip') || t.includes('lumbar') || t.includes('back')) iconColor = 'lime';
+
             return {
               id: sess.id,
               icon: getActivityIcon(sess.title || ''),
-              icon_color: 'green',
+              icon_color: iconColor,
               title: sess.title,
               meta: `${sess.duration_min || 1} min`,
               time: formatRelativeActivityTime(sess.completed_at || sess.scheduled_at, normalizedTz),

@@ -84,6 +84,8 @@
   position: relative;
   display: grid;
   grid-template-columns: 460px 1fr 200px;
+  width: 100% !important;
+  max-width: 100% !important;
   height: 380px !important;
   max-height: 380px !important;
   min-height: 0 !important;
@@ -91,7 +93,7 @@
   overflow: hidden;
   border: 1px solid #1E2230;
   background: #080A14;
-  margin-bottom: 20px;
+  margin: 0 0 20px 0 !important;
   flex-shrink: 0;
 }
 

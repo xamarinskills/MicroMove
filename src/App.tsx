@@ -37,6 +37,7 @@ import ExerciseLibrary from './pages/ExerciseLibrary/ExerciseLibraryV2/ExerciseL
 import ProgressPage from './pages/Progress/ProgressPage';
 import Pricing from './pages/Pricing/Pricing';
 import ExercisePlayer from './pages/ExercisePlayer/ExercisePlayer';
+import ProfilePage from './pages/Profile/ProfilePage';
 
 // ── Placeholder for unimplemented pages ────────────────────────────────────
 const Placeholder = ({ name }: { name: string }) => (
@@ -59,6 +60,7 @@ const EBSettings        = withErrorBoundary(Settings);
 const EBNotifications   = withErrorBoundary(Notifications);
 const EBOnboarding      = withErrorBoundary(Onboarding);
 const EBExercisePlayer  = withErrorBoundary(ExercisePlayer);
+const EBProfile         = withErrorBoundary(ProfilePage);
 
 export default function App() {
   const { user } = useAuthStore();
@@ -113,6 +115,7 @@ export default function App() {
             <Route path="/settings"        element={<EBSettings />} />
             <Route path="/notifications"   element={<EBNotifications />} />
             <Route path="/team"            element={<EBTeamAdmin />} />
+            <Route path="/profile"         element={<EBProfile />} />
           </Route>
         </Route>
 

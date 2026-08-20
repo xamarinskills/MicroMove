@@ -476,6 +476,22 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
           <label className="form-lbl">Display Name (shown in leaderboards)</label>
           <input className="form-inp" type="text" value={displayName} onChange={(e) => updateField('profile', 'profile.display_name', e.target.value)} />
         </div>
+        <div className="form-grp">
+          <label className="form-lbl">Bio / About Me</label>
+          <textarea 
+            className="form-inp" 
+            rows={3} 
+            maxLength={300}
+            placeholder="Tell us a bit about your movement routine or wellness goals..." 
+            value={local?.profile?.bio || ''} 
+            onChange={(e) => updateField('profile', 'profile.bio', e.target.value)}
+            style={{ resize: 'vertical', minHeight: '76px' }}
+          />
+          <div className="form-hint" style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
+            <span>Displayed on your profile (max 300 characters).</span>
+            <span>{(local?.profile?.bio || '').length}/300</span>
+          </div>
+        </div>
         <div className="form-row">
           <div className="form-grp">
             <label className="form-lbl">Role / Job Title</label>

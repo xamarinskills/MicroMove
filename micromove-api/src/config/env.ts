@@ -57,6 +57,12 @@ const envSchema = z.object({
   // ── Optional Stripe (billing — not required for auth/core flows) ──────────
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  STRIPE_PUBLISHABLE_KEY: z.string().optional(),
+
+  // ── Optional Razorpay (Indian UPI / Card billing) ──────────────────────────
+  RAZORPAY_KEY_ID: z.string().optional(),
+  RAZORPAY_KEY_SECRET: z.string().optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
 
   // ── Push Notifications (optional) ─────────────────────────────────────────
   VAPID_PUBLIC_KEY: z.string().optional(),
