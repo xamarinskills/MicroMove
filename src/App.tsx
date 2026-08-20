@@ -36,6 +36,7 @@ import PainConditions from './pages/PainConditions/PainConditions';
 import ExerciseLibrary from './pages/ExerciseLibrary/ExerciseLibraryV2/ExerciseLibraryV2';
 import ProgressPage from './pages/Progress/ProgressPage';
 import Pricing from './pages/Pricing/Pricing';
+import BillingSuccess from './pages/BillingSuccess/BillingSuccess';
 import ExercisePlayer from './pages/ExercisePlayer/ExercisePlayer';
 import ProfilePage from './pages/Profile/ProfilePage';
 
@@ -94,6 +95,7 @@ export default function App() {
         <Route path="/auth/forgot-password"     element={<ForgotPassword />} />
         <Route path="/auth/reset-password"      element={<ResetPassword />} />
         <Route path="/pricing"                  element={<Pricing />} />
+        <Route path="/billing/success"           element={<BillingSuccess />} />
 
         {/* ── Auth-required, no AppLayout (full-screen immersive routes) ── */}
         <Route element={<ProtectedRoute />}>
