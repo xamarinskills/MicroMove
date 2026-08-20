@@ -137,7 +137,8 @@ router.post(
         cancel_url: `${FRONTEND_URL}/pricing`,
         metadata: {
           user_id: userId,
-          plan_id: plan_id
+          plan_id: plan.id,
+          plan_slug: plan.slug
         }
       };
 
