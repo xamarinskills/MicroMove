@@ -260,13 +260,14 @@ export const ROUTES = {
   },
 
   BILL: {
-    plans:          '/api/billing/plans',
-    validateCoupon: '/api/billing/validate-coupon',
-    checkout:       '/api/billing/checkout',
-    subscription:   '/api/billing/subscription',
-    cancel:         '/api/billing/subscription/cancel',
-    invoices:       '/api/billing/invoices',
-    paymentMethods: '/api/billing/payment-methods',
+    plans:            '/api/billing/plans',
+    validateCoupon:   '/api/billing/validate-coupon',
+    checkout:         '/api/billing/checkout',
+    razorpayCheckout: '/api/billing/razorpay/checkout',
+    subscription:     '/api/billing/subscription',
+    cancel:           '/api/billing/subscription/cancel',
+    invoices:         '/api/billing/invoices',
+    paymentMethods:   '/api/billing/payment-methods',
   },
 
   NOTIF: {

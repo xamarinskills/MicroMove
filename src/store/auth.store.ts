@@ -43,11 +43,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isLoading:       true,
   isAuthenticated: false,
 
-  setUser: (u) =>
-    set({ user: u, isAuthenticated: true, isLoading: false }),
+  setUser: (u) => {
+    let finalUser = u
+    if (finalUser && typeof window !== 'undefined') {
+      const override = localStorage.getItem('mm_dev_plan_override') as UserPlan | null
+      if (override && ['free', 'basic', 'basic_plus', 'pro', 'pro_plus', 'team'].includes(override)) {
+        finalUser = { ...finalUser, plan: override }
+      }
+    }
+    set({ user: finalUser, isAuthenticated: !!finalUser, isLoading: false })
+  },
 
-  clearUser: () =>
-    set({ user: null, isAuthenticated: false, isLoading: false }),
+  clearUser: () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('mm_dev_plan_override')
+    }
+    set({ user: null, isAuthenticated: false, isLoading: false })
+  },
 
   refreshSession: async () => {
     try {

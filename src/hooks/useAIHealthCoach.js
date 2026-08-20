@@ -21,7 +21,7 @@ export function useAIHealthCoach(userContext = {}) {
 
   // ── sendMessage ────────────────────────────────────────────────────────────
 
-  const sendMessage = useCallback(async (userMessage, _options = {}) => {
+  const sendMessage = useCallback(async (userMessage) => {
     if (!userMessage?.trim() || isLoading) return;
 
     const trimmed = userMessage.trim();

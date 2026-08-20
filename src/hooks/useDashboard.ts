@@ -5,6 +5,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, ROUTES } from '../lib/api'
+import { useAuthStore } from '../store/auth.store'
 import type { DashboardData, StreakCalendarData } from '../types/dashboard.types'
 
 // ---------------------------------------------------------------------------
@@ -119,8 +120,9 @@ export function useDashboard() {
   const data = main.data
 
   // ── Plan helpers ─────────────────────────────────────────────────────────
-  const plan = data?.user.plan ?? 'free'
-  const isBypass = (import.meta.env.DEV || import.meta.env.VITE_ENV === 'development' || import.meta.env.VITE_BYPASS_TIER_CHECKS === 'true') && import.meta.env.MODE !== 'test'
+  const { user } = useAuthStore()
+  const plan = user?.plan ?? data?.user.plan ?? 'free'
+  const isBypass = import.meta.env.VITE_BYPASS_TIER_CHECKS === 'true' && import.meta.env.MODE !== 'test'
   const isPremium   = isBypass || plan !== 'free'
   const isBasicPlus = isBypass || ['basic_plus', 'pro', 'pro_plus', 'team'].includes(plan)
   const isPro       = isBypass || ['pro', 'pro_plus', 'team'].includes(plan)

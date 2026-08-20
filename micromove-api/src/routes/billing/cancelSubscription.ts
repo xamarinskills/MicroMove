@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { body } from 'express-validator';
 import { stripe } from '@/config/stripe';
+import { razorpay } from '@/config/razorpay';
 import { supabaseAnon, supabaseAdmin } from '@/config/supabase';
 import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
@@ -53,7 +54,6 @@ router.post(
       const { cancel_reason: _cancel_reason, cancel_immediately = false } = req.body;
       const userId = req.user!.id;
 
-      // Ensure joining with custom Supabase syntax
       const { data: sub, error: dbErr } = await supabaseAnon
         .from('subscriptions')
         .select('*')
@@ -63,34 +63,64 @@ router.post(
         .limit(1)
         .maybeSingle();
 
-      if (dbErr || !sub || !sub.stripe_sub_id) {
+      if (dbErr || !sub) {
         return error(res, 'No active subscription found to cancel', 404, ErrorCodes.NOT_FOUND);
       }
 
-      if (cancel_immediately) {
-         await stripe.subscriptions.cancel(sub.stripe_sub_id);
+      const gateway = sub.gateway ?? 'stripe';
+
+      // ── Gateway-aware cancellation ───────────────────────────────────────
+      if (gateway === 'razorpay') {
+        // Razorpay: cancel the subscription
+        if (!sub.razorpay_sub_id) {
+          return error(res, 'Razorpay subscription ID not found', 400, ErrorCodes.VALIDATION_ERROR);
+        }
+
+        await (razorpay.subscriptions as any).cancel(sub.razorpay_sub_id, cancel_immediately);
+
+        await supabaseAdmin
+          .from('subscriptions')
+          .update({
+            cancel_at_period_end: !cancel_immediately,
+            status: cancel_immediately ? 'cancelled' : sub.status,
+            ...(cancel_immediately ? { cancelled_at: new Date().toISOString() } : {}),
+          })
+          .eq('id', sub.id);
+
       } else {
-         await stripe.subscriptions.update(sub.stripe_sub_id, {
-           cancel_at_period_end: true
-         });
+        // Stripe: existing cancellation logic
+        if (!sub.stripe_sub_id) {
+          return error(res, 'Stripe subscription ID not found', 400, ErrorCodes.VALIDATION_ERROR);
+        }
+
+        if (cancel_immediately) {
+          await stripe.subscriptions.cancel(sub.stripe_sub_id);
+        } else {
+          await stripe.subscriptions.update(sub.stripe_sub_id, {
+            cancel_at_period_end: true,
+          });
+        }
+
+        await supabaseAdmin
+          .from('subscriptions')
+          .update({
+            cancel_at_period_end: !cancel_immediately,
+            status: cancel_immediately ? 'cancelled' : sub.status,
+            ...(cancel_immediately ? { cancelled_at: new Date().toISOString() } : {}),
+          })
+          .eq('id', sub.id);
       }
 
-      // Update local db
-      await supabaseAdmin
-        .from('subscriptions')
-        .update({
-          cancel_at_period_end: !cancel_immediately,
-          status: cancel_immediately ? 'cancelled' : sub.status,
-          ...(cancel_immediately ? { cancelled_at: new Date().toISOString() } : {})
-        })
-        .eq('id', sub.id);
-
-      return success(res, { cancelled: true, immediately: cancel_immediately }, 'Subscription cancelled successfully');
+      return success(
+        res,
+        { cancelled: true, immediately: cancel_immediately, gateway },
+        'Subscription cancelled successfully',
+      );
     } catch (err) {
       logger.error('Failed to cancel subscription', { error: err });
       return next(err);
     }
-  }
+  },
 );
 
 export default router;

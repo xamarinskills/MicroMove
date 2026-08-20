@@ -271,7 +271,15 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
   let planBadge = 'FREE';
   let planName = 'MicroMove Free';
   let planSub = 'Forever Free';
-  if (plan === 'pro') {
+  if (plan === 'team') {
+    planBadge = 'TEAM ✦';
+    planName = 'MicroMove Team';
+    planSub = 'Renews next month · $49.99/month';
+  } else if (plan === 'pro_plus') {
+    planBadge = 'PRO+ ✦';
+    planName = 'MicroMove Pro Plus';
+    planSub = 'Renews next month · $14.99/month';
+  } else if (plan === 'pro') {
     planBadge = 'PRO ✦';
     planName = 'MicroMove Pro';
     planSub = 'Renews next month · $9.99/month';
@@ -284,6 +292,30 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
     planName = 'MicroMove Basic';
     planSub = 'Renews next month · $4.99/month';
   }
+
+  const setDevPlan = (newPlan: 'free' | 'basic' | 'basic_plus' | 'pro' | 'pro_plus' | 'team') => {
+    localStorage.setItem('mm_dev_plan_override', newPlan);
+    const u = useAuthStore.getState().user;
+    if (u) {
+      useAuthStore.getState().setUser({ ...u, plan: newPlan });
+    } else {
+      useAuthStore.getState().setUser({
+        id: 'dev-user-local',
+        email: 'dev@micromove.app',
+        display_name: 'Developer',
+        avatar_url: null,
+        role: 'user',
+        plan: newPlan,
+      });
+    }
+    showToast(`✦ Switched to ${newPlan.toUpperCase().replace('_', ' ')} Plan`);
+  };
+
+  const resetDevPlan = () => {
+    localStorage.removeItem('mm_dev_plan_override');
+    useAuthStore.getState().refreshSession();
+    showToast('✦ Dev plan override cleared — restored account plan');
+  };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>, type: string) => {
     const val = e.target.value;
@@ -444,6 +476,22 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
           <label className="form-lbl">Display Name (shown in leaderboards)</label>
           <input className="form-inp" type="text" value={displayName} onChange={(e) => updateField('profile', 'profile.display_name', e.target.value)} />
         </div>
+        <div className="form-grp">
+          <label className="form-lbl">Bio / About Me</label>
+          <textarea 
+            className="form-inp" 
+            rows={3} 
+            maxLength={300}
+            placeholder="Tell us a bit about your movement routine or wellness goals..." 
+            value={local?.profile?.bio || ''} 
+            onChange={(e) => updateField('profile', 'profile.bio', e.target.value)}
+            style={{ resize: 'vertical', minHeight: '76px' }}
+          />
+          <div className="form-hint" style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
+            <span>Displayed on your profile (max 300 characters).</span>
+            <span>{(local?.profile?.bio || '').length}/300</span>
+          </div>
+        </div>
         <div className="form-row">
           <div className="form-grp">
             <label className="form-lbl">Role / Job Title</label>
@@ -555,32 +603,57 @@ const ProfileSection = ({ local, updateField, showToast, triggerTestPush }: any)
           </div>
           <div className="scard-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Core Dev Controls & Push/Break Triggers */}
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <button className="btn-sm-settings" onClick={() => {
-                const u = useAuthStore.getState().user;
-                if (u) useAuthStore.getState().setUser({ ...u, plan: 'free' });
-              }}>Set Free Plan</button>
-              <button className="btn-sm-settings" onClick={() => {
-                const u = useAuthStore.getState().user;
-                if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic' });
-              }}>Set Basic Plan</button>
-              <button className="btn-sm-settings" onClick={() => {
-                const u = useAuthStore.getState().user;
-                if (u) useAuthStore.getState().setUser({ ...u, plan: 'basic_plus' });
-              }}>Set Basic+ Plan</button>
-              <button className="btn-sm-settings" onClick={() => {
-                const u = useAuthStore.getState().user;
-                if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro' });
-              }}>Set Pro Plan</button>
-              <button className="btn-sm-settings" onClick={() => {
-                const u = useAuthStore.getState().user;
-                if (u) useAuthStore.getState().setUser({ ...u, plan: 'pro_plus' });
-              }}>Set Pro+ Plan</button>
-              <button className="btn-sm-settings" onClick={() => {
-                const u = useAuthStore.getState().user;
-                if (u) useAuthStore.getState().setUser({ ...u, plan: 'team' });
-              }}>Set Team Plan</button>
-              <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push Notification</button>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <button 
+                className={`btn-sm-settings ${plan === 'free' ? 'pri' : ''}`}
+                onClick={() => setDevPlan('free')}
+                title="Switch to Free tier (3 breaks/day, basic categories)"
+              >
+                {plan === 'free' ? '✓ Free' : 'Free'}
+              </button>
+              <button 
+                className={`btn-sm-settings ${plan === 'basic' ? 'pri' : ''}`}
+                onClick={() => setDevPlan('basic')}
+                title="Switch to Basic tier ($4.99/mo - weekly stats, health score)"
+              >
+                {plan === 'basic' ? '✓ Basic' : 'Basic'}
+              </button>
+              <button 
+                className={`btn-sm-settings ${plan === 'basic_plus' ? 'pri' : ''}`}
+                onClick={() => setDevPlan('basic_plus')}
+                title="Switch to Basic Plus tier ($6.99/mo - pain charts, AI health insights)"
+              >
+                {plan === 'basic_plus' ? '✓ Basic+' : 'Basic+'}
+              </button>
+              <button 
+                className={`btn-sm-settings ${plan === 'pro' ? 'pri' : ''}`}
+                onClick={() => setDevPlan('pro')}
+                title="Switch to Pro tier ($9.99/mo - unlimited breaks, AI coaching, all badges)"
+              >
+                {plan === 'pro' ? '✓ Pro' : 'Pro'}
+              </button>
+              <button 
+                className={`btn-sm-settings ${plan === 'pro_plus' ? 'pri' : ''}`}
+                onClick={() => setDevPlan('pro_plus')}
+                title="Switch to Pro Plus tier ($14.99/mo - PDF/CSV export, recovery map)"
+              >
+                {plan === 'pro_plus' ? '✓ Pro+' : 'Pro+'}
+              </button>
+              <button 
+                className={`btn-sm-settings ${plan === 'team' ? 'pri' : ''}`}
+                onClick={() => setDevPlan('team')}
+                title="Switch to Team tier ($49.99/mo - team admin, leaderboards, HR analytics)"
+              >
+                {plan === 'team' ? '✓ Team' : 'Team'}
+              </button>
+              <button 
+                className="btn-sm-settings" 
+                onClick={resetDevPlan}
+                title="Clear local dev override and restore actual account plan"
+              >
+                ↺ Reset
+              </button>
+              <button className="btn-sm-settings" onClick={triggerTestPush}>🔔 Test Push</button>
               <button className="btn-sm-settings pri" onClick={triggerMicromoveBreak}>⏰ MICROMOVE BREAK ALERT</button>
               <button className="btn-sm-settings dev-danger" onClick={() => {
                 // Simulate 401 error by dispatching a custom event
