@@ -49,6 +49,7 @@ const NAV_SECTIONS: NavSection[] = [
       { emoji: '📚', label: 'Exercise Library', href: '/exercises' },
       { emoji: '📅', label: 'Schedule', href: '/schedule' },
       { emoji: '📊', label: 'Progress', href: '/progress' },
+      { emoji: '🩺', label: 'Pain Conditions', href: '/pain-conditions' },
     ],
   },
   {
