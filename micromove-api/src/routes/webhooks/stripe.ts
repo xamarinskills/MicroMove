@@ -151,8 +151,9 @@ router.post(
             .select('id')
             .single();
 
-          // ── APPEND-ONLY: payment_transactions ledger ──
-          await supabaseAdmin.from('payment_transactions').insert({
+          // ── IDEMPOTENT: payment_transactions ledger ──
+          // stripe_event_id is a UNIQUE column — replayed events are silently skipped.
+          await supabaseAdmin.from('payment_transactions').upsert({
             user_id:          sub.user_id,
             subscription_id:  sub.id,
             invoice_id:       localInvoice?.id ?? null,
@@ -161,6 +162,7 @@ router.post(
             currency:         (inv.currency ?? 'usd').substring(0, 3),
             stripe_charge_id: inv.charge ?? null,
             stripe_pi_id:     inv.payment_intent ?? null,
+            stripe_event_id:  event.id,
             stripe_event_data: {
               event_id:         event.id,
               invoice_id:       inv.id,
@@ -170,7 +172,7 @@ router.post(
               billing_reason:   inv.billing_reason,
               customer_email:   inv.customer_email,
             },
-          });
+          }, { onConflict: 'stripe_event_id', ignoreDuplicates: true });
 
           // Sync subscription status to active after successful payment
           await supabaseAdmin
@@ -244,8 +246,9 @@ router.post(
             .select('id')
             .single();
 
-          // ── APPEND-ONLY: Record failed payment ──
-          await supabaseAdmin.from('payment_transactions').insert({
+          // ── IDEMPOTENT: Record failed payment ──
+          // stripe_event_id is a UNIQUE column — replayed events are silently skipped.
+          await supabaseAdmin.from('payment_transactions').upsert({
             user_id:          sub.user_id,
             subscription_id:  sub.id,
             invoice_id:       localInvoice?.id ?? null,
@@ -255,6 +258,7 @@ router.post(
             stripe_charge_id: inv.charge ?? null,
             stripe_pi_id:     inv.payment_intent ?? null,
             failure_reason:   inv.last_payment_error?.message ?? null,
+            stripe_event_id:  event.id,
             stripe_event_data: {
               event_id:       event.id,
               invoice_id:     inv.id,
@@ -262,7 +266,7 @@ router.post(
               hosted_url:     inv.hosted_invoice_url,
               failure_code:   inv.last_payment_error?.code ?? null,
             },
-          });
+          }, { onConflict: 'stripe_event_id', ignoreDuplicates: true });
 
           logger.info('Invoice payment failed & stored', { invoice_id: inv.id, sub_id: sub.id });
           break;

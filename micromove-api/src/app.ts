@@ -58,29 +58,40 @@ export function createApp(): Application {
   );
 
   // ── 2. CORS ─────────────────────────────────────────────────────────────────────
-  // Supports comma-separated FRONTEND_URL for multiple allowed origins,
-  // e.g. "https://micro-move.netlify.app,http://localhost:5174"
+  // Supports comma-separated FRONTEND_URL for multiple allowed origins.
+  // Production: strict static allowlist — no wildcards or regex patterns.
+  // To add a new preview URL, add it to ALLOWED_PROD_ORIGINS below.
   const allowedOrigins = env.FRONTEND_URL.split(',').map((u) => u.trim());
+
+  // Static allowlist of all known deployment URLs.
+  // Add new Netlify/Vercel preview deployments here explicitly.
+  const ALLOWED_PROD_ORIGINS = new Set([
+    // Production
+    'https://micro-move.netlify.app',
+    'https://micromove.netlify.app',
+    // QA / staging
+    'https://qa-micro-move.netlify.app',
+    'https://qa-micromove.netlify.app',
+    'https://micromove-xamarinskills.netlify.app',
+    // Vercel preview deployments (add new ones as needed)
+    'https://dev-micromove.vercel.app',
+    'https://micromove.vercel.app',
+    // Netlify deploy previews — specific known builds
+    'https://deploy-preview--micro-move.netlify.app',
+    'https://deploy-preview--micromove-xamarinskills.netlify.app',
+  ]);
+
   app.use(
     cors({
       origin: isDev
         ? true
         : (origin, callback) => {
             if (!origin) {
+              // Server-to-server requests (e.g. healthcheck) — allow
               callback(null, true);
               return;
             }
-            if (
-              allowedOrigins.includes(origin) ||
-              origin === 'https://qa-micro-move.netlify.app' ||
-              origin === 'https://qa-micromove.netlify.app' ||
-              origin === 'https://micromove-xamarinskills.netlify.app' ||
-              origin === 'https://dev-micromove.vercel.app' ||
-              /^https:\/\/dev-micromove[a-z0-9-]*\.vercel\.app$/.test(origin) ||
-              /^https:\/\/micromove[a-z0-9-]*\.vercel\.app$/.test(origin) ||
-              /^https:\/\/[a-z0-9-]+--micromove-xamarinskills\.netlify\.app$/.test(origin) ||
-              /^https:\/\/[a-z0-9-]+--micro-move\.netlify\.app$/.test(origin)
-            ) {
+            if (allowedOrigins.includes(origin) || ALLOWED_PROD_ORIGINS.has(origin)) {
               callback(null, true);
             } else {
               callback(new Error(`CORS: origin '${origin}' not allowed`));
@@ -91,6 +102,7 @@ export function createApp(): Application {
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
+
 
   // ── 3. Webhooks (Must come BEFORE global Content-Type / JSON parsing) ─────
   app.use('/webhooks', express.raw({ type: 'application/json' }), webhooksRouter);
