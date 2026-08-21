@@ -130,13 +130,23 @@ router.post(
               current_period_end:   new Date(sub.current_end * 1000).toISOString(),
             }).eq('id', localSub.id);
 
-            // ── APPEND-ONLY: payment_transactions ──
-            await supabaseAdmin.from('payment_transactions').insert({
+            // ── IDEMPOTENT: payment_transactions ──
+            // stripe_event_id stores the Razorpay payment ID here — same dedup column, both gateways.
+            await supabaseAdmin.from('payment_transactions').upsert({
               user_id:               localSub.user_id,
-              stripe_transaction_id: payment.id, // reuse column for Razorpay payment ID
+              subscription_id:       localSub.id,
+              stripe_transaction_id: payment.id,
               amount_cents:          payment.amount,
+              currency:              (payment.currency ?? 'inr').substring(0, 3),
               status:                'succeeded',
-            });
+              stripe_event_id:       `rzp_${payment.id}`,
+              stripe_event_data: {
+                gateway:       'razorpay',
+                payment_id:    payment.id,
+                subscription_id: sub.id,
+                method:        payment.method ?? null,
+              },
+            }, { onConflict: 'stripe_event_id', ignoreDuplicates: true });
           }
           break;
         }
@@ -183,13 +193,23 @@ router.post(
               status: 'past_due',
             }).eq('id', localSub.id);
 
-            // ── APPEND-ONLY: record failed attempt in ledger ──
-            await supabaseAdmin.from('payment_transactions').insert({
+            // ── IDEMPOTENT: record failed attempt in ledger ──
+            await supabaseAdmin.from('payment_transactions').upsert({
               user_id:               localSub.user_id,
+              subscription_id:       localSub.id,
               stripe_transaction_id: payment.id,
               amount_cents:          payment.amount,
+              currency:              (payment.currency ?? 'inr').substring(0, 3),
               status:                'failed',
-            });
+              failure_reason:        payment.error_reason ?? payment.error_description ?? null,
+              stripe_event_id:       `rzp_fail_${payment.id}`,
+              stripe_event_data: {
+                gateway:        'razorpay',
+                payment_id:     payment.id,
+                error_code:     payment.error_code ?? null,
+                error_reason:   payment.error_reason ?? null,
+              },
+            }, { onConflict: 'stripe_event_id', ignoreDuplicates: true });
           }
           break;
         }
