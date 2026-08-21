@@ -45,7 +45,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   setUser: (u) => {
     let finalUser = u
-    if (finalUser && typeof window !== 'undefined') {
+    if (finalUser && typeof window !== 'undefined' && import.meta.env.DEV) {
       const override = localStorage.getItem('mm_dev_plan_override') as UserPlan | null
       if (override && ['free', 'basic', 'basic_plus', 'pro', 'pro_plus', 'team'].includes(override)) {
         finalUser = { ...finalUser, plan: override }
