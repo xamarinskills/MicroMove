@@ -469,9 +469,9 @@ function HeroSection({ data, hydrationData, onOpenHealthModal }: { data: any; hy
         <motion.div className="hero-tag" variants={textVariants}>
           ✦ AI Health Companion
         </motion.div>
-        <motion.h1 variants={textVariants}>
+        <motion.h2 variants={textVariants}>
           Small Moves.<span className="l2">Massive Results.</span>
-        </motion.h1>
+        </motion.h2>
         <motion.p variants={textVariants}>
           Complete one 90-second movement break every hour and build a healthier workday.
         </motion.p>
@@ -667,7 +667,7 @@ function MissionCard({ missions, onComplete }: {
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: task.completed ? 'var(--dv2-muted)' : 'var(--dv2-text)' }}>
+                  <span style={{ fontSize: '0.875rem', fontWeight: 600, color: task.completed ? 'var(--dv2-muted)' : 'var(--dv2-text)' }}>
                     {task.name}
                   </span>
                   <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--dv2-muted)' }}>
@@ -1193,18 +1193,20 @@ function RecentActivitySection({ activities, isLoading, isError, refetch }: { ac
       flexDirection: 'column',
       gap: 14
     }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div>
           <div style={{ fontFamily: 'var(--dv2-font-display)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--dv2-text)' }}>
             Recent Activity History
           </div>
-          <div style={{ fontSize: '0.68rem', color: 'var(--dv2-muted)' }}>
+          <div style={{ fontSize: '0.68rem', color: 'var(--dv2-muted)', marginTop: 2 }}>
             Completed sessions & logged breaks
           </div>
+          <div style={{ marginTop: 6 }}>
+            <Link to="/progress" style={{ fontSize: '0.75rem', color: 'var(--dv2-accent)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              View Full History →
+            </Link>
+          </div>
         </div>
-        <Link to="/progress" style={{ fontSize: '0.72rem', color: 'var(--dv2-accent)', textDecoration: 'none', fontWeight: 600 }}>
-          View Full History →
-        </Link>
       </div>
 
       <div style={{ display: 'flex', gap: 6 }}>
@@ -1634,7 +1636,7 @@ function WeeklyProgressCard({
                   transition: 'color 0.15s, border-color 0.15s',
                 }}
               >
-                {p === 'W' ? 'This Week' : p}
+                {p === 'W' ? '1W' : p === 'M' ? '1M' : p}
               </motion.button>
             )
           })}
@@ -1725,15 +1727,24 @@ function FeaturedExercise({ onStart }: { onStart?: () => void }) {
 
         {/* Bottom bar with dots on left and right-aligned small animated premium button */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
-          {/* Dots */}
-          <div style={{ display: 'flex', gap: 6 }}>
+          {/* Dots (Issue 15: increased size and touch area) */}
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', minHeight: 28 }}>
             {exercises.map((_, i) => (
-              <button key={i} onClick={() => setIdx(i)} style={{
-                width: i === idx ? 16 : 6, height: 6,
-                borderRadius: 100, border: 'none',
-                background: i === idx ? 'var(--dv2-accent)' : 'rgba(255,255,255,0.25)',
-                cursor: 'pointer', transition: 'all 0.25s',
-              }} />
+              <button
+                key={i}
+                onClick={() => setIdx(i)}
+                aria-label={`Go to exercise ${i + 1}`}
+                style={{
+                  width: i === idx ? 24 : 8,
+                  height: 8,
+                  borderRadius: 100,
+                  border: 'none',
+                  background: i === idx ? 'var(--dv2-accent)' : 'rgba(255,255,255,0.25)',
+                  cursor: 'pointer',
+                  transition: 'all 0.25s',
+                  padding: 0,
+                }}
+              />
             ))}
           </div>
 
@@ -2093,18 +2104,15 @@ export default function Dashboard() {
                               e.stopPropagation()
                               logHydration.mutate(undefined)
                             }}
+                            className="dv2-glass-btn"
                             style={{
-                              background: 'rgba(255,255,255,0.06)',
-                              border: '1px solid rgba(255,255,255,0.1)',
-                              borderRadius: 6,
-                              padding: '2px 8px',
-                              fontSize: '0.62rem',
-                              color: 'var(--dv2-text)',
-                              cursor: 'pointer',
-                              fontFamily: 'var(--dv2-font-body)',
+                              background: 'rgba(53, 241, 200, 0.12)',
+                              border: '1px solid rgba(53, 241, 200, 0.3)',
+                              color: 'var(--dv2-accent-teal, #35F1C8)',
+                              padding: '5px 12px',
+                              fontSize: '0.75rem',
                               fontWeight: 700,
                               marginTop: 2,
-                              transition: 'all 0.15s'
                             }}
                             disabled={logHydration.isPending}
                           >
