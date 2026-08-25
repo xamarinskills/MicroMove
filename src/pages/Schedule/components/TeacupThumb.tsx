@@ -179,12 +179,48 @@ export default function TeacupThumb({ pct, isDragging }: Props) {
     return () => cancelAnimationFrame(animId);
   }, []);
 
+  const currentValue = Math.round(20 + (Math.max(0, Math.min(100, pct)) / 100) * 70);
+
   return (
     <div
       className={`teacup-thumb ${isDragging ? 'dragging' : ''}`}
       style={{ left: `${pct}%` }}
       id="teacupThumb"
+      role="slider"
+      tabIndex={0}
+      aria-label="Break interval slider"
+      aria-valuenow={currentValue}
+      aria-valuemin={20}
+      aria-valuemax={90}
+      aria-valuetext={`${currentValue} minutes`}
     >
+      {/* Draggable grip indicator affordance (Issue 9) */}
+      <div
+        className="thumb-grip-handle"
+        style={{
+          position: 'absolute',
+          bottom: '-6px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: '48px',
+          height: '14px',
+          borderRadius: '100px',
+          background: 'rgba(200, 241, 53, 0.18)',
+          border: '1.5px solid var(--accent, #C8F135)',
+          boxShadow: isDragging ? '0 0 10px rgba(200, 241, 53, 0.5)' : '0 2px 6px rgba(0,0,0,0.3)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '3px',
+          zIndex: 4,
+          cursor: isDragging ? 'grabbing' : 'grab',
+        }}
+      >
+        <span style={{ width: '3px', height: '3px', borderRadius: '50%', background: 'var(--accent, #C8F135)' }} />
+        <span style={{ width: '3px', height: '3px', borderRadius: '50%', background: 'var(--accent, #C8F135)' }} />
+        <span style={{ width: '3px', height: '3px', borderRadius: '50%', background: 'var(--accent, #C8F135)' }} />
+      </div>
+
       {/* Canvas Layers inside Thumb */}
       <canvas ref={liquidCanvasRef} className="liquid-canvas" width={136} height={144} />
       <canvas ref={steamCanvasRef} className="steam-canvas" width={136} height={144} />
