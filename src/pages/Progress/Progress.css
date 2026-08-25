@@ -1,8 +1,35 @@
 /* ── Progress Page Redesign Styles ────────────────────────────────────────── */
 
+:root {
+  /* Standard Border Radii (Issue 4) */
+  --prog-radius-pill: 100px;
+  --prog-radius-lg: 20px;
+  --prog-radius-md: 14px;
+  --prog-radius-sm: 8px;
+
+  /* Standard Type Scale (Issue 2) */
+  --prog-fs-2xs: 0.68rem;
+  --prog-fs-xs: 0.78rem;
+  --prog-fs-sm: 0.85rem;
+  --prog-fs-base: 0.95rem;
+  --prog-fs-md: 1.1rem;
+  --prog-fs-lg: 1.35rem;
+  --prog-fs-xl: 1.8rem;
+
+  /* Semantic Text & Highlight Colors (Issue 3) */
+  --text-primary: #EDEFF5;
+  --text-muted: #9AA0AE;
+  --text-sub: #A0AAC0;
+  --accent: #C8F135;
+  --accent-teal: #35F1C8;
+  --accent-purple: #F1358C;
+  --accent-ember: #F1A935;
+  --accent-blue: #38bdf8;
+}
+
 /* ── Typography & Tabular numbers ── */
 .cinematic-theme {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: inherit;
   color: var(--text-primary);
   position: relative;
   z-index: 1;
@@ -2289,20 +2316,20 @@
 }
 
 .tt-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  color: var(--text);
+  color: var(--text-primary);
 }
 
 .tt-desc {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   line-height: 1.4;
   margin: 0;
 }
 
 .tt-earned-date {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -2372,49 +2399,55 @@
 }
 
 .simulate-session-btn {
-  background: rgba(var(--accent-rgb, 200, 255, 0), 0.06);
-  border: 1px solid rgba(var(--accent-rgb, 200, 255, 0), 0.12);
-  color: var(--accent);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
   padding: 6px 14px;
-  border-radius: 100px;
-  font-size: 11px;
-  font-weight: 700;
+  border-radius: var(--prog-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .simulate-session-btn:hover {
-  background: rgba(200, 255, 0, 0.12);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text-primary);
   transform: translateY(-1px);
 }
 
 .sessions-filter-tabs {
   display: flex;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  border-radius: 100px;
-  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--prog-radius-pill);
+  padding: 4px;
+  gap: 4px;
 }
 
 .session-tab-btn {
   background: transparent;
-  border: none;
-  color: var(--text-muted);
-  padding: 4px 14px;
-  border-radius: 100px;
-  font-size: 11px;
-  font-weight: 700;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 6px 14px;
+  border-radius: var(--prog-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .session-tab-btn:hover {
-  color: var(--text-primary);
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .session-tab-btn.tab-active {
   background: rgba(255, 255, 255, 0.08);
   color: var(--text-primary);
+  border-color: rgba(200, 255, 0, 0.25);
+  box-shadow: 0 0 12px rgba(200, 255, 0, 0.05);
 }
 
 .sessions-scroll-wrapper {
@@ -2703,15 +2736,24 @@
 }
 
 .view-details-link-lime {
-  color: var(--accent);
-  font-size: 0.85rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--prog-radius-pill);
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.08);
+  border: 1px solid rgba(var(--accent-rgb, 200, 241, 53), 0.25);
+  color: var(--accent, #C8F135);
+  font-size: 0.82rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .view-details-link-lime:hover {
-  text-shadow: 0 0 8px rgba(var(--accent-rgb, 200, 255, 0), 0.6);
+  background: rgba(var(--accent-rgb, 200, 241, 53), 0.16);
+  border-color: var(--accent, #C8F135);
+  transform: translateY(-1px);
 }
 
 .body-recovery-layout {
@@ -2863,9 +2905,9 @@
 }
 
 .rec-name {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  color: var(--text);
+  color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 

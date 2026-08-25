@@ -192,7 +192,7 @@ export default function AIChatInsights({ insightsList = [] }: AIChatInsightsProp
                     style={{
                       fontSize: '10px',
                       textTransform: 'uppercase',
-                      fontFamily: 'JetBrains Mono, monospace',
+                      fontFamily: 'var(--font-mono, monospace)',
                       padding: '2px 6px',
                       borderRadius: '4px',
                       color: item.color,

@@ -195,7 +195,7 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
           <p className="showcase-subtitle">Overview of your physical state by zone</p>
         </div>
         <a href="#details" className="view-details-link-lime" onClick={(e) => e.preventDefault()}>
-          View Details
+          View Details →
         </a>
       </div>
 
@@ -284,12 +284,58 @@ export default function BodyRecoveryMap({ painData = [] }: BodyRecoveryMapProps)
         </div>
       </div>
 
-      {/* AI Recommendation Footer */}
-      <div className="rec-recommendation-box">
-        <span className="rec-lightbulb-icon">💡</span>
+      {/* AI Recommendation Footer (Issues 8, 10, 12) */}
+      <div
+        className="rec-recommendation-box"
+        style={{
+          marginTop: '20px',
+          padding: '16px 20px',
+          background: 'linear-gradient(135deg, rgba(200, 241, 53, 0.08) 0%, rgba(53, 241, 200, 0.04) 100%)',
+          border: '1px solid rgba(200, 241, 53, 0.25)',
+          borderRadius: 'var(--prog-radius-md, 14px)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '14px',
+        }}
+      >
+        <div style={{
+          width: '36px',
+          height: '36px',
+          borderRadius: '50%',
+          background: 'rgba(200, 241, 53, 0.15)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: '1.2rem',
+          flexShrink: 0
+        }}>
+          💡
+        </div>
         <div className="rec-tip-content">
-          <h5 className="rec-tip-title">AI RECOMMENDATION</h5>
-          <p className="rec-tip-desc">Focus on shoulder and upper back exercises this week.</p>
+          <h4
+            className="rec-tip-title"
+            style={{
+              fontSize: '0.88rem',
+              fontWeight: 700,
+              color: 'var(--lime, #C8F135)',
+              margin: '0 0 3px',
+              textTransform: 'none',
+              letterSpacing: '0.01em'
+            }}
+          >
+            AI Recovery Insight
+          </h4>
+          <p
+            className="rec-tip-desc"
+            style={{
+              fontSize: '0.85rem',
+              color: 'var(--text-primary, #EDEFF5)',
+              margin: 0,
+              lineHeight: 1.4
+            }}
+          >
+            Focus on shoulder and upper back exercises this week to accelerate posture recovery.
+          </p>
         </div>
       </div>
     </div>
