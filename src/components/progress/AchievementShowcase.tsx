@@ -160,9 +160,32 @@ export default function AchievementShowcase({ earnedBadges = [], inProgressBadge
             <span className="stats-progress-count">{inProgressBadges.length} in progress</span>
           </div>
         </div>
+
+        {/* View All Badges button in Header (Issue 11) */}
+        <button
+          className="view-all-badges-btn"
+          style={{
+            padding: '8px 18px',
+            borderRadius: '100px',
+            border: '1px solid rgba(var(--accent-rgb, 132, 204, 22), 0.3)',
+            background: 'rgba(var(--accent-rgb, 132, 204, 22), 0.08)',
+            color: 'var(--accent, #C8F135)',
+            fontSize: '0.82rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            transition: 'all 0.2s cubic-bezier(0.25, 1, 0.5, 1)',
+          }}
+          onClick={() => window.location.href = '/badges'}
+        >
+          <span>View All Badges</span>
+          <span>→</span>
+        </button>
       </div>
 
-      {/* Horizontal Flex Row */}
+      {/* Horizontal Flex Row (Show top 6 badges cleanly) */}
       <motion.div
         className="badge-horizontal-row"
         variants={gridContainer}
@@ -177,7 +200,7 @@ export default function AchievementShowcase({ earnedBadges = [], inProgressBadge
           width: '100%',
         }}
       >
-        {badges.map((badge, idx) => {
+        {badges.slice(0, 6).map((badge, idx) => {
           return (
             <motion.div
               key={badge.name}
@@ -232,41 +255,6 @@ export default function AchievementShowcase({ earnedBadges = [], inProgressBadge
             </motion.div>
           );
         })}
-
-        {/* View All Badges pill button on far right */}
-        <button
-          className="view-all-badges-btn"
-          style={{
-            flexShrink: 0,
-            alignSelf: 'center',
-            marginLeft: '12px',
-            padding: '12px 24px',
-            borderRadius: '100px',
-            border: '1px solid rgba(var(--accent-rgb, 132, 204, 22), 0.3)',
-            background: 'rgba(var(--accent-rgb, 132, 204, 22), 0.08)',
-            color: 'var(--accent)',
-            fontFamily: 'Inter, sans-serif',
-            fontSize: '13px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            transition: 'all 0.25s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(74, 222, 128, 0.15)';
-            e.currentTarget.style.boxShadow = '0 0 15px rgba(74, 222, 128, 0.3)';
-            e.currentTarget.style.transform = 'scale(1.05)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(74, 222, 128, 0.05)';
-            e.currentTarget.style.boxShadow = 'none';
-            e.currentTarget.style.transform = 'scale(1)';
-          }}
-        >
-          View All Badges <span style={{ transition: 'transform 0.2s' }} className="arrow">→</span>
-        </button>
       </motion.div>
     </div>
   );
