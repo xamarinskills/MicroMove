@@ -345,13 +345,20 @@
   border-radius: 10px;
   padding: 10px;
   text-align: center;
-  transition: transform var(--t-premium), border-color var(--t-premium), background-color var(--t-premium);
+  transition: transform var(--t-premium), border-color var(--t-premium), background-color var(--t-premium), box-shadow var(--t-premium);
 }
 
 .mini-stat:hover {
   transform: translateY(-3px);
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.mini-stat.active-stat {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
 }
 
 .mini-val {
@@ -363,7 +370,8 @@
   transition: text-shadow var(--t-med);
 }
 
-.mini-stat:hover .mini-val {
+.mini-stat:hover .mini-val,
+.mini-stat.active-stat .mini-val {
   text-shadow: 0 0 8px currentColor;
 }
 
@@ -610,10 +618,8 @@
 }
 
 .cat-tab.active {
-  border-color: transparent !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.08);
 }
 
 .cat-tab.active::before {
@@ -635,55 +641,52 @@
 }
 
 .ct-all.active {
-  background: rgba(255, 255, 255, .07);
-  border-color: rgba(255, 255, 255, .14);
-  color: var(--text);
+  background: rgba(255, 255, 255, .1) !important;
+  border-color: rgba(255, 255, 255, .3) !important;
+  color: var(--text) !important;
 }
 
 .ct-upper.active {
-  background: rgba(241, 53, 140, .08);
-  border-color: rgba(241, 53, 140, .25);
-  color: var(--accent3);
+  background: rgba(241, 53, 140, .14) !important;
+  border-color: rgba(241, 53, 140, .45) !important;
+  color: var(--accent3) !important;
+  box-shadow: 0 0 16px rgba(241, 53, 140, 0.2) !important;
 }
 
 .ct-arm.active {
-  background: rgba(241, 169, 53, .08);
-  border-color: rgba(241, 169, 53, .25);
-  color: var(--accent4);
+  background: rgba(241, 169, 53, .14) !important;
+  border-color: rgba(241, 169, 53, .45) !important;
+  color: var(--accent4) !important;
+  box-shadow: 0 0 16px rgba(241, 169, 53, 0.2) !important;
 }
 
 .ct-back.active {
-  background: rgba(53, 140, 241, .08);
-  border-color: rgba(53, 140, 241, .25);
-  color: var(--accent6);
+  background: rgba(53, 140, 241, .14) !important;
+  border-color: rgba(53, 140, 241, .45) !important;
+  color: var(--accent6) !important;
+  box-shadow: 0 0 16px rgba(53, 140, 241, 0.2) !important;
 }
 
 .ct-hip.active {
-  background: rgba(200, 241, 53, .08);
-  border-color: rgba(200, 241, 53, .25);
-  color: var(--accent);
+  background: rgba(200, 241, 53, .14) !important;
+  border-color: rgba(200, 241, 53, .45) !important;
+  color: var(--accent) !important;
+  box-shadow: 0 0 16px rgba(200, 241, 53, 0.2) !important;
 }
 
 .ct-eye.active {
-  background: rgba(140, 53, 241, .08);
-  border-color: rgba(140, 53, 241, .25);
-  color: var(--accent5);
+  background: rgba(140, 53, 241, .14) !important;
+  border-color: rgba(140, 53, 241, .45) !important;
+  color: var(--accent5) !important;
+  box-shadow: 0 0 16px rgba(140, 53, 241, 0.2) !important;
 }
 
 .ct-internal.active {
-  background: rgba(53, 241, 200, .08);
-  border-color: rgba(53, 241, 200, .25);
-  color: var(--accent2);
+  background: rgba(53, 241, 200, .14) !important;
+  border-color: rgba(53, 241, 200, .45) !important;
+  color: var(--accent2) !important;
+  box-shadow: 0 0 16px rgba(53, 241, 200, 0.2) !important;
 }
-
-/* Active tab glow states */
-.ct-all.active { box-shadow: 0 0 16px rgba(255,255,255,0.06); }
-.ct-upper.active { box-shadow: 0 0 16px rgba(241, 53, 140, 0.12); }
-.ct-arm.active { box-shadow: 0 0 16px rgba(241, 169, 53, 0.12); }
-.ct-back.active { box-shadow: 0 0 16px rgba(53, 140, 241, 0.12); }
-.ct-hip.active { box-shadow: 0 0 16px rgba(200, 241, 53, 0.12); }
-.ct-eye.active { box-shadow: 0 0 16px rgba(140, 53, 241, 0.12); }
-.ct-internal.active { box-shadow: 0 0 16px rgba(53, 241, 200, 0.12); }
 
 /* Grid Header */
 .grid-header {
