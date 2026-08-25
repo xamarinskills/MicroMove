@@ -76,6 +76,37 @@ const getMockSessions = (): SessionItem[] => {
   ];
 };
 
+const formatSessionDateTime = (dateStr: string) => {
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) {
+    return { dateStr: '—', timeStr: '—', fullStr: '—' };
+  }
+
+  const now = new Date();
+  const isToday = d.toDateString() === now.toDateString();
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const isYesterday = d.toDateString() === yesterday.toDateString();
+
+  let dateLabel = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  if (isToday) {
+    dateLabel = 'Today';
+  } else if (isYesterday) {
+    dateLabel = 'Yesterday';
+  } else if (d.getFullYear() !== now.getFullYear()) {
+    dateLabel = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  const timeLabel = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+  const fullLabel = `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${timeLabel}`;
+
+  return {
+    dateStr: dateLabel,
+    timeStr: timeLabel,
+    fullStr: fullLabel,
+  };
+};
+
 export default function CinematicSessionList({
   sessionsList,
   activeTab: controlledTab,
@@ -190,7 +221,7 @@ export default function CinematicSessionList({
     setInternalTab(newTab);
 
     // Scroll list container to top smoothly
-    if (scrollRef.current) {
+    if (typeof scrollRef.current?.scrollTo === 'function') {
       scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -203,7 +234,7 @@ export default function CinematicSessionList({
     }));
 
     // Scroll list container to top smoothly
-    if (scrollRef.current) {
+    if (typeof scrollRef.current?.scrollTo === 'function') {
       scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -261,6 +292,7 @@ export default function CinematicSessionList({
               >
                 {paginatedItems.map((session, idx) => {
                   const isSimulated = session.isNew;
+                  const dt = formatSessionDateTime(session.completed_at);
                   return (
                     <motion.div
                       key={session.id}
@@ -294,11 +326,12 @@ export default function CinematicSessionList({
                         <span className="session-val-tabular">{session.duration_sec} sec</span>
                       </div>
 
-                      {/* Time Completed */}
-                      <div className="session-col-time">
-                        <span className="session-val-tabular">
-                          {new Date(session.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
+                      {/* Date & Time Completed */}
+                      <div className="session-col-time" title={dt.fullStr}>
+                        <div className="session-datetime-group">
+                          <span className="session-date-txt">{dt.dateStr}</span>
+                          <span className="session-time-txt session-val-tabular">{dt.timeStr}</span>
+                        </div>
                       </div>
 
                       {/* Pain Zone */}
