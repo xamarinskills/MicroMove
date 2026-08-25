@@ -17,6 +17,16 @@ const SEV_CLASS: Record<string, string> = {
   low: 'sev-low'
 };
 
+const ZONE_LABELS: Record<string, string> = {
+  all: 'All Conditions',
+  upper: 'Neck & Shoulders',
+  arm: 'Arms & Hands',
+  back: 'Back',
+  hip: 'Hips & Legs',
+  eye: 'Eyes & Head',
+  internal: 'Internal',
+};
+
 export default function PainConditions() {
   const {
     allConditions,
@@ -46,26 +56,65 @@ export default function PainConditions() {
   const navigate = useNavigate();
   const conditions = allConditions.data || [];
 
-  // Calculate counts dynamically from loaded API conditions
+  const handleZoneClick = (zone: string) => {
+    setActiveZone(activeZone === zone ? 'all' : zone);
+  };
+
+  const handleSevClick = (sev: string) => {
+    setActiveSev(activeSev === sev ? 'all' : sev);
+  };
+
+  const handleResetFilters = () => {
+    setActiveZone('all');
+    setActiveSev('all');
+    setSearchQ('');
+  };
+
+  // Calculate counts dynamically from loaded API conditions taking into account severity & search
   const counts = useMemo(() => {
+    const base = conditions.filter(c => {
+      const sevOk = activeSev === 'all' || c.severity === activeSev;
+      const searchLower = searchQ.toLowerCase().trim();
+      const qOk = !searchLower || 
+        c.name.toLowerCase().includes(searchLower) || 
+        (c.medical_alias && c.medical_alias.toLowerCase().includes(searchLower)) || 
+        (c.tags && c.tags.some(t => t.toLowerCase().includes(searchLower))) || 
+        (c.short_cause && c.short_cause.toLowerCase().includes(searchLower)) ||
+        (c.description && c.description.toLowerCase().includes(searchLower));
+      return sevOk && qOk;
+    });
+
     return {
-      all: conditions.length,
-      eye: conditions.filter(c => c.category === 'eye').length,
-      upper: conditions.filter(c => c.category === 'upper').length,
-      arm: conditions.filter(c => c.category === 'arm').length,
-      back: conditions.filter(c => c.category === 'back').length,
-      hip: conditions.filter(c => c.category === 'hip').length,
-      internal: conditions.filter(c => c.category === 'internal').length,
+      all: base.length,
+      eye: base.filter(c => c.category === 'eye' || c.body_region === 'eye').length,
+      upper: base.filter(c => c.category === 'upper' || c.body_region === 'upper').length,
+      arm: base.filter(c => c.category === 'arm' || c.body_region === 'arm').length,
+      back: base.filter(c => c.category === 'back' || c.body_region === 'back').length,
+      hip: base.filter(c => c.category === 'hip' || c.body_region === 'hip').length,
+      internal: base.filter(c => c.category === 'internal' || c.body_region === 'internal').length,
     };
-  }, [conditions]);
+  }, [conditions, activeSev, searchQ]);
 
   const stats = useMemo(() => {
+    const base = conditions.filter(c => {
+      const catOk = activeZone === 'all' || c.category === activeZone || c.body_region === activeZone;
+      const searchLower = searchQ.toLowerCase().trim();
+      const qOk = !searchLower || 
+        c.name.toLowerCase().includes(searchLower) || 
+        (c.medical_alias && c.medical_alias.toLowerCase().includes(searchLower)) || 
+        (c.tags && c.tags.some(t => t.toLowerCase().includes(searchLower))) || 
+        (c.short_cause && c.short_cause.toLowerCase().includes(searchLower)) ||
+        (c.description && c.description.toLowerCase().includes(searchLower));
+      return catOk && qOk;
+    });
+
     return {
-      high: conditions.filter(c => c.severity === 'high').length,
-      medium: conditions.filter(c => c.severity === 'medium').length,
-      low: conditions.filter(c => c.severity === 'low').length,
+      all: base.length,
+      high: base.filter(c => c.severity === 'high').length,
+      medium: base.filter(c => c.severity === 'medium').length,
+      low: base.filter(c => c.severity === 'low').length,
     };
-  }, [conditions]);
+  }, [conditions, activeZone, searchQ]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -86,16 +135,12 @@ export default function PainConditions() {
     return 'var(--lime-rgb)';
   };
 
-  const handleZoneClick = (zone: string) => {
-    setActiveZone(activeZone === zone ? 'all' : zone);
-  };
-
   const filteredConditions = useMemo(() => {
     return conditions.filter(c => {
-      const catOk = activeZone === 'all' || c.category === activeZone;
+      const catOk = activeZone === 'all' || c.category === activeZone || c.body_region === activeZone;
       const sevOk = activeSev === 'all' || c.severity === activeSev;
-      const searchLower = searchQ.toLowerCase();
-      const qOk = !searchQ || 
+      const searchLower = searchQ.toLowerCase().trim();
+      const qOk = !searchLower || 
         c.name.toLowerCase().includes(searchLower) || 
         (c.medical_alias && c.medical_alias.toLowerCase().includes(searchLower)) || 
         (c.tags && c.tags.some(t => t.toLowerCase().includes(searchLower))) || 
@@ -469,16 +514,40 @@ export default function PainConditions() {
 
           {/* Mini stats */}
           <div className="stats-row">
-            <div className="mini-stat">
-              <div className="mini-val" style={{color: 'var(--accent3)'}}>{stats.high}</div>
+            <div 
+              className={`mini-stat ${activeSev === 'high' ? 'active-stat' : ''}`}
+              onClick={() => handleSevClick(activeSev === 'high' ? 'all' : 'high')}
+              style={{ cursor: 'pointer', transition: 'all 0.2s ease' }}
+              role="button"
+              tabIndex={0}
+              aria-label={`Filter by High Risk (${stats.high})`}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSevClick(activeSev === 'high' ? 'all' : 'high'); } }}
+            >
+              <div className="mini-val" style={{color: 'var(--accent3, #F1358C)'}}>{stats.high}</div>
               <div className="mini-label">High Risk</div>
             </div>
-            <div className="mini-stat">
-              <div className="mini-val" style={{color: 'var(--accent4)'}}>{stats.medium}</div>
+            <div 
+              className={`mini-stat ${activeSev === 'medium' ? 'active-stat' : ''}`}
+              onClick={() => handleSevClick(activeSev === 'medium' ? 'all' : 'medium')}
+              style={{ cursor: 'pointer', transition: 'all 0.2s ease' }}
+              role="button"
+              tabIndex={0}
+              aria-label={`Filter by Moderate (${stats.medium})`}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSevClick(activeSev === 'medium' ? 'all' : 'medium'); } }}
+            >
+              <div className="mini-val" style={{color: 'var(--accent4, #F1A935)'}}>{stats.medium}</div>
               <div className="mini-label">Moderate</div>
             </div>
-            <div className="mini-stat">
-              <div className="mini-val" style={{color: 'var(--accent)'}}>{stats.low}</div>
+            <div 
+              className={`mini-stat ${activeSev === 'low' ? 'active-stat' : ''}`}
+              onClick={() => handleSevClick(activeSev === 'low' ? 'all' : 'low')}
+              style={{ cursor: 'pointer', transition: 'all 0.2s ease' }}
+              role="button"
+              tabIndex={0}
+              aria-label={`Filter by Preventable (${stats.low})`}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSevClick(activeSev === 'low' ? 'all' : 'low'); } }}
+            >
+              <div className="mini-val" style={{color: 'var(--accent, #C8F135)'}}>{stats.low}</div>
               <div className="mini-label">Preventable</div>
             </div>
           </div>
@@ -576,7 +645,9 @@ export default function PainConditions() {
               whileHover="hover" 
               whileTap={{ scale: 0.95 }} 
               className={`sev-btn ${activeSev === 'all' ? 'active-all' : ''}`} 
-              onClick={() => setActiveSev('all')}
+              onClick={() => handleSevClick('all')}
+              role="tab"
+              aria-selected={activeSev === 'all'}
             >
               All
             </motion.button>
@@ -585,27 +656,33 @@ export default function PainConditions() {
               whileHover="hover" 
               whileTap={{ scale: 0.95 }} 
               className={`sev-btn ${activeSev === 'high' ? 'active-high' : ''}`} 
-              onClick={() => setActiveSev('high')}
+              onClick={() => handleSevClick('high')}
+              role="tab"
+              aria-selected={activeSev === 'high'}
             >
-              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🔴</motion.span> High
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🔴</motion.span> High ({stats.high})
             </motion.button>
             <motion.button 
               variants={sevBtnVariants}
               whileHover="hover" 
               whileTap={{ scale: 0.95 }} 
               className={`sev-btn ${activeSev === 'medium' ? 'active-med' : ''}`} 
-              onClick={() => setActiveSev('medium')}
+              onClick={() => handleSevClick('medium')}
+              role="tab"
+              aria-selected={activeSev === 'medium'}
             >
-              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟡</motion.span> Medium
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟡</motion.span> Medium ({stats.medium})
             </motion.button>
             <motion.button 
               variants={sevBtnVariants}
               whileHover="hover" 
               whileTap={{ scale: 0.95 }} 
               className={`sev-btn ${activeSev === 'low' ? 'active-low' : ''}`} 
-              onClick={() => setActiveSev('low')}
+              onClick={() => handleSevClick('low')}
+              role="tab"
+              aria-selected={activeSev === 'low'}
             >
-              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟢</motion.span> Low
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟢</motion.span> Low ({stats.low})
             </motion.button>
           </div>
         </div>
@@ -768,11 +845,40 @@ export default function PainConditions() {
           </motion.button>
         </div>
 
-        <div className="grid-header">
-          <div className="grid-title">
-            {activeZone === 'all' ? 'All Conditions' : (filteredConditions[0]?.category_label || activeZone)}
+        <div className="grid-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <div>
+            <div className="grid-title">
+              {ZONE_LABELS[activeZone || 'all'] || 'Conditions'}
+              {activeSev !== 'all' && (
+                <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--muted)', marginLeft: '8px' }}>
+                  ({activeSev === 'high' ? 'High Risk' : activeSev === 'medium' ? 'Moderate' : 'Preventable'})
+                </span>
+              )}
+            </div>
+            <div className="grid-count">{filteredConditions.length} condition{filteredConditions.length === 1 ? '' : 's'}</div>
           </div>
-          <div className="grid-count">{filteredConditions.length} conditions</div>
+
+          {(activeZone !== 'all' || activeSev !== 'all' || searchQ.trim() !== '') && (
+            <button
+              onClick={handleResetFilters}
+              style={{
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid var(--border)',
+                color: 'var(--text-muted, #9AA0AE)',
+                padding: '6px 14px',
+                borderRadius: '100px',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              Reset Filters ✕
+            </button>
+          )}
         </div>
 
         <motion.div 
