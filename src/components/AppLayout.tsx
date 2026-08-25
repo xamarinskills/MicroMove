@@ -398,7 +398,6 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
                 initial={shouldReduceMotion ? {} : { opacity: 0, y: 8, filter: 'blur(2px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
-                style={{ fontSize: '0.85rem', color: 'var(--muted)', margin: '2px 0 0', fontWeight: 400 }}
               >
                 {pageHeader.sub}
               </motion.p>
@@ -416,7 +415,6 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
                 initial={shouldReduceMotion ? {} : { opacity: 0, y: 8, filter: 'blur(2px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
-                style={{ fontSize: '0.85rem', color: 'var(--muted)', margin: '2px 0 0', fontWeight: 400 }}
               >
                 {dateStr} • You've got this!
               </motion.p>
@@ -430,16 +428,12 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
       <div className="topbar-right">
         {isExercises ? (
           <motion.button
-            className="tb-btn tb-btn-premium"
-            style={{
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              color: 'var(--text)',
-            }}
+            className="tb-btn primary tb-btn-premium"
             onClick={() => window.dispatchEvent(new CustomEvent('trigger-random-break'))}
             initial="initial"
-            whileHover={{ scale: 1.03, background: 'rgba(255, 255, 255, 0.12)' }}
-            whileTap={{ scale: 0.95 }}
+            whileHover="hover"
+            whileTap={{ scale: 0.94 }}
+            variants={startBreakButtonVariants}
             custom={shouldReduceMotion}
             transition={springToken}
           >
