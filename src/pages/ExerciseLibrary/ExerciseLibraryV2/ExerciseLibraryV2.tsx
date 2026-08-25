@@ -23,7 +23,8 @@ import CategoryGrid from './components/CategoryGrid'
 import ExerciseListRow from './components/ExerciseListRow'
 import ProgressRing from './components/ProgressRing'
 import CinematicExCard from './components/CinematicExCard'
-import ExerciseCard from './components/ExerciseCard'
+import BentoExerciseCard from './components/BentoExerciseCard'
+import BentoAmbientParticles from './components/BentoAmbientParticles'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 
 import './ExerciseLibraryV2.css'
@@ -422,6 +423,8 @@ export default function ExerciseLibraryV2() {
     }
   }, [])
 
+  const bentoGridRef = useRef<HTMLDivElement>(null)
+
   const sortOptions = [
     { value: 'default-asc', label: 'Sort: Recommended', sortBy: 'display_order', sortOrder: 'asc' },
     { value: 'name-asc', label: 'Sort: Name (A-Z)', sortBy: 'name', sortOrder: 'asc' },
@@ -447,6 +450,95 @@ export default function ExerciseLibraryV2() {
     document.addEventListener('mousedown', handleOutsideClick)
     return () => document.removeEventListener('mousedown', handleOutsideClick)
   }, [])
+
+  // Scattered grid assembly animation on mount / page change (NetEase DHXY Style)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+
+    const cards = bentoGridRef.current?.querySelectorAll('.bento-card')
+    if (!cards || cards.length === 0) return
+
+    // Fade in grid container scale up
+    gsap.fromTo(bentoGridRef.current,
+      { opacity: 0, scale: 0.95 },
+      { opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out' }
+    )
+
+    // Assembly stagger from center outwards
+    const centerIdx = Math.floor(cards.length / 2)
+    cards.forEach((card, idx) => {
+      const dist = Math.abs(idx - centerIdx)
+      const staggerDelay = dist * 0.08
+
+      const scatteredX = (Math.random() - 0.5) * 200 // ±100px
+      const scatteredY = (Math.random() - 0.5) * 200 // ±100px
+      const scatteredRot = (Math.random() - 0.5) * 10 // ±5deg
+
+      gsap.fromTo(card,
+        {
+          opacity: 0,
+          x: scatteredX,
+          y: scatteredY,
+          rotate: scatteredRot
+        },
+        {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          rotate: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          delay: staggerDelay,
+          clearProps: 'transform,rotate'
+        }
+      )
+    })
+  }, [allExercises, page])
+
+  // Scroll-triggered layout morphing (Digitalists Inspired)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+
+    const cards = bentoGridRef.current?.querySelectorAll('.bento-card')
+    if (!cards || cards.length === 0) return
+
+    const triggers: ScrollTrigger[] = []
+
+    cards.forEach((card) => {
+      const trigger = ScrollTrigger.create({
+        trigger: card,
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true,
+        onUpdate: (self) => {
+          const rect = card.getBoundingClientRect()
+          const viewportHeight = window.innerHeight
+          const cardCenter = rect.top + rect.height / 2
+          const distanceToViewportCenter = Math.abs(cardCenter - viewportHeight / 2)
+
+          const maxDistance = viewportHeight / 2 + rect.height / 2
+          const factor = Math.min(1, distanceToViewportCenter / maxDistance)
+
+          const scale = 1.01 - factor * 0.03
+          const brightness = 1.05 - factor * 0.15
+
+          gsap.to(card, {
+            scale: scale,
+            filter: `brightness(${brightness})`,
+            duration: 0.1,
+            overwrite: 'auto'
+          })
+        }
+      })
+      triggers.push(trigger)
+    })
+
+    return () => {
+      triggers.forEach(t => t.kill())
+    }
+  }, [allExercises, page])
 
   const recRowRef = useRef<HTMLDivElement>(null)
   const [centerIndex, setCenterIndex] = useState<number>(0)
@@ -1070,15 +1162,18 @@ export default function ExerciseLibraryV2() {
           </div>
         </div>
 
-        {/* All Exercises Grid */}
-        <div className="ex-grid">
+        {/* Cinematic Bento Grid */}
+        <div className="bento-grid" ref={bentoGridRef} style={{ position: 'relative' }}>
+          <BentoAmbientParticles />
           <AnimatePresence mode="popLayout" initial={false}>
             {allExercises.map((ex, idx) => {
               const globalIdx = (page - 1) * 12 + idx
+              const cardSize = idx === 0 ? 'hero' : (ex.category.slug === 'breathing-mindset' || ex.category.slug === 'lower-back-core' || idx === 3 || idx === 7 ? 'tall' : 'standard')
               return (
-                <ExerciseCard
+                <BentoExerciseCard
                   key={ex.id}
                   exercise={ex}
+                  size={cardSize}
                   isFav={isFavourite(ex.id)}
                   isPremiumLocked={globalIdx >= 15 && !isPremium}
                   onFavToggle={toggleFavourite}
