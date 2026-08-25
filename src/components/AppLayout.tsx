@@ -288,7 +288,24 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
   }, []);
 
   const handleExport = () => window.dispatchEvent(new CustomEvent('open-report-preview'));
-  const handleStartBreak = () => navigate('/schedule');
+  // P1: Navigate directly to the next scheduled exercise, fallback to /schedule
+  const nextSessForTopbar: any = queryClient.getQueryData(['dashboard']) as any;
+  const nextSessSlug = nextSessForTopbar?.next_session?.exercise_slug;
+  const nextSessScheduledAt = nextSessForTopbar?.next_session?.scheduled_at;
+
+  // P2: Only show button when break is within 5 min or overdue
+  const remainingSecsTopbar = nextSessScheduledAt
+    ? Math.floor((new Date(String(nextSessScheduledAt).replace(' ', 'T')).getTime() - Date.now()) / 1000)
+    : null;
+  const showStartBreakBtn = remainingSecsTopbar !== null && remainingSecsTopbar <= 300;
+
+  const handleStartBreak = () => {
+    if (nextSessSlug) {
+      navigate(`/exercise/${nextSessSlug}/start`);
+    } else {
+      navigate('/schedule');
+    }
+  };
 
   const [isBellHovered, setIsBellHovered] = useState(false);
 
@@ -464,25 +481,28 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
           </>
         ) : (
           <>
-            <motion.button
-              className="tb-btn primary tb-btn-premium"
-              onClick={handleStartBreak}
-              initial="initial"
-              whileHover="hover"
-              whileTap={{ scale: 0.94 }}
-              variants={startBreakButtonVariants}
-              custom={shouldReduceMotion}
-              transition={springToken}
-            >
-              <motion.span
+            {/* P2: Only render when break is within 5 min or overdue */}
+            {showStartBreakBtn && (
+              <motion.button
+                className="tb-btn primary tb-btn-premium"
+                onClick={handleStartBreak}
+                initial="initial"
+                whileHover="hover"
+                whileTap={{ scale: 0.94 }}
+                variants={startBreakButtonVariants}
                 custom={shouldReduceMotion}
-                variants={startBreakIconVariants}
-                style={{ display: 'inline-block', marginRight: '6px' }}
+                transition={springToken}
               >
-                ▶
-              </motion.span>{' '}
-              Start Break Now
-            </motion.button>
+                <motion.span
+                  custom={shouldReduceMotion}
+                  variants={startBreakIconVariants}
+                  style={{ display: 'inline-block', marginRight: '6px' }}
+                >
+                  ▶
+                </motion.span>{' '}
+                Start Break Now
+              </motion.button>
+            )}
           </>
         )}
 
@@ -569,8 +589,8 @@ function Topbar({ displayName, scheduleCount, timezone }: { displayName: string;
           )}
         </div>
 
-        {/* Start Break Now CTA — progress page only, appears after bell */}
-        {isProgress && (
+        {/* P2: Start Break Now CTA — progress page only, appears after bell, only when break is near */}
+        {isProgress && showStartBreakBtn && (
           <motion.button
             className="tb-btn tb-cta-lime"
             onClick={handleStartBreak}
@@ -635,10 +655,17 @@ export default function AppLayout() {
 
   useKeyboardShortcuts({
     active: settings?.accessibility?.keyboard_shortcuts !== false,
+    // P5: Keyboard shortcut now navigates AND patches the session
     onStartBreak: () => {
       const nextSess = dashboardData?.next_session;
       if (nextSess) {
-        startSession(nextSess.id);
+        startSession(nextSess.id); // PATCH in background
+        const slug = nextSess.exercise_slug || slugifyExerciseName(nextSess.exercise || nextSess.title || '');
+        if (slug) {
+          navigate(`/exercise/${slug}/start?autostart=true`);
+        } else {
+          navigate('/schedule');
+        }
       }
     }
   });
@@ -910,6 +937,10 @@ export default function AppLayout() {
 
     if (isNaN(targetTime)) return;
 
+    // P4: Do not fire popup alerts while the user is actively doing an exercise
+    const isOnExercisePage = window.location.pathname.startsWith('/exercise/');
+    if (isOnExercisePage) return;
+
     const checkInterval = setInterval(() => {
       const now = Date.now();
       const diffMs = targetTime - now;
@@ -1079,7 +1110,8 @@ export default function AppLayout() {
               onClick={() => {
                 setShowBreakAlertModal(false);
                 const targetSlug = breakAlertData?.slug || slugifyExerciseName(breakAlertData?.exerciseName || 'seated-cat-cow');
-                navigate(`/exercise/${targetSlug}/start`);
+                // P3: autostart=true skips idle screen for urgent popup-triggered breaks
+                navigate(`/exercise/${targetSlug}/start?autostart=true`);
               }}
               className="ba-btn-primary"
             >

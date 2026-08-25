@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import Cursor from '../../components/Cursor'
@@ -21,6 +21,7 @@ import './ExercisePlayer.css'
 export default function ExercisePlayer() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
 
   const { data: settings } = useQuery<any>({
     queryKey: ['settings'],
@@ -142,6 +143,13 @@ export default function ExercisePlayer() {
       preloadAllExerciseImages(exercise, steps.length || 8)
     }
   }, [exercise, steps])
+
+  // P3: autostart — skip idle screen when launched from Break Alert popup or keyboard shortcut
+  React.useEffect(() => {
+    if (searchParams.get('autostart') === 'true' && phase === 'idle' && exercise) {
+      beginFlow()
+    }
+  }, [exercise, phase, searchParams, beginFlow])
 
   // S4: Pre-warm MediaPipe WASM and request camera permission when readiness phase begins.
   // Since mood_before is gone (S5), readiness is now the first phase after idle.

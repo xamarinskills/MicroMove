@@ -21,6 +21,7 @@ import { Play, Activity, Droplets, Target } from 'lucide-react'
 import EmptyStateKpiGrid, { KpiEmptyCard, EmptyKpiCardData } from '../../components/dashboard/EmptyStateKpiGrid'
 import { NextBreakStatusCard } from '../../components/dashboard/NextBreakStatusCard'
 import { slugifyExerciseName } from '../../utils/slugify'
+import { useStartBreak } from '../../hooks/useStartBreak'
 
 import heroCharacter from '../../assets/hero-character.png'
 import bodyDiagramBackNeon from '../../assets/body-diagram-back-neon.png'
@@ -1876,6 +1877,7 @@ function DashboardSkeleton() {
 // ══ MAIN DASHBOARD ═══════════════════════════════════════════════════════════
 export default function Dashboard() {
   const navigate = useNavigate()
+  const startBreak = useStartBreak()
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false)
   const [isHealthModalOpen, setIsHealthModalOpen] = useState(false)
   const {
@@ -1966,17 +1968,7 @@ export default function Dashboard() {
                       onSnooze={() => refetch()}
                       onStartBreak={(sess) => {
                         const targetSession = sess || nextSess;
-                        const exerciseTitle = targetSession?.exercise || targetSession?.title || targetSession?.exercise_name || targetSession?.name || '';
-                        const rawSlug = targetSession?.exercise_slug || targetSession?.slug;
-                        const slug = rawSlug || slugifyExerciseName(exerciseTitle);
-                        if (targetSession?.id) {
-                          api.patch(ROUTES.DASH.startSession(targetSession.id), {}).catch(() => {});
-                        }
-                        if (slug) {
-                          navigate(`/exercise/${slug}/start`);
-                        } else {
-                          navigate('/schedule');
-                        }
+                        startBreak(targetSession, { autostart: true });
                       }}
                     />
                   </div>
