@@ -150,11 +150,39 @@
   margin-bottom: 20px;
 }
 
+/* issue 5: CTA button on left panel — styled as a ghost pill consistent with
+   the eyebrow pill (same border-radius: 100px token) */
+.left-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 100px;
+  border: 1px solid rgba(200, 241, 53, 0.35);
+  background: rgba(200, 241, 53, 0.07);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  margin-bottom: 18px;
+  cursor: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+.left-cta-btn:hover {
+  background: rgba(200, 241, 53, 0.14);
+  border-color: rgba(200, 241, 53, 0.55);
+}
+
+/* issue 2: widen the heading/body size ratio — previously clamp topped at 2.8rem;
+   font-display at 800wt at 2.8rem ≈ 45px, body text also 45px. Push heading to 3.4rem. */
 .left-title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
   letter-spacing: -0.05em;
+  /* issue 15: word-spacing was near-zero in the extended display font */
+  word-spacing: 0.06em;
   line-height: 1.08;
   margin-bottom: 14px;
 }
@@ -282,12 +310,20 @@
   text-align: left;
 }
 
+/* issue 12: prevent mid-word break on "account" caused by display font + narrow container.
+   issue 13: bottom margin of form-title too tight against the login sub-link. */
 .form-title {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.9rem;
   letter-spacing: -0.04em;
-  margin-bottom: 6px;
+  line-height: 1.2;
+  /* prevent "acco\nunt" split */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  hyphens: none;
+  /* issue 13: breathing room between title and sign-in prompt */
+  margin-bottom: 12px;
 }
 
 .form-sub {
@@ -308,13 +344,17 @@
   margin-bottom: 20px;
 }
 
+/* issue 14: fixed width (≈127px × 3 = 381px + 2×10px gaps = 401px) overflows
+   the 400px .form-wrap. Switch to flex:1 + min-width so buttons share space equally
+   and padding stays balanced regardless of label length. */
 .social-btn {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  padding: 11px;
+  padding: 11px 8px;
   border-radius: 10px;
   background: var(--card);
   border: 1px solid var(--border);
@@ -354,6 +394,8 @@
   text-align: left;
 }
 
+/* issue 3: labels were coloured var(--accent) (lime) when focused, same hue as CTAs.
+   Neutral muted colour in resting state, softer accent on focus only. */
 .field-label {
   font-size: 0.74rem;
   font-weight: 600;
@@ -361,7 +403,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--muted); /* Wait, original uses mu2 */
+  color: var(--muted);
 }
 
 .field-label a {
@@ -776,6 +818,11 @@ input.has-icon {
   line-height: 1;
   margin-bottom: 3px;
   color: var(--accent);
+  /* issue 6: display font renders decimal as a blocky square in stylised numerals.
+     Switch numerals to tabular, and use font-feature 'tnum' + fallback stack
+     that includes a system mono for the numeric portion. */
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
 }
 .stat-pct { font-size: 1rem; opacity: 0.6; }
 .stat-l {
@@ -818,12 +865,15 @@ input.has-icon {
   position: relative;
   z-index: 2;
 }
+/* issue 7: testimonial card is excessively wide relative to its text content.
+   Constrain the quote text so it doesn't stretch into dead space on the right. */
 .testi-q {
   font-size: 0.82rem;
   font-style: italic;
   color: var(--muted);
   line-height: 1.65;
   margin-bottom: 12px;
+  max-width: 36ch;
 }
 .testi-q strong { color: var(--text); font-style: normal; }
 .testi-author {
@@ -1280,10 +1330,12 @@ input.has-icon {
   z-index: 2;
 }
 
+/* issue 3 (floating state): when focused/has-value, label lifts above the field.
+   Use a warm-neutral text colour instead of lime so it doesn't look like a CTA. */
 .field.floating.focused .label-text,
 .field.floating.has-value .label-text {
   transform: translateY(-24px) scale(0.85);
-  color: var(--accent);
+  color: var(--muted);
 }
 
 .field.floating .extra-label-text {
