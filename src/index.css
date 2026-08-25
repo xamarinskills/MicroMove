@@ -3444,11 +3444,13 @@ html.light-theme .session-glass-row:hover {
   border-color: rgba(var(--accent-rgb, 132, 204, 22), 0.3) !important;
 }
 
-html.light-theme .session-exercise-bold {
+html.light-theme .session-exercise-bold,
+html.light-theme .session-date-txt {
   color: #0F172A !important;
 }
 
 html.light-theme .session-val-tabular,
+html.light-theme .session-time-txt,
 html.light-theme .session-zone-txt,
 html.light-theme .sessions-footer-count {
   color: #64748B !important;

@@ -2522,9 +2522,32 @@
 }
 
 .session-col-time {
-  flex: 1;
+  flex: 1.3;
   display: flex;
   align-items: center;
+}
+
+.session-datetime-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+.session-date-txt {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.session-time-txt {
+  font-size: 10px;
+  color: var(--text-secondary);
+  opacity: 0.85;
+  white-space: nowrap;
 }
 
 .session-col-zone {
