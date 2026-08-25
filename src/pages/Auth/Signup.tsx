@@ -312,6 +312,17 @@ export default function Signup() {
       <ParticleBackground reducedMotion={reducedMotion} />
       <div className="left-body">
         <div className="left-eyebrow">🌱 Free forever · No credit card</div>
+        {/* issue 5: left panel lacks a CTA — add a direct scroll-to-form anchor */}
+        <a
+          href="#signup-form"
+          className="left-cta-btn"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById('signup-form')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+        >
+          Start free — no credit card →
+        </a>
         <h1 className="left-title">Join 12,000+<br/>desk warriors<br/>moving <span style={{ color: 'var(--ac)' }}>pain-free.</span></h1>
         <p className="left-sub">90-second breaks, every 45 minutes. Your body will thank you by Friday.</p>
 
@@ -402,7 +413,10 @@ export default function Signup() {
         {/* Social buttons — no divider */}
         <SocialButtons />
 
-        <form onSubmit={handleSubmit} className="auth-form" noValidate>
+        {/* issue 9/10: all InputFields already use the floating-label pattern
+            (label-text lifts on focus/has-value). The form element gets an id
+            so the left panel CTA anchor can jump directly to it. */}
+        <form id="signup-form" onSubmit={handleSubmit} className="auth-form" noValidate>
           <div className="name-row">
             <InputField
               id="f-first"
@@ -484,9 +498,17 @@ export default function Signup() {
             Create Free Account →
           </SubmitButton>
 
-          {/* Bottom row: user avatar + "sign in here" link */}
-          <div className="signup-bottom-row">
-            <div className="signup-user-avatar">{initials}</div>
+          {/* issue 4/8: Avatar was unlabelled; now carries explicit context so
+              users know it represents their own account-in-progress initials,
+              not a referral or existing session. */}
+          <div className="signup-bottom-row" aria-label="Your account initials">
+            <div
+              className="signup-user-avatar"
+              aria-hidden="true"
+              title="Your initials"
+            >
+              {initials}
+            </div>
             <div className="signup-bottom-txt">
               Have a team licence?{' '}
               <button type="button" onClick={() => handleNavigation('/login')} className="inline-link">
