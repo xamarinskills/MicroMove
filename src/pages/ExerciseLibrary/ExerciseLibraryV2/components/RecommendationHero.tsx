@@ -125,7 +125,7 @@ export default function RecommendationHero({
             whileTap={clickActive}
             onClick={() => onStart(exercise.id)}
           >
-            ▶ Start Workout
+            ▶ Start Exercise
           </motion.button>
           <motion.button
             className="btn btn-ghost"

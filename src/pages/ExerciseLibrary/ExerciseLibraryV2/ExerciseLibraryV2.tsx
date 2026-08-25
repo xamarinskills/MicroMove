@@ -541,7 +541,14 @@ export default function ExerciseLibraryV2() {
   }, [allExercises, page])
 
   const recRowRef = useRef<HTMLDivElement>(null)
+  const scheduleRowRef = useRef<HTMLDivElement>(null)
   const [centerIndex, setCenterIndex] = useState<number>(0)
+
+  const scrollRow = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
+    if (!ref.current) return
+    const scrollAmount = direction === 'left' ? -340 : 340
+    ref.current.scrollBy({ left: scrollAmount, behavior: 'smooth' })
+  }
 
   const handleRecScroll = useCallback(() => {
     const row = recRowRef.current
@@ -750,10 +757,27 @@ export default function ExerciseLibraryV2() {
 
       {/* Today's Schedule Exercise */}
       <div style={{ marginBottom: '32px' }}>
-        <div className="el-v2-section-head">
+        <div className="el-v2-section-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <h3>Today's Schedule Exercise</h3>
+          <div className="el-v2-scroll-controls">
+            <button
+              className="el-v2-scroll-btn"
+              onClick={() => scrollRow(scheduleRowRef, 'left')}
+              aria-label="Previous exercises in schedule"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              className="el-v2-scroll-btn"
+              onClick={() => scrollRow(scheduleRowRef, 'right')}
+              aria-label="Next exercises in schedule"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
         </div>
         <div
+          ref={scheduleRowRef}
           className="el-v2-rec-row"
           style={{ position: 'relative' }}
         >
@@ -774,7 +798,7 @@ export default function ExerciseLibraryV2() {
               : allExercises.find((ex: any) => ex.name.toLowerCase() === item.exercise.toLowerCase());
 
             // Build virtual exercise structure to pass to CinematicExCard.
-            // The "id" here is only used for favourites lookup \u2014 navigation uses schedExSlug.
+            // The "id" here is only used for favourites lookup — navigation uses schedExSlug.
             const displayEx = matchedEx || {
               id: schedExDbId || item.id || `sched-${idx}`,
               slug: schedExSlug || item.exercise.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'stretch',
@@ -851,9 +875,9 @@ export default function ExerciseLibraryV2() {
 
       {/* Recommended Row with Custom Tab selectors */}
       <div style={{ marginBottom: '32px' }}>
-        <div className="el-v2-section-head">
-          <h3>Recommended for You</h3>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div className="el-v2-section-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+            <h3 style={{ margin: 0 }}>Recommended for You</h3>
             <div className="el-v2-tabs">
               <button
                 className={activeTab === 'all' ? 'active' : ''}
@@ -878,6 +902,24 @@ export default function ExerciseLibraryV2() {
                 onClick={() => setActiveTab('favorites')}
               >
                 Favorites
+              </button>
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div className="el-v2-scroll-controls">
+              <button
+                className="el-v2-scroll-btn"
+                onClick={() => scrollRow(recRowRef, 'left')}
+                aria-label="Previous recommended exercises"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                className="el-v2-scroll-btn"
+                onClick={() => scrollRow(recRowRef, 'right')}
+                aria-label="Next recommended exercises"
+              >
+                <ChevronRight size={16} />
               </button>
             </div>
             <a href="#all-exercises" className="view-all">View all</a>
@@ -1168,7 +1210,7 @@ export default function ExerciseLibraryV2() {
           <AnimatePresence mode="popLayout" initial={false}>
             {allExercises.map((ex, idx) => {
               const globalIdx = (page - 1) * 12 + idx
-              const cardSize = idx === 0 ? 'hero' : (ex.category.slug === 'breathing-mindset' || ex.category.slug === 'lower-back-core' || idx === 3 || idx === 7 ? 'tall' : 'standard')
+              const cardSize = 'standard'
               return (
                 <BentoExerciseCard
                   key={ex.id}

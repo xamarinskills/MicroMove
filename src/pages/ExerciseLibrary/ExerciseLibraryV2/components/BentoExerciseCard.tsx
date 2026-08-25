@@ -353,7 +353,7 @@ export default function BentoExerciseCard({
                   '--hover-color': themeColor
                 } as React.CSSProperties}
               >
-                <span>Start Session</span>
+                <span>Start Exercise</span>
                 <ChevronRight className="arrow-icon" size={18} />
               </button>
             </div>
