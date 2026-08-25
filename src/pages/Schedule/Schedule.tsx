@@ -227,12 +227,12 @@ interface BreakIntervalSectionProps {
   handleMouseMove: (e: React.MouseEvent<any>) => void;
 }
 
-const PRESETS: { min: number; label: string; sub: string; emojiLeft: string; emojiRight: string; emojiAnim: string; glowColor: string }[] = [
-  { min: 20, label: 'Every 20 min', sub: 'Intense prompts', emojiLeft: '🏃‍♂️', emojiRight: '🏃‍♀️', emojiAnim: 'run', glowColor: 'rgba(200,241,53,0.25)' },
-  { min: 30, label: 'Every 30 min', sub: 'Recommended 👍', emojiLeft: '', emojiRight: '👍', emojiAnim: 'bounce', glowColor: 'rgba(200,241,53,0.25)' },
-  { min: 45, label: 'Every 45 min', sub: 'Default ✅', emojiLeft: '', emojiRight: '✅', emojiAnim: 'scale', glowColor: 'rgba(200,241,53,0.25)' },
-  { min: 60, label: 'Every 60 min', sub: 'Light mode 💡', emojiLeft: '💡', emojiRight: '💡', emojiAnim: 'pulse', glowColor: 'rgba(255,220,0,0.35)' },
-  { min: 90, label: 'Every 90 min', sub: 'Minimal ✨', emojiLeft: '', emojiRight: '⭐', emojiAnim: 'spin360', glowColor: 'rgba(200,241,53,0.25)' },
+const PRESETS: { min: number; label: string; sub: string }[] = [
+  { min: 20, label: 'Every 20m', sub: 'High frequency' },
+  { min: 30, label: 'Every 30m', sub: 'Recommended' },
+  { min: 45, label: 'Every 45m', sub: 'Default' },
+  { min: 60, label: 'Every 60m', sub: 'Balanced' },
+  { min: 90, label: 'Every 90m', sub: 'Deep focus' },
 ];
 
 function PresetChip({
@@ -278,18 +278,6 @@ function PresetChip({
     my.set(0);
   };
 
-  // Per-preset emoji animation variants
-  const emojiVariants: Record<string, { animate: any; transition: any }> = {
-    run: { animate: { x: hovered ? [0, 4, -2, 4, 0] : 0 }, transition: { duration: 0.5, repeat: hovered ? Infinity : 0 } },
-    bounce: { animate: { y: hovered ? [0, -7, 0, -4, 0] : 0 }, transition: { duration: 0.7, repeat: hovered ? Infinity : 0, ease: 'easeInOut' } },
-    scale: { animate: { scale: hovered ? [1, 1.3, 1] : 1 }, transition: { duration: 0.5, repeat: hovered ? Infinity : 0 } },
-    pulse: { animate: { opacity: isActive ? [1, 0.5, 1] : 1 }, transition: { duration: 1.2, repeat: isActive ? Infinity : 0 } },
-    spin360: { animate: { rotateY: hovered ? 360 : 0 }, transition: { duration: 0.6, ease: 'easeInOut' } },
-    vibrate: { animate: { rotate: hovered ? [-2, 2, -1, 1, 0] : 0 }, transition: { duration: 0.35, repeat: hovered ? Infinity : 0 } },
-  };
-
-  const ev = emojiVariants[preset.emojiAnim] ?? emojiVariants.bounce;
-
   return (
     <motion.button
       ref={ref}
@@ -299,8 +287,6 @@ function PresetChip({
         y: my,
         position: 'relative',
         overflow: 'hidden',
-        border: isActive && preset.min === 60 ? `1px solid ${preset.glowColor}` : undefined,
-        boxShadow: isActive && preset.min === 60 ? `0 0 18px ${preset.glowColor}, 0 0 36px rgba(255,220,0,0.12)` : undefined,
         willChange: 'transform, filter',
       }}
       onMouseEnter={() => setHovered(true)}
@@ -309,8 +295,8 @@ function PresetChip({
       onClick={handleClick}
       whileTap={{ scale: 0.96 }}
       animate={{
-        scale: hovered ? 1.04 : 1,
-        y: hovered ? -3 : 0,
+        scale: hovered ? 1.03 : 1,
+        y: hovered ? -2 : 0,
       }}
       transition={{ type: 'spring', stiffness: 300, damping: 18 }}
       id={`bi-preset-${preset.min}`}
@@ -328,26 +314,11 @@ function PresetChip({
         )}
       </AnimatePresence>
 
-      {/* Pulsing glow ring on active 60-min */}
-      {isActive && preset.min === 60 && (
-        <span className="bi-pulse-glow" />
-      )}
-
       <span className="bi-chip-inner">
-        {preset.emojiLeft && (
-          <motion.span className="bi-chip-emoji" animate={ev.animate} transition={ev.transition}>
-            {preset.emojiLeft}
-          </motion.span>
-        )}
         <span className="bi-chip-text">
           <span className="bi-chip-name">{preset.label}</span>
           <span className="bi-chip-sub">{preset.sub}</span>
         </span>
-        {preset.emojiRight && (
-          <motion.span className="bi-chip-emoji" animate={ev.animate} transition={ev.transition}>
-            {preset.emojiRight}
-          </motion.span>
-        )}
       </span>
     </motion.button>
   );
@@ -509,7 +480,6 @@ function BreakIntervalSection({
         {/* ── Quick Presets ── */}
         <div className="bi-presets-header">
           <span className="row-label">QUICK PRESETS</span>
-          <span className="bi-rocket">🚀</span>
         </div>
 
         <div className="bi-preset-row">
@@ -526,24 +496,14 @@ function BreakIntervalSection({
             className={`bi-preset-chip ${![20, 30, 45, 60, 90].includes(value) ? 'active' : ''}`}
             id="bi-preset-custom"
             whileTap={{ scale: 0.95 }}
-            whileHover={{ scale: 1.04, y: -3 }}
+            whileHover={{ scale: 1.03, y: -2 }}
             transition={{ type: 'spring', stiffness: 300, damping: 18 }}
           >
             <span className="bi-chip-inner">
-              <motion.span
-                className="bi-chip-emoji"
-                whileHover={{ rotate: [-1, 1, -1, 0] }}
-                transition={{ duration: 0.3, repeat: Infinity }}
-              >🛠️</motion.span>
               <span className="bi-chip-text">
                 <span className="bi-chip-name">Custom</span>
-                <span className="bi-chip-sub">Set manually ✨</span>
+                <span className="bi-chip-sub">Set manually</span>
               </span>
-              <motion.span
-                className="bi-chip-emoji"
-                whileHover={{ rotate: [1, -1, 1, 0] }}
-                transition={{ duration: 0.3, repeat: Infinity }}
-              >🛠️</motion.span>
             </span>
           </motion.button>
         </div>
@@ -1075,6 +1035,26 @@ export default function Schedule() {
       <div className="sch-content">
         {/* LEFT COLUMN */}
         <div className="sch-left-col">
+          {/* Persistence Indicator (Issue 10) */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '16px',
+            padding: '8px 16px',
+            borderRadius: 'var(--sch-radius-sm)',
+            background: 'rgba(255, 255, 255, 0.03)',
+            border: '1px solid var(--border)'
+          }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: isDirty ? '#F1A935' : 'var(--lime, #C8F135)', boxShadow: isDirty ? '0 0 6px #F1A935' : '0 0 6px var(--lime, #C8F135)' }} />
+              {isDirty ? 'Unsaved changes pending' : 'All changes saved automatically'}
+            </span>
+            <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono, monospace)', color: 'var(--muted)' }}>
+              AUTO-SYNC ACTIVE
+            </span>
+          </div>
+
           {/* 1. WORK HOURS */}
           <div className="wh-card-outer animate-stagger" style={{ animationDelay: '60ms', position: 'relative' } as React.CSSProperties}>
             {/* Radial glow bleeding from behind */}
@@ -1560,14 +1540,14 @@ export default function Schedule() {
             <div className="preview-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span className="preview-head-icon">📋</span> Today's Schedule
             </div>
-            <div className="preview-badge" style={{ fontFamily: "'Doto', monospace", fontWeight: 700 }}>
+            <div className="preview-badge" style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 700 }}>
               {totalReminders} REMINDERS
             </div>
           </div>
           <div className="preview-body" style={{ background: 'radial-gradient(circle at 10% 20%, rgba(200, 241, 53, 0.03) 0%, transparent 50%), radial-gradient(circle at 90% 80%, rgba(77, 167, 255, 0.02) 0%, transparent 50%)' }}>
             <div className="preview-date">
               <div className="preview-date-dot"></div>
-              <span style={{ fontFamily: "'Doto', monospace", letterSpacing: '0.05em', fontSize: '0.68rem', color: '#B4BBC8' }}>
+              <span style={{ fontFamily: "var(--font-mono, monospace)", letterSpacing: '0.05em', fontSize: '0.8rem', color: '#B4BBC8' }}>
                 {previewDate.toUpperCase()} · SYSTEM OK
               </span>
             </div>
@@ -1740,7 +1720,7 @@ export default function Schedule() {
                     >
                       ← Prev
                     </button>
-                    <span style={{ fontFamily: "'Doto', monospace", fontSize: '0.72rem', color: '#B4BBC8' }}>
+                    <span style={{ fontFamily: "var(--font-mono, monospace)", fontSize: '0.75rem', color: '#B4BBC8' }}>
                       PAGE {safePage + 1} OF {totalPages}
                     </span>
                     <button
