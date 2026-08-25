@@ -291,11 +291,11 @@ export function NextBreakStatusCard({
           onClick={handleSnooze}
           disabled={isSnoozing || !session || mode === 'all-done' || mode === 'rest-day'}
           style={{
-            background: 'rgba(255, 255, 255, 0.05)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: 100,
-            padding: '4px 12px',
-            fontSize: '0.68rem',
+            background: 'rgba(255, 255, 255, 0.08)',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
+            borderRadius: 'var(--dv2-radius-pill, 100px)',
+            padding: '6px 14px',
+            fontSize: '0.78rem',
             fontWeight: 700,
             color: isSnoozing ? 'var(--dv2-muted, #5A6478)' : 'var(--dv2-text, #F0F2F8)',
             cursor: isSnoozing || !session ? 'not-allowed' : 'pointer',
@@ -332,12 +332,12 @@ export function NextBreakStatusCard({
 
           {/* Exercise Title */}
           {session && mode !== 'all-done' && (
-            <div style={{ fontSize: '0.78rem', color: 'var(--dv2-text-sub, #A0AAC0)' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--dv2-text-sub, #A0AAC0)' }}>
               Up next: <strong style={{ color: '#34D399', fontWeight: 700 }}>{exerciseName || 'Shoulder Blade Squeeze'}</strong>
             </div>
           )}
 
-          {/* Subtitle Description */}
+          {/* Subtitle Description (Issue 8: >= 12px min readable body) */}
           <AnimatePresence mode="wait">
             <motion.p
               key={mode}
@@ -345,7 +345,7 @@ export function NextBreakStatusCard({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.25 }}
-              style={{ fontSize: '0.72rem', color: 'var(--dv2-muted, #8A96AC)', margin: 0, lineHeight: 1.3 }}
+              style={{ fontSize: '0.8rem', color: 'var(--dv2-muted, #8A96AC)', margin: 0, lineHeight: 1.35 }}
             >
               {currentConfig.subtitle}
             </motion.p>

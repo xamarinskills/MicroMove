@@ -27,19 +27,19 @@
 
 .triggerBtn {
   position: fixed;
-  bottom: 28px;
-  right: 28px;
+  bottom: 32px;
+  right: 32px;
   z-index: 9999;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 22px;
+  padding: 12px 20px;
   background: linear-gradient(135deg, var(--coach-accent-from), var(--coach-accent-to));
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 100px;
   cursor: pointer;
   color: #fff;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 700;
   font-family: inherit;
   box-shadow: 0 8px 32px rgba(102, 126, 234, 0.45), 0 0 0 0 rgba(102, 126, 234, 0.4);
@@ -48,8 +48,14 @@
   animation: coachPulse 3s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .triggerBtn {
+    animation: none;
+  }
+}
+
 .triggerBtn:hover {
-  transform: translateY(-4px) scale(1.04);
+  transform: translateY(-3px) scale(1.03);
   box-shadow: 0 14px 44px rgba(102, 126, 234, 0.6);
 }
 

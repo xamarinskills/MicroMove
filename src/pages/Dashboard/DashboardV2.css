@@ -21,12 +21,31 @@
   --dv2-accent-amber: #F1A935;
   --dv2-accent-purple: #9B59FF;
   --dv2-accent-gold: #FFD700;
+
+  /* Standardized Border Radii Tokens (Issue 4) */
+  --dv2-radius-hero: 20px;
   --dv2-radius-card: 16px;
   --dv2-radius-inner: 10px;
+  --dv2-radius-sm: 8px;
   --dv2-radius-pill: 100px;
-  --dv2-font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+
+  /* Consolidated Typeface Tokens (Issue 1) */
+  --dv2-font-display: 'Syne', 'Plus Jakarta Sans', 'Inter', sans-serif;
   --dv2-font-body: 'Inter', 'Plus Jakarta Sans', sans-serif;
   --dv2-font-mono: 'JetBrains Mono', monospace;
+
+  /* Unified Font Size Scale (Issue 2) */
+  --dv2-fs-2xs: 0.65rem;
+  --dv2-fs-xs: 0.72rem;
+  --dv2-fs-sm: 0.8rem;
+  --dv2-fs-md: 0.875rem;
+  --dv2-fs-base: 1rem;
+  --dv2-fs-lg: 1.15rem;
+  --dv2-fs-xl: 1.5rem;
+  --dv2-fs-2xl: 2rem;
+  --dv2-fs-3xl: 2.2rem;
+  --dv2-fs-display: 3rem;
+
   --dv2-shadow-card: 0 2px 20px rgba(0, 0, 0, 0.4);
   --dv2-shadow-lift: 0 8px 32px rgba(0, 0, 0, 0.5);
   --dv2-shadow-glow-accent: 0 0 24px rgba(var(--accent-rgb, 200, 241, 53), 0.12);
@@ -41,7 +60,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 0;
+  padding: 0 0 40px 0;
   border-radius: 24px;
   font-family: var(--dv2-font-body);
   color: var(--dv2-text);
@@ -213,38 +232,40 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 9.5px;
+  font-size: var(--dv2-fs-2xs);
   font-weight: 600;
   color: #41D6F0;
   background: rgba(65, 214, 240, .12);
   border: 1px solid rgba(65, 214, 240, .28);
   padding: 2px 8px;
-  border-radius: 30px;
+  border-radius: var(--dv2-radius-pill);
   margin-bottom: 6px !important;
   width: fit-content;
   flex-shrink: 0;
 }
 
-.hero-copy h1 {
-  font-family: 'Syne', var(--dv2-font-display, sans-serif);
+.hero-copy h1,
+.hero-copy h2 {
+  font-family: var(--dv2-font-display);
   font-weight: 800;
   font-size: 24px;
   line-height: 1.1;
   letter-spacing: -0.5px;
   margin: 0 0 4px !important;
   padding: 0 !important;
-  color: #FFFFFF;
+  color: var(--dv2-text);
   flex-shrink: 0;
 }
 
-.hero-copy h1 .l2 {
+.hero-copy h1 .l2,
+.hero-copy h2 .l2 {
   display: block;
   color: var(--accent);
 }
 
 .hero-copy p {
-  font-size: 10.5px;
-  color: #8B93A8;
+  font-size: 12px;
+  color: var(--dv2-text-sub);
   max-width: 280px;
   line-height: 1.4;
   margin: 0 0 10px !important;
@@ -270,7 +291,7 @@
 .hstat {
   background: rgba(10, 13, 24, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 8px;
+  border-radius: var(--dv2-radius-sm);
   padding: 6px 3px !important;
   text-align: center;
   min-height: 68px !important;
@@ -281,7 +302,7 @@
 .hstat .ico-circle {
   width: 22px !important;
   height: 22px !important;
-  border-radius: 5px;
+  border-radius: var(--dv2-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -306,16 +327,16 @@
 }
 
 .hstat .hstat-val {
-  font-family: 'Syne', var(--dv2-font-display, sans-serif);
+  font-family: var(--dv2-font-display);
   font-weight: 800;
   font-size: 13px !important;
-  color: #FFFFFF;
+  color: var(--dv2-text);
   line-height: 1;
 }
 
 .hstat .hstat-label {
-  font-size: 8px !important;
-  color: #9BA1B5 !important;
+  font-size: var(--dv2-fs-2xs) !important;
+  color: var(--dv2-muted) !important;
   margin-top: 2px !important;
   line-height: 1.15;
 }
@@ -372,22 +393,22 @@
 }
 
 .orb-inner .big {
-  font-family: 'Syne', var(--dv2-font-display, sans-serif);
+  font-family: var(--dv2-font-display);
   font-weight: 800;
   font-size: 30px;
-  color: #FFFFFF;
+  color: var(--dv2-text);
   line-height: 1;
 }
 
 .orb-inner .lbl {
-  font-size: 9.5px;
-  color: #9BA1B5;
+  font-size: var(--dv2-fs-2xs);
+  color: var(--dv2-muted);
   margin-top: 2px;
 }
 
 .orb-inner .sub {
-  font-size: 9.5px;
-  color: #C8F135;
+  font-size: var(--dv2-fs-2xs);
+  color: var(--dv2-accent);
   margin-top: 1px;
 }
 
@@ -758,7 +779,7 @@
   font-family: var(--dv2-font-display);
   font-weight: 700;
   font-size: 0.85rem;
-  color: var(--dv2-accent);
+  color: var(--dv2-text);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   display: flex;
@@ -768,7 +789,7 @@
 }
 
 .dv2-mission-subtitle {
-  font-size: 0.68rem;
+  font-size: var(--dv2-fs-xs);
   color: var(--dv2-muted);
   margin-bottom: 14px;
 }
@@ -797,13 +818,13 @@
 .dv2-mission-bar-wrap {
   height: 4px;
   background: rgba(255, 255, 255, 0.06);
-  border-radius: 100px;
+  border-radius: var(--dv2-radius-pill);
   overflow: hidden;
 }
 
 .dv2-mission-bar-fill {
   height: 100%;
-  border-radius: 100px;
+  border-radius: var(--dv2-radius-pill);
   background: linear-gradient(90deg, var(--dv2-accent-teal), var(--dv2-accent));
   transition: width 0.8s ease;
 }
@@ -831,8 +852,14 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
-  animation: dv2XpPulse 2.5s ease-in-out infinite;
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.2);
+  animation: dv2XpPulse 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dv2-xp-hex {
+    animation: none;
+  }
 }
 
 .dv2-xp-hex-label {
@@ -845,7 +872,7 @@
 
 .dv2-xp-hex-sub {
   font-family: var(--dv2-font-body);
-  font-size: 0.55rem;
+  font-size: var(--dv2-fs-2xs);
   font-weight: 800;
   color: rgba(7, 8, 13, 0.7);
   text-transform: uppercase;
@@ -894,7 +921,7 @@
 
 .dv2-next-break-label {
   font-family: var(--dv2-font-body);
-  font-size: 0.68rem;
+  font-size: var(--dv2-fs-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -902,20 +929,44 @@
 }
 
 .dv2-snooze-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--dv2-glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--dv2-radius-pill);
-  padding: 4px 12px;
+  padding: 6px 14px;
   font-family: var(--dv2-font-body);
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: var(--dv2-text-sub);
+  font-size: var(--dv2-fs-xs);
+  font-weight: 700;
+  color: var(--dv2-text);
   cursor: pointer;
-  transition: background 0.15s;
+  transition: all 0.2s ease;
 }
 
 .dv2-snooze-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Reusable Glass Button (Issue 5) */
+.dv2-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--dv2-glass-border);
+  border-radius: var(--dv2-radius-sm);
+  padding: 6px 14px;
+  font-family: var(--dv2-font-body);
+  font-size: var(--dv2-fs-xs);
+  font-weight: 700;
+  color: var(--dv2-text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dv2-glass-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .dv2-countdown {
