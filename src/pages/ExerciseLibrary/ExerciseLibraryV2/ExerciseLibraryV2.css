@@ -11,12 +11,28 @@
   --lime: var(--accent, #C8F135);
   --lime-dim: rgba(200, 241, 53, 0.14);
   --text: #EDEFF5;
+  --text-sub: #A0AAC0;
   --muted: #9AA0AE;
   --muted-2: #6C7282;
   --pink: #F1358C;
+  --teal: #35F1C8;
+  --amber: #F1A935;
+
+  /* Standard Border Radii (Issue 3) */
+  --radius-pill: 100px;
   --radius-lg: 20px;
   --radius-md: 14px;
-  --radius-sm: 10px;
+  --radius-sm: 8px;
+
+  /* Standard Type Scale (Issue 1) */
+  --el-fs-2xs: 0.65rem;
+  --el-fs-xs: 0.75rem;
+  --el-fs-sm: 0.85rem;
+  --el-fs-base: 0.95rem;
+  --el-fs-md: 1.1rem;
+  --el-fs-lg: 1.35rem;
+  --el-fs-xl: 1.8rem;
+  --el-fs-2xl: 2.2rem;
 }
 
 .el-v2 {
@@ -659,15 +675,15 @@
 
 .el-v2-ex-category-pill {
   align-self: flex-start;
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: #c8f04d;
   background: rgba(200, 240, 77, 0.12);
   border: 1px solid rgba(200, 240, 77, 0.25);
   padding: 3px 8px;
-  border-radius: 4px;
-  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  text-transform: none;
   transform: translateZ(15px);
   margin-bottom: 2px;
 }
@@ -681,8 +697,8 @@
 }
 
 .el-v2-ex-info-block p {
-  font-size: 11px;
-  color: #9ca3af;
+  font-size: 12.5px;
+  color: var(--text-sub);
   margin: 0;
   line-height: 1.35;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
@@ -2125,7 +2141,8 @@ select.el-v2-sort-select {
 .bento-hero-gradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(10, 10, 15, 0.1) 0%, rgba(10, 10, 15, 0.6) 50%, rgba(10, 10, 15, 0.95) 100%);
+  background: linear-gradient(to bottom, rgba(10, 10, 15, 0.2) 0%, rgba(10, 10, 15, 0.75) 45%, rgba(10, 10, 15, 0.98) 100%);
+  backdrop-filter: blur(2px);
   border-radius: 20px;
   z-index: 2;
   pointer-events: none;
@@ -2161,10 +2178,11 @@ select.el-v2-sort-select {
 
 .bento-hero-desc {
   font-size: 0.85rem;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.75);
   line-height: 1.5;
   margin: 0 0 24px;
   max-width: 80%;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 .bento-hero-bottom-row {
@@ -2213,7 +2231,7 @@ select.el-v2-sort-select {
   border: 1px solid var(--lime);
   color: var(--lime);
   padding: 12px 24px;
-  border-radius: 30px;
+  border-radius: var(--radius-pill);
   font-weight: 600;
   font-size: 0.95rem;
   display: flex;
@@ -2266,10 +2284,42 @@ select.el-v2-sort-select {
 .bento-card-gradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(10, 10, 15, 0) 40%, rgba(10, 10, 15, 0.9) 100%);
+  background: linear-gradient(to bottom, rgba(10, 10, 15, 0.15) 0%, rgba(10, 10, 15, 0.7) 45%, rgba(10, 10, 15, 0.96) 100%);
+  backdrop-filter: blur(2px);
   border-radius: 20px;
   z-index: 2;
   pointer-events: none;
+}
+
+/* Horizontal scroll navigation cues (Issue 11) */
+.el-v2-scroll-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.el-v2-scroll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.el-v2-scroll-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: scale(1.05);
+}
+
+.el-v2-scroll-btn:active {
+  transform: scale(0.95);
 }
 
 .bento-card-content {
