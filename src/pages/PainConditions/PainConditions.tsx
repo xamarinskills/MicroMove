@@ -17,16 +17,6 @@ const SEV_CLASS: Record<string, string> = {
   low: 'sev-low'
 };
 
-const ZONE_LABELS: Record<string, string> = {
-  all: 'All Conditions',
-  upper: 'Neck & Shoulders',
-  arm: 'Arms & Hands',
-  back: 'Back',
-  hip: 'Hips & Legs',
-  eye: 'Eyes & Head',
-  internal: 'Internal',
-};
-
 export default function PainConditions() {
   const {
     allConditions,
@@ -56,65 +46,26 @@ export default function PainConditions() {
   const navigate = useNavigate();
   const conditions = allConditions.data || [];
 
-  const handleZoneClick = (zone: string) => {
-    setActiveZone(activeZone === zone ? 'all' : zone);
-  };
-
-  const handleSevClick = (sev: string) => {
-    setActiveSev(activeSev === sev ? 'all' : sev);
-  };
-
-  const handleResetFilters = () => {
-    setActiveZone('all');
-    setActiveSev('all');
-    setSearchQ('');
-  };
-
-  // Calculate counts dynamically from loaded API conditions taking into account severity & search
+  // Calculate counts dynamically from loaded API conditions
   const counts = useMemo(() => {
-    const base = conditions.filter(c => {
-      const sevOk = activeSev === 'all' || c.severity === activeSev;
-      const searchLower = searchQ.toLowerCase().trim();
-      const qOk = !searchLower || 
-        c.name.toLowerCase().includes(searchLower) || 
-        (c.medical_alias && c.medical_alias.toLowerCase().includes(searchLower)) || 
-        (c.tags && c.tags.some(t => t.toLowerCase().includes(searchLower))) || 
-        (c.short_cause && c.short_cause.toLowerCase().includes(searchLower)) ||
-        (c.description && c.description.toLowerCase().includes(searchLower));
-      return sevOk && qOk;
-    });
-
     return {
-      all: base.length,
-      eye: base.filter(c => c.category === 'eye' || c.body_region === 'eye').length,
-      upper: base.filter(c => c.category === 'upper' || c.body_region === 'upper').length,
-      arm: base.filter(c => c.category === 'arm' || c.body_region === 'arm').length,
-      back: base.filter(c => c.category === 'back' || c.body_region === 'back').length,
-      hip: base.filter(c => c.category === 'hip' || c.body_region === 'hip').length,
-      internal: base.filter(c => c.category === 'internal' || c.body_region === 'internal').length,
+      all: conditions.length,
+      eye: conditions.filter(c => c.category === 'eye').length,
+      upper: conditions.filter(c => c.category === 'upper').length,
+      arm: conditions.filter(c => c.category === 'arm').length,
+      back: conditions.filter(c => c.category === 'back').length,
+      hip: conditions.filter(c => c.category === 'hip').length,
+      internal: conditions.filter(c => c.category === 'internal').length,
     };
-  }, [conditions, activeSev, searchQ]);
+  }, [conditions]);
 
   const stats = useMemo(() => {
-    const base = conditions.filter(c => {
-      const catOk = activeZone === 'all' || c.category === activeZone || c.body_region === activeZone;
-      const searchLower = searchQ.toLowerCase().trim();
-      const qOk = !searchLower || 
-        c.name.toLowerCase().includes(searchLower) || 
-        (c.medical_alias && c.medical_alias.toLowerCase().includes(searchLower)) || 
-        (c.tags && c.tags.some(t => t.toLowerCase().includes(searchLower))) || 
-        (c.short_cause && c.short_cause.toLowerCase().includes(searchLower)) ||
-        (c.description && c.description.toLowerCase().includes(searchLower));
-      return catOk && qOk;
-    });
-
     return {
-      all: base.length,
-      high: base.filter(c => c.severity === 'high').length,
-      medium: base.filter(c => c.severity === 'medium').length,
-      low: base.filter(c => c.severity === 'low').length,
+      high: conditions.filter(c => c.severity === 'high').length,
+      medium: conditions.filter(c => c.severity === 'medium').length,
+      low: conditions.filter(c => c.severity === 'low').length,
     };
-  }, [conditions, activeZone, searchQ]);
+  }, [conditions]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -135,15 +86,19 @@ export default function PainConditions() {
     return 'var(--lime-rgb)';
   };
 
+  const handleZoneClick = (zone: string) => {
+    setActiveZone(activeZone === zone ? 'all' : zone);
+  };
+
   const filteredConditions = useMemo(() => {
     return conditions.filter(c => {
-      const catOk = activeZone === 'all' || c.category === activeZone || c.body_region === activeZone;
+      const catOk = activeZone === 'all' || c.category === activeZone;
       const sevOk = activeSev === 'all' || c.severity === activeSev;
-      const searchLower = searchQ.toLowerCase().trim();
-      const qOk = !searchLower || 
-        c.name.toLowerCase().includes(searchLower) || 
-        (c.medical_alias && c.medical_alias.toLowerCase().includes(searchLower)) || 
-        (c.tags && c.tags.some(t => t.toLowerCase().includes(searchLower))) || 
+      const searchLower = searchQ.toLowerCase();
+      const qOk = !searchQ ||
+        c.name.toLowerCase().includes(searchLower) ||
+        (c.medical_alias && c.medical_alias.toLowerCase().includes(searchLower)) ||
+        (c.tags && c.tags.some(t => t.toLowerCase().includes(searchLower))) ||
         (c.short_cause && c.short_cause.toLowerCase().includes(searchLower)) ||
         (c.description && c.description.toLowerCase().includes(searchLower));
       return catOk && sevOk && qOk;
@@ -210,9 +165,9 @@ export default function PainConditions() {
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 100, damping: 15 } },
-    hover: { 
-      y: -4, 
-      scale: 1.03, 
+    hover: {
+      y: -4,
+      scale: 1.03,
       borderColor: 'rgba(255, 255, 255, 0.14)',
       boxShadow: '0 20px 56px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255,255,255,0.06)',
       transition: springToken
@@ -231,35 +186,35 @@ export default function PainConditions() {
   };
 
   const tabVariants = {
-    hover: { 
+    hover: {
       scale: 1.04,
       transition: springToken
     }
   };
 
   const pillVariants = {
-    hover: { 
+    hover: {
       scale: 1.05,
       transition: springToken
     }
   };
 
   const sevBtnVariants = {
-    hover: { 
+    hover: {
       scale: 1.05,
       transition: springToken
     }
   };
 
   const solItemVariants = {
-    hover: { 
+    hover: {
       y: -2,
       transition: springToken
     }
   };
 
   const exMiniCardVariants = {
-    hover: { 
+    hover: {
       y: -2,
       transition: springToken
     }
@@ -273,7 +228,7 @@ export default function PainConditions() {
     <div className="content pain-conditions-page">
       {/* BODY MAP PANEL */}
       <div className="body-map-panel">
-        <div 
+        <div
           className="map-card glow-card border-sweep"
           onMouseMove={handleMouseMove}
           style={{ '--c-rgb': 'var(--lime-rgb)' } as React.CSSProperties}
@@ -289,22 +244,22 @@ export default function PainConditions() {
           </div>
           <div className="body-map-wrap">
             <svg className="body-svg" viewBox="0 0 200 420" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <ellipse cx="100" cy="30" rx="20" ry="24" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <rect x="70" y="52" width="60" height="90" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <rect x="75" y="140" width="50" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <rect x="35" y="55" width="35" height="80" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <rect x="130" y="55" width="35" height="80" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <ellipse cx="52" cy="146" rx="14" ry="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <ellipse cx="148" cy="146" rx="14" ry="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <rect x="77" y="218" width="20" height="100" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <rect x="103" y="218" width="20" height="100" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <rect x="77" y="316" width="20" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <rect x="103" y="316" width="20" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <ellipse cx="87" cy="401" rx="15" ry="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
-              <ellipse cx="113" cy="401" rx="15" ry="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1"/>
+              <ellipse cx="100" cy="30" rx="20" ry="24" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <rect x="70" y="52" width="60" height="90" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <rect x="75" y="140" width="50" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <rect x="35" y="55" width="35" height="80" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <rect x="130" y="55" width="35" height="80" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <ellipse cx="52" cy="146" rx="14" ry="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <ellipse cx="148" cy="146" rx="14" ry="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <rect x="77" y="218" width="20" height="100" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <rect x="103" y="218" width="20" height="100" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <rect x="77" y="316" width="20" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <rect x="103" y="316" width="20" height="80" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <ellipse cx="87" cy="401" rx="15" ry="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <ellipse cx="113" cy="401" rx="15" ry="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
 
-              <g 
-                className={`body-zone ${activeZone === 'eye' ? 'selected' : ''}`} 
+              <g
+                className={`body-zone ${activeZone === 'eye' ? 'selected' : ''}`}
                 onClick={() => handleZoneClick('eye')}
                 tabIndex={0}
                 role="button"
@@ -313,13 +268,13 @@ export default function PainConditions() {
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleZoneClick('eye'); } }}
                 style={{ '--zone-glow': '#8C35F1' } as React.CSSProperties}
               >
-                <ellipse cx="100" cy="30" rx="22" ry="26" className="zone-fill" fill="#8C35F1"/>
-                <circle cx="100" cy="30" r="28" stroke="#8C35F1" className="hotspot-ring"/>
+                <ellipse cx="100" cy="30" rx="22" ry="26" className="zone-fill" fill="#8C35F1" />
+                <circle cx="100" cy="30" r="28" stroke="#8C35F1" className="hotspot-ring" />
                 <text x="100" y="27" className="zone-label">Eyes</text>
                 <text x="100" y="37" className="zone-count">{counts.eye} conditions</text>
               </g>
-              <g 
-                className={`body-zone ${activeZone === 'upper' ? 'selected' : ''}`} 
+              <g
+                className={`body-zone ${activeZone === 'upper' ? 'selected' : ''}`}
                 onClick={() => handleZoneClick('upper')}
                 tabIndex={0}
                 role="button"
@@ -328,13 +283,13 @@ export default function PainConditions() {
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleZoneClick('upper'); } }}
                 style={{ '--zone-glow': '#F1358C' } as React.CSSProperties}
               >
-                <rect x="60" y="50" width="80" height="55" rx="10" className="zone-fill" fill="#F1358C"/>
-                <rect x="60" y="50" width="80" height="55" rx="10" stroke="#F1358C" className="hotspot-ring"/>
+                <rect x="60" y="50" width="80" height="55" rx="10" className="zone-fill" fill="#F1358C" />
+                <rect x="60" y="50" width="80" height="55" rx="10" stroke="#F1358C" className="hotspot-ring" />
                 <text x="100" y="78" className="zone-label">Neck & Shoulders</text>
                 <text x="100" y="90" className="zone-count">{counts.upper} conditions</text>
               </g>
-              <g 
-                className={`body-zone ${activeZone === 'arm' ? 'selected' : ''}`} 
+              <g
+                className={`body-zone ${activeZone === 'arm' ? 'selected' : ''}`}
                 onClick={() => handleZoneClick('arm')}
                 tabIndex={0}
                 role="button"
@@ -343,15 +298,15 @@ export default function PainConditions() {
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleZoneClick('arm'); } }}
                 style={{ '--zone-glow': '#F1A935' } as React.CSSProperties}
               >
-                <rect x="33" y="53" width="39" height="107" rx="10" className="zone-fill" fill="#F1A935"/>
-                <rect x="128" y="53" width="39" height="107" rx="10" className="zone-fill" fill="#F1A935"/>
-                <text x="52" y="100" className="zone-label" style={{fontSize:'7px'}}>Arm</text>
-                <text x="147" y="100" className="zone-label" style={{fontSize:'7px'}}>Arm</text>
-                <text x="52" y="110" className="zone-count" style={{fontSize:'7px'}}>{counts.arm} cond.</text>
-                <text x="147" y="110" className="zone-count" style={{fontSize:'7px'}}>{counts.arm} cond.</text>
+                <rect x="33" y="53" width="39" height="107" rx="10" className="zone-fill" fill="#F1A935" />
+                <rect x="128" y="53" width="39" height="107" rx="10" className="zone-fill" fill="#F1A935" />
+                <text x="52" y="100" className="zone-label" style={{ fontSize: '7px' }}>Arm</text>
+                <text x="147" y="100" className="zone-label" style={{ fontSize: '7px' }}>Arm</text>
+                <text x="52" y="110" className="zone-count" style={{ fontSize: '7px' }}>{counts.arm} cond.</text>
+                <text x="147" y="110" className="zone-count" style={{ fontSize: '7px' }}>{counts.arm} cond.</text>
               </g>
-              <g 
-                className={`body-zone ${activeZone === 'back' ? 'selected' : ''}`} 
+              <g
+                className={`body-zone ${activeZone === 'back' ? 'selected' : ''}`}
                 onClick={() => handleZoneClick('back')}
                 tabIndex={0}
                 role="button"
@@ -360,13 +315,13 @@ export default function PainConditions() {
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleZoneClick('back'); } }}
                 style={{ '--zone-glow': '#358CF1' } as React.CSSProperties}
               >
-                <rect x="68" y="104" width="64" height="118" rx="8" className="zone-fill" fill="#358CF1"/>
-                <rect x="68" y="104" width="64" height="118" rx="8" stroke="#358CF1" className="hotspot-ring"/>
+                <rect x="68" y="104" width="64" height="118" rx="8" className="zone-fill" fill="#358CF1" />
+                <rect x="68" y="104" width="64" height="118" rx="8" stroke="#358CF1" className="hotspot-ring" />
                 <text x="100" y="158" className="zone-label">Back & Core</text>
                 <text x="100" y="170" className="zone-count">{counts.back} conditions</text>
               </g>
-              <g 
-                className={`body-zone ${activeZone === 'hip' ? 'selected' : ''}`} 
+              <g
+                className={`body-zone ${activeZone === 'hip' ? 'selected' : ''}`}
                 onClick={() => handleZoneClick('hip')}
                 tabIndex={0}
                 role="button"
@@ -375,8 +330,8 @@ export default function PainConditions() {
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleZoneClick('hip'); } }}
                 style={{ '--zone-glow': '#C8F135' } as React.CSSProperties}
               >
-                <rect x="70" y="215" width="60" height="185" rx="8" className="zone-fill" fill="#C8F135"/>
-                <rect x="70" y="215" width="60" height="185" rx="8" stroke="#C8F135" className="hotspot-ring"/>
+                <rect x="70" y="215" width="60" height="185" rx="8" className="zone-fill" fill="#C8F135" />
+                <rect x="70" y="215" width="60" height="185" rx="8" stroke="#C8F135" className="hotspot-ring" />
                 <text x="100" y="308" className="zone-label">Hips & Legs</text>
                 <text x="100" y="320" className="zone-count">{counts.hip} conditions</text>
               </g>
@@ -384,215 +339,191 @@ export default function PainConditions() {
           </div>
 
           <div className="region-pills">
-            <motion.button 
+            <motion.button
               variants={pillVariants}
               whileHover="hover"
               whileTap={{ scale: 0.97 }}
-              className={`reg-pill ${activeZone === 'all' ? 'active' : ''}`} 
+              className={`reg-pill ${activeZone === 'all' ? 'active' : ''}`}
               onClick={() => handleZoneClick('all')}
             >
               {activeZone === 'all' && (
-                <motion.div 
-                  layoutId="activeZonePill" 
+                <motion.div
+                  layoutId="activeZonePill"
                   className="active-pill-bg"
                   style={{ borderColor: 'rgba(255,255,255,0.15)', background: 'rgba(255, 255, 255, 0.06)' }}
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" {...dotScaleProps} style={{background: 'var(--text)', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{ background: 'var(--text)', position: 'relative', zIndex: 1 }}></motion.div>
               <span style={{ position: 'relative', zIndex: 1 }}>All zones</span>
             </motion.button>
-            <motion.button 
+            <motion.button
               variants={pillVariants}
               whileHover="hover"
               whileTap={{ scale: 0.97 }}
-              className={`reg-pill ${activeZone === 'eye' ? 'active' : ''}`} 
+              className={`reg-pill ${activeZone === 'eye' ? 'active' : ''}`}
               onClick={() => handleZoneClick('eye')}
             >
               {activeZone === 'eye' && (
-                <motion.div 
-                  layoutId="activeZonePill" 
+                <motion.div
+                  layoutId="activeZonePill"
                   className="active-pill-bg"
                   style={{ borderColor: 'rgba(140, 53, 241, 0.35)', background: 'rgba(140, 53, 241, 0.08)' }}
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#8C35F1', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{ background: '#8C35F1', position: 'relative', zIndex: 1 }}></motion.div>
               <span style={{ position: 'relative', zIndex: 1 }}>Eyes</span>
             </motion.button>
-            <motion.button 
+            <motion.button
               variants={pillVariants}
               whileHover="hover"
               whileTap={{ scale: 0.97 }}
-              className={`reg-pill ${activeZone === 'upper' ? 'active' : ''}`} 
+              className={`reg-pill ${activeZone === 'upper' ? 'active' : ''}`}
               onClick={() => handleZoneClick('upper')}
             >
               {activeZone === 'upper' && (
-                <motion.div 
-                  layoutId="activeZonePill" 
+                <motion.div
+                  layoutId="activeZonePill"
                   className="active-pill-bg"
                   style={{ borderColor: 'rgba(241, 53, 140, 0.35)', background: 'rgba(241, 53, 140, 0.08)' }}
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#F1358C', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{ background: '#F1358C', position: 'relative', zIndex: 1 }}></motion.div>
               <span style={{ position: 'relative', zIndex: 1 }}>Neck</span>
             </motion.button>
-            <motion.button 
+            <motion.button
               variants={pillVariants}
               whileHover="hover"
               whileTap={{ scale: 0.97 }}
-              className={`reg-pill ${activeZone === 'arm' ? 'active' : ''}`} 
+              className={`reg-pill ${activeZone === 'arm' ? 'active' : ''}`}
               onClick={() => handleZoneClick('arm')}
             >
               {activeZone === 'arm' && (
-                <motion.div 
-                  layoutId="activeZonePill" 
+                <motion.div
+                  layoutId="activeZonePill"
                   className="active-pill-bg"
                   style={{ borderColor: 'rgba(241, 169, 53, 0.35)', background: 'rgba(241, 169, 53, 0.08)' }}
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#F1A935', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{ background: '#F1A935', position: 'relative', zIndex: 1 }}></motion.div>
               <span style={{ position: 'relative', zIndex: 1 }}>Arms</span>
             </motion.button>
-            <motion.button 
+            <motion.button
               variants={pillVariants}
               whileHover="hover"
               whileTap={{ scale: 0.97 }}
-              className={`reg-pill ${activeZone === 'back' ? 'active' : ''}`} 
+              className={`reg-pill ${activeZone === 'back' ? 'active' : ''}`}
               onClick={() => handleZoneClick('back')}
             >
               {activeZone === 'back' && (
-                <motion.div 
-                  layoutId="activeZonePill" 
+                <motion.div
+                  layoutId="activeZonePill"
                   className="active-pill-bg"
                   style={{ borderColor: 'rgba(53, 140, 241, 0.35)', background: 'rgba(53, 140, 241, 0.08)' }}
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#358CF1', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{ background: '#358CF1', position: 'relative', zIndex: 1 }}></motion.div>
               <span style={{ position: 'relative', zIndex: 1 }}>Back</span>
             </motion.button>
-            <motion.button 
+            <motion.button
               variants={pillVariants}
               whileHover="hover"
               whileTap={{ scale: 0.97 }}
-              className={`reg-pill ${activeZone === 'hip' ? 'active' : ''}`} 
+              className={`reg-pill ${activeZone === 'hip' ? 'active' : ''}`}
               onClick={() => handleZoneClick('hip')}
             >
               {activeZone === 'hip' && (
-                <motion.div 
-                  layoutId="activeZonePill" 
+                <motion.div
+                  layoutId="activeZonePill"
                   className="active-pill-bg"
                   style={{ borderColor: 'rgba(200, 241, 53, 0.35)', background: 'rgba(200, 241, 53, 0.08)' }}
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#C8F135', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{ background: '#C8F135', position: 'relative', zIndex: 1 }}></motion.div>
               <span style={{ position: 'relative', zIndex: 1 }}>Legs</span>
             </motion.button>
-            <motion.button 
+            <motion.button
               variants={pillVariants}
               whileHover="hover"
               whileTap={{ scale: 0.97 }}
-              className={`reg-pill ${activeZone === 'internal' ? 'active' : ''}`} 
+              className={`reg-pill ${activeZone === 'internal' ? 'active' : ''}`}
               onClick={() => handleZoneClick('internal')}
             >
               {activeZone === 'internal' && (
-                <motion.div 
-                  layoutId="activeZonePill" 
+                <motion.div
+                  layoutId="activeZonePill"
                   className="active-pill-bg"
                   style={{ borderColor: 'rgba(53, 241, 200, 0.35)', background: 'rgba(53, 241, 200, 0.08)' }}
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <motion.div className="rp-dot" {...dotScaleProps} style={{background: '#35F1C8', position: 'relative', zIndex: 1}}></motion.div> 
+              <motion.div className="rp-dot" {...dotScaleProps} style={{ background: '#35F1C8', position: 'relative', zIndex: 1 }}></motion.div>
               <span style={{ position: 'relative', zIndex: 1 }}>Internal</span>
             </motion.button>
           </div>
 
           {/* Mini stats */}
           <div className="stats-row">
-            <div 
-              className={`mini-stat ${activeSev === 'high' ? 'active-stat' : ''}`}
-              onClick={() => handleSevClick(activeSev === 'high' ? 'all' : 'high')}
-              style={{ cursor: 'pointer', transition: 'all 0.2s ease' }}
-              role="button"
-              tabIndex={0}
-              aria-label={`Filter by High Risk (${stats.high})`}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSevClick(activeSev === 'high' ? 'all' : 'high'); } }}
-            >
-              <div className="mini-val" style={{color: 'var(--accent3, #F1358C)'}}>{stats.high}</div>
+            <div className="mini-stat">
+              <div className="mini-val" style={{ color: 'var(--accent3)' }}>{stats.high}</div>
               <div className="mini-label">High Risk</div>
             </div>
-            <div 
-              className={`mini-stat ${activeSev === 'medium' ? 'active-stat' : ''}`}
-              onClick={() => handleSevClick(activeSev === 'medium' ? 'all' : 'medium')}
-              style={{ cursor: 'pointer', transition: 'all 0.2s ease' }}
-              role="button"
-              tabIndex={0}
-              aria-label={`Filter by Moderate (${stats.medium})`}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSevClick(activeSev === 'medium' ? 'all' : 'medium'); } }}
-            >
-              <div className="mini-val" style={{color: 'var(--accent4, #F1A935)'}}>{stats.medium}</div>
+            <div className="mini-stat">
+              <div className="mini-val" style={{ color: 'var(--accent4)' }}>{stats.medium}</div>
               <div className="mini-label">Moderate</div>
             </div>
-            <div 
-              className={`mini-stat ${activeSev === 'low' ? 'active-stat' : ''}`}
-              onClick={() => handleSevClick(activeSev === 'low' ? 'all' : 'low')}
-              style={{ cursor: 'pointer', transition: 'all 0.2s ease' }}
-              role="button"
-              tabIndex={0}
-              aria-label={`Filter by Preventable (${stats.low})`}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSevClick(activeSev === 'low' ? 'all' : 'low'); } }}
-            >
-              <div className="mini-val" style={{color: 'var(--accent, #C8F135)'}}>{stats.low}</div>
+            <div className="mini-stat">
+              <div className="mini-val" style={{ color: 'var(--accent)' }}>{stats.low}</div>
               <div className="mini-label">Preventable</div>
             </div>
           </div>
         </div>
 
         {/* Your pain profile card */}
-        <motion.div 
-          className="map-card glow-card border-sweep" 
+        <motion.div
+          className="map-card glow-card border-sweep"
           onMouseMove={handleMouseMove}
           whileHover="hover"
           style={{ padding: '18px 20px', '--c-rgb': 'var(--lime-rgb)' } as React.CSSProperties}
         >
-          <div style={{fontFamily: 'var(--fd)', fontWeight: 700, fontSize: '.9rem', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px'}}>
+          <div style={{ fontFamily: 'var(--fd)', fontWeight: 700, fontSize: '.9rem', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🩺</motion.span> Your Pain Profile
           </div>
-          <div style={{fontSize: '.73rem', color: 'var(--muted)', marginBottom: '14px'}}>Based on your onboarding answers</div>
-          <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
+          <div style={{ fontSize: '.73rem', color: 'var(--muted)', marginBottom: '14px' }}>Based on your onboarding answers</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {userConditions.data && userConditions.data.length > 0 ? (
               userConditions.data.map(uc => {
                 const matchedCondition = conditions.find(c => c.id === uc.condition_id);
                 if (!matchedCondition) return null;
                 return (
-                  <div key={uc.id} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '.78rem'}}>
+                  <div key={uc.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '.78rem' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>
                         {matchedCondition.icon || '😣'}
                       </motion.span>
                       {matchedCondition.name}
                     </span>
-                    <span style={{color: matchedCondition.accent_color, fontWeight: 600}}>
+                    <span style={{ color: matchedCondition.accent_color, fontWeight: 600 }}>
                       {uc.severity === 'high' ? 'Active' : uc.severity === 'medium' ? 'Moderate' : 'Improving ↓'}
                     </span>
                   </div>
                 );
               })
             ) : (
-              <div style={{fontSize: '.75rem', color: 'var(--muted)', textAlign: 'center', padding: '8px 0'}}>
+              <div style={{ fontSize: '.75rem', color: 'var(--muted)', textAlign: 'center', padding: '8px 0' }}>
                 No tracked conditions yet. Track conditions below to build your profile.
               </div>
             )}
           </div>
-          <motion.button 
+          <motion.button
             whileHover="hover"
-            className="tb-btn profile-cta" 
-            style={{width: '100%', justifyContent: 'center', marginTop: '12px', fontSize: '.75rem'}}
+            className="tb-btn profile-cta"
+            style={{ width: '100%', justifyContent: 'center', marginTop: '12px', fontSize: '.75rem' }}
             onClick={() => {
               const element = document.querySelector('.right-panel');
               if (element) {
@@ -600,11 +531,11 @@ export default function PainConditions() {
               }
             }}
           >
-            Edit Pain Profile 
-            <motion.span 
+            Edit Pain Profile
+            <motion.span
               variants={{
                 hover: { x: 4, transition: springToken }
-              }} 
+              }}
               className="cta-arrow"
               style={{ display: 'inline-block', marginLeft: '4px' }}
             >
@@ -620,8 +551,8 @@ export default function PainConditions() {
         <div className="filter-bar">
           <motion.div whileHover="hover" className="search-wrap">
             <div style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', display: 'flex', alignItems: 'center', zIndex: 3 }}>
-              <motion.span 
-                {...emojiWiggleProps} 
+              <motion.span
+                {...emojiWiggleProps}
                 style={{ display: 'inline-block', cursor: 'text' }}
                 onClick={() => {
                   const input = document.querySelector('.search-input') as HTMLInputElement;
@@ -631,75 +562,67 @@ export default function PainConditions() {
                 🔍
               </motion.span>
             </div>
-            <input 
-              className="search-input" 
-              type="text" 
+            <input
+              className="search-input"
+              type="text"
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
-              placeholder="Search conditions, symptoms, body parts…" 
+              placeholder="Search conditions, symptoms, body parts…"
             />
           </motion.div>
           <div className="sev-filter">
-            <motion.button 
+            <motion.button
               variants={sevBtnVariants}
-              whileHover="hover" 
-              whileTap={{ scale: 0.95 }} 
-              className={`sev-btn ${activeSev === 'all' ? 'active-all' : ''}`} 
-              onClick={() => handleSevClick('all')}
-              role="tab"
-              aria-selected={activeSev === 'all'}
+              whileHover="hover"
+              whileTap={{ scale: 0.95 }}
+              className={`sev-btn ${activeSev === 'all' ? 'active-all' : ''}`}
+              onClick={() => setActiveSev('all')}
             >
               All
             </motion.button>
-            <motion.button 
+            <motion.button
               variants={sevBtnVariants}
-              whileHover="hover" 
-              whileTap={{ scale: 0.95 }} 
-              className={`sev-btn ${activeSev === 'high' ? 'active-high' : ''}`} 
-              onClick={() => handleSevClick('high')}
-              role="tab"
-              aria-selected={activeSev === 'high'}
+              whileHover="hover"
+              whileTap={{ scale: 0.95 }}
+              className={`sev-btn ${activeSev === 'high' ? 'active-high' : ''}`}
+              onClick={() => setActiveSev('high')}
             >
-              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🔴</motion.span> High ({stats.high})
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🔴</motion.span> High
             </motion.button>
-            <motion.button 
+            <motion.button
               variants={sevBtnVariants}
-              whileHover="hover" 
-              whileTap={{ scale: 0.95 }} 
-              className={`sev-btn ${activeSev === 'medium' ? 'active-med' : ''}`} 
-              onClick={() => handleSevClick('medium')}
-              role="tab"
-              aria-selected={activeSev === 'medium'}
+              whileHover="hover"
+              whileTap={{ scale: 0.95 }}
+              className={`sev-btn ${activeSev === 'medium' ? 'active-med' : ''}`}
+              onClick={() => setActiveSev('medium')}
             >
-              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟡</motion.span> Medium ({stats.medium})
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟡</motion.span> Medium
             </motion.button>
-            <motion.button 
+            <motion.button
               variants={sevBtnVariants}
-              whileHover="hover" 
-              whileTap={{ scale: 0.95 }} 
-              className={`sev-btn ${activeSev === 'low' ? 'active-low' : ''}`} 
-              onClick={() => handleSevClick('low')}
-              role="tab"
-              aria-selected={activeSev === 'low'}
+              whileHover="hover"
+              whileTap={{ scale: 0.95 }}
+              className={`sev-btn ${activeSev === 'low' ? 'active-low' : ''}`}
+              onClick={() => setActiveSev('low')}
             >
-              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟢</motion.span> Low ({stats.low})
+              <motion.span {...emojiWiggleProps} style={{ display: 'inline-block', marginRight: '4px' }}>🟢</motion.span> Low
             </motion.button>
           </div>
         </div>
 
         {/* Category Pills */}
         <div className="cat-tabs">
-          <motion.button 
+          <motion.button
             variants={tabVariants}
             whileHover="hover"
-            whileTap={{ scale: 0.97 }} 
+            whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className={`cat-tab ct-all ${activeZone === 'all' ? 'active' : ''}`} 
+            className={`cat-tab ct-all ${activeZone === 'all' ? 'active' : ''}`}
             onClick={() => handleZoneClick('all')}
           >
             {activeZone === 'all' && (
-              <motion.div 
-                layoutId="activeCatTab" 
+              <motion.div
+                layoutId="activeCatTab"
                 className="active-cat-bg"
                 style={{ borderColor: 'rgba(255, 255, 255, 0.14)', background: 'rgba(255, 255, 255, 0.07)', boxShadow: '0 0 16px rgba(255, 255, 255, 0.06)' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
@@ -708,20 +631,20 @@ export default function PainConditions() {
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
               <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🔥</motion.span>
               All
-            </span> 
+            </span>
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.all}</span>
           </motion.button>
-          <motion.button 
+          <motion.button
             variants={tabVariants}
             whileHover="hover"
-            whileTap={{ scale: 0.97 }} 
+            whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className={`cat-tab ct-upper ${activeZone === 'upper' ? 'active' : ''}`} 
+            className={`cat-tab ct-upper ${activeZone === 'upper' ? 'active' : ''}`}
             onClick={() => handleZoneClick('upper')}
           >
             {activeZone === 'upper' && (
-              <motion.div 
-                layoutId="activeCatTab" 
+              <motion.div
+                layoutId="activeCatTab"
                 className="active-cat-bg"
                 style={{ borderColor: 'rgba(241, 53, 140, 0.25)', background: 'rgba(241, 53, 140, 0.08)', boxShadow: '0 0 16px rgba(241, 53, 140, 0.12)' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
@@ -730,20 +653,20 @@ export default function PainConditions() {
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
               <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🦒</motion.span>
               Neck & Shoulders
-            </span> 
+            </span>
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.upper}</span>
           </motion.button>
-          <motion.button 
+          <motion.button
             variants={tabVariants}
             whileHover="hover"
-            whileTap={{ scale: 0.97 }} 
+            whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className={`cat-tab ct-arm ${activeZone === 'arm' ? 'active' : ''}`} 
+            className={`cat-tab ct-arm ${activeZone === 'arm' ? 'active' : ''}`}
             onClick={() => handleZoneClick('arm')}
           >
             {activeZone === 'arm' && (
-              <motion.div 
-                layoutId="activeCatTab" 
+              <motion.div
+                layoutId="activeCatTab"
                 className="active-cat-bg"
                 style={{ borderColor: 'rgba(241, 169, 53, 0.25)', background: 'rgba(241, 169, 53, 0.08)', boxShadow: '0 0 16px rgba(241, 169, 53, 0.12)' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
@@ -752,20 +675,20 @@ export default function PainConditions() {
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
               <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>✋</motion.span>
               Arms & Hands
-            </span> 
+            </span>
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.arm}</span>
           </motion.button>
-          <motion.button 
+          <motion.button
             variants={tabVariants}
             whileHover="hover"
-            whileTap={{ scale: 0.97 }} 
+            whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className={`cat-tab ct-back ${activeZone === 'back' ? 'active' : ''}`} 
+            className={`cat-tab ct-back ${activeZone === 'back' ? 'active' : ''}`}
             onClick={() => handleZoneClick('back')}
           >
             {activeZone === 'back' && (
-              <motion.div 
-                layoutId="activeCatTab" 
+              <motion.div
+                layoutId="activeCatTab"
                 className="active-cat-bg"
                 style={{ borderColor: 'rgba(53, 140, 241, 0.25)', background: 'rgba(53, 140, 241, 0.08)', boxShadow: '0 0 16px rgba(53, 140, 241, 0.12)' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
@@ -774,20 +697,20 @@ export default function PainConditions() {
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
               <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🔵</motion.span>
               Back
-            </span> 
+            </span>
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.back}</span>
           </motion.button>
-          <motion.button 
+          <motion.button
             variants={tabVariants}
             whileHover="hover"
-            whileTap={{ scale: 0.97 }} 
+            whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className={`cat-tab ct-hip ${activeZone === 'hip' ? 'active' : ''}`} 
+            className={`cat-tab ct-hip ${activeZone === 'hip' ? 'active' : ''}`}
             onClick={() => handleZoneClick('hip')}
           >
             {activeZone === 'hip' && (
-              <motion.div 
-                layoutId="activeCatTab" 
+              <motion.div
+                layoutId="activeCatTab"
                 className="active-cat-bg"
                 style={{ borderColor: 'rgba(200, 241, 53, 0.25)', background: 'rgba(200, 241, 53, 0.08)', boxShadow: '0 0 16px rgba(200, 241, 53, 0.12)' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
@@ -796,20 +719,20 @@ export default function PainConditions() {
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
               <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🦵</motion.span>
               Hips & Legs
-            </span> 
+            </span>
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.hip}</span>
           </motion.button>
-          <motion.button 
+          <motion.button
             variants={tabVariants}
             whileHover="hover"
-            whileTap={{ scale: 0.97 }} 
+            whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className={`cat-tab ct-eye ${activeZone === 'eye' ? 'active' : ''}`} 
+            className={`cat-tab ct-eye ${activeZone === 'eye' ? 'active' : ''}`}
             onClick={() => handleZoneClick('eye')}
           >
             {activeZone === 'eye' && (
-              <motion.div 
-                layoutId="activeCatTab" 
+              <motion.div
+                layoutId="activeCatTab"
                 className="active-cat-bg"
                 style={{ borderColor: 'rgba(140, 53, 241, 0.25)', background: 'rgba(140, 53, 241, 0.08)', boxShadow: '0 0 16px rgba(140, 53, 241, 0.12)' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
@@ -818,20 +741,20 @@ export default function PainConditions() {
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
               <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>👁️</motion.span>
               Eyes & Head
-            </span> 
+            </span>
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.eye}</span>
           </motion.button>
-          <motion.button 
+          <motion.button
             variants={tabVariants}
             whileHover="hover"
-            whileTap={{ scale: 0.97 }} 
+            whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className={`cat-tab ct-internal ${activeZone === 'internal' ? 'active' : ''}`} 
+            className={`cat-tab ct-internal ${activeZone === 'internal' ? 'active' : ''}`}
             onClick={() => handleZoneClick('internal')}
           >
             {activeZone === 'internal' && (
-              <motion.div 
-                layoutId="activeCatTab" 
+              <motion.div
+                layoutId="activeCatTab"
                 className="active-cat-bg"
                 style={{ borderColor: 'rgba(53, 241, 200, 0.25)', background: 'rgba(53, 241, 200, 0.08)', boxShadow: '0 0 16px rgba(53, 241, 200, 0.12)' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
@@ -840,48 +763,19 @@ export default function PainConditions() {
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
               <motion.span {...emojiWiggleProps} style={{ display: 'inline-block' }}>🫁</motion.span>
               Internal
-            </span> 
+            </span>
             <span className="ct-count" style={{ position: 'relative', zIndex: 1 }}>{counts.internal}</span>
           </motion.button>
         </div>
 
-        <div className="grid-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <div>
-            <div className="grid-title">
-              {ZONE_LABELS[activeZone || 'all'] || 'Conditions'}
-              {activeSev !== 'all' && (
-                <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--muted)', marginLeft: '8px' }}>
-                  ({activeSev === 'high' ? 'High Risk' : activeSev === 'medium' ? 'Moderate' : 'Preventable'})
-                </span>
-              )}
-            </div>
-            <div className="grid-count">{filteredConditions.length} condition{filteredConditions.length === 1 ? '' : 's'}</div>
+        <div className="grid-header">
+          <div className="grid-title">
+            {activeZone === 'all' ? 'All Conditions' : (filteredConditions[0]?.category_label || activeZone)}
           </div>
-
-          {(activeZone !== 'all' || activeSev !== 'all' || searchQ.trim() !== '') && (
-            <button
-              onClick={handleResetFilters}
-              style={{
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid var(--border)',
-                color: 'var(--text-muted, #9AA0AE)',
-                padding: '6px 14px',
-                borderRadius: '100px',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              Reset Filters ✕
-            </button>
-          )}
+          <div className="grid-count">{filteredConditions.length} conditions</div>
         </div>
 
-        <motion.div 
+        <motion.div
           className="cond-grid"
           variants={containerVariants}
           initial="hidden"
@@ -910,7 +804,7 @@ export default function PainConditions() {
             ))
           ) : filteredConditions.length === 0 ? (
             <div className="empty-state">
-              <motion.span 
+              <motion.span
                 className="empty-emoji"
                 whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
                 transition={{ duration: 0.4 }}
@@ -919,7 +813,7 @@ export default function PainConditions() {
                 🔍
               </motion.span>
               <div className="empty-title">No conditions found</div>
-              <div style={{fontSize: '.8rem', color: 'var(--muted)'}}>Try a different search or filter combination.</div>
+              <div style={{ fontSize: '.8rem', color: 'var(--muted)' }}>Try a different search or filter combination.</div>
             </div>
           ) : (
             filteredConditions.map((c) => {
@@ -928,20 +822,20 @@ export default function PainConditions() {
               const isSelected = drawerConditionSlug === c.slug;
 
               return (
-                <motion.div 
-                  key={c.id} 
+                <motion.div
+                  key={c.id}
                   variants={itemVariants}
                   whileHover="hover"
                   whileTap={{ scale: 0.98 }}
                   className={`cond-card glow-card border-sweep ${isSelected ? 'selected' : ''}`}
                   onClick={() => openDrawer(c.slug, c.id)}
                   onMouseMove={handleMouseMove}
-                  style={{ 
+                  style={{
                     '--c': color,
                     '--c-rgb': getRgbValue(color)
                   } as React.CSSProperties}
                 >
-                  <div style={{position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: color, opacity: .5}}></div>
+                  <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: color, opacity: .5 }}></div>
                   <div className="cond-top">
                     <motion.span className="cond-emoji" {...emojiWiggleProps} style={{ display: 'inline-block' }}>{c.icon || '😣'}</motion.span>
                     <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -959,9 +853,9 @@ export default function PainConditions() {
                     </div>
                   </div>
                   <div className="cond-body" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 60px)' }}>
-                    <span className="cond-cat-badge" style={{color: color}}>{c.category_label}</span>
+                    <span className="cond-cat-badge" style={{ color: color }}>{c.category_label}</span>
                     <div className="cond-name">{c.name}</div>
-                    {c.medical_alias && <div style={{fontSize: '.7rem', color: 'var(--muted)', marginBottom: '8px', fontStyle: 'italic'}}>{c.medical_alias}</div>}
+                    {c.medical_alias && <div style={{ fontSize: '.7rem', color: 'var(--muted)', marginBottom: '8px', fontStyle: 'italic' }}>{c.medical_alias}</div>}
                     <div className="cond-cause">{(c.short_cause || c.description || '').slice(0, 100)}…</div>
                     {c.tags && (
                       <div className="cond-tags" style={{ marginTop: 'auto', marginBottom: '12px' }}>
@@ -993,28 +887,28 @@ export default function PainConditions() {
       {/* DRAWER */}
       <AnimatePresence>
         {drawerConditionSlug && (
-          <motion.div 
+          <motion.div
             className="drawer-overlay open"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={(e) => { if (e.target === e.currentTarget) closeDrawer(); }}
           >
-            <motion.div 
+            <motion.div
               className="drawer"
               initial={{ x: 60, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: 60, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-              style={{ 
+              style={{
                 '--d-c-rgb': drawerCondition.data?.accent_color ? getRgbValue(drawerCondition.data.accent_color) : 'var(--lime-rgb)'
               } as React.CSSProperties}
             >
               {drawerCondition.data ? (
                 <>
                   <div className="drawer-hero">
-                    <motion.div 
-                      className="drawer-close" 
+                    <motion.div
+                      className="drawer-close"
                       onClick={closeDrawer}
                       whileHover={{ scale: 1.2, rotate: 90 }}
                       whileTap={{ scale: 0.9 }}
@@ -1022,12 +916,12 @@ export default function PainConditions() {
                     >
                       ✕
                     </motion.div>
-                    <motion.span 
+                    <motion.span
                       className="drawer-emoji"
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
-                      transition={{ 
+                      transition={{
                         scale: { delay: 0.15, type: 'spring' },
                         rotate: { duration: 0.4 }
                       }}
@@ -1041,8 +935,8 @@ export default function PainConditions() {
                     <div className="drawer-title">{drawerCondition.data.name}</div>
                     <div className="drawer-badges">
                       <span className={`dbadge dbadge-sev-${drawerCondition.data.severity}`}>
-                        <motion.span 
-                          {...emojiWiggleProps} 
+                        <motion.span
+                          {...emojiWiggleProps}
                           style={{ display: 'inline-block', marginRight: '4px' }}
                         >
                           {drawerCondition.data.severity === 'high' ? '🔴' : drawerCondition.data.severity === 'low' ? '🟢' : '🟡'}
@@ -1050,7 +944,7 @@ export default function PainConditions() {
                         {drawerCondition.data.severity === 'high' ? 'High Risk' : drawerCondition.data.severity === 'low' ? 'Preventable' : 'Moderate'}
                       </span>
                       <span className="dbadge dbadge-pos">{drawerCondition.data.category_label}</span>
-                      {drawerCondition.data.medical_alias && <span className="dbadge dbadge-pos" style={{fontStyle: 'italic'}}>{drawerCondition.data.medical_alias}</span>}
+                      {drawerCondition.data.medical_alias && <span className="dbadge dbadge-pos" style={{ fontStyle: 'italic' }}>{drawerCondition.data.medical_alias}</span>}
                     </div>
                   </div>
                   <div className="drawer-body">
@@ -1058,18 +952,18 @@ export default function PainConditions() {
                       <div className="stat-strip">
                         {drawerCondition.data.stats.map((s, i) => (
                           <div key={i} className="strip-item">
-                            <div className="strip-val" style={{color: drawerCondition.data.accent_color}}>{s.val}</div>
+                            <div className="strip-val" style={{ color: drawerCondition.data.accent_color }}>{s.val}</div>
                             <div className="strip-label">{s.label}</div>
                           </div>
                         ))}
                       </div>
                     )}
-                    
+
                     <div className="drawer-section">
                       <div className="ds-title">Description</div>
-                      <div className="cause-box" dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(drawerCondition.data.full_cause || drawerCondition.data.description || drawerCondition.data.short_cause || '')}} />
+                      <div className="cause-box" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(drawerCondition.data.full_cause || drawerCondition.data.description || drawerCondition.data.short_cause || '') }} />
                     </div>
-                    
+
                     {drawerCondition.data.solutions && drawerCondition.data.solutions.length > 0 && (
                       <div className="drawer-section">
                         <div className="ds-title">Solutions & Fixes</div>
@@ -1086,7 +980,7 @@ export default function PainConditions() {
                         </div>
                       </div>
                     )}
-                    
+
                     {drawerCondition.data.safe_exercises && drawerCondition.data.safe_exercises.length > 0 && (
                       <div className="drawer-section">
                         <div className="ds-title">Safe Exercises</div>
@@ -1106,7 +1000,7 @@ export default function PainConditions() {
                         </motion.button>
                       </div>
                     )}
-  
+
                     {drawerCondition.data.blocked_exercises && drawerCondition.data.blocked_exercises.length > 0 && (
                       <div className="drawer-section">
                         <div className="ds-title">Blocked Exercises (Avoid)</div>
@@ -1118,7 +1012,7 @@ export default function PainConditions() {
                         </motion.div>
                       </div>
                     )}
- 
+
                     {drawerCondition.data.warning_text && (
                       <div className="drawer-section">
                         <div className="ds-title">When to See a Doctor</div>
@@ -1131,7 +1025,7 @@ export default function PainConditions() {
                   </div>
                 </>
               ) : (
-                <div style={{padding: '40px', textAlign: 'center', color: 'var(--muted)'}}>Loading details...</div>
+                <div style={{ padding: '40px', textAlign: 'center', color: 'var(--muted)' }}>Loading details...</div>
               )}
             </motion.div>
           </motion.div>
@@ -1141,14 +1035,14 @@ export default function PainConditions() {
       {/* TRACK MODAL */}
       <AnimatePresence>
         {isModalOpen && (
-          <motion.div 
+          <motion.div
             className="modal-overlay open"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={(e) => { if (e.target === e.currentTarget) setIsModalOpen(false); }}
           >
-            <motion.div 
+            <motion.div
               className="modal-content"
               initial={{ scale: 0.95, y: 10 }}
               animate={{ scale: 1, y: 0 }}
@@ -1156,13 +1050,13 @@ export default function PainConditions() {
               transition={{ type: 'spring', damping: 25, stiffness: 250 }}
             >
               <div className="modal-header">Track Condition</div>
-              {modalCondition && <div style={{marginBottom: '16px', color: 'var(--text)', fontWeight: 600}}>{modalCondition.name}</div>}
-              
+              {modalCondition && <div style={{ marginBottom: '16px', color: 'var(--text)', fontWeight: 600 }}>{modalCondition.name}</div>}
+
               <form onSubmit={handleTrackSubmit}>
                 <label className="modal-label">Severity Level</label>
-                <select 
-                  className="modal-select" 
-                  value={trackSeverity} 
+                <select
+                  className="modal-select"
+                  value={trackSeverity}
                   onChange={(e) => setTrackSeverity(e.target.value)}
                 >
                   <option value="mild">Mild (Occasional discomfort)</option>
@@ -1171,8 +1065,8 @@ export default function PainConditions() {
                 </select>
 
                 <label className="modal-label">Personal Notes (Optional)</label>
-                <textarea 
-                  className="modal-textarea" 
+                <textarea
+                  className="modal-textarea"
                   placeholder="e.g., Starts hurting after 2 hours of typing..."
                   value={trackNotes}
                   onChange={(e) => setTrackNotes(e.target.value)}
