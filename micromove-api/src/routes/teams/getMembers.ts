@@ -53,16 +53,12 @@ router.get(
         .select(`
           user_id,
           role,
-          status,
-          source,
           joined_at,
           invited_by,
           profiles!team_members_user_id_fkey (
             display_name,
             avatar_url,
-            last_seen_at,
-            department,
-            job_title
+            last_seen_at
           )
         `)
         .eq('team_id', teamId)
@@ -78,15 +74,11 @@ router.get(
         return {
           user_id:      row.user_id,
           role:         row.role,
-          status:       row.status ?? 'active',
-          source:       row.source ?? 'manual',
           joined_at:    row.joined_at,
           invited_by:   row.invited_by,
           display_name: profile?.display_name ?? null,
           avatar_url:   profile?.avatar_url ?? null,
-          last_seen_at: profile?.last_seen_at ?? null,
-          department:   profile?.department ?? null,
-          job_title:    profile?.job_title ?? null,
+          last_seen_at: profile?.last_seen_at ?? null
         };
       });
 

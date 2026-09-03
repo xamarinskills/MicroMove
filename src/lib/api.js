@@ -217,26 +217,12 @@ export const ROUTES = {
     members:              (id) => `/api/teams/${id}/members`,
     /** @param {string} id */
     invite:               (id) => `/api/teams/${id}/members/invite`,
-    /** @param {string} id */
-    addMember:            (id) => `/api/teams/${id}/members/add`,
     /** @param {string} tid @param {string} uid */
     removeMember:         (tid, uid) => `/api/teams/${tid}/members/${uid}`,
     /** @param {string} id */
     stats:                (id) => `/api/teams/${id}/stats`,
     /** @param {string} id */
     export:               (id) => `/api/teams/${id}/export`,
-    /** @param {string} id */
-    setupStep:            (id) => `/api/teams/${id}/setup-step`,
-    /** @param {string} id */
-    invitations:          (id) => `/api/teams/${id}/invitations`,
-    /** @param {string} tid @param {string} iid */
-    revokeInvitation:     (tid, iid) => `/api/teams/${tid}/invitations/${iid}`,
-    /** @param {string} id */
-    inviteLink:           (id) => `/api/teams/${id}/invite-link`,
-    /** @param {string} id */
-    inviteLinkRegenerate: (id) => `/api/teams/${id}/invite-link/regenerate`,
-    /** @param {string} id */
-    importCsv:            (id) => `/api/teams/${id}/import/csv`,
   },
 
   SET: {

@@ -1,81 +1,25 @@
-// src/pages/TeamAdmin/TeamAdmin.tsx
-// Smart router: shows TeamSetupPage or TeamAdminFull based on team state.
-//
-// Logic:
-//  - no team → setup (create-team flow placeholder)
-//  - team exists but setup_status !== 'launched' → setup page
-//  - team launched → full admin dashboard
-//
 import React, { useState } from 'react';
 import { useTeam } from '../../hooks/useTeam';
 import { useAuth } from '../../hooks/useAuth';
 import UpgradeBanner from '../../components/UpgradeBanner';
-import TeamSetupPage from './TeamSetupPage';
+import TeamComingSoon from './TeamComingSoon';
 import './TeamAdmin.css';
 
-// ─── Plan gate wrapper ────────────────────────────────────────────────────────
+// ─── Gate component: renders Coming Soon WITHOUT calling useTeam ──────────────
+// This prevents the team API from being called (and showing error toasts)
+// while the feature is still in development.
 export default function TeamAdmin() {
+  // Team feature is in development — render coming-soon before any API hooks fire
+  return <TeamComingSoon />;
+}
+
+// ─── Full implementation (kept for when feature ships) ───────────────────────
+// Rename to `TeamAdmin` and remove the gate above when ready to go live.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function TeamAdminFull() {
   const { meetsplan } = useAuth();
   const hasPro = meetsplan('pro');
 
-  if (!hasPro) {
-    return (
-      <div className="team-page">
-        <main
-          className="team-main"
-          style={{ position: 'relative', overflow: 'hidden', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-        >
-          {/* Blurred placeholder so the upgrade modal has something behind it */}
-          <div style={{ filter: 'blur(8px)', pointerEvents: 'none', opacity: 0.3, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '20px', padding: '40px' }}>
-            <div style={{ width: '30%', height: '40px', background: 'var(--card)', borderRadius: '8px' }} />
-            <div style={{ width: '100%', height: '120px', background: 'var(--card)', borderRadius: '12px' }} />
-            <div style={{ width: '100%', flex: 1, background: 'var(--card)', borderRadius: '12px' }} />
-          </div>
-          <UpgradeBanner featureName="Team Administration" requiredPlan="pro" />
-        </main>
-      </div>
-    );
-  }
-
-  return <TeamAdminRouter />;
-}
-
-// ─── Router: decides Setup vs Dashboard ──────────────────────────────────────
-function TeamAdminRouter() {
-  const { myTeams } = useTeam();
-
-  if (myTeams.isLoading) {
-    return (
-      <div className="team-page">
-        <main className="team-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-          <p style={{ color: 'var(--muted)' }}>Loading team…</p>
-        </main>
-      </div>
-    );
-  }
-
-  const teams = (myTeams.data as any)?.teams ?? (Array.isArray(myTeams.data) ? myTeams.data : []);
-  const teamData = teams[0];
-
-  // No team — show setup
-  if (!teamData) {
-    return <TeamSetupPage />;
-  }
-
-  // Check if team has been launched
-  const meta = (teamData as any)?.metadata || {};
-  const isLaunched = meta?.setup_status === 'launched';
-
-  if (!isLaunched) {
-    return <TeamSetupPage />;
-  }
-
-  // Team is launched — show full dashboard
-  return <TeamAdminFull />;
-}
-
-// ─── Full Team Dashboard (shown post-launch) ──────────────────────────────────
-function TeamAdminFull() {
   const {
     myTeams,
     members,
@@ -109,9 +53,43 @@ function TeamAdminFull() {
     }
   };
 
-  const teamData = (myTeams.data as any)?.teams?.[0] ?? (Array.isArray(myTeams.data) ? (myTeams.data as any[])[0] : null);
+  if (!hasPro) {
+    return (
+      <div className="team-page">
+        <main className="team-main" style={{ position: 'relative', overflow: 'hidden', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ filter: 'blur(8px)', pointerEvents: 'none', opacity: 0.3, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '20px', padding: '40px' }}>
+            <div style={{ width: '30%', height: '40px', background: 'var(--card)', borderRadius: '8px' }} />
+            <div style={{ width: '100%', height: '120px', background: 'var(--card)', borderRadius: '12px' }} />
+            <div style={{ width: '100%', flex: 1, background: 'var(--card)', borderRadius: '12px' }} />
+          </div>
+          <UpgradeBanner featureName="Team Administration" requiredPlan="pro" />
+        </main>
+      </div>
+    );
+  }
 
-  if (!teamData) return null;
+  const isLoading = myTeams.isLoading || (myTeams.data?.[0]?.id && (members.isLoading || stats.isLoading));
+
+  if (isLoading) {
+    return (
+      <div className="team-page">
+        <main className="team-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+          <p style={{ color: 'var(--muted2)' }}>Loading team data...</p>
+        </main>
+      </div>
+    );
+  }
+
+  const teamData = myTeams.data?.[0];
+  if (!teamData) {
+    return (
+      <div className="team-page">
+        <main className="team-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+          <p style={{ color: 'var(--muted2)' }}>You are not part of any team.</p>
+        </main>
+      </div>
+    );
+  }
 
   const membersList = members.data?.members || [];
   const s = stats.data;
@@ -152,11 +130,7 @@ function TeamAdminFull() {
         <header className="topbar">
           <div className="tb-left">
             <h1>🏢 {teamData.name} — Team Wellness Dashboard</h1>
-            <p>
-              {membersList.length} active members ·{' '}
-              {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} ·{' '}
-              {s?.participation_rate || 0}% participation rate
-            </p>
+            <p>{membersList.length} active members · {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} · {s?.participation_rate || 0}% participation rate</p>
           </div>
           <div className="tb-right">
             <select className="period-select">
@@ -196,28 +170,28 @@ function TeamAdminFull() {
               <div className="kpi" style={{ animationDelay: '.04s' }}>
                 <div className="kpi-top"><div className="kpi-label">Total Breaks This Week</div><div className="kpi-icon ki-green">☑️</div></div>
                 <div className="kpi-val">{s.total_breaks_week}</div>
-                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: '82%', background: 'var(--accent)' }} /></div>
+                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: '82%', background: 'var(--accent)' }}></div></div>
               </div>
               <div className="kpi" style={{ animationDelay: '.08s' }}>
                 <div className="kpi-top"><div className="kpi-label">Team Participation</div><div className="kpi-icon ki-teal">👥</div></div>
                 <div className="kpi-val" style={{ color: 'var(--accent2)' }}>{s.participation_rate}<span style={{ fontSize: '1rem', opacity: .6 }}>%</span></div>
-                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: `${s.participation_rate}%`, background: 'var(--accent2)' }} /></div>
+                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: `${s.participation_rate}%`, background: 'var(--accent2)' }}></div></div>
               </div>
               <div className="kpi" style={{ animationDelay: '.12s' }}>
                 <div className="kpi-top"><div className="kpi-label">Avg Daily Breaks</div><div className="kpi-icon ki-orange">🏃</div></div>
                 <div className="kpi-val">{(s.total_breaks_week / membersList.length / 5).toFixed(1)}</div>
-                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: '72%', background: 'var(--accent4)' }} /></div>
+                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: '72%', background: 'var(--accent4)' }}></div></div>
               </div>
               <div className="kpi" style={{ animationDelay: '.16s' }}>
                 <div className="kpi-top"><div className="kpi-label">Team Pain Score</div><div className="kpi-icon ki-pink">💊</div></div>
                 <div className="kpi-val" style={{ color: 'var(--accent)' }}>{s.avg_pain_score}<span style={{ fontSize: '1rem', opacity: .6 }}>/10</span></div>
-                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: `${s.avg_pain_score * 10}%`, background: 'var(--accent)' }} /></div>
+                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: `${s.avg_pain_score * 10}%`, background: 'var(--accent)' }}></div></div>
               </div>
               <div className="kpi" style={{ animationDelay: '.2s' }}>
                 <div className="kpi-top"><div className="kpi-label">Longest Active Streak</div><div className="kpi-icon ki-orange">🔥</div></div>
                 <div className="kpi-val" style={{ color: 'var(--accent4)' }}>{s.top_streak?.days || 0}<span style={{ fontSize: '1rem', opacity: .6 }}>d</span></div>
                 <div className="kpi-delta up">{s.top_streak?.user_name} · {s.top_streak?.department}</div>
-                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: '88%', background: 'var(--accent4)' }} /></div>
+                <div className="kpi-bar"><div className="kpi-bar-fill" style={{ width: '88%', background: 'var(--accent4)' }}></div></div>
               </div>
             </div>
           )}
@@ -240,9 +214,11 @@ function TeamAdminFull() {
                 </div>
                 <div className="heatmap-legend">
                   <span>Less</span>
-                  <div className="hm-leg hm-0" /><div className="hm-leg hm-1" />
-                  <div className="hm-leg hm-2" /><div className="hm-leg hm-3" />
-                  <div className="hm-leg hm-4" />
+                  <div className="hm-leg hm-0"></div>
+                  <div className="hm-leg hm-1"></div>
+                  <div className="hm-leg hm-2"></div>
+                  <div className="hm-leg hm-3"></div>
+                  <div className="hm-leg hm-4"></div>
                   <span>More</span>
                 </div>
               </div>
@@ -308,7 +284,9 @@ function TeamAdminFull() {
 
             <div className="card" style={{ animationDelay: '.25s' }}>
               <div className="card-head">
-                <div><div className="card-title">👥 Team Members</div></div>
+                <div>
+                  <div className="card-title">👥 Team Members</div>
+                </div>
               </div>
               <div className="card-body" style={{ padding: 0 }}>
                 <table className="member-table" id="memberTable">
@@ -338,12 +316,12 @@ function TeamAdminFull() {
                               </div>
                               <div>
                                 <div className="mt-name">{m.display_name}</div>
-                                <div className="mt-email">{m.role}</div>
+                                <div className="mt-email">{m.email} • {m.role}</div>
                               </div>
                             </div>
                           </td>
                           <td>
-                            <div className={`status-dot ${isOnline ? 'sd-active' : isAway ? 'sd-away' : 'sd-inactive'}`} />
+                            <div className={`status-dot ${isOnline ? 'sd-active' : isAway ? 'sd-away' : 'sd-inactive'}`}></div>
                             <span style={{ fontSize: '.75rem', color: 'var(--muted2)' }}>{isOnline ? 'Active' : isAway ? 'Away' : 'Offline'}</span>
                           </td>
                           <td>{mStats.streak}d</td>
