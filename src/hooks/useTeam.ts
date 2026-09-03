@@ -38,10 +38,12 @@ export function useTeam() {
 
   const myTeams = useQuery({
     queryKey: ['my-teams'],
-    queryFn: () => api.get(ROUTES.TEAM.my) as Promise<Array<{ id: string; name: string }>>,
+    queryFn: () => api.get(ROUTES.TEAM.my) as Promise<any>,
   });
 
-  const teamId = myTeams.data?.[0]?.id;
+  // API returns either { teams: [...] } or legacy [...]  
+  const _teams = (myTeams.data as any)?.teams ?? (Array.isArray(myTeams.data) ? myTeams.data : []);
+  const teamId = _teams[0]?.id;
 
   const members = useQuery<{ members: TeamMember[] }>({
     queryKey: ['team-members', teamId],
