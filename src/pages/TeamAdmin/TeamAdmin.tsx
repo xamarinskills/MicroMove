@@ -2,21 +2,10 @@ import React, { useState } from 'react';
 import { useTeam } from '../../hooks/useTeam';
 import { useAuth } from '../../hooks/useAuth';
 import UpgradeBanner from '../../components/UpgradeBanner';
-import TeamComingSoon from './TeamComingSoon';
+import TeamSetupPage from './TeamSetupPage';
 import './TeamAdmin.css';
 
-// ─── Gate component: renders Coming Soon WITHOUT calling useTeam ──────────────
-// This prevents the team API from being called (and showing error toasts)
-// while the feature is still in development.
 export default function TeamAdmin() {
-  // Team feature is in development — render coming-soon before any API hooks fire
-  return <TeamComingSoon />;
-}
-
-// ─── Full implementation (kept for when feature ships) ───────────────────────
-// Rename to `TeamAdmin` and remove the gate above when ready to go live.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function TeamAdminFull() {
   const { meetsplan } = useAuth();
   const hasPro = meetsplan('pro');
 
@@ -82,13 +71,7 @@ function TeamAdminFull() {
 
   const teamData = myTeams.data?.[0];
   if (!teamData) {
-    return (
-      <div className="team-page">
-        <main className="team-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-          <p style={{ color: 'var(--muted2)' }}>You are not part of any team.</p>
-        </main>
-      </div>
-    );
+    return <TeamSetupPage />;
   }
 
   const membersList = members.data?.members || [];

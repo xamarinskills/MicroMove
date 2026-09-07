@@ -212,17 +212,31 @@ export const ROUTES = {
   TEAM: {
     my:                   '/api/teams/my',
     /** @param {string} id */
-    detail:               (id) => `/api/teams/${id}`,
+    detail:               (id)       => `/api/teams/${id}`,
     /** @param {string} id */
-    members:              (id) => `/api/teams/${id}/members`,
+    update:               (id)       => `/api/teams/${id}`,
     /** @param {string} id */
-    invite:               (id) => `/api/teams/${id}/members/invite`,
+    members:              (id)       => `/api/teams/${id}/members`,
+    /** @param {string} id */
+    invite:               (id)       => `/api/teams/${id}/members/invite`,
+    /** @param {string} id — alias used by TeamSetupPage DUMMY_MODE */
+    add:                  (id)       => `/api/teams/${id}/members/invite`,
     /** @param {string} tid @param {string} uid */
     removeMember:         (tid, uid) => `/api/teams/${tid}/members/${uid}`,
+    /** @param {string} tid @param {string} uid */
+    updateRole:           (tid, uid) => `/api/teams/${tid}/members/${uid}/role`,
     /** @param {string} id */
-    stats:                (id) => `/api/teams/${id}/stats`,
+    inviteLinks:          (id)       => `/api/teams/${id}/invite-links`,
+    /** @param {string} tid @param {string} lid */
+    revokeLink:           (tid, lid) => `/api/teams/${tid}/invite-links/${lid}`,
     /** @param {string} id */
-    export:               (id) => `/api/teams/${id}/export`,
+    invitations:          (id)       => `/api/teams/${id}/invitations`,
+    /** @param {string} tid @param {string} iid */
+    revokeInvitation:     (tid, iid) => `/api/teams/${tid}/invitations/${iid}`,
+    /** @param {string} id */
+    stats:                (id)       => `/api/teams/${id}/stats`,
+    /** @param {string} id */
+    export:               (id)       => `/api/teams/${id}/export`,
   },
 
   SET: {

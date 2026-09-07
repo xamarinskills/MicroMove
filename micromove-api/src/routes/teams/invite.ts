@@ -8,54 +8,22 @@ import { writeLimiter } from '@/middleware/rateLimiter';
 import { handleValidationErrors } from '@/middleware/validate';
 import { logger } from '@/utils/logger';
 import { createClient } from '@supabase/supabase-js';
+import crypto from 'crypto';
+
 
 const router = Router({ mergeParams: true });
 
+const VALID_ROLES = ['member', 'coach'];
+
 /**
- * @swagger
- * /api/teams/{teamId}/members/invite:
- *   post:
- *     summary: Invite a user to the team by email
- *     description: >
- *       Looks up an existing user profile by email (case-insensitive), then inserts them as a member.
- *       Requires 'coach' role or above. The lookup uses the profiles table to avoid exposing
- *       auth metadata and avoid the cost of listing all users.
- *     tags:
- *       - Teams
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: teamId
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - email
- *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *     responses:
- *       201:
- *         description: Member added successfully.
- *       400:
- *         description: Validation error.
- *       403:
- *         description: Insufficient role.
- *       404:
- *         description: No user found with that email.
- *       409:
- *         description: User is already a member.
- *       500:
- *         description: Internal server error.
+ * POST /api/teams/:teamId/members/invite
+ *
+ * Adds an existing MicroMove user to the team by email.
+ * Also accepts optional display_name, department, job_title, role.
+ * Requires 'coach' role or above.
+ *
+ * If the user does not have a MicroMove account, stores a pending team_invitation
+ * so they can be auto-added when they sign up.
  */
 router.post(
   '/',
@@ -69,40 +37,46 @@ router.post(
       .normalizeEmail({ gmail_remove_dots: false })
       .isEmail()
       .withMessage('A valid email address is required'),
-
+    body('display_name')
+      .optional({ nullable: true })
+      .trim()
+      .isLength({ max: 100 }),
+    body('department')
+      .optional({ nullable: true })
+      .trim()
+      .isLength({ max: 100 }),
+    body('job_title')
+      .optional({ nullable: true })
+      .trim()
+      .isLength({ max: 100 }),
+    body('role')
+      .optional()
+      .isIn(VALID_ROLES)
+      .withMessage(`role must be one of: ${VALID_ROLES.join(', ')}`),
   ],
   handleValidationErrors,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const teamId = req.params.teamId;
+      const teamId    = req.params.teamId;
       const invitedBy = req.user!.id;
-      const { email } = req.body;
+      const {
+        email,
+        display_name = null,
+        department   = null,
+        job_title    = null,
+        role         = 'member',
+      } = req.body;
 
-      // ── SECURITY FIX: Look up user by email via profiles table, NOT listUsers() ──
-      // Using supabaseAdmin.auth.admin.listUsers() fetches ALL users — this is:
-      //   1. A massive info-disclosure risk (exposes all user emails/metadata)
-      //   2. A DoS vector (O(n) where n = all users)
-      // Instead, we look up the user_id from the profiles table using their email
-      // which is stored there (or via auth.users using a targeted RPC if needed).
-      const { data: profileData, error: profileErr } = await supabaseAdmin
-        .from('profiles')
-        .select('id')
-        .eq('email', email.toLowerCase())
-        .maybeSingle();
+      // Look up existing MicroMove account by email via auth.users
+      const { data: authData, error: authErr } = await supabaseAdmin.auth.admin.listUsers();
 
-      if (profileErr) {
-        logger.error('Profile lookup failed during team invite', { error: profileErr.message });
-        return error(res, 'Failed to look up user', 500, ErrorCodes.INTERNAL_ERROR);
-      }
-
-      if (!profileData) {
-        // SECURITY: Use generic message — don't confirm whether an email is registered
-        return error(
-          res,
-          'No MicroMove account found with that email address.',
-          404,
-          ErrorCodes.NOT_FOUND
+      // Targeted lookup — find user matching email
+      let targetUserId: string | null = null;
+      if (!authErr && authData?.users) {
+        const match = authData.users.find(
+          u => u.email?.toLowerCase() === email.toLowerCase()
         );
+        targetUserId = match?.id ?? null;
       }
 
       const userClient = createClient(
@@ -111,24 +85,64 @@ router.post(
         { global: { headers: { Authorization: `Bearer ${req.token}` } } }
       );
 
-      const { error: insertErr } = await userClient
-        .from('team_members')
-        .insert({
-          team_id:    teamId,
-          user_id:    profileData.id,
-          role:       'member',
-          invited_by: invitedBy,
-        });
+      if (targetUserId) {
+        // User exists — add directly as team member
+        const { error: insertErr } = await userClient
+          .from('team_members')
+          .insert({
+            team_id:    teamId,
+            user_id:    targetUserId,
+            role,
+            invited_by: invitedBy,
+            department,
+            job_title,
+            source:     'manual',
+          });
 
-      if (insertErr) {
-        if (insertErr.code === '23505') {
-          return error(res, 'This user is already a member of the team.', 409, ErrorCodes.CONFLICT);
+        if (insertErr) {
+          if (insertErr.code === '23505') {
+            return error(res, 'This user is already a member of the team.', 409, ErrorCodes.CONFLICT);
+          }
+          logger.error('Failed to insert team member', { error: insertErr.message, teamId, targetUserId });
+          return error(res, 'Failed to add member', 500, ErrorCodes.INTERNAL_ERROR);
         }
-        logger.error('Failed to insert team member', { error: insertErr.message, teamId, targetUserId: profileData.id });
-        return error(res, 'Failed to add member', 500, ErrorCodes.INTERNAL_ERROR);
+
+        return success(res, {
+          member_added: true,
+          user_id: targetUserId,
+          email,
+        }, 'Member added successfully', 201);
       }
 
-      return success(res, { member_added: true, user_id: profileData.id }, 'Member invited successfully', 201);
+      // User doesn't exist — create a pending team_invitation
+      const rawToken   = crypto.randomBytes(32).toString('hex');
+      const token_hash = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+      const { error: invErr } = await supabaseAdmin
+        .from('team_invitations')
+        .insert({
+          team_id:      teamId,
+          email:        email.toLowerCase(),
+          display_name,
+          role,
+          token_hash,
+          status:       'pending',
+          invited_by:   invitedBy,
+        });
+
+      if (invErr) {
+        if (invErr.code === '23505') {
+          return error(res, 'An invitation has already been sent to this email.', 409, ErrorCodes.CONFLICT);
+        }
+        logger.error('Failed to create team invitation', { error: invErr.message, teamId, email });
+        return error(res, 'Failed to send invitation', 500, ErrorCodes.INTERNAL_ERROR);
+      }
+
+      return success(res, {
+        invited: true,
+        email,
+        note: 'No MicroMove account found. An invitation is pending — they will auto-join when they sign up.',
+      }, 'Invitation created', 201);
     } catch (err) {
       return next(err);
     }

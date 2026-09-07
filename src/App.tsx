@@ -27,6 +27,7 @@ import ResetPassword from './pages/Auth/ResetPassword';
 import Dashboard from './pages/Dashboard/Dashboard';
 import Challenges from './pages/Challenges/Challenges';
 import TeamAdmin from './pages/TeamAdmin/TeamAdmin';
+import TeamSetupPage from './pages/TeamAdmin/TeamSetupPage';
 import Settings from './pages/Settings/Settings';
 import Notifications from './pages/Notifications/Notifications';
 import Onboarding from './pages/Onboarding/Onboarding';
@@ -57,6 +58,7 @@ const EBProgress        = withErrorBoundary(ProgressPage);
 const EBBadges          = withErrorBoundary(Badges);
 const EBChallenges      = withErrorBoundary(Challenges);
 const EBTeamAdmin       = withErrorBoundary(TeamAdmin);
+const EBTeamSetup       = withErrorBoundary(TeamSetupPage);
 const EBSettings        = withErrorBoundary(Settings);
 const EBNotifications   = withErrorBoundary(Notifications);
 const EBOnboarding      = withErrorBoundary(Onboarding);
@@ -117,6 +119,7 @@ export default function App() {
             <Route path="/settings"        element={<EBSettings />} />
             <Route path="/notifications"   element={<EBNotifications />} />
             <Route path="/team"            element={<EBTeamAdmin />} />
+            <Route path="/team/setup"      element={<EBTeamSetup />} />
             <Route path="/profile"         element={<EBProfile />} />
           </Route>
         </Route>

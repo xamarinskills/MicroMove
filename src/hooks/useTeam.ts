@@ -1,131 +1,183 @@
-import { useState } from 'react';
+/**
+ * useTeam.ts — TanStack Query hooks for Team Management
+ *
+ * All mutations use optimistic updates where appropriate and invalidate
+ * the correct query keys on success/error.
+ */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, ROUTES } from '../lib/api';
-import { useAuthStore } from '../store/auth.store';
-import { supabase } from '../lib/supabase';
+import type {
+  Team,
+  TeamWithStats,
+  TeamMember,
+  TeamInvitation,
+  TeamInviteLink,
+  CreateTeamPayload,
+  UpdateTeamPayload,
+  InviteMemberPayload,
+  UpdateMemberRolePayload,
+  CreateInviteLinkPayload,
+  MyTeamsResponse,
+  TeamMembersResponse,
+  TeamInvitationsResponse,
+  TeamInviteLinksResponse,
+  InviteResult,
+} from '../types/teams';
 
-export interface TeamMember {
-  user_id: string;
-  display_name: string;
-  email: string;
-  role: 'owner' | 'coach' | 'member';
-  department?: string;
-  last_seen_at?: string;
+// ─── Query Keys ───────────────────────────────────────────────────────────────
+
+export const teamKeys = {
+  all:         ['teams'] as const,
+  my:          ['teams', 'my'] as const,
+  detail:      (id: string) => ['teams', 'detail', id] as const,
+  members:     (id: string) => ['teams', 'members', id] as const,
+  inviteLinks: (id: string) => ['teams', 'invite-links', id] as const,
+  invitations: (id: string) => ['teams', 'invitations', id] as const,
+};
+
+// ─── Read Hooks ───────────────────────────────────────────────────────────────
+
+/** List all teams the current user belongs to */
+export function useMyTeams() {
+  return useQuery<MyTeamsResponse>({
+    queryKey: teamKeys.my,
+    queryFn:  () => api.get<MyTeamsResponse>(ROUTES.TEAM.my),
+    staleTime: 30_000,
+  });
 }
 
-export interface TeamStats {
-  total_breaks_week: number;
-  participation_rate: number;
-  avg_pain_score: number;
-  top_streak: { days: number; user_name: string; department: string };
-  per_member: Record<string, { streak: number; breaks: number; pain_score: number }>;
-  leaderboard: { rank: number; user_id: string; display_name: string; department: string; points: number; avatar_url?: string }[];
-  heatmap: number[]; // 91 elements (13 weeks * 7 days) level 0-4
-  feed: { id: string; user_name: string; action: string; time: string; type: string }[];
-  departments: { name: string; avg_breaks: number; target: number; members: number; pct: number; color: string }[];
-  insights: { id: string; type: 'win' | 'alert' | 'tip' | 'info'; title: string; desc: string; icon: string }[];
+/** Get full details + member count for a single team */
+export function useTeam(teamId: string | null | undefined) {
+  return useQuery<TeamWithStats>({
+    queryKey: teamKeys.detail(teamId!),
+    queryFn:  () => api.get<TeamWithStats>(ROUTES.TEAM.detail(teamId!)),
+    enabled:  !!teamId,
+    staleTime: 30_000,
+  });
 }
 
-export function useTeam() {
+/** List all members of a team (with profile data) */
+export function useTeamMembers(teamId: string | null | undefined) {
+  return useQuery<TeamMembersResponse>({
+    queryKey: teamKeys.members(teamId!),
+    queryFn:  () => api.get<TeamMembersResponse>(ROUTES.TEAM.members(teamId!)),
+    enabled:  !!teamId,
+    staleTime: 20_000,
+  });
+}
+
+/** List active invite links for a team */
+export function useTeamInviteLinks(teamId: string | null | undefined) {
+  return useQuery<TeamInviteLinksResponse>({
+    queryKey: teamKeys.inviteLinks(teamId!),
+    queryFn:  () => api.get<TeamInviteLinksResponse>(ROUTES.TEAM.inviteLinks(teamId!)),
+    enabled:  !!teamId,
+    staleTime: 15_000,
+  });
+}
+
+/** List pending email invitations for a team */
+export function useTeamInvitations(teamId: string | null | undefined) {
+  return useQuery<TeamInvitationsResponse>({
+    queryKey: teamKeys.invitations(teamId!),
+    queryFn:  () => api.get<TeamInvitationsResponse>(ROUTES.TEAM.invitations(teamId!)),
+    enabled:  !!teamId,
+    staleTime: 15_000,
+  });
+}
+
+// ─── Write Hooks ──────────────────────────────────────────────────────────────
+
+/** Create a new team */
+export function useCreateTeam() {
   const qc = useQueryClient();
-  const authUser = useAuthStore(s => s.user);
-
-  const [toast, setToast] = useState<string | null>(null);
-  const showToast = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3000);
-  };
-
-  const myTeams = useQuery({
-    queryKey: ['my-teams'],
-    queryFn: () => api.get(ROUTES.TEAM.my) as Promise<Array<{ id: string; name: string }>>,
-  });
-
-  const teamId = myTeams.data?.[0]?.id;
-
-  const members = useQuery<{ members: TeamMember[] }>({
-    queryKey: ['team-members', teamId],
-    queryFn: () => api.get(ROUTES.TEAM.members(teamId!)),
-    enabled: !!teamId,
-  });
-
-  const stats = useQuery<TeamStats>({
-    queryKey: ['team-stats', teamId],
-    queryFn: () => api.get(ROUTES.TEAM.stats(teamId!)),
-    enabled: !!teamId,
-    staleTime: 60_000,
-  });
-
-  const userRole = members.data?.members.find(m => m.user_id === authUser?.id)?.role;
-  const isCoachOrOwner = userRole === 'owner' || userRole === 'coach';
-  const isOwner = userRole === 'owner';
-
-  const inviteMember = useMutation({
-    mutationFn: ({ email }: { email: string }) => api.post(ROUTES.TEAM.invite(teamId!), { email }),
+  return useMutation<Team, Error, CreateTeamPayload>({
+    mutationFn: (payload) => api.post<Team>('/api/teams', payload),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['team-members'] });
-      showToast('Member invited!');
-    }
+      qc.invalidateQueries({ queryKey: teamKeys.my });
+    },
   });
+}
 
-  const removeMember = useMutation({
-    mutationFn: (userId: string) => api.delete(ROUTES.TEAM.removeMember(teamId!, userId)),
+/** Update team name, description, or avatar */
+export function useUpdateTeam(teamId: string) {
+  const qc = useQueryClient();
+  return useMutation<Team, Error, UpdateTeamPayload>({
+    mutationFn: (payload) => api.patch<Team>(ROUTES.TEAM.update(teamId), payload),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['team-members'] });
-      showToast('Member removed');
-    }
+      qc.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
+      qc.invalidateQueries({ queryKey: teamKeys.my });
+    },
   });
+}
 
-  const exportReport = async (format: 'pdf' | 'json' = 'pdf') => {
-    if (!teamId) return;
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const headers: Record<string, string> = {};
-      if (session?.access_token) {
-        headers['Authorization'] = `Bearer ${session.access_token}`;
-      }
+/** Invite/add a member by email (with optional dept/title/role) */
+export function useInviteMember(teamId: string) {
+  const qc = useQueryClient();
+  return useMutation<InviteResult, Error, InviteMemberPayload>({
+    mutationFn: (payload) => api.post<InviteResult>(ROUTES.TEAM.invite(teamId), payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: teamKeys.members(teamId) });
+      qc.invalidateQueries({ queryKey: teamKeys.invitations(teamId) });
+      qc.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
+    },
+  });
+}
 
-      const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5001';
-      const response = await fetch(`${BASE}${ROUTES.TEAM.export(teamId)}?format=${format}`, {
-        headers
-      });
+/** Remove a member from the team */
+export function useRemoveMember(teamId: string) {
+  const qc = useQueryClient();
+  return useMutation<void, Error, string>({
+    mutationFn: (userId) => api.delete(ROUTES.TEAM.removeMember(teamId, userId)),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: teamKeys.members(teamId) });
+      qc.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
+    },
+  });
+}
 
-      if (!response.ok) throw new Error('Download failed');
+/** Update a member's role (owner only) */
+export function useUpdateMemberRole(teamId: string) {
+  const qc = useQueryClient();
+  return useMutation<void, Error, { userId: string; role: string }>({
+    mutationFn: ({ userId, role }) =>
+      api.patch(ROUTES.TEAM.updateRole(teamId, userId), { role }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: teamKeys.members(teamId) });
+    },
+  });
+}
 
-      if (format === 'pdf') {
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `team-wellness-report-${new Date().toISOString().split('T')[0]}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
-      } else {
-        const data = await response.json();
-        const blob = new Blob([JSON.stringify(data.data || data)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `team-wellness-report-${new Date().toISOString().split('T')[0]}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-    } catch (err) {
-      showToast('Export failed');
-    }
-  };
+/** Create a shareable invite link */
+export function useCreateInviteLink(teamId: string) {
+  const qc = useQueryClient();
+  return useMutation<TeamInviteLink & { invite_url: string }, Error, CreateInviteLinkPayload>({
+    mutationFn: (payload) =>
+      api.post<TeamInviteLink & { invite_url: string }>(ROUTES.TEAM.inviteLinks(teamId), payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: teamKeys.inviteLinks(teamId) });
+    },
+  });
+}
 
-  return {
-    teamId,
-    myTeams,
-    members,
-    stats,
-    userRole,
-    isCoachOrOwner,
-    isOwner,
-    inviteMember,
-    removeMember,
-    exportReport,
-    toast
-  };
+/** Revoke an invite link */
+export function useRevokeInviteLink(teamId: string) {
+  const qc = useQueryClient();
+  return useMutation<void, Error, string>({
+    mutationFn: (linkId) => api.delete(ROUTES.TEAM.revokeLink(teamId, linkId)),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: teamKeys.inviteLinks(teamId) });
+    },
+  });
+}
+
+/** Revoke a pending email invitation */
+export function useRevokeInvitation(teamId: string) {
+  const qc = useQueryClient();
+  return useMutation<void, Error, string>({
+    mutationFn: (invId) => api.delete(ROUTES.TEAM.revokeInvitation(teamId, invId)),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: teamKeys.invitations(teamId) });
+    },
+  });
 }
