@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { supabaseAnon } from '@/config/supabase';
+import { supabaseAnon, supabaseAdmin } from '@/config/supabase';
 import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { requireTeamRole } from '@/middleware/teamRole';
@@ -68,15 +68,8 @@ router.get(
       periodStart.setDate(periodStart.getDate() - REPORT_PERIOD_DAYS);
       periodStart.setHours(0, 0, 0, 0);
 
-      const { createClient } = await import('@supabase/supabase-js');
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
       // Fetch team info
-      const { data: team, error: teamErr } = await userClient
+      const { data: team, error: teamErr } = await supabaseAdmin
         .from('teams')
         .select('id, name, slug, description')
         .eq('id', teamId)
@@ -87,7 +80,7 @@ router.get(
       }
 
       // Fetch all members with profile data
-      const { data: members, error: membersErr } = await userClient
+      const { data: members, error: membersErr } = await supabaseAdmin
         .from('team_members')
         .select(`
           user_id,

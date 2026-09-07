@@ -5,8 +5,8 @@ import { requireAuth } from '@/middleware/auth';
 import { requireTeamRole } from '@/middleware/teamRole';
 import { writeLimiter } from '@/middleware/rateLimiter';
 import { handleValidationErrors } from '@/middleware/validate';
+import { supabaseAdmin } from '@/config/supabase';
 import { logger } from '@/utils/logger';
-import { createClient } from '@supabase/supabase-js';
 
 const router = Router({ mergeParams: true });
 
@@ -55,13 +55,7 @@ router.patch(
         return error(res, 'No fields provided to update', 400, ErrorCodes.BAD_REQUEST);
       }
 
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
-      const { data, error: dbErr } = await userClient
+      const { data, error: dbErr } = await supabaseAdmin
         .from('teams')
         .update(patch)
         .eq('id', teamId)

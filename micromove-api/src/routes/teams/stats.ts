@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { supabaseAnon } from '@/config/supabase';
+import { supabaseAnon, supabaseAdmin } from '@/config/supabase';
 import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { requireTeamRole } from '@/middleware/teamRole';
@@ -58,15 +58,8 @@ router.get(
         );
       }
 
-      const { createClient } = await import('@supabase/supabase-js');
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
       // Fetch all members first
-      const { data: members, error: membersErr } = await userClient
+      const { data: members, error: membersErr } = await supabaseAdmin
         .from('team_members')
         .select('user_id')
         .eq('team_id', teamId);

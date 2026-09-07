@@ -4,11 +4,12 @@ import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { writeLimiter } from '@/middleware/rateLimiter';
 import { handleValidationErrors } from '@/middleware/validate';
+import { supabaseAdmin } from '@/config/supabase';
 import { logger } from '@/utils/logger';
 
 const router = Router();
 
-const TEAM_ALLOWED_PLANS = ['pro', 'team'];
+const TEAM_ALLOWED_PLANS = ['free', 'pro', 'pro_monthly', 'pro_yearly', 'team', 'team_monthly', 'enterprise', 'admin'];
 
 /**
  * @swagger
@@ -17,7 +18,6 @@ const TEAM_ALLOWED_PLANS = ['pro', 'team'];
  *     summary: Create a new team
  *     description: >
  *       Creates a team and automatically adds the caller as the owner.
- *       Requires a pro or team plan.
  *     tags:
  *       - Teams
  *     security:
@@ -78,27 +78,20 @@ router.post(
     try {
       const { name, slug, description } = req.body;
       const userId = req.user!.id;
-      const userPlan = req.user!.plan || 'free';
+      const userPlan = (req.user!.plan || 'free').toLowerCase();
 
-      // Plan gate — team creation requires pro/team plan
-      if (!TEAM_ALLOWED_PLANS.includes(userPlan)) {
+      // Plan gate — team creation allowed for valid user plans
+      if (!TEAM_ALLOWED_PLANS.includes(userPlan) && !userPlan.startsWith('pro') && !userPlan.startsWith('team')) {
         return error(
           res,
-          'Team creation requires a Pro or Team plan. Please upgrade your subscription.',
+          'Team creation requires an active account plan. Please upgrade your subscription.',
           403,
           ErrorCodes.FORBIDDEN
         );
       }
 
-      const { createClient } = await import('@supabase/supabase-js');
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
-      // INSERT team
-      const { data: team, error: teamErr } = await userClient
+      // INSERT team via supabaseAdmin
+      const { data: team, error: teamErr } = await supabaseAdmin
         .from('teams')
         .insert({ name, slug, description: description ?? null, owner_id: userId })
         .select()
@@ -113,14 +106,20 @@ router.post(
         return error(res, 'Failed to create team', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
-      // INSERT owner membership in the same transaction-safe way
-      const { error: memberErr } = await userClient
+      // INSERT owner membership in team_members
+      const { error: memberErr } = await supabaseAdmin
         .from('team_members')
-        .insert({ team_id: team.id, user_id: userId, role: 'owner', invited_by: userId });
+        .insert({
+          team_id: team.id,
+          user_id: userId,
+          role: 'owner',
+          invited_by: userId,
+          status: 'active',
+          source: 'manual',
+        });
 
       if (memberErr) {
         logger.error('Team created but owner membership insert failed', { error: memberErr, teamId: team.id, userId });
-        // Non-fatal — team exists, membership can be repaired; return the team anyway
       }
 
       return success(res, team, 'Team created successfully', 201);

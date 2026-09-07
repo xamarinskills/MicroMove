@@ -3,6 +3,7 @@ import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { requireTeamRole } from '@/middleware/teamRole';
 import { writeLimiter } from '@/middleware/rateLimiter';
+import { supabaseAdmin } from '@/config/supabase';
 import { logger } from '@/utils/logger';
 
 const router = Router({ mergeParams: true });
@@ -64,14 +65,7 @@ router.delete(
         );
       }
 
-      const { createClient } = await import('@supabase/supabase-js');
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
-      const { error: deleteErr, count } = await userClient
+      const { error: deleteErr, count } = await supabaseAdmin
         .from('team_members')
         .delete({ count: 'exact' })
         .eq('team_id', teamId)

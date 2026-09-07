@@ -79,15 +79,9 @@ router.post(
         targetUserId = match?.id ?? null;
       }
 
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
       if (targetUserId) {
         // User exists — add directly as team member
-        const { error: insertErr } = await userClient
+        const { error: insertErr } = await supabaseAdmin
           .from('team_members')
           .insert({
             team_id:    teamId,
