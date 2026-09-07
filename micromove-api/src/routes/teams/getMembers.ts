@@ -3,6 +3,7 @@ import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { requireTeamRole } from '@/middleware/teamRole';
 import { generalLimiter } from '@/middleware/rateLimiter';
+import { supabaseAdmin } from '@/config/supabase';
 import { logger } from '@/utils/logger';
 
 const router = Router({ mergeParams: true });
@@ -41,14 +42,7 @@ router.get(
     try {
       const teamId = req.params.teamId;
 
-      const { createClient } = await import('@supabase/supabase-js');
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
-      const { data, error: dbError } = await userClient
+      const { data, error: dbError } = await supabaseAdmin
         .from('team_members')
         .select(`
           user_id,
