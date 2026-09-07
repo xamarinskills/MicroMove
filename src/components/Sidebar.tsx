@@ -63,6 +63,7 @@ const NAV_SECTIONS: NavSection[] = [
     title: 'Workspace',
     items: [
       { emoji: '👥', label: 'Team Admin', href: '/team' },
+      { emoji: '🔧', label: 'Team Setup', href: '/team/setup' },
       { emoji: '👤', label: 'My Profile', href: '/profile' },
       { emoji: '⚙️', label: 'Settings', href: '/settings' },
     ],
@@ -485,7 +486,8 @@ function SidebarBody({
                 isActive={
                   !item.comingSoon &&
                   item.href !== '#' &&
-                  (pathname === item.href || pathname.startsWith(item.href + '/'))
+                  (pathname === item.href ||
+                    (item.href !== '/team' && pathname.startsWith(item.href + '/')))
                 }
                 isCollapsed={!isOpen}
                 index={i}

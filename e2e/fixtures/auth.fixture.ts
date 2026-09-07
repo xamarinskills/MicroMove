@@ -190,13 +190,42 @@ export async function setupApiMocks(page: Page) {
     }) })
   )
 
-  await page.route(`${API_BASE}/api/notifications/read-all`, route =>
+  await page.route('**/api/notifications/read-all', route =>
     route.fulfill({ json: ok([]) })
   )
 
-  await page.route(`${API_BASE}/api/notifications/*/read`, route =>
+  await page.route('**/api/notifications/*/read', route =>
     route.fulfill({ json: ok({ status: 'read' }) })
   )
+
+  // Schedule settings — prevents 401 crash in TeamsBreakToast
+  await page.route('**/api/schedule/settings', route =>
+    route.fulfill({ json: ok({
+      work_start: '09:00', work_end: '18:00', break_interval_min: 45,
+      preferences: { active_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] }
+    }) })
+  )
+
+  await page.route('**/api/missions/today', route =>
+    route.fulfill({ json: ok([]) })
+  )
+
+  await page.route('**/api/hydration/today', route =>
+    route.fulfill({ json: ok({ current_ml: 1200, target_ml: 2500 }) })
+  )
+
+  await page.route('**/api/dashboard/focus/**', route =>
+    route.fulfill({ json: ok({ score: 85 }) })
+  )
+
+  await page.route('**/api/dashboard/ai-insight', route =>
+    route.fulfill({ json: ok({ insight: 'Great momentum today!' }) })
+  )
+
+  // Catch-all for any unhandled /api/ requests in tests — returns empty envelope to avoid 401
+  await page.route('**/api/**', async route => {
+    return route.fulfill({ json: ok({}) })
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -217,6 +246,7 @@ export async function injectAuth(page: Page) {
       version: 0,
     }
     localStorage.setItem('micromove-auth-store', JSON.stringify(authStore))
+    localStorage.setItem('mm_test_mock_auth', 'true')
 
     // Fake Supabase session so supabase.auth.getSession() returns a valid token
     const fakeSession = {

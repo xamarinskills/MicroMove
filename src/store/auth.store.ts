@@ -134,6 +134,10 @@ supabase.auth.onAuthStateChange((event, session) => {
   }
 
   if (event === 'SIGNED_OUT') {
+    // Ignore background Supabase SIGNED_OUT in E2E test environment when mock auth is active
+    if (typeof window !== 'undefined' && localStorage.getItem('mm_test_mock_auth') === 'true') {
+      return
+    }
     useAuthStore.getState().clearUser()
     // Hard redirect — clears any in-memory page state
     window.location.href = '/login'

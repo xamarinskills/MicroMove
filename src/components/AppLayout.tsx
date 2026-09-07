@@ -88,6 +88,7 @@ const PAGE_HEADERS: Record<string, { title: string; sub: string }> = {
   '/settings': { title: 'Settings', sub: 'Manage your account and preferences' },
   '/notifications': { title: 'Notifications', sub: 'Your activity feed' },
   '/team': { title: 'Team Admin', sub: 'Manage your team' },
+  '/team/setup': { title: 'Team Setup', sub: 'Onboard your team members' },
 };
 
 function NavSection({ label, items }: { label: string; items: typeof NAV_MAIN }) {
@@ -224,7 +225,7 @@ function getHourInTimezone(timezone?: string): number {
 
 function Topbar({ displayName, scheduleCount, timezone }: { displayName: string; scheduleCount: number; timezone?: string }) {
   const location = useLocation();
-  if (location.pathname.startsWith('/settings')) {
+  if (location.pathname.startsWith('/settings') || location.pathname.startsWith('/team/setup')) {
     return null;
   }
   const navigate = useNavigate();
