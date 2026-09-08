@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { supabaseAdmin } from '@/config/supabase';
 import { error, ErrorCodes } from '@/utils/response';
 
 /**
@@ -40,14 +41,7 @@ export function requireTeamRole(minRole: 'member' | 'coach' | 'owner') {
     }
 
     try {
-      const { createClient } = await import('@supabase/supabase-js');
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
-      const { data: member, error: dbErr } = await userClient
+      const { data: member, error: dbErr } = await supabaseAdmin
         .from('team_members')
         .select('role, team_id, user_id, joined_at')
         .eq('team_id', teamId)
