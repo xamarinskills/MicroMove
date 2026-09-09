@@ -12,7 +12,7 @@ import TeamSetupPage from './TeamSetupPage';
 import './TeamAdmin.css';
 
 export default function TeamAdmin() {
-  const { meetsplan } = useAuth();
+  const { meetsplan, isLoading: authLoading } = useAuth();
   const hasPro = meetsplan('pro');
 
   const myTeams = useMyTeams();
@@ -85,6 +85,17 @@ export default function TeamAdmin() {
     }
   };
 
+  // Wait for auth to hydrate before showing plan gate
+  if (authLoading) {
+    return (
+      <div className="team-page">
+        <main className="team-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+          <p style={{ color: 'var(--muted2)' }}>Loading...</p>
+        </main>
+      </div>
+    );
+  }
+
   if (!hasPro) {
     return (
       <div className="team-page">
@@ -113,6 +124,7 @@ export default function TeamAdmin() {
   if (!teamData) {
     return <TeamSetupPage />;
   }
+
 
   const membersList = membersQuery.data?.members || [];
   const userRole = teamData.my_role || 'member';

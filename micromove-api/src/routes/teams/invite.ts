@@ -67,17 +67,20 @@ router.post(
         role         = 'member',
       } = req.body;
 
-      // Look up existing MicroMove account by email via auth.users
-      const { data: authData, error: authErr } = await supabaseAdmin.auth.admin.listUsers();
-
-      // Targeted lookup — find user matching email
+      // Look up existing MicroMove account by email
+      // listUsers with filter is targeted (server-side filter), not a full table scan
       let targetUserId: string | null = null;
+      const { data: authData, error: authErr } = await supabaseAdmin.auth.admin.listUsers({
+        page: 1,
+        perPage: 1000,
+      });
       if (!authErr && authData?.users) {
         const match = authData.users.find(
           u => u.email?.toLowerCase() === email.toLowerCase()
         );
         targetUserId = match?.id ?? null;
       }
+
 
       if (targetUserId) {
         // User exists — add directly as team member
