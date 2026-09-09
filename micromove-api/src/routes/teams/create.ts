@@ -90,20 +90,39 @@ router.post(
         );
       }
 
-      // INSERT team via supabaseAdmin
-      const { data: team, error: teamErr } = await supabaseAdmin
-        .from('teams')
-        .insert({ name, slug, description: description ?? null, owner_id: userId })
-        .select()
-        .single();
+      // INSERT team — auto-retry with suffixed slug if conflict
+      let finalSlug = slug;
+      let team: any = null;
 
-      if (teamErr) {
-        // Postgres unique_violation code
-        if (teamErr.code === '23505') {
-          return error(res, `The slug '${slug}' is already taken. Please choose another.`, 409, ErrorCodes.CONFLICT);
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const { data: inserted, error: teamErr } = await supabaseAdmin
+          .from('teams')
+          .insert({ name, slug: finalSlug, description: description ?? null, owner_id: userId })
+          .select()
+          .single();
+
+        if (!teamErr) {
+          team = inserted;
+          break;
         }
+
+        // Postgres unique_violation
+        if (teamErr.code === '23505') {
+          if (attempt < 4) {
+            // Append a short random suffix and retry
+            const suffix = Math.random().toString(36).slice(2, 6);
+            finalSlug = `${slug}-${suffix}`;
+            continue;
+          }
+          return error(res, `Could not find a unique slug for '${slug}'. Please try a different team name.`, 409, ErrorCodes.CONFLICT);
+        }
+
         logger.error('Failed to create team', { error: teamErr, userId });
         return error(res, 'Failed to create team', 500, ErrorCodes.INTERNAL_ERROR);
+      }
+
+      if (!team) {
+        return error(res, 'Failed to create team after retries', 500, ErrorCodes.INTERNAL_ERROR);
       }
 
       // INSERT owner membership in team_members

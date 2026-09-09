@@ -37,6 +37,7 @@ router.get(
         .from('team_members')
         .select(`
           role,
+          status,
           joined_at,
           teams (
             id,
@@ -44,10 +45,13 @@ router.get(
             slug,
             description,
             owner_id,
+            plan,
+            max_members,
             created_at
           )
         `)
         .eq('user_id', userId)
+        .eq('status', 'active')
         .order('joined_at', { ascending: false });
 
       if (dbError) {
