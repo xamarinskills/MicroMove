@@ -6,23 +6,30 @@ import joinRouter from './join';
 import updateProgressRouter from './updateProgress';
 import myAssignmentsRouter from './myAssignments';
 import leaderboardRouter from './leaderboard';
+import invitesRouter from './invites';
+import historyRouter from './history';
 
 /**
  * Challenges router barrel
  *
- * Final route table (relative to /api/challenges):
- *   GET    /                          (optionalAuth)
- *   POST   /                          (requireAuth)
- *   GET    /my-assignments            (requireAuth)
- *   GET    /leaderboard/:template_id  (optionalAuth)
- *   GET    /:id                       (optionalAuth)
- *   POST   /:id/join                  (requireAuth)
- *   PATCH  /assignments/:id/progress  (requireAuth)
+ * Route table (relative to /api/challenges):
+ *   GET    /                            (optionalAuth) — browse catalogue
+ *   POST   /                            (requireAuth)  — create challenge
+ *   GET    /my-assignments              (requireAuth)  — active challenges
+ *   GET    /history                     (requireAuth)  — completed/abandoned
+ *   GET    /invites                     (requireAuth)  — pending invites
+ *   PATCH  /invites/:id                 (requireAuth)  — accept/decline invite
+ *   GET    /leaderboard/:template_id    (optionalAuth) — leaderboard
+ *   GET    /:id                         (optionalAuth) — challenge detail
+ *   POST   /:id/join                    (requireAuth)  — join challenge
+ *   PATCH  /assignments/:id/progress    (requireAuth)  — update progress
  */
 const challengesRouter = Router();
 
-// Static routes before parameters
+// Static routes BEFORE parameter routes
 challengesRouter.use('/my-assignments', myAssignmentsRouter);
+challengesRouter.use('/history', historyRouter);
+challengesRouter.use('/invites', invitesRouter);
 challengesRouter.use('/leaderboard/:template_id', leaderboardRouter);
 challengesRouter.use('/assignments/:id/progress', updateProgressRouter);
 

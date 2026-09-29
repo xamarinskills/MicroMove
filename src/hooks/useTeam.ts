@@ -86,6 +86,27 @@ export function useTeamInvitations(teamId: string | null | undefined) {
   });
 }
 
+export interface TeamStats {
+  total_members:          number;
+  breaks_this_week:       number;
+  breaks_this_month:      number;
+  avg_pain_score:         number | null;
+  participation_rate_pct: number;
+  leaderboard:            Array<{ rank: number; user_id: string; total_points: number }>;
+  per_member:             Array<{ user_id: string; current_streak: number; breaks_week: number; pain_score: number | null }>;
+}
+
+/** Real-time wellness stats for a team (coach/owner only) */
+export function useTeamStats(teamId: string | null | undefined) {
+  return useQuery<TeamStats>({
+    queryKey: [...teamKeys.detail(teamId!), 'stats'] as const,
+    queryFn:  () => api.get<TeamStats>(ROUTES.TEAM.stats(teamId!)),
+    enabled:  !!teamId,
+    staleTime: 60_000,
+    retry: 1,
+  });
+}
+
 // ─── Write Hooks ──────────────────────────────────────────────────────────────
 
 /** Create a new team */

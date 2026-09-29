@@ -1,4 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import { supabaseAdmin } from '@/config/supabase';
 import { success, error, ErrorCodes } from '@/utils/response';
 import { requireAuth } from '@/middleware/auth';
 import { generalLimiter } from '@/middleware/rateLimiter';
@@ -6,24 +7,6 @@ import { logger } from '@/utils/logger';
 
 const router = Router();
 
-/**
- * @swagger
- * /api/challenges/my-assignments:
- *   get:
- *     summary: List active challenges assigned to user
- *     description: Returns the logged-in user's active challenge assignments with template details.
- *     tags:
- *       - Challenges
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Assignments retrieved.
- *       401:
- *         description: Unauthenticated.
- *       500:
- *         description: Internal server error.
- */
 router.get(
   '/',
   generalLimiter,
@@ -32,14 +15,7 @@ router.get(
     try {
       const userId = req.user!.id;
 
-      const { createClient } = await import('@supabase/supabase-js');
-      const userClient = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_ANON_KEY!,
-        { global: { headers: { Authorization: `Bearer ${req.token}` } } }
-      );
-
-      const { data, error: dbError } = await userClient
+      const { data, error: dbError } = await supabaseAdmin
         .from('program_assignments')
         .select(`
           id,
@@ -49,12 +25,8 @@ router.get(
           is_active,
           template_id,
           program_templates (
-            name,
-            description,
-            duration_weeks,
-            difficulty,
-            tags,
-            is_public
+            id, name, description, duration_weeks, difficulty, tags, is_public,
+            scope, emoji, metric, target_label, reward_xp, featured
           )
         `)
         .eq('user_id', userId)
@@ -70,15 +42,21 @@ router.get(
         const template = Array.isArray(assignment.program_templates)
           ? assignment.program_templates[0]
           : assignment.program_templates;
-          
+
+        // Calculate days left based on end_date
+        const daysLeft = assignment.end_date
+          ? Math.max(0, Math.ceil((new Date(assignment.end_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+          : null;
+
         return {
           id: assignment.id,
           template_id: assignment.template_id,
           progress_pct: assignment.progress_pct,
           start_date: assignment.start_date,
           end_date: assignment.end_date,
+          days_left: daysLeft,
           is_active: assignment.is_active,
-          template
+          template,
         };
       });
 
