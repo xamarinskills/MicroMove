@@ -7,57 +7,6 @@ import { logger } from '@/utils/logger';
 
 const router = Router();
 
-/**
- * @swagger
- * /api/challenges:
- *   get:
- *     summary: List program templates (challenges)
- *     description: >
- *       Returns a paginated list of program templates. Use scope=public for
- *       browsing the public library. Use scope=mine (requires auth) to list
- *       templates created by the caller.
- *     tags:
- *       - Challenges
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: scope
- *         schema:
- *           type: string
- *           enum: [public, mine]
- *           default: public
- *       - in: query
- *         name: difficulty
- *         schema:
- *           type: string
- *           enum: [beginner, intermediate, advanced, all_levels]
- *       - in: query
- *         name: search
- *         schema:
- *           type: string
- *       - in: query
- *         name: page
- *         schema:
- *           type: integer
- *           default: 1
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 20
- *     responses:
- *       200:
- *         description: Challenges retrieved successfully.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiSuccessResponse'
- *       401:
- *         description: scope=mine requires authentication.
- *       500:
- *         description: Internal server error.
- */
 router.get(
   '/',
   generalLimiter,
@@ -65,7 +14,10 @@ router.get(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const scope = (req.query.scope as string) || 'public';
+      const challengeScope = req.query.challenge_scope as string | undefined;
       const difficulty = req.query.difficulty as string | undefined;
+      const duration = req.query.duration as string | undefined;
+      const featuredOnly = req.query.featured === 'true';
       const search = req.query.search as string | undefined;
       const page = Math.max(1, parseInt(req.query.page as string || '1', 10));
       const limitRaw = parseInt(req.query.limit as string || '20', 10);
@@ -73,7 +25,6 @@ router.get(
       const from = (page - 1) * limit;
       const to = from + limit - 1;
 
-      // scope=mine requires auth
       if (scope === 'mine' && !req.user) {
         return error(res, 'Authentication required to view your challenges', 401, ErrorCodes.UNAUTHORIZED);
       }
@@ -82,6 +33,7 @@ router.get(
         .from('program_templates')
         .select(
           `id, name, description, duration_weeks, difficulty, tags, is_public,
+           scope, emoji, metric, target_label, reward_xp, featured,
            created_at, created_by,
            profiles!program_templates_created_by_fkey (
              display_name,
@@ -89,6 +41,7 @@ router.get(
            )`,
           { count: 'exact' }
         )
+        .order('featured', { ascending: false })
         .order('created_at', { ascending: false })
         .range(from, to);
 
@@ -98,7 +51,11 @@ router.get(
         query = query.eq('is_public', true);
       }
 
+      if (challengeScope) query = query.eq('scope', challengeScope);
       if (difficulty) query = query.eq('difficulty', difficulty);
+      if (featuredOnly) query = query.eq('featured', true);
+      if (duration === '7d') query = query.eq('duration_weeks', 1);
+      if (duration === '30d') query = query.eq('duration_weeks', 4);
       if (search?.trim()) query = query.ilike('name', `%${search.trim()}%`);
 
       const { data, count, error: dbError } = await query;

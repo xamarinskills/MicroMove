@@ -201,6 +201,10 @@ export const ROUTES = {
     /** @param {string} id */
     detail:        (id) => `/api/challenges/${id}`,
     myAssignments: '/api/challenges/my-assignments',
+    history:       '/api/challenges/history',
+    invites:       '/api/challenges/invites',
+    /** @param {string} id */
+    respondInvite: (id) => `/api/challenges/invites/${id}`,
     /** @param {string} id */
     join:          (id) => `/api/challenges/${id}/join`,
     /** @param {string} id */

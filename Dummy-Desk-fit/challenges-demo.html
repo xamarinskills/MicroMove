@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroMove — Challenges</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+:root{
+  --bg:#07080D; --panel:#0D0F17; --panel-2:#12141d; --panel-3:#181a26; --border:#20232f;
+  --lime:#C8F135; --lime-dim:rgba(200,241,53,0.12); --lime-glow:rgba(200,241,53,0.4);
+  --gold:#F5C542; --gold-dim:rgba(245,197,66,0.14); --gold-glow:rgba(245,197,66,0.45);
+  --red:#ff6b6b; --red-dim:rgba(255,107,107,0.12);
+  --text:#EDEEF3; --sub:#8B8F9F; --sub2:#5C6070;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; line-height:1.5; overflow-x:hidden;}
+h1,h2,h3,h4{font-family:'Syne',sans-serif; letter-spacing:-.01em;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button{cursor:pointer; font-family:'DM Sans',sans-serif;}
+::-webkit-scrollbar{height:6px; width:6px;} ::-webkit-scrollbar-thumb{background:#2a2d3a; border-radius:99px;}
+
+.app{display:flex; min-height:100vh;}
+aside{width:220px; flex-shrink:0; background:var(--panel); border-right:1px solid var(--border); padding:22px 14px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column;}
+.brand{font-family:'Syne',sans-serif; font-weight:800; font-size:18px; margin-bottom:20px; padding:0 8px;}
+.brand span{color:var(--lime);}
+.streak-card{background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; align-items:center; gap:9px; margin-bottom:18px;}
+.streak-card b{font-family:'Syne',sans-serif; color:var(--lime); font-size:15px; display:block;}
+.streak-card small{color:var(--sub); font-size:10.5px;}
+.navgrp{color:var(--sub2); font-size:10px; text-transform:uppercase; letter-spacing:.08em; margin:12px 8px 5px;}
+nav a{display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--sub); text-decoration:none; font-size:13px; padding:8px 10px; border-radius:9px; margin-bottom:2px; font-weight:500;}
+nav a .l{display:flex; align-items:center; gap:9px;}
+nav a.active{background:var(--lime-dim); color:var(--lime); font-weight:600;}
+nav a .badge{background:var(--panel-3); color:var(--sub); font-size:10px; padding:1px 6px; border-radius:99px;}
+nav a.active .badge{background:var(--lime); color:#07080D; font-weight:700;}
+.user-foot{margin-top:auto; display:flex; align-items:center; gap:9px; padding-top:14px; border-top:1px solid var(--border);}
+.avatar-dot{width:30px; height:30px; border-radius:50%; background:var(--lime); color:#07080D; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px; font-family:'Syne',sans-serif;}
+.user-foot b{font-size:12px; display:block;} .user-foot small{color:var(--sub); font-size:10px;}
+
+main{flex:1; padding:26px 36px 90px; max-width:1300px;}
+.rise{opacity:0; transform:translateY(12px); animation:riseIn .45s cubic-bezier(.16,1,.3,1) forwards;}
+@keyframes riseIn{to{opacity:1; transform:translateY(0);}}
+@keyframes pulse2{0%,100%{opacity:1;} 50%{opacity:.35;}}
+
+/* header */
+.pagehead{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; flex-wrap:wrap; gap:12px;}
+.pagehead h1{font-size:24px; display:flex; align-items:center; gap:10px;}
+.demopill{font-size:10px; font-weight:700; color:var(--gold); background:var(--gold-dim); padding:4px 10px; border-radius:999px;}
+.pagehead p{color:var(--sub); font-size:13px;}
+.btn{border:1px solid var(--border); background:var(--panel-2); color:var(--text); font-size:12.5px; font-weight:600; padding:9px 16px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; transition:.15s;}
+.btn:hover{border-color:#333748;}
+.btn.primary{background:var(--lime); color:#07080D; border:none;}
+.btn.primary:hover{filter:brightness(1.08);}
+.bell{width:36px; height:36px; border-radius:50%; background:var(--panel-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; position:relative; font-size:14px;}
+.bell .dot{position:absolute; top:6px; right:6px; width:15px; height:15px; border-radius:50%; background:var(--red); color:#fff; font-size:9px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+
+/* xp strip */
+.xpstrip{background:linear-gradient(135deg, rgba(245,197,66,.06), rgba(200,241,53,.04)), var(--panel); border:1px solid var(--border); border-radius:18px; padding:22px 26px; margin-bottom:22px; display:flex; align-items:center; gap:26px; flex-wrap:wrap;}
+.persona-bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:10px 14px;}
+.persona-bar .lbl{font-size:11px; color:var(--sub2); text-transform:uppercase; letter-spacing:.06em; margin-right:2px;}
+.persona-chip{background:var(--panel-3); border:1px solid var(--border); color:var(--sub); font-size:12px; font-weight:600; padding:7px 13px; border-radius:999px;}
+.persona-chip.active{background:var(--lime); color:#07080D; border-color:var(--lime);}
+.xpboost-btn{background:var(--panel-3); border:1px solid var(--gold); color:var(--gold); font-size:11.5px; font-weight:700; padding:7px 12px; border-radius:999px; margin-left:auto;}
+.xpboost-btn:hover{background:var(--gold-dim);}
+.lockopt{position:relative; opacity:.45; cursor:not-allowed;}
+.lockopt .lockreason{display:block; font-size:9.5px; color:var(--sub2); margin-top:3px; font-weight:400; text-transform:none; letter-spacing:0;}
+.stakebox{background:var(--panel-2); border:1px solid var(--gold); border-radius:12px; padding:14px; margin-top:6px;}
+.stakebox .stakehead{display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:var(--gold); margin-bottom:6px;}
+.stakebox p{font-size:11.5px; color:var(--sub); margin-bottom:8px;}
+.legalbox{background:rgba(255,107,107,.06); border:1px solid var(--red-dim); border-radius:12px; padding:14px; margin-top:6px;}
+.legalbox .lh{display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:#ff9d9d; margin-bottom:5px;}
+.legalbox p{font-size:11.5px; color:var(--sub); margin:0;}
+.lvl-badge{width:56px; height:56px; border-radius:16px; background:var(--gold-dim); border:1px solid rgba(245,197,66,.4); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0;}
+.xp-mid{flex:1; min-width:220px;}
+.xp-mid .row{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
+.xp-mid .row b{font-size:15px;} .xp-mid .row small{color:var(--sub); font-size:11.5px;}
+.xp-track{background:#1b1d29; border-radius:99px; height:10px; overflow:hidden;}
+.xp-fill{height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#d9a92e,var(--gold)); box-shadow:0 0 8px var(--gold-glow); transition:width 1.1s cubic-bezier(.16,1,.3,1);}
+.xp-stats{display:flex; gap:22px;}
+.xp-stats .item{text-align:center;}
+.xp-stats .item b{font-family:'Syne',sans-serif; font-size:19px; display:block;}
+.xp-stats .item small{color:var(--sub); font-size:10.5px; text-transform:uppercase; letter-spacing:.03em;}
+
+/* invites */
+.invites-wrap{margin-bottom:26px;}
+.invites-head{display:flex; align-items:center; gap:8px; margin-bottom:12px;}
+.invites-head h3{font-size:15px;}
+.invites-head span{color:var(--sub); font-size:12px;}
+.invite-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px;}
+.invite-card{background:var(--panel); border:1px solid var(--gold); border-radius:16px; padding:16px 18px; position:relative; overflow:hidden; transition:.3s;}
+.invite-card::before{content:''; position:absolute; inset:0; background:radial-gradient(200px 100px at 90% 0%, rgba(245,197,66,.08), transparent); pointer-events:none;}
+.invite-from{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--sub); margin-bottom:10px;}
+.invite-from .av{width:22px; height:22px; border-radius:50%; background:var(--panel-2); display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700;}
+.invite-title{font-size:14.5px; font-weight:700; margin-bottom:4px;}
+.invite-meta{font-size:11.5px; color:var(--sub); margin-bottom:14px;}
+.invite-actions{display:flex; gap:8px;}
+.invite-actions button{flex:1; padding:9px; border-radius:10px; font-size:12.5px; font-weight:700; border:none;}
+.acc-btn{background:var(--lime); color:#07080D;} .acc-btn:hover{filter:brightness(1.08);}
+.dec-btn{background:var(--panel-2); color:var(--sub); border:1px solid var(--border) !important;}
+.dec-btn:hover{color:var(--red); border-color:var(--red) !important;}
+.invite-card.leaving{animation:leaveCard .4s ease forwards;}
+@keyframes leaveCard{to{opacity:0; transform:scale(.92) translateY(-8px); max-height:0; margin:0; padding:0; border-width:0;}}
+
+/* tabs */
+.tabbar{display:flex; gap:6px; border-bottom:1px solid var(--border); margin-bottom:22px; overflow-x:auto;}
+.tabbtn{background:none; border:none; color:var(--sub); font-size:13px; font-weight:600; padding:11px 16px; border-bottom:2px solid transparent; white-space:nowrap; display:flex; align-items:center; gap:6px;}
+.tabbtn.active{color:var(--lime); border-bottom-color:var(--lime);}
+.tabbtn .ct{background:var(--panel-2); font-size:10px; padding:1px 6px; border-radius:99px; color:var(--sub);}
+.tabbtn.active .ct{background:var(--lime-dim); color:var(--lime);}
+.tabpane{display:none;} .tabpane.active{display:block;}
+
+/* my challenges cards */
+.mych-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px;}
+.mych-card{background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; transition:.2s;}
+.mych-card:hover{border-color:#333748; transform:translateY(-2px);}
+.mych-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;}
+.mych-top .l{display:flex; align-items:center; gap:8px;}
+.mych-top .emoji{font-size:20px;}
+.mych-top h4{font-size:14px;}
+.typebadge{font-size:9.5px; font-weight:700; text-transform:uppercase; padding:3px 8px; border-radius:6px; background:var(--panel-2); color:var(--sub);}
+.typebadge.solo{color:var(--lime); background:var(--lime-dim);}
+.typebadge.duel{color:#ff9d9d; background:var(--red-dim);}
+.typebadge.team{color:#8ab4ff; background:rgba(138,180,255,.12);}
+.typebadge.community{color:var(--gold); background:var(--gold-dim);}
+.mych-meta{font-size:11px; color:var(--sub); margin-bottom:12px;}
+.bar-track{background:#1b1d29; border-radius:99px; height:8px; overflow:hidden; margin-bottom:6px;}
+.bar-fill{height:100%; border-radius:99px; width:0%; background:linear-gradient(90deg,#8bb92a,var(--lime)); box-shadow:0 0 8px var(--lime-glow); transition:width 1s cubic-bezier(.16,1,.3,1);}
+.mych-foot{display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--sub);}
+.logbtn{background:var(--panel-2); border:1px solid var(--border); color:var(--lime); font-size:11px; font-weight:700; padding:6px 11px; border-radius:8px;}
+.logbtn:hover{border-color:var(--lime);}
+.emptystate{text-align:center; padding:50px 20px; color:var(--sub);}
+.emptystate .ic{font-size:34px; margin-bottom:10px;}
+
+/* browse */
+.browse-controls{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:center;}
+.search-input{background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:9px 14px; color:var(--text); font-size:12.5px; flex:1; min-width:180px;}
+.search-input::placeholder{color:var(--sub2);}
+.chiprow{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:18px;}
+.chip{background:var(--panel-2); border:1px solid var(--border); color:var(--sub); font-size:12px; font-weight:600; padding:7px 14px; border-radius:999px;}
+.chip.active{background:var(--lime); color:#07080D; border-color:var(--lime);}
+.featured-strip{display:flex; gap:6px; align-items:center; font-size:12px; color:var(--gold); margin-bottom:14px;}
+.avail-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px;}
+.avail-card{background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:17px; display:flex; flex-direction:column; gap:9px; transition:.2s; cursor:pointer;}
+.avail-card:hover{border-color:#333748; transform:translateY(-2px);}
+.avail-top{display:flex; justify-content:space-between; align-items:flex-start;}
+.avail-emoji{font-size:26px;}
+.avail-card h4{font-size:14px;}
+.avail-card p{font-size:11.5px; color:var(--sub); flex:1;}
+.avail-metarow{display:flex; gap:10px; font-size:10.5px; color:var(--sub2); flex-wrap:wrap;}
+.avail-foot{display:flex; justify-content:space-between; align-items:center; margin-top:2px;}
+.reward{font-size:11px; color:var(--gold);}
+.joinbtn{background:var(--lime); color:#07080D; border:none; font-size:11.5px; font-weight:700; padding:7px 13px; border-radius:9px;}
+.joinbtn.joined{background:var(--panel-2); color:var(--lime); border:1px solid var(--lime);}
+.diff{font-size:9.5px; font-weight:700; text-transform:uppercase; padding:3px 8px; border-radius:999px; align-self:flex-start;}
+.diff.beginner{background:rgba(120,200,120,.12); color:#8fd88f;}
+.diff.intermediate{background:var(--gold-dim); color:var(--gold);}
+.diff.advanced{background:var(--red-dim); color:#ff8a8a;}
+
+/* leaderboard */
+.lb-card{background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:8px;}
+.lb-row{display:flex; align-items:center; gap:13px; padding:11px 14px; border-radius:12px; border-left:3px solid transparent;}
+.lb-row.me{border-left-color:var(--lime); background:rgba(200,241,53,.04);}
+.lb-rank{width:28px; height:28px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; font-size:12px; background:var(--panel-2); color:var(--sub); flex-shrink:0;}
+.lb-rank.gold{background:var(--gold-dim); color:var(--gold); box-shadow:0 0 12px var(--gold-glow); animation:goldpulse 2.6s ease-in-out infinite;}
+@keyframes goldpulse{0%,100%{box-shadow:0 0 6px var(--gold-glow);} 50%{box-shadow:0 0 16px var(--gold-glow);}}
+.lb-rank.silver{background:rgba(190,195,205,.12); color:#C7CCD6;}
+.lb-rank.bronze{background:rgba(205,140,90,.13); color:#D69A6C;}
+.lb-av{width:32px; height:32px; border-radius:50%; background:var(--panel-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; font-family:'Syne',sans-serif; flex-shrink:0;}
+.lb-name{flex:1; min-width:0;} .lb-name b{font-size:12.5px; display:block;} .lb-name small{font-size:10.5px; color:var(--sub);}
+.lb-score{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px; text-align:right; min-width:60px;}
+.lb-select{margin-bottom:14px;}
+.lb-select select{background:var(--panel-2); border:1px solid var(--border); color:var(--text); font-size:12.5px; padding:9px 12px; border-radius:10px;}
+
+/* history */
+.hist-stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin-bottom:18px;}
+.hist-stat{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center;}
+.hist-stat b{font-family:'Syne',sans-serif; font-size:21px; display:block;} .hist-stat small{color:var(--sub); font-size:10.5px;}
+.hist-list{background:var(--panel); border:1px solid var(--border); border-radius:16px; overflow:hidden;}
+.hist-row{display:flex; align-items:center; gap:13px; padding:13px 18px; border-bottom:1px solid var(--border); font-size:12.5px;}
+.hist-row:last-child{border-bottom:none;}
+.hist-row .ic{width:26px; height:26px; border-radius:8px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; font-size:13px;}
+.hist-row .name{flex:1; font-weight:600;}
+.hist-row .result{font-size:11px; padding:3px 9px; border-radius:999px;}
+.hist-row .result.won{background:var(--gold-dim); color:var(--gold);}
+.hist-row .result.completed{background:var(--lime-dim); color:var(--lime);}
+.hist-row .result.abandoned{background:var(--red-dim); color:#ff8a8a;}
+.hist-row .xp{color:var(--gold); font-family:'JetBrains Mono',monospace; font-size:11.5px; min-width:60px; text-align:right;}
+
+/* modal overlay */
+.overlay{position:fixed; inset:0; background:rgba(4,5,9,.7); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; z-index:100; padding:20px;}
+.overlay.show{display:flex;}
+.modal{background:var(--panel); border:1px solid var(--border); border-radius:20px; width:100%; max-width:560px; max-height:88vh; overflow-y:auto; animation:modalIn .3s cubic-bezier(.16,1,.3,1);}
+@keyframes modalIn{from{opacity:0; transform:scale(.94) translateY(10px);} to{opacity:1; transform:scale(1) translateY(0);}}
+.modal-head{display:flex; justify-content:space-between; align-items:center; padding:20px 24px; border-bottom:1px solid var(--border);}
+.modal-head h3{font-size:16px;}
+.modal-close{background:var(--panel-2); border:1px solid var(--border); width:30px; height:30px; border-radius:9px; color:var(--sub); font-size:14px;}
+.modal-body{padding:22px 24px;}
+
+/* wizard */
+.steps-row{display:flex; gap:6px; margin-bottom:22px;}
+.step-dot{flex:1; height:4px; border-radius:99px; background:#1b1d29;}
+.step-dot.done{background:var(--lime);}
+.step-dot.current{background:var(--gold);}
+.field{margin-bottom:16px;}
+.field label{font-size:11.5px; color:var(--sub); text-transform:uppercase; letter-spacing:.04em; display:block; margin-bottom:7px;}
+.field input[type=text], .field input[type=number], .field input[type=date], .field textarea{
+  width:100%; background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:10px 13px;
+  color:var(--text); font-size:13px; font-family:'DM Sans',sans-serif;
+}
+.field textarea{resize:vertical; min-height:60px;}
+.optrow{display:flex; gap:8px; flex-wrap:wrap;}
+.opt{background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:10px 15px; font-size:12.5px; color:var(--sub); flex:1; min-width:100px; text-align:center;}
+.opt.selected{background:var(--lime-dim); border-color:var(--lime); color:var(--lime); font-weight:700;}
+.emoji-row{display:flex; gap:8px; flex-wrap:wrap;}
+.emoji-opt{width:42px; height:42px; border-radius:11px; background:var(--panel-2); border:1px solid var(--border); font-size:18px; display:flex; align-items:center; justify-content:center;}
+.emoji-opt.selected{border-color:var(--lime); background:var(--lime-dim);}
+.preview-card{background:var(--panel-2); border:1px solid var(--border); border-radius:16px; padding:18px; margin-top:6px;}
+.preview-card .pt{font-size:15px; font-weight:700; margin-bottom:4px;} .preview-card .pd{font-size:12px; color:var(--sub); margin-bottom:10px;}
+.wizard-foot{display:flex; justify-content:space-between; padding:18px 24px; border-top:1px solid var(--border);}
+
+/* detail drawer */
+.drawer-overlay{position:fixed; inset:0; background:rgba(4,5,9,.6); display:none; z-index:99;}
+.drawer-overlay.show{display:block;}
+.drawer{position:fixed; top:0; right:0; width:420px; max-width:92vw; height:100vh; background:var(--panel); border-left:1px solid var(--border); z-index:100; transform:translateX(100%); transition:transform .35s cubic-bezier(.16,1,.3,1); overflow-y:auto;}
+.drawer.show{transform:translateX(0);}
+.drawer-head{padding:24px; border-bottom:1px solid var(--border);}
+.drawer-body{padding:24px;}
+.drawer-ring{width:120px; height:120px; margin:0 auto 18px;}
+
+/* celebration */
+.celeb-overlay{position:fixed; inset:0; background:rgba(4,5,9,.85); display:none; align-items:center; justify-content:center; z-index:200;}
+.celeb-overlay.show{display:flex;}
+.celeb-box{text-align:center; animation:modalIn .4s cubic-bezier(.16,1,.3,1);}
+.celeb-emoji{font-size:64px; margin-bottom:10px; animation:bounceIn .6s cubic-bezier(.34,1.56,.64,1);}
+@keyframes bounceIn{0%{transform:scale(0);} 60%{transform:scale(1.2);} 100%{transform:scale(1);}}
+.celeb-box h2{font-size:26px; margin-bottom:6px;}
+.celeb-box p{color:var(--sub); font-size:13.5px; margin-bottom:20px;}
+.celeb-xp{font-family:'JetBrains Mono',monospace; font-size:20px; color:var(--gold); margin-bottom:20px;}
+.confetti{position:fixed; width:8px; height:8px; top:-20px; z-index:199; border-radius:2px;}
+
+/* toast */
+.toast{position:fixed; bottom:26px; right:26px; background:var(--panel); border:1px solid var(--lime); color:var(--text); padding:13px 18px; border-radius:12px; font-size:13px; font-weight:600; z-index:300; display:flex; align-items:center; gap:10px; transform:translateY(20px); opacity:0; transition:.3s;}
+.toast.show{transform:translateY(0); opacity:1;}
+
+@media(max-width:900px){ aside{display:none;} main{padding:18px;} }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside>
+    <div class="brand">Micro<span>Move</span></div>
+    <div class="streak-card"><div style="font-size:20px;">🔥</div><div><b>14</b><small>Day Streak · Best 14d</small></div></div>
+    <div class="navgrp">Main</div>
+    <nav>
+      <a href="#"><span class="l">📊 Dashboard</span></a>
+      <a href="#"><span class="l">🏃 Exercises</span><span class="badge">50+</span></a>
+      <a href="#"><span class="l">📅 Schedule</span></a>
+      <a href="#"><span class="l">📈 Progress</span></a>
+    </nav>
+    <div class="navgrp">Wellness</div>
+    <nav>
+      <a href="#"><span class="l">😣 Pain Conditions</span></a>
+      <a href="#"><span class="l">🏅 Badges</span><span class="badge">8</span></a>
+      <a href="#" class="active"><span class="l">🏆 Challenges</span><span class="badge" id="navPendingBadge">2</span></a>
+      <a href="#"><span class="l">🏢 Team Admin</span></a>
+    </nav>
+    <div class="user-foot"><div class="avatar-dot">AK</div><div><b>Alex Kim</b><small>Pro Plan ✦</small></div></div>
+  </aside>
+
+  <main>
+    <div class="persona-bar rise" style="animation-delay:0s">
+      <span class="lbl">Demo as:</span>
+      <button class="persona-chip" id="chipIndividual" onclick="setPersona(false)">👤 Individual Subscriber</button>
+      <button class="persona-chip" id="chipTeam" onclick="setPersona(true)">🏢 Team Member (Owner)</button>
+      <button class="xpboost-btn" onclick="boostXP()">🔺 Simulate +2000 XP</button>
+    </div>
+
+    <div class="pagehead rise" style="animation-delay:.02s">
+      <div>
+        <h1>Challenges <span class="demopill">Dummy demo — click anything</span></h1>
+        <p>Compete, team up, and turn movement into a game.</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn primary" onclick="openWizard()">⚡ Create Challenge</button>
+        <div class="bell">🔔<span class="dot" id="bellCount">2</span></div>
+      </div>
+    </div>
+
+    <!-- XP STRIP -->
+    <div class="xpstrip rise" style="animation-delay:.06s">
+      <div class="lvl-badge">⚡</div>
+      <div class="xp-mid">
+        <div class="row"><b id="lvlTitle">Level 2 — Mover</b><small><span id="xpNow">0</span> / <span id="xpMax">1500</span> XP → Level 3 🔥 Grinder</small></div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+      <div class="xp-stats">
+        <div class="item"><b id="statActive">0</b><small>Active</small></div>
+        <div class="item"><b id="statWon">0</b><small>Won 🏆</small></div>
+        <div class="item"><b id="statCompleted">0</b><small>Completed</small></div>
+        <div class="item"><b id="statXP">0</b><small>Total XP</small></div>
+      </div>
+    </div>
+
+    <!-- PENDING INVITES -->
+    <div class="invites-wrap rise" id="invitesWrap" style="animation-delay:.1s">
+      <div class="invites-head"><h3>📬 Pending Invites</h3><span id="inviteCountLbl">2 challenges waiting for your response</span></div>
+      <div class="invite-grid" id="inviteGrid"></div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabbar rise" style="animation-delay:.14s">
+      <button class="tabbtn active" data-tab="my" onclick="switchTab('my')">🎯 My Challenges <span class="ct" id="myCt">3</span></button>
+      <button class="tabbtn" data-tab="browse" onclick="switchTab('browse')">🔍 Browse <span class="ct" id="browseCt">15</span></button>
+      <button class="tabbtn" data-tab="leaderboard" onclick="switchTab('leaderboard')">📊 Leaderboards</button>
+      <button class="tabbtn" data-tab="history" onclick="switchTab('history')">📋 History <span class="ct" id="histCt">7</span></button>
+    </div>
+
+    <!-- MY CHALLENGES -->
+    <div class="tabpane active" id="pane-my">
+      <div class="mych-grid" id="mychGrid"></div>
+    </div>
+
+    <!-- BROWSE -->
+    <div class="tabpane" id="pane-browse">
+      <div class="browse-controls">
+        <input class="search-input" id="browseSearch" placeholder="🔍 Search challenges…">
+      </div>
+      <div class="chiprow" id="scopeChips"></div>
+      <div class="chiprow" id="durationChips"></div>
+      <div class="featured-strip">⭐ Featured — ending soon · most popular</div>
+      <div class="avail-grid" id="availGrid"></div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="tabpane" id="pane-leaderboard">
+      <div class="lb-select">
+        <select id="lbChallengeSelect" onchange="renderLeaderboard()"></select>
+      </div>
+      <div class="lb-card" id="lbCard"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="tabpane" id="pane-history">
+      <div class="hist-stats">
+        <div class="hist-stat"><b id="hStatTotal">0</b><small>Completed</small></div>
+        <div class="hist-stat"><b id="hStatWon">0</b><small>Won 🏆</small></div>
+        <div class="hist-stat"><b id="hStatAband">0</b><small>Abandoned</small></div>
+        <div class="hist-stat"><b id="hStatXP">0</b><small>XP Earned</small></div>
+      </div>
+      <div class="hist-list" id="histList"></div>
+    </div>
+  </main>
+</div>
+
+<!-- CREATE WIZARD -->
+<div class="overlay" id="wizardOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>Create a Challenge · Step <span id="wStepNum">1</span> of 5</h3><button class="modal-close" onclick="closeWizard()">✕</button></div>
+    <div class="modal-body">
+      <div class="steps-row" id="stepsRow"></div>
+      <div id="wizardStepContent"></div>
+    </div>
+    <div class="wizard-foot">
+      <button class="btn" id="wizBack" onclick="wizardBack()">← Back</button>
+      <button class="btn primary" id="wizNext" onclick="wizardNext()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head" style="display:flex; justify-content:space-between; align-items:center;">
+    <h3 id="drawerTitle">Challenge</h3>
+    <button class="modal-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<!-- CELEBRATION -->
+<div class="celeb-overlay" id="celebOverlay">
+  <div class="celeb-box">
+    <div class="celeb-emoji">🏆</div>
+    <h2>Challenge Complete!</h2>
+    <p id="celebText">You crushed it.</p>
+    <div class="celeb-xp" id="celebXP">+500 XP</div>
+    <button class="btn primary" onclick="closeCelebration()">Claim Reward →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= STATE ================= */
+let XP = 1240, LEVEL_MAX = 1500;
+let hasTeam = false, teamRole = null; // Individual Subscriber by default — matches the scenario being discussed
+
+function canCreate(scope){
+  const lvl = levelFor(XP).n;
+  if(scope==='solo')      return lvl>=3 ? {ok:true} : {ok:false, reason:'🔒 Requires Level 3 · Grinder'};
+  if(scope==='duel')      return lvl>=2 ? {ok:true} : {ok:false, reason:'🔒 Requires Level 2 · Mover'};
+  if(scope==='team')      return (hasTeam && (teamRole==='owner'||teamRole==='coach')) ? {ok:true} : {ok:false, reason: !hasTeam ? '🔒 Requires a team' : '🔒 Owner/coach role only'};
+  if(scope==='community') return {ok:false, reason:'🔒 System-published only'};
+  return {ok:false, reason:'🔒 Not available'};
+}
+function setPersona(team){
+  hasTeam = team; teamRole = team ? 'owner' : null;
+  document.getElementById('chipIndividual').classList.toggle('active', !team);
+  document.getElementById('chipTeam').classList.toggle('active', team);
+  renderBrowse();
+  if(document.getElementById('wizardOverlay').classList.contains('show')) renderWizard();
+  toast(team ? '🏢 Now viewing as a Team Member (Owner)' : '👤 Now viewing as an Individual Subscriber — no team attached');
+}
+function boostXP(){
+  XP = 2100; renderXP();
+  if(document.getElementById('wizardOverlay').classList.contains('show')) renderWizard();
+  toast('🔺 XP boosted to 2,100 — Level 3 Grinder unlocked (Solo + full creation)');
+}
+const LEVELS = [
+  {n:1, title:"🌱 Beginner", min:0, max:499},
+  {n:2, title:"⚡ Mover", min:500, max:1499},
+  {n:3, title:"🔥 Grinder", min:1500, max:3999},
+  {n:4, title:"💎 Elite", min:4000, max:9999},
+  {n:5, title:"🏆 Champion", min:10000, max:999999},
+];
+
+let myChallenges = [
+  {id:'m1', emoji:'🏃', title:'March Madness', type:'community', metric:'Break Count', progress:64, target:100, unit:'breaks', daysLeft:9},
+  {id:'m2', emoji:'💯', title:'Perfect Week', type:'solo', metric:'Compound', progress:5, target:7, unit:'days', daysLeft:2},
+  {id:'m3', emoji:'⚔️', title:'Desk Duel — 7-Day Sprint', type:'duel', metric:'Break Count', progress:88, target:100, unit:'%', daysLeft:1},
+];
+
+let pendingInvites = [
+  {id:'i1', from:'James Rodriguez', fromInitials:'JR', emoji:'⚔️', title:'Desk Duel — 7-Day Sprint', type:'duel', meta:'1v1 · Break Count · Ends Apr 7 · +150 XP'},
+  {id:'i2', from:'HR Team — Apex Corp', fromInitials:'HR', emoji:'🌟', title:'Wellness Month — April', type:'team', meta:'Team · Health Score · 30 days · +600 XP'},
+];
+
+const catalogue = [
+  {id:'C001', emoji:'👣', title:'First Steps', type:'solo', metric:'Break Count', target:'5 breaks', duration:'3 days', reward:'+50 XP · Starter badge', diff:'beginner', participants:1240, featured:false},
+  {id:'C005', emoji:'🏃', title:'March Madness', type:'community', metric:'Break Count', target:'Most breaks', duration:'30 days', reward:'+500 XP · 🥇 Trophy', diff:'intermediate', participants:3120, featured:true, joined:true},
+  {id:'C002', emoji:'💯', title:'Perfect Week', type:'solo', metric:'Compound', target:'9 breaks/day × 7', duration:'7 days', reward:'+300 XP · Perfect Week badge', diff:'intermediate', participants:890, featured:true, joined:true},
+  {id:'C011', emoji:'🏢', title:'Department Clash', type:'team', metric:'Break Count', target:'Highest avg/person', duration:'7 days', reward:'+300 XP/person · Team trophy', diff:'intermediate', participants:212, featured:false},
+  {id:'C014', emoji:'⚡', title:'Flash 24', type:'community', metric:'Compound', target:'Most actions in 24h', duration:'1 day', reward:'+100 XP · Flash badge', diff:'beginner', participants:540, featured:true},
+  {id:'C003', emoji:'🥷', title:'Neck Ninja Sprint', type:'solo', metric:'Category', target:'30 neck exercises', duration:'7 days', reward:'+200 XP · Neck Ninja badge', diff:'beginner', participants:410, featured:false},
+  {id:'C004', emoji:'💧', title:'Hydration Hero', type:'solo', metric:'Hydration', target:'5× water/day × 14', duration:'14 days', reward:'+250 XP · Hydration Hero badge', diff:'beginner', participants:670, featured:false},
+  {id:'C006', emoji:'👁️', title:'Eye Guardian', type:'solo', metric:'Eye Care', target:'50 eye breaks', duration:'14 days', reward:'+200 XP · Eye Guardian badge', diff:'beginner', participants:355, featured:false},
+  {id:'C007', emoji:'🔥', title:'Fortnight Force', type:'solo', metric:'Streak', target:'14-day streak', duration:'14 days', reward:'+350 XP · Fortnight badge', diff:'intermediate', participants:298, featured:false},
+  {id:'C008', emoji:'🩹', title:'Pain Crusher', type:'solo', metric:'Pain Score', target:'Score ≤ 3.0', duration:'30 days', reward:'+400 XP · Pain Crusher badge', diff:'advanced', participants:150, featured:false},
+  {id:'C009', emoji:'⚔️', title:'Desk Duel', type:'duel', metric:'Break Count', target:'Most breaks in 7 days', duration:'7 days', reward:'+150 XP · Rival badge', diff:'intermediate', participants:2, featured:false, joined:true},
+  {id:'C010', emoji:'🔙', title:'Back to Basics', type:'community', metric:'Category', target:'Most back exercises', duration:'7 days', reward:'+200 XP · Back Defender badge', diff:'beginner', participants:480, featured:false},
+  {id:'C012', emoji:'💯', title:'100 Breaks Club', type:'community', metric:'Break Count', target:'100 breaks total', duration:'30 days', reward:'+500 XP · Centurion badge', diff:'intermediate', participants:1890, featured:false},
+  {id:'C013', emoji:'🛡️', title:'Iron Month', type:'solo', metric:'Streak', target:'30-day streak', duration:'30 days', reward:'+800 XP · Iron Month badge · Streak Boost', diff:'advanced', participants:210, featured:false},
+  {id:'C015', emoji:'🌟', title:'Wellness Month', type:'team', metric:'Health Score', target:'Highest team avg', duration:'30 days', reward:'+600 XP/person · Wellness Champions badge', diff:'intermediate', participants:412, featured:false},
+];
+
+const leaderboards = {
+  m1: [
+    {name:'Priya Nair', pts:94, me:false}, {name:'Alex Kim', pts:64, me:true}, {name:'Jordan Kim', pts:58, me:false},
+    {name:'Aisha Rahman', pts:51, me:false}, {name:'Théo Bernard', pts:44, me:false}, {name:'Lena Fischer', pts:39, me:false},
+  ],
+  m2: [
+    {name:'Alex Kim', pts:5, me:true}, {name:'Maya Chen', pts:5, me:false}, {name:'Devon Marsh', pts:4, me:false},
+  ],
+  m3: [
+    {name:'James Rodriguez', pts:81, me:false}, {name:'Alex Kim', pts:88, me:true},
+  ],
+};
+
+const history = [
+  {icon:'🥇', name:'30-Day Consistency Club', result:'won', label:'Won · 1st place', xp:250},
+  {icon:'🥈', name:'Hydration Hero Week', result:'won', label:'Won · 2nd place', xp:120},
+  {icon:'✅', name:'Neck & Shoulder Reset', result:'completed', label:'Completed · target hit', xp:80},
+  {icon:'✅', name:'Eye Guardian', result:'completed', label:'Completed · target hit', xp:200},
+  {icon:'❌', name:'Iron Month (attempt 1)', result:'abandoned', label:'Abandoned · day 12', xp:0},
+  {icon:'✅', name:'First Steps', result:'completed', label:'Completed · target hit', xp:50},
+  {icon:'🥇', name:'Flash 24 — March', result:'won', label:'Won · 1st place', xp:100},
+];
+
+let activeScope = 'all', activeDuration = 'any';
+
+/* ================= UTIL ================= */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function countUp(el, target, dur=800, suffix=''){
+  const start=performance.now();
+  function tick(now){
+    const p=Math.min(1,(now-start)/dur);
+    el.textContent = Math.round(target*(1-Math.pow(1-p,3)))+suffix;
+    if(p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function levelFor(xp){ return LEVELS.find(l=>xp>=l.min && xp<=l.max) || LEVELS[LEVELS.length-1]; }
+
+/* ================= XP STRIP ================= */
+function renderXP(){
+  const lvl = levelFor(XP);
+  const next = LEVELS.find(l=>l.n===lvl.n+1);
+  document.getElementById('lvlTitle').textContent = `Level ${lvl.n} — ${lvl.title.split(' ').slice(1).join(' ')}`;
+  document.querySelector('.lvl-badge').textContent = lvl.title.split(' ')[0];
+  document.getElementById('xpMax').textContent = next ? next.min : lvl.max;
+  const pct = next ? Math.round((XP-lvl.min)/(next.min-lvl.min)*100) : 100;
+  setTimeout(()=>{ document.getElementById('xpFill').style.width = pct+'%'; }, 300);
+  countUp(document.getElementById('xpNow'), XP);
+  countUp(document.getElementById('statActive'), myChallenges.length);
+  countUp(document.getElementById('statWon'), 2);
+  countUp(document.getElementById('statCompleted'), 7);
+  countUp(document.getElementById('statXP'), XP);
+}
+
+/* ================= INVITES ================= */
+function renderInvites(){
+  const wrap = document.getElementById('invitesWrap');
+  const grid = document.getElementById('inviteGrid');
+  grid.innerHTML='';
+  if(pendingInvites.length===0){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  document.getElementById('inviteCountLbl').textContent = `${pendingInvites.length} challenge${pendingInvites.length>1?'s':''} waiting for your response`;
+  document.getElementById('bellCount').textContent = pendingInvites.length;
+  document.getElementById('navPendingBadge').textContent = pendingInvites.length;
+  pendingInvites.forEach((inv,i)=>{
+    const card = document.createElement('div');
+    card.className='invite-card rise';
+    card.style.animationDelay=(0.02*i)+'s';
+    card.id = 'invite-'+inv.id;
+    card.innerHTML = `
+      <div class="invite-from"><span class="av">${inv.fromInitials}</span> ${inv.from} invited you</div>
+      <div class="invite-title">${inv.emoji} ${inv.title}</div>
+      <div class="invite-meta">${inv.meta}</div>
+      <div class="invite-actions">
+        <button class="acc-btn" onclick="acceptInvite('${inv.id}')">Accept</button>
+        <button class="dec-btn" onclick="declineInvite('${inv.id}')">Decline</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+function acceptInvite(id){
+  const inv = pendingInvites.find(x=>x.id===id);
+  if(!inv) return;
+  const card = document.getElementById('invite-'+id);
+  card.classList.add('leaving');
+  setTimeout(()=>{
+    pendingInvites = pendingInvites.filter(x=>x.id!==id);
+    myChallenges.push({id:'m_'+id, emoji:inv.emoji, title:inv.title, type:inv.type, metric:'Progress', progress:0, target:100, unit:'%', daysLeft:7});
+    renderInvites(); renderMyChallenges(); renderXP();
+    toast(`🎉 You joined "${inv.title}"!`);
+  }, 380);
+}
+function declineInvite(id){
+  const inv = pendingInvites.find(x=>x.id===id);
+  const card = document.getElementById('invite-'+id);
+  card.classList.add('leaving');
+  setTimeout(()=>{
+    pendingInvites = pendingInvites.filter(x=>x.id!==id);
+    renderInvites();
+    toast(`Declined "${inv.title}"`);
+  }, 380);
+}
+
+/* ================= TABS ================= */
+function switchTab(tab){
+  document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pane-'+tab).classList.add('active');
+  if(tab==='leaderboard') renderLeaderboard();
+}
+
+/* ================= MY CHALLENGES ================= */
+function renderMyChallenges(){
+  const grid = document.getElementById('mychGrid');
+  grid.innerHTML='';
+  document.getElementById('myCt').textContent = myChallenges.length;
+  if(myChallenges.length===0){
+    grid.innerHTML = `<div class="emptystate" style="grid-column:1/-1;"><div class="ic">🎯</div>No active challenges yet.<br><button class="btn primary" style="margin-top:14px;" onclick="switchTab('browse')">Browse Challenges →</button></div>`;
+    return;
+  }
+  myChallenges.forEach((c,i)=>{
+    const pct = Math.round((c.progress/c.target)*100);
+    const card = document.createElement('div');
+    card.className='mych-card rise';
+    card.style.animationDelay=(0.03*i)+'s';
+    card.innerHTML = `
+      <div class="mych-top">
+        <div class="l"><span class="emoji">${c.emoji}</span><h4>${c.title}</h4></div>
+        <span class="typebadge ${c.type}">${c.type}</span>
+      </div>
+      <div class="mych-meta">${c.metric} · ${c.daysLeft} day${c.daysLeft!==1?'s':''} left</div>
+      <div class="bar-track"><div class="bar-fill" data-pct="${pct}" id="bar-${c.id}"></div></div>
+      <div class="mych-foot">
+        <span>${c.progress} / ${c.target} ${c.unit}</span>
+        <button class="logbtn" onclick="logProgress('${c.id}')">+ Log break</button>
+      </div>
+    `;
+    card.querySelector('.mych-top').addEventListener('click', ()=>openDrawer(c));
+    grid.appendChild(card);
+  });
+  requestAnimationFrame(()=>{ setTimeout(()=>{
+    myChallenges.forEach(c=>{ const el=document.getElementById('bar-'+c.id); if(el) el.style.width = Math.min(100, Math.round(c.progress/c.target*100))+'%'; });
+  }, 150); });
+}
+function logProgress(id){
+  const c = myChallenges.find(x=>x.id===id);
+  if(!c) return;
+  c.progress = Math.min(c.target, c.progress + Math.max(1, Math.round(c.target*0.15)));
+  renderMyChallenges();
+  const bar = document.getElementById('bar-'+id);
+  if(bar) setTimeout(()=>{ bar.style.width = Math.min(100, Math.round(c.progress/c.target*100))+'%'; }, 50);
+  if(c.progress >= c.target){
+    setTimeout(()=> triggerCelebration(c), 500);
+  } else {
+    toast(`Logged progress on "${c.title}" — ${Math.round(c.progress/c.target*100)}%`);
+  }
+}
+
+/* ================= CELEBRATION ================= */
+function triggerCelebration(c){
+  document.getElementById('celebText').textContent = `You completed "${c.title}". Reward unlocked.`;
+  const xpGain = 250 + Math.floor(Math.random()*300);
+  document.getElementById('celebXP').textContent = `+${xpGain} XP`;
+  document.getElementById('celebOverlay').classList.add('show');
+  spawnConfetti();
+  XP += xpGain;
+  myChallenges = myChallenges.filter(x=>x.id!==c.id);
+  history.unshift({icon:'🏆', name:c.title, result:'won', label:'Won · just now', xp:xpGain});
+  renderMyChallenges(); renderXP(); renderHistory();
+}
+function closeCelebration(){ document.getElementById('celebOverlay').classList.remove('show'); }
+function spawnConfetti(){
+  const colors=['#C8F135','#F5C542','#ff8a8a','#8ab4ff'];
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');
+    el.className='confetti';
+    el.style.left=Math.random()*100+'vw';
+    el.style.background=colors[Math.floor(Math.random()*colors.length)];
+    el.style.animation=`confettiFall ${1.2+Math.random()*1.2}s ease-in forwards`;
+    el.style.animationDelay=(Math.random()*0.3)+'s';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 2800);
+  }
+  const styleTag = document.getElementById('confettiKeyframes') || (()=>{ const s=document.createElement('style'); s.id='confettiKeyframes'; document.head.appendChild(s); return s; })();
+  styleTag.textContent = `@keyframes confettiFall{to{transform:translateY(100vh) rotate(540deg); opacity:0;}}`;
+}
+
+/* ================= BROWSE ================= */
+function renderChips(){
+  const scopes = [['all','🔥 All'],['solo','👤 Solo'],['duel','⚔️ 1v1 Duel'],['team','🏢 Team'],['community','🌍 Community']].filter(([val])=> hasTeam || val!=='team');
+  if(!hasTeam && activeScope==='team') activeScope='all';
+  const durs = [['any','Any Duration'],['flash','⚡ Flash'],['7d','7-Day'],['30d','Monthly']];
+  const sc = document.getElementById('scopeChips'); sc.innerHTML='';
+  scopes.forEach(([val,label])=>{
+    const c = document.createElement('button'); c.className='chip'+(activeScope===val?' active':''); c.textContent=label;
+    c.onclick=()=>{ activeScope=val; renderChips(); renderBrowse(); };
+    sc.appendChild(c);
+  });
+  const dc = document.getElementById('durationChips'); dc.innerHTML='';
+  durs.forEach(([val,label])=>{
+    const c = document.createElement('button'); c.className='chip'+(activeDuration===val?' active':''); c.textContent=label;
+    c.onclick=()=>{ activeDuration=val; renderChips(); renderBrowse(); };
+    dc.appendChild(c);
+  });
+}
+function renderBrowse(){
+  const q = document.getElementById('browseSearch').value.toLowerCase();
+  const grid = document.getElementById('availGrid');
+  grid.innerHTML='';
+  let list = catalogue.filter(c=>{
+    if(!hasTeam && c.type==='team') return false;
+    if(activeScope!=='all' && c.type!==activeScope) return false;
+    if(activeDuration==='flash' && !c.duration.includes('1 day')) return false;
+    if(activeDuration==='7d' && !c.duration.includes('7 days')) return false;
+    if(activeDuration==='30d' && !c.duration.includes('30 days')) return false;
+    if(q && !c.title.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('browseCt').textContent = catalogue.length;
+  if(list.length===0){ grid.innerHTML = `<div class="emptystate" style="grid-column:1/-1;"><div class="ic">🔍</div>No challenges match those filters.</div>`; return; }
+  list.forEach((c,i)=>{
+    const card = document.createElement('div');
+    card.className='avail-card rise';
+    card.style.animationDelay=(0.02*i)+'s';
+    card.innerHTML = `
+      <div class="avail-top"><span class="avail-emoji">${c.emoji}</span>${c.featured?'<span class="reward">⭐ Featured</span>':''}</div>
+      <span class="diff ${c.diff}">${c.diff}</span>
+      <h4>${c.title}</h4>
+      <p>${c.metric} · ${c.target}</p>
+      <div class="avail-metarow"><span>⏱ ${c.duration}</span><span>👥 ${c.participants} joined</span></div>
+      <div class="avail-foot">
+        <div class="reward">🏅 ${c.reward}</div>
+        <button class="joinbtn ${c.joined?'joined':''}" data-id="${c.id}">${c.joined?'✓ Joined':'Join'}</button>
+      </div>
+    `;
+    card.querySelector('.joinbtn').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      joinChallenge(c, e.target);
+    });
+    card.addEventListener('click', ()=>openDrawer({id:c.id, emoji:c.emoji, title:c.title, type:c.type, metric:c.metric, progress:0, target:100, unit:'%', daysLeft:7, catalogueRef:c}));
+    grid.appendChild(card);
+  });
+}
+function joinChallenge(c, btnEl){
+  if(c.joined){ toast(`Already joined "${c.title}"`); return; }
+  c.joined = true;
+  if(btnEl){ btnEl.textContent='✓ Joined'; btnEl.classList.add('joined'); }
+  myChallenges.push({id:'m_'+c.id, emoji:c.emoji, title:c.title, type:c.type, metric:c.metric, progress:0, target:100, unit:'%', daysLeft:7});
+  renderMyChallenges(); renderXP();
+  toast(`🎉 Joined "${c.title}"! Now in My Challenges.`);
+}
+
+/* ================= LEADERBOARD ================= */
+function renderLeaderboard(){
+  const sel = document.getElementById('lbChallengeSelect');
+  if(sel.options.length===0){
+    myChallenges.forEach(c=>{
+      if(leaderboards[c.id]){ const o=document.createElement('option'); o.value=c.id; o.textContent=c.emoji+' '+c.title; sel.appendChild(o); }
+    });
+  }
+  const cid = sel.value || sel.options[0]?.value;
+  const rows = leaderboards[cid] || [];
+  const sorted = [...rows].sort((a,b)=>b.pts-a.pts);
+  const card = document.getElementById('lbCard');
+  card.innerHTML='';
+  sorted.forEach((m,i)=>{
+    const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const initials = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const row = document.createElement('div');
+    row.className='lb-row rise'+(m.me?' me':'');
+    row.style.animationDelay=(0.03*i)+'s';
+    row.innerHTML = `
+      <div class="lb-rank ${rankClass}">${i+1}</div>
+      <div class="lb-av">${initials}</div>
+      <div class="lb-name"><b>${m.name}${m.me?' (you)':''}</b><small>${cid==='m1'?'breaks logged':'progress'}</small></div>
+      <div class="lb-score">${m.pts}</div>
+    `;
+    card.appendChild(row);
+  });
+}
+
+/* ================= HISTORY ================= */
+function renderHistory(){
+  document.getElementById('histCt').textContent = history.length;
+  countUp(document.getElementById('hStatTotal'), history.filter(h=>h.result!=='abandoned').length);
+  countUp(document.getElementById('hStatWon'), history.filter(h=>h.result==='won').length);
+  countUp(document.getElementById('hStatAband'), history.filter(h=>h.result==='abandoned').length);
+  countUp(document.getElementById('hStatXP'), history.reduce((s,h)=>s+h.xp,0));
+  const list = document.getElementById('histList');
+  list.innerHTML='';
+  history.forEach((h,i)=>{
+    const row = document.createElement('div');
+    row.className='hist-row rise';
+    row.style.animationDelay=(0.02*i)+'s';
+    row.innerHTML = `
+      <div class="ic">${h.icon}</div>
+      <div class="name">${h.name}</div>
+      <span class="result ${h.result}">${h.label}</span>
+      <div class="xp">${h.xp>0?'+'+h.xp+' XP':'—'}</div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+/* ================= DETAIL DRAWER ================= */
+function openDrawer(c){
+  document.getElementById('drawerTitle').textContent = c.emoji+' '+c.title;
+  const pct = Math.round((c.progress/c.target)*100) || 0;
+  const isJoined = myChallenges.some(m=>m.id===c.id || m.title===c.title);
+  document.getElementById('drawerBody').innerHTML = `
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--lime) ${pct}%, #1b1d29 ${pct}%); display:flex; align-items:center; justify-content:center; margin:0 auto;">
+        <div style="width:86px;height:86px;border-radius:50%;background:var(--panel); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <b style="font-family:'Syne',sans-serif; font-size:20px;">${pct}%</b>
+          <small style="color:var(--sub); font-size:10px;">complete</small>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:12.5px; color:var(--sub); margin-bottom:16px; text-align:center;">${c.metric} · <span class="typebadge ${c.type}">${c.type}</span></div>
+    <div class="field"><label>Description</label><p style="font-size:13px; color:var(--sub);">Progress updates automatically when you complete qualifying breaks. All notifications respect your quiet hours from Schedule settings.</p></div>
+    <div class="field"><label>Reward</label><p style="font-size:13px; color:var(--gold);">🎖 +${200+Math.floor(Math.random()*300)} XP on completion</p></div>
+    <button class="btn primary" style="width:100%;" onclick="drawerAction('${c.id}', ${isJoined})">${isJoined ? 'Log Progress' : 'Join Challenge →'}</button>
+  `;
+  document.getElementById('drawer').classList.add('show');
+  document.getElementById('drawerOverlay').classList.add('show');
+}
+function drawerAction(id, isJoined){
+  if(isJoined){
+    logProgress(id);
+    closeDrawer();
+  } else {
+    const c = catalogue.find(x=>x.id===id);
+    if(c) joinChallenge(c, null);
+    closeDrawer();
+  }
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('show');
+  document.getElementById('drawerOverlay').classList.remove('show');
+}
+
+/* ================= CREATE WIZARD ================= */
+let wizStep = 1;
+const wizData = { name:'', desc:'', emoji:'🎯', scope:'solo', metric:'Breaks', target:'', difficulty:'Beginner', start:'', end:'', stake:'' };
+const wizSteps = ['Name','Type','Goal','People','Review'];
+function openWizard(){
+  wizStep = 1;
+  const order = ['duel','solo','team'];
+  wizData.scope = order.find(s=>canCreate(s).ok) || 'duel';
+  document.getElementById('wizardOverlay').classList.add('show'); renderWizard();
+}
+function closeWizard(){ document.getElementById('wizardOverlay').classList.remove('show'); }
+function renderWizard(){
+  document.getElementById('wStepNum').textContent = wizStep;
+  const stepsRow = document.getElementById('stepsRow'); stepsRow.innerHTML='';
+  wizSteps.forEach((s,i)=>{
+    const d = document.createElement('div');
+    d.className='step-dot'+(i+1<wizStep?' done':i+1===wizStep?' current':'');
+    stepsRow.appendChild(d);
+  });
+  const c = document.getElementById('wizardStepContent');
+  document.getElementById('wizBack').style.visibility = wizStep===1?'hidden':'visible';
+  document.getElementById('wizNext').textContent = wizStep===5 ? '✓ Publish Challenge' : 'Continue →';
+
+  if(wizStep===1){
+    c.innerHTML = `
+      <div class="field"><label>Challenge Name</label><input type="text" id="wName" value="${wizData.name}" placeholder="e.g. Neck Ninja Sprint"></div>
+      <div class="field"><label>Description (max 120 chars)</label><textarea id="wDesc" maxlength="120" placeholder="What are participants working toward?">${wizData.desc}</textarea></div>
+      <div class="field"><label>Choose an Emoji</label><div class="emoji-row" id="emojiRow"></div></div>
+    `;
+    const emojis = ['🎯','🏃','💪','🔥','⚡','💯','🧘','💧','👁️','🛡️'];
+    const er = document.getElementById('emojiRow');
+    emojis.forEach(em=>{
+      const b = document.createElement('div'); b.className='emoji-opt'+(wizData.emoji===em?' selected':''); b.textContent=em;
+      b.onclick=()=>{ wizData.emoji=em; document.querySelectorAll('.emoji-opt').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); };
+      er.appendChild(b);
+    });
+  }
+  if(wizStep===2){
+    c.innerHTML = `
+      <div class="field"><label>Challenge Scope</label><div class="optrow" id="scopeOpts"></div></div>
+      <div class="field"><label>What are we measuring?</label><div class="optrow" id="metricOpts"></div></div>
+    `;
+    const scopes=[['solo','👤 Solo'],['duel','⚔️ 1v1 Duel'],['team','🏢 Team'],['community','🌍 Community']];
+    const so = document.getElementById('scopeOpts');
+    scopes.forEach(([val,label])=>{
+      const lock = canCreate(val);
+      const o=document.createElement('div');
+      o.className='opt'+(wizData.scope===val?' selected':'')+(lock.ok?'':' lockopt');
+      o.innerHTML = lock.ok ? label : `${label}<span class="lockreason">${lock.reason}</span>`;
+      o.onclick=()=>{
+        if(!lock.ok){ toast(lock.reason.replace('🔒 ','')+' — this option is locked.'); return; }
+        wizData.scope=val; renderWizard();
+      };
+      so.appendChild(o);
+    });
+    const metrics=['🏃 Breaks','🔥 Streak','💧 Hydration','👁️ Eye Care','🎯 Category','💚 Health Score'];
+    const mo = document.getElementById('metricOpts');
+    metrics.forEach(m=>{ const o=document.createElement('div'); o.className='opt'+(wizData.metric===m?' selected':''); o.textContent=m;
+      o.onclick=()=>{ wizData.metric=m; renderWizard(); }; mo.appendChild(o); });
+  }
+  if(wizStep===3){
+    c.innerHTML = `
+      <div class="field"><label>Target Value</label><input type="text" id="wTarget" value="${wizData.target}" placeholder="e.g. 100 breaks"></div>
+      <div class="field"><label>Difficulty</label><div class="optrow" id="diffOpts"></div></div>
+      <div class="field"><label>Start Date</label><input type="date" id="wStart" value="${wizData.start}"></div>
+      <div class="field"><label>End Date</label><input type="date" id="wEnd" value="${wizData.end}"></div>
+    `;
+    const diffs=['Beginner','Intermediate','Advanced'];
+    const dop = document.getElementById('diffOpts');
+    diffs.forEach(d=>{ const o=document.createElement('div'); o.className='opt'+(wizData.difficulty===d?' selected':''); o.textContent=d;
+      o.onclick=()=>{ wizData.difficulty=d; renderWizard(); }; dop.appendChild(o); });
+
+    if(wizData.scope==='solo'){
+      const stakeDiv = document.createElement('div');
+      stakeDiv.className='stakebox';
+      stakeDiv.innerHTML = `
+        <div class="stakehead">💰 Commitment Stake (optional)</div>
+        <p>Stake ₹ against your own goal. Complete the challenge and get it back in full. Miss it, and it goes to the community bonus-XP pool — never to another player.</p>
+        <input type="number" id="wStake" min="0" step="50" placeholder="e.g. 500" value="${wizData.stake||''}">
+      `;
+      c.appendChild(stakeDiv);
+    } else if(wizData.scope==='duel'){
+      const legalDiv = document.createElement('div');
+      legalDiv.className='legalbox';
+      legalDiv.innerHTML = `
+        <div class="lh">⚠️ Cash staking on 1v1 Duels</div>
+        <p>Peer-to-peer money staking isn't available yet — it needs legal/compliance review (gambling-law implications vary by state) before it can ship. This duel will run for XP and badges only.</p>
+      `;
+      c.appendChild(legalDiv);
+    }
+  }
+  if(wizStep===4){
+    c.innerHTML = `
+      <div class="field"><label>Invite Participants (email or department)</label><input type="text" id="wInvite" placeholder="team@company.com or Engineering"></div>
+      <div class="field"><label>Prize / Reward (optional)</label><input type="text" id="wPrize" placeholder="e.g. £50 voucher for the winner"></div>
+      <p style="font-size:12px; color:var(--sub);">Participants receive an in-app invite. Progress tracking starts when the challenge begins. All notifications respect participants' quiet hours.</p>
+    `;
+  }
+  if(wizStep===5){
+    c.innerHTML = `
+      <label style="font-size:11.5px; color:var(--sub); text-transform:uppercase; letter-spacing:.04em;">Your Challenge Preview</label>
+      <div class="preview-card">
+        <div class="pt">${wizData.emoji} ${wizData.name || 'My Challenge'}</div>
+        <div class="pd">${wizData.scope} · ${wizData.difficulty} · ${wizData.metric}</div>
+        <p style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">${wizData.desc || 'Add a description in step 1.'}</p>
+        ${wizData.stake ? `<div style="font-size:12px; color:var(--gold); margin-bottom:6px;">💰 ₹${wizData.stake} commitment stake — refunded on completion</div>` : ''}
+        <div style="font-size:12px; color:var(--gold);">🎖 +200 XP on completion</div>
+      </div>
+      <p style="font-size:11.5px; color:var(--sub); margin-top:14px;">✓ Your challenge will be published immediately and visible to eligible participants in the Browse tab.</p>
+    `;
+  }
+}
+function wizardNext(){
+  if(wizStep===1){ wizData.name=document.getElementById('wName').value; wizData.desc=document.getElementById('wDesc').value; if(!wizData.name){ toast('Give your challenge a name first'); return; } }
+  if(wizStep===3){ wizData.target=document.getElementById('wTarget').value; wizData.start=document.getElementById('wStart').value; wizData.end=document.getElementById('wEnd').value; const stakeEl=document.getElementById('wStake'); wizData.stake = stakeEl ? stakeEl.value : ''; }
+  if(wizStep===5){ publishChallenge(); return; }
+  wizStep++; renderWizard();
+}
+function wizardBack(){ if(wizStep>1){ wizStep--; renderWizard(); } }
+function publishChallenge(){
+  const newC = {id:'custom_'+Date.now(), emoji:wizData.emoji, title:wizData.name||'My Challenge', type:wizData.scope, metric:wizData.metric, target:'target', duration:'7 days', reward:'+200 XP', diff:wizData.difficulty.toLowerCase(), participants:1, featured:false, joined:true};
+  catalogue.unshift(newC);
+  myChallenges.push({id:'m_'+newC.id, emoji:newC.emoji, title:newC.title, type:newC.type, metric:newC.metric, progress:0, target:100, unit:'%', daysLeft:7});
+  closeWizard();
+  renderMyChallenges(); renderBrowse(); renderXP();
+  switchTab('my');
+  toast(`✅ "${newC.title}" published and live!`);
+}
+
+/* ================= INIT ================= */
+renderXP(); renderInvites(); renderMyChallenges(); renderChips(); renderBrowse(); renderHistory();
+document.getElementById('chipIndividual').classList.add('active');
+document.getElementById('browseSearch').addEventListener('input', renderBrowse);
+</script>
+</body>
+</html>
