@@ -1,6 +1,8 @@
 import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from './store/auth.store';
+import { api } from './lib/api';
 import GlobalEffects from './components/effects/GlobalEffects';
 import Cursor from './components/Cursor';
 
@@ -69,12 +71,25 @@ export default function App() {
   const { user } = useAuthStore();
   const isAuthenticated = !!user;
 
+  const { data: settings } = useQuery({
+    queryKey: ['settings'],
+    queryFn: () => api.get<any>('/api/settings'),
+    enabled: isAuthenticated,
+    staleTime: 60_000,
+  });
+
+  const customCursorEnabled = !isAuthenticated || settings?.accessibility?.custom_cursor !== false;
+
   return (
     <>
-      <Cursor />
+      <Cursor enabled={customCursorEnabled} />
       <ScrollToTop />
       <GlobalEffects />
-      {isAuthenticated && <TeamsBreakToast />}
+      {isAuthenticated && (
+        <ErrorBoundary fallback={null}>
+          <TeamsBreakToast />
+        </ErrorBoundary>
+      )}
       <Routes>
         {/* Root — show Landing for guests, redirect authenticated users to dashboard */}
         <Route

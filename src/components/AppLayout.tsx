@@ -5,7 +5,6 @@ import { motion, useReducedMotion, Variants } from 'framer-motion';
 import { springToken, transitionFast } from '../lib/motionTokens';
 import { useAuthStore } from '../store/auth.store';
 import { api, ROUTES } from '../lib/api';
-import Cursor from './Cursor';
 import AriaAnnouncer from './ui/AriaAnnouncer';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useDashboardRealtime } from '../hooks/useDashboardRealtime';
@@ -1010,7 +1009,6 @@ export default function AppLayout() {
   return (
     <div className="dashboard-layout">
       <AriaAnnouncer />
-      <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
       <PremiumSidebar streakDays={streakDays} />
       <main className="dash-main">
         <Topbar displayName={displayName} scheduleCount={scheduleCount} timezone={settings?.profile?.timezone} />

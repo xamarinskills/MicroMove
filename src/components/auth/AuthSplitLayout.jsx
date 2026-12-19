@@ -2,12 +2,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import AnimatedBackground from './AnimatedBackground';
-import Cursor from '../Cursor';
 
 export default function AuthSplitLayout({ children, leftPanel }) {
   return (
     <div className="auth-layout-split">
-      <Cursor />
       {/* LEFT */}
       <div className="auth-split-left">
         <AnimatedBackground variant="split" />

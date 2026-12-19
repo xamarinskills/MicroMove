@@ -2,7 +2,6 @@ import React, { useState, useCallback, useEffect } from 'react'
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import Cursor from '../../components/Cursor'
 import { ReadinessPanel } from './panels/ReadinessPanel'
 import { PlayerPanel }    from './panels/PlayerPanel'
 import { CoachPanel }     from './panels/CoachPanel'
@@ -330,29 +329,23 @@ export default function ExercisePlayer() {
   // ── Loading & Error states ─────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <>
-        <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
-        <div className="ep-loading-screen">
-          <div className="ep-loading-spinner" />
-          <span>Loading exercise…</span>
-        </div>
-      </>
+      <div className="ep-loading-screen">
+        <div className="ep-loading-spinner" />
+        <span>Loading exercise…</span>
+      </div>
     )
   }
 
   if (isError || !exercise) {
     return (
-      <>
-        <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
-        <div className="ep-error-screen">
-          <div className="ep-error-icon">⚠️</div>
-          <h2>Exercise not found</h2>
-          <p>The exercise could not be loaded.</p>
-          <Link to="/exercises" className="ep-btn ep-btn-primary">
-            Back to Library
-          </Link>
-        </div>
-      </>
+      <div className="ep-error-screen">
+        <div className="ep-error-icon">⚠️</div>
+        <h2>Exercise not found</h2>
+        <p>The exercise could not be loaded.</p>
+        <Link to="/exercises" className="ep-btn ep-btn-primary">
+          Back to Library
+        </Link>
+      </div>
     )
   }
 
@@ -364,7 +357,6 @@ export default function ExercisePlayer() {
 
     return (
       <>
-        <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
         <div className="ep-idle-screen">
           <div className="ep-idle-card">
             <button
@@ -432,7 +424,6 @@ export default function ExercisePlayer() {
   if (phase === 'summary') {
     return (
       <>
-        <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
         <div className="ep-summary-screen">
           <div className="ep-summary-card">
             {/* Header */}
@@ -570,7 +561,6 @@ export default function ExercisePlayer() {
   // ── Main 3-panel layout ────────────────────────────────────────────────────
   return (
     <>
-      <Cursor enabled={settings?.accessibility?.custom_cursor !== false} />
       <div className="ep-shell" data-phase={phase}>
 
         {/* Left panel: Readiness check OR live form correction */}

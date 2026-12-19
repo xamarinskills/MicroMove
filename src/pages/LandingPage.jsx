@@ -1,5 +1,4 @@
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import Cursor from '../components/Cursor';
 import Navbar from '../components/Navbar';
 import Ticker from '../components/Ticker';
 import Hero from '../components/Hero';
@@ -19,7 +18,6 @@ export default function LandingPage() {
 
   return (
     <>
-      <Cursor />
       <Navbar />
       <Ticker />
       <SoundController />

@@ -2,7 +2,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import AnimatedBackground from './AnimatedBackground';
-import Cursor from '../Cursor';
 
 /**
  * @param {Object} props
@@ -21,7 +20,6 @@ export default function AuthCardLayout({
 }) {
   return (
     <div className="auth-layout-card">
-      <Cursor />
       <AnimatedBackground variant="card" />
 
       {/* NAV */}
