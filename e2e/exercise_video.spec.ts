@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5174';
-const EMAIL = 'cadburyboy2012@gmail.com';
-const PASSWORD = 'Password@1';
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5173';
+const EMAIL = process.env.E2E_TEST_EMAIL || '';
+const PASSWORD = process.env.E2E_TEST_PASSWORD || '';
 
 // Real login using the /login page with actual credentials
 async function realLogin(page: any) {
@@ -19,6 +19,7 @@ async function realLogin(page: any) {
 test.use({ baseURL: BASE_URL });
 
 test.describe('Exercise Video Player E2E Integration', () => {
+  test.skip(!EMAIL || !PASSWORD, 'Requires E2E_TEST_EMAIL and E2E_TEST_PASSWORD for live Supabase login');
   test('loads step-by-step videos and navigates between them', async ({ page }) => {
     // 1. Log in
     await realLogin(page);

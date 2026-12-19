@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5173';
-const EMAIL = 'cadburyboy2012@gmail.com';
-const PASSWORD = 'Password@1';
+const EMAIL = process.env.E2E_TEST_EMAIL || '';
+const PASSWORD = process.env.E2E_TEST_PASSWORD || '';
 
 async function realLogin(page: any) {
   await page.goto(`${BASE_URL}/login`);
@@ -17,6 +17,7 @@ async function realLogin(page: any) {
 test.use({ baseURL: BASE_URL });
 
 test.describe('Settings – Integrations & DND Auto-Pause', () => {
+  test.skip(!EMAIL || !PASSWORD, 'Requires E2E_TEST_EMAIL and E2E_TEST_PASSWORD for live Supabase login');
   test('displays placeholders for coming-soon tools and triggers test auto-pause successfully', async ({ page }) => {
     let isConnected = false;
 

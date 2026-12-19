@@ -43,7 +43,7 @@ test.describe('1. Page Load', () => {
   })
 
   test('sidebar is rendered with navigation links', async ({ dashboardPage: page }) => {
-    const sidebar = page.locator('aside.sidebar')
+    const sidebar = page.locator('aside')
     await expect(sidebar).toBeVisible()
     await expect(sidebar.getByText('Dashboard')).toBeVisible()
     await expect(sidebar.getByText('Exercises')).toBeVisible()
@@ -53,7 +53,7 @@ test.describe('1. Page Load', () => {
   })
 
   test('KPI cards row renders 4 stat cards', async ({ dashboardPage: page }) => {
-    const cards = page.locator('.kpi-card')
+    const cards = page.locator('.dv2-kpi-card')
     await expect(cards).toHaveCount(4)
   })
 
@@ -132,7 +132,7 @@ test.describe('2. Layout & Responsiveness', () => {
   })
 
   test('desktop: sidebar and main content are side-by-side', async ({ dashboardPage: page }) => {
-    const sidebar = await page.locator('aside.sidebar').boundingBox()
+    const sidebar = await page.locator('aside').boundingBox()
     const main = await page.locator('.dash-main').boundingBox()
     expect(sidebar).not.toBeNull()
     expect(main).not.toBeNull()
@@ -242,7 +242,7 @@ test.describe('3. Core UI Interactions', () => {
 
   test.describe('Sidebar navigation', () => {
     test('Dashboard link is active when on /dashboard', async ({ dashboardPage: page }) => {
-      const dashLink = page.locator('aside.sidebar a[href="/dashboard"]')
+      const dashLink = page.locator('aside a[href="/dashboard"]')
       await expect(dashLink).toHaveClass(/active/)
     })
 
@@ -251,12 +251,12 @@ test.describe('3. Core UI Interactions', () => {
       await page.route('**/api/exercises**', route =>
         route.fulfill({ json: { success: true, data: { exercises: [], total: 0, pages: 1 }, message: 'ok', timestamp: new Date().toISOString() } })
       )
-      await page.locator('aside.sidebar a[href="/exercises"]').click()
+      await page.locator('aside a[href="/exercises"]').click()
       await expect(page).toHaveURL(/\/exercises/)
     })
 
     test('MicroMove logo link is present in sidebar', async ({ dashboardPage: page }) => {
-      const logo = page.locator('aside.sidebar .sb-logo')
+      const logo = page.locator('aside a[href="/"]')
       await expect(logo).toBeVisible()
       await expect(logo).toHaveText(/MicroMove/)
     })
@@ -354,7 +354,7 @@ test.describe('4. Auth States', () => {
 test.describe('5. API Data Regression', () => {
   test.describe('GET /api/dashboard — success shape', () => {
     test('dashboard data loads: KPI cards have 4 items', async ({ dashboardPage: page }) => {
-      await expect(page.locator('.kpi-card')).toHaveCount(4)
+      await expect(page.locator('.dv2-kpi-card')).toHaveCount(4)
     })
 
     test('KPI labels render: Breaks Today, Streak, Pain Score, Time Moved', async ({ dashboardPage: page }) => {
@@ -558,8 +558,8 @@ test.describe('7. Edge Cases', () => {
     )
     await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
     // No horizontal scroll on sidebar
-    const sidebarWidth = await page.locator('aside.sidebar').evaluate(el => el.scrollWidth)
-    const sidebarClientWidth = await page.locator('aside.sidebar').evaluate(el => el.clientWidth)
+    const sidebarWidth = await page.locator('aside').evaluate(el => el.scrollWidth)
+    const sidebarClientWidth = await page.locator('aside').evaluate(el => el.clientWidth)
     // scrollWidth should not massively exceed clientWidth
     expect(sidebarWidth).toBeLessThanOrEqual(sidebarClientWidth + 20)
   })
@@ -613,7 +613,7 @@ test.describe('7. Edge Cases', () => {
     )
     await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
     await expect(page.locator('.dashboard-layout')).toBeVisible()
-    await expect(page.locator('.kpi-card')).toHaveCount(4)
+    await expect(page.locator('.dv2-kpi-card')).toHaveCount(4)
   })
 
   test('dashboard renders when next_session is null', async ({ page }) => {
@@ -674,7 +674,7 @@ test.describe('8. Accessibility Smoke Tests', () => {
   })
 
   test('sidebar links have proper href attributes', async ({ dashboardPage: page }) => {
-    const links = page.locator('aside.sidebar a')
+    const links = page.locator('aside a')
     const count = await links.count()
     expect(count).toBeGreaterThan(0)
     for (let i = 0; i < count; i++) {

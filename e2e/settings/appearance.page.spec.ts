@@ -86,14 +86,20 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
     await injectAuth(page)
     await setupApiMocks(page)
     await setupSettingsMocks(page)
-    await page.goto('/settings', { waitUntil: 'domcontentloaded' })
+    await page.goto('/settings', { waitUntil: 'networkidle' })
+    await page.waitForTimeout(300)
   })
 
   // Helper to click Save Changes and wait for state propagation
   async function saveChanges(page: Page) {
-    const saveBtn = page.locator('.save-btn').first()
+    // Dismiss break alert toast if visible so it doesn't intercept SaveActionDock clicks
+    const dismissBtn = page.getByRole('button', { name: 'Dismiss notification' })
+    if (await dismissBtn.isVisible().catch(() => false)) {
+      await dismissBtn.click()
+    }
+    const saveBtn = page.getByRole('button', { name: /Save Changes/i }).first()
     await saveBtn.waitFor({ state: 'visible', timeout: 5000 })
-    await saveBtn.click()
+    await saveBtn.click({ force: true })
     await page.waitForTimeout(600)
   }
 
@@ -107,9 +113,9 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
     await page.locator('.settings-nav button').filter({ hasText: /Appearance/i }).click()
 
     // Select Light theme card
-    const lightCard = page.locator('.theme-card').filter({ hasText: 'Light' })
+    const lightCard = page.locator('.theme-card').filter({ hasText: 'Light' }).first()
     await expect(lightCard).toBeVisible()
-    await lightCard.click()
+    await lightCard.click({ force: true })
 
     // Save changes to apply theme classes
     await saveChanges(page)
@@ -122,8 +128,8 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
   test('theme selection - dark mode toggles dark-theme class', async ({ page }) => {
     await page.locator('.settings-nav button').filter({ hasText: /Appearance/i }).click()
 
-    const darkCard = page.locator('.theme-card').filter({ hasText: 'Dark' })
-    await darkCard.click()
+    const darkCard = page.locator('.theme-card').filter({ hasText: 'Dark' }).first()
+    await darkCard.click({ force: true })
 
     await saveChanges(page)
 
@@ -136,7 +142,7 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
 
     // Click the custom toggle switch slider (span.tog-sl) instead of the hidden input
     const compactRow = page.locator('.srow').filter({ hasText: 'Compact layout' })
-    await compactRow.locator('.tog-sl').click({ force: true })
+    await compactRow.locator('label').first().click()
 
     await saveChanges(page)
 
@@ -148,7 +154,7 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
     await page.locator('.settings-nav button').filter({ hasText: /Appearance/i }).click()
 
     const animRow = page.locator('.srow').filter({ hasText: 'Animations & transitions' })
-    await animRow.locator('.tog-sl').click({ force: true })
+    await animRow.locator('label').first().click()
 
     await saveChanges(page)
 
@@ -160,7 +166,7 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
     await page.locator('.settings-nav button').filter({ hasText: /Accessibility/i }).click()
 
     const motionRow = page.locator('.srow').filter({ hasText: 'Reduce motion' })
-    await motionRow.locator('.tog-sl').click({ force: true })
+    await motionRow.locator('label').first().click()
 
     await saveChanges(page)
 
@@ -172,7 +178,7 @@ test.describe('Appearance Settings & Accessibility Integrations', () => {
     await page.locator('.settings-nav button').filter({ hasText: /Accessibility/i }).click()
 
     const contrastRow = page.locator('.srow').filter({ hasText: 'High contrast mode' })
-    await contrastRow.locator('.tog-sl').click({ force: true })
+    await contrastRow.locator('label').first().click()
 
     await saveChanges(page)
 

@@ -126,7 +126,30 @@ export async function syncUserCalendar(userId: string): Promise<void> {
 
     if (!eventsResponse.ok) {
       const errText = await eventsResponse.text();
-      logger.error('Failed to fetch calendar events from Google API', { error: errText, userId });
+      const isServiceDisabled =
+        eventsResponse.status === 403 &&
+        (errText.includes('SERVICE_DISABLED') || errText.includes('accessNotConfigured'));
+
+      if (isServiceDisabled) {
+        if (!calendarApiDisabled) {
+          calendarApiDisabled = true;
+          logger.warn(
+            'Google Calendar API is disabled in GCP project — pausing background calendar sync until enabled and server restarted',
+            { status: eventsResponse.status, userId }
+          );
+          if (syncIntervalId) {
+            clearInterval(syncIntervalId);
+            syncIntervalId = null;
+          }
+        }
+        return;
+      }
+
+      logger.error('Failed to fetch calendar events from Google API', {
+        status: eventsResponse.status,
+        error: errText.slice(0, 500),
+        userId,
+      });
       return;
     }
 
@@ -176,13 +199,19 @@ export async function syncUserCalendar(userId: string): Promise<void> {
  * Global Sync Scheduler loop. Runs every 5 minutes to poll connected user calendars.
  */
 let syncIntervalId: NodeJS.Timeout | null = null;
+let calendarApiDisabled = false;
+
+export function resetCalendarApiCircuitBreaker(): void {
+  calendarApiDisabled = false;
+}
 
 export function startCalendarSyncScheduler(intervalMs = 1000 * 60 * 5): void {
-  if (syncIntervalId) return;
+  if (syncIntervalId || calendarApiDisabled) return;
 
   logger.info('Starting global Google Calendar synchronization scheduler...');
   
   const runSync = async () => {
+    if (calendarApiDisabled) return;
     try {
       const supabaseAdmin = createClient(
         env.SUPABASE_URL,
@@ -201,6 +230,7 @@ export function startCalendarSyncScheduler(intervalMs = 1000 * 60 * 5): void {
       logger.info(`Polling calendar sync for ${integrations.length} connected users`);
       
       for (const item of integrations) {
+        if (calendarApiDisabled) break;
         await syncUserCalendar(item.user_id);
       }
     } catch (err) {

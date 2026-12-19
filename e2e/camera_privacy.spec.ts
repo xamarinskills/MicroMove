@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5174';
-const EMAIL = 'cadburyboy2012@gmail.com';
-const PASSWORD = 'Password@1';
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5173';
+const EMAIL = process.env.E2E_TEST_EMAIL || '';
+const PASSWORD = process.env.E2E_TEST_PASSWORD || '';
 
 // Real login helper
 async function realLogin(page: any) {
@@ -18,6 +18,7 @@ async function realLogin(page: any) {
 test.use({ baseURL: BASE_URL });
 
 test.describe('Sprint 4: Camera Privacy & Skip Readiness E2E Tests', () => {
+  test.skip(!EMAIL || !PASSWORD, 'Requires E2E_TEST_EMAIL and E2E_TEST_PASSWORD for live Supabase login');
   test('camera status toggle, offline overlay, and skip readiness count persistence', async ({ page }) => {
     // 1. Setup window dialog handler to auto-accept the "Always skip" confirm dialog
     let dialogTriggered = false;

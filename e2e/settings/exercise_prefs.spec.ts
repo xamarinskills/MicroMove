@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5173';
-const EMAIL = 'cadburyboy2012@gmail.com';
-const PASSWORD = 'Password@1';
+const EMAIL = process.env.E2E_TEST_EMAIL || '';
+const PASSWORD = process.env.E2E_TEST_PASSWORD || '';
 
 // Real login using the /login page with actual credentials
 async function realLogin(page: any) {
@@ -19,6 +19,7 @@ async function realLogin(page: any) {
 test.use({ baseURL: BASE_URL });
 
 test.describe('Settings – Exercise Preferences (Real API)', () => {
+  test.skip(!EMAIL || !PASSWORD, 'Requires E2E_TEST_EMAIL and E2E_TEST_PASSWORD for live Supabase login');
   test('saves all exercise preference fields and persists after page refresh', async ({ page }) => {
     // ── Login ──
     await realLogin(page);
@@ -73,7 +74,7 @@ test.describe('Settings – Exercise Preferences (Real API)', () => {
 
     // ── Click the floating Save Changes bar (always visible when dirty) ──
     // Use the .save-btn in the floating save bar, not the topbar button
-    const saveBtn = page.locator('.save-btn').first();
+    const saveBtn = page.getByRole('button', { name: /Save Changes/i }).first();
     await saveBtn.waitFor({ state: 'visible', timeout: 5000 });
     await saveBtn.click();
     console.log('🔘 Floating Save Changes bar clicked');
