@@ -122,7 +122,9 @@ export function useExercises(initialLimit = 12) {
   // ── Resolve selected slug → category UUID for the API (needs ?category=UUID) ─
   const categoryId = (() => {
     if (category === 'all') return null
-    return categoriesQuery.data?.find(c => c.slug === category)?.id ?? null
+    return Array.isArray(categoriesQuery.data)
+      ? (categoriesQuery.data.find(c => c.slug === category)?.id ?? null)
+      : null
   })()
 
   // ── Exercise list ───────────────────────────────────────────────────────────
@@ -203,9 +205,16 @@ export function useExercises(initialLimit = 12) {
   })
 
   // ── Derived helpers ─────────────────────────────────────────────────────────
+  const rawFavs = favouritesQuery.data as unknown
+  const favouritesList: Exercise[] = Array.isArray(rawFavs)
+    ? rawFavs
+    : Array.isArray((rawFavs as { favourites?: Exercise[] } | null | undefined)?.favourites)
+      ? (rawFavs as { favourites: Exercise[] }).favourites
+      : []
+
   const isFavourite = useCallback(
-    (id: string) => favouritesQuery.data?.some(f => f.id === id) ?? false,
-    [favouritesQuery.data]
+    (id: string) => favouritesList.some(f => f.id === id),
+    [favouritesList]
   )
 
   const toggleFavourite = useCallback(
@@ -235,6 +244,6 @@ export function useExercises(initialLimit = 12) {
     toggleFavourite,
 
     // computed
-    favouriteCount: favouritesQuery.data?.length ?? 0,
+    favouriteCount: favouritesList.length,
   }
 }

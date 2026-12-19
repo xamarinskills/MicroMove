@@ -595,7 +595,7 @@ export default function Sidebar({ activeRoute, streakDays }: SidebarProps) {
   // Sync --sidebar-w CSS var on BOTH .dashboard-layout and :root
   // so every page (Dashboard, Settings, Schedule…) responds to collapse/expand
   useEffect(() => {
-    const w = (isMobile || !isOpen) ? `${COLLAPSED_W}px` : `${EXPANDED_W}px`;
+    const w = isMobile ? '0px' : (isOpen ? `${EXPANDED_W}px` : `${COLLAPSED_W}px`);
     // .dashboard-layout drives dash-main margin on inner pages
     const layout = document.querySelector('.dashboard-layout') as HTMLElement | null;
     if (layout) layout.style.setProperty('--sidebar-w', w);

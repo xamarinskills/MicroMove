@@ -1074,7 +1074,7 @@ export default function ExerciseLibraryV2() {
           >
             All
           </motion.button>
-          {(categories.data ?? []).map((cat) => (
+          {(Array.isArray(categories.data) ? categories.data : []).map((cat) => (
             <motion.button
               key={cat.id}
               className={`el-v2-chip${category === cat.slug ? ' active' : ''}`}

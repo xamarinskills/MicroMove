@@ -624,12 +624,18 @@ function HeroSection({ data, hydrationData, onOpenHealthModal }: { data: any; hy
 }
 
 function MissionCard({ missions, onComplete }: {
-  missions: any[]
+  missions: any[] | { missions?: any[] } | null | undefined
   onComplete?: (missionType: string) => void
 }) {
   const reduceMotion = useEffectiveReduceMotion()
 
-  const tasks = (missions || []).map(m => ({
+  const safeMissions: any[] = Array.isArray(missions)
+    ? missions
+    : Array.isArray((missions as { missions?: any[] } | null | undefined)?.missions)
+      ? (missions as { missions: any[] }).missions
+      : []
+
+  const tasks = safeMissions.map(m => ({
     id: m.id,
     type: m.type,
     name: m.name,
@@ -1312,8 +1318,10 @@ function AIInsightCard({
   const reduceMotion = useEffectiveReduceMotion()
   const [showRecs, setShowRecs] = useState(false)
 
+  const safeInsights: any[] = Array.isArray(aiInsight) ? aiInsight : []
+
   // Find general insight
-  const general = aiInsight?.find((item: any) => item.region === 'general')
+  const general = safeInsights.find((item: any) => item.region === 'general')
   const msg = general?.insight_text || (
     !painTracker.length
       ? 'Log your pain levels to unlock AI body analysis.'
@@ -1323,7 +1331,7 @@ function AIInsightCard({
   )
 
   // Find specific regions
-  const regions = aiInsight?.filter((item: any) => item.region !== 'general') || []
+  const regions = safeInsights.filter((item: any) => item.region !== 'general')
 
   // All recommended exercises combined
   const allRecommendations = regions.flatMap((r: any) =>

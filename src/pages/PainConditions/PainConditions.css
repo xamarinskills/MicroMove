@@ -99,9 +99,24 @@
 .content.pain-conditions-page {
   padding: 28px 32px;
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 320px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.content.pain-conditions-page > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .content.pain-conditions-page {
+    padding: 12px 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ── LEFT PANEL: BODY MAP & PROFILE ── */
