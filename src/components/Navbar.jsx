@@ -11,7 +11,7 @@ export default function Navbar() {
       <ul className="nav-links">
         <li><a href="#features">Features</a></li>
         <li><a href="#exercises">Exercises</a></li>
-        <li><a href="#pricing">Pricing</a></li>
+        <li><Link to="/pricing">Pricing</Link></li>
         <li><a href="#teams">For Teams</a></li>
       </ul>
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>

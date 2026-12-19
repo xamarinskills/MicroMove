@@ -29,7 +29,7 @@ const STEPS = [
 
 export default function HowItWorks() {
     return (
-        <section className="section" style={{ paddingTop: 0 }}>
+        <section className="section" id="demo" style={{ paddingTop: 0 }}>
             <div className="section-label reveal">
                 <div className="section-label-line" />
                 <span>How It Works</span>

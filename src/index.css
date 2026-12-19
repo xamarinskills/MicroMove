@@ -97,6 +97,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -1466,6 +1467,8 @@ footer {
 
   .hero {
     padding: 100px 20px 60px;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   .hero-float-card,
@@ -1475,6 +1478,18 @@ footer {
 
   .section {
     padding: 80px 20px;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .section-title {
+    font-size: clamp(1.75rem, 7vw, 2.4rem);
+    overflow-wrap: break-word;
+  }
+
+  .ex-scroll-wrap {
+    margin: 0 -20px;
+    padding: 0 20px;
   }
 
   .pain-grid {

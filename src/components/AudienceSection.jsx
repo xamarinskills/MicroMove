@@ -39,7 +39,7 @@ const AUDIENCES = [
 
 export default function AudienceSection() {
     return (
-        <section className="section" style={{ paddingTop: 0 }}>
+        <section className="section" id="teams" style={{ paddingTop: 0 }}>
             <div className="section-label reveal">
                 <div className="section-label-line" />
                 <span>Who It&apos;s For</span>

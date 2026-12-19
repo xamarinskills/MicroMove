@@ -33,7 +33,10 @@ export default function Hero() {
           Start for Free
           <span className="btn-arrow">↗</span>
         </button>
-        <button className="btn-secondary">
+        <button
+          className="btn-secondary"
+          onClick={() => document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' })}
+        >
           Watch Demo
           <span className="btn-arrow">▶</span>
         </button>

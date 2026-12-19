@@ -18,7 +18,9 @@ export default function CTASection() {
         <button className="btn-large" onClick={() => navigate('/signup')}>
           Get MicroMove Free →
         </button>
-        <button className="btn-outline">For Teams &amp; Companies</button>
+        <button className="btn-outline" onClick={() => navigate('/pricing')}>
+          For Teams &amp; Companies
+        </button>
       </div>
     </section>
   );
