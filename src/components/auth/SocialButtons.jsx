@@ -1,6 +1,6 @@
 // src/components/auth/SocialButtons.jsx
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { supabase } from '../../lib/supabase';
 
 // Proper SVG icons for each provider
 const GoogleIcon = () => (
@@ -27,62 +27,104 @@ const MicrosoftIcon = () => (
   </svg>
 );
 
-export default function SocialButtons({ showDivider = false, dividerText = 'or continue with email' }) {
-  const navigate = useNavigate();
-  const [loadingProvider, setLoadingProvider] = useState(null);
+const PROVIDERS = [
+  { id: 'google', oauthKey: 'google', label: 'Google', Icon: GoogleIcon, spinnerColor: '#4285F4' },
+  { id: 'apple', oauthKey: 'apple', label: 'Apple', Icon: AppleIcon, spinnerColor: 'var(--text)' },
+  { id: 'microsoft', oauthKey: 'azure', label: 'Microsoft', Icon: MicrosoftIcon, spinnerColor: '#00A4EF' },
+];
 
-  const handleSocial = (provider) => {
-    setLoadingProvider(provider);
-    setTimeout(() => {
-      navigate('/dashboard');
-    }, 1200);
+/**
+ * @param {{ showDivider?: boolean, dividerText?: string, enabledProviders?: string[] }} props
+ */
+export default function SocialButtons({
+  showDivider = false,
+  dividerText = 'or continue with email',
+  enabledProviders = [],
+}) {
+  const [loadingProvider, setLoadingProvider] = useState(null);
+  const [oauthError, setOauthError] = useState('');
+
+  const handleSocial = async (provider) => {
+    if (!enabledProviders.includes(provider.id)) return;
+    setOauthError('');
+    setLoadingProvider(provider.id);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: provider.oauthKey,
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) {
+        setOauthError(error.message || `${provider.label} sign-in is unavailable.`);
+        setLoadingProvider(null);
+      }
+    } catch (err) {
+      setOauthError(err?.message || `${provider.label} sign-in failed.`);
+      setLoadingProvider(null);
+    }
   };
 
   return (
     <>
-      <div className="social-row">
-        <button
-          type="button"
-          className="social-btn"
-          onClick={() => handleSocial('google')}
-          disabled={!!loadingProvider}
-        >
-          {loadingProvider === 'google' ? (
-            <div className="spinner" style={{ borderTopColor: '#4285F4', borderColor: 'rgba(66,133,244,0.2)' }} />
-          ) : (
-            <GoogleIcon />
-          )}
-          Google
-        </button>
-
-        <button
-          type="button"
-          className="social-btn"
-          onClick={() => handleSocial('apple')}
-          disabled={!!loadingProvider}
-        >
-          {loadingProvider === 'apple' ? (
-            <div className="spinner" style={{ borderTopColor: 'var(--text)', borderColor: 'rgba(255,255,255,0.2)' }} />
-          ) : (
-            <AppleIcon />
-          )}
-          Apple
-        </button>
-
-        <button
-          type="button"
-          className="social-btn"
-          onClick={() => handleSocial('microsoft')}
-          disabled={!!loadingProvider}
-        >
-          {loadingProvider === 'microsoft' ? (
-            <div className="spinner" style={{ borderTopColor: '#00A4EF', borderColor: 'rgba(0,164,239,0.2)' }} />
-          ) : (
-            <MicrosoftIcon />
-          )}
-          Microsoft
-        </button>
+      <div className="social-row" data-testid="social-auth-row">
+        {PROVIDERS.map((provider) => {
+          const isEnabled = enabledProviders.includes(provider.id);
+          const { Icon } = provider;
+          return (
+            <button
+              key={provider.id}
+              type="button"
+              className="social-btn"
+              data-testid={`social-btn-${provider.id}`}
+              onClick={() => handleSocial(provider)}
+              disabled={!isEnabled || !!loadingProvider}
+              aria-disabled={!isEnabled || !!loadingProvider}
+              title={
+                isEnabled
+                  ? `Continue with ${provider.label}`
+                  : `${provider.label} sign-in is coming soon — please use email below`
+              }
+              style={
+                !isEnabled
+                  ? { opacity: 0.55, cursor: 'not-allowed', position: 'relative' }
+                  : undefined
+              }
+            >
+              {loadingProvider === provider.id ? (
+                <div
+                  className="spinner"
+                  style={{ borderTopColor: provider.spinnerColor, borderColor: 'rgba(255,255,255,0.2)' }}
+                />
+              ) : (
+                <Icon />
+              )}
+              <span>{provider.label}</span>
+              {!isEnabled && (
+                <span
+                  style={{
+                    fontSize: '0.6rem',
+                    fontWeight: 600,
+                    padding: '1px 5px',
+                    borderRadius: '4px',
+                    background: 'rgba(255,255,255,0.08)',
+                    color: 'var(--muted, #9aa0ae)',
+                    marginLeft: '2px',
+                  }}
+                >
+                  Soon
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
+
+      {oauthError && (
+        <div role="alert" style={{ color: '#f87171', fontSize: '0.78rem', marginTop: '8px', textAlign: 'center' }}>
+          {oauthError}
+        </div>
+      )}
 
       {showDivider && (
         <div className="or-div">

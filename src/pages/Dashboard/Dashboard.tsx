@@ -1577,8 +1577,9 @@ function WeeklyProgressCard({
   const color = period === '6M' ? '#35F1C8' : period === 'M' ? '#F1A935' : 'var(--accent, #C8F135)'
 
   const totalBreaks = chartData.reduce((s, d) => s + d.breaks, 0)
+  const totalTarget = chartData.reduce((s, d) => s + (d.target || 0), 0)
   const timeMoved = Math.round(totalBreaks * 1.5)
-  const calories = Math.round(totalBreaks * 8.75)
+  const goalHitPct = totalTarget > 0 ? Math.min(100, Math.round((totalBreaks / totalTarget) * 100)) : 0
 
   let overallPainReduction = 0
   if (painTracker && painTracker.length > 0 && painTracker[0].reduction_pct != null) {
@@ -1685,8 +1686,8 @@ function WeeklyProgressCard({
           <div className="dv2-progress-stat-lbl">Pain Reduced</div>
         </div>
         <div className="dv2-progress-stat">
-          <div className="dv2-progress-stat-val">{calories}</div>
-          <div className="dv2-progress-stat-lbl">Cal Burned</div>
+          <div className="dv2-progress-stat-val">{goalHitPct}%</div>
+          <div className="dv2-progress-stat-lbl">Goal Hit</div>
         </div>
       </div>
     </div>
