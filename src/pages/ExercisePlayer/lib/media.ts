@@ -1,9 +1,31 @@
 import type { Exercise } from '../../../hooks/useExercises'
 
+// Static map of all bundled local exercise thumbnails (offline-first, hashed by Vite in prod)
+const localAssetModules = import.meta.glob('../../../assets/exercise-*.png', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>
+
+const LOCAL_EXERCISE_IMAGES: Record<string, string> = {}
+for (const [filePath, assetUrl] of Object.entries(localAssetModules)) {
+  const match = filePath.match(/exercise-([^/]+)\.png$/)
+  if (match && assetUrl) {
+    LOCAL_EXERCISE_IMAGES[match[1]] = assetUrl
+  }
+}
+
+/**
+ * Returns the bundled local asset URL for an exercise slug, or null if none exists.
+ */
+export function resolveLocalExerciseImage(slug?: string): string | null {
+  if (!slug) return null
+  return LOCAL_EXERCISE_IMAGES[slug] ?? null
+}
+
 /**
  * Resolves the display image URL for an exercise.
- * First tries to locate a matching local asset in the Vite assets folder.
- * If that fails or does not exist, falls back to the database primary media URL.
+ * Tier 1: Bundled local Vite asset (`src/assets/exercise-{slug}.png`) — offline-first & avoids missing storage buckets.
+ * Tier 2: Database-seeded thumbnail or primary media URL.
  *
  * @param exercise The exercise object
  * @returns A string URL to be used as src for <img>
@@ -11,7 +33,13 @@ import type { Exercise } from '../../../hooks/useExercises'
 export function resolveExerciseImage(exercise?: Exercise): string {
   if (!exercise) return ''
 
-  // Tier 1: Check for database-seeded thumbnail or primary media URL
+  // Tier 1: Prefer bundled local asset when available
+  const localImg = resolveLocalExerciseImage(exercise.slug)
+  if (localImg) {
+    return localImg
+  }
+
+  // Tier 2: Fall back to database-seeded thumbnail or primary media URL
   const dbThumbnail = exercise.media?.find((m) => m.type === 'thumbnail' && m.is_primary)
     || exercise.media?.find((m) => m.type === 'thumbnail')
     || exercise.media?.find((m) => m.is_primary)
@@ -20,14 +48,7 @@ export function resolveExerciseImage(exercise?: Exercise): string {
     return dbThumbnail.url
   }
 
-  if (!exercise.slug) return ''
-
-  try {
-    // Relative path from src/pages/ExercisePlayer/lib/media.ts to src/assets is exactly 3 levels up
-    return new URL(`../../../assets/exercise-${exercise.slug}.png`, import.meta.url).href
-  } catch {
-    return ''
-  }
+  return ''
 }
 
 /**

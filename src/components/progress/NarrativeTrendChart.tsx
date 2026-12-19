@@ -116,6 +116,7 @@ export default function NarrativeTrendChart({
         <motion.circle
           cx={cx}
           cy={cy}
+          r={4}
           initial={{ r: 4, opacity: 0.8 }}
           animate={{ r: 18, opacity: 0 }}
           transition={{ repeat: Infinity, duration: 2.0, ease: 'easeOut' }}
@@ -127,6 +128,7 @@ export default function NarrativeTrendChart({
         <motion.circle
           cx={cx}
           cy={cy}
+          r={4}
           initial={{ r: 4, opacity: 0.8 }}
           animate={{ r: 28, opacity: 0 }}
           transition={{ repeat: Infinity, duration: 2.0, ease: 'easeOut', delay: 0.6 }}

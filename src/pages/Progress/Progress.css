@@ -44,6 +44,9 @@
 .progress-container {
   padding: 8px;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
+  box-sizing: border-box;
   background: var(--bg) !important;
 }
 
@@ -552,9 +555,16 @@
 /* ── 4. Grid Analytics (Charts + Silhouette) ── */
 .pg-grid-analytics {
   display: grid;
-  grid-template-columns: repeat(1.2fr, 1.8fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr);
   gap: 24px;
   margin-bottom: 24px;
+}
+
+.pg-grid-analytics > *,
+.pg-grid-insights > *,
+.pg-grid-bottom > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .grid-span-2 {
@@ -1159,7 +1169,7 @@
 /* ── 5. Secondary Grid ── */
 .pg-grid-insights {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 24px;
   margin-bottom: 24px;
 }
@@ -1312,7 +1322,10 @@
   flex-direction: column;
   gap: 20px;
   position: relative;
-  overflow: visible;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
 }
 
 .heatmap-header {
@@ -1598,7 +1611,10 @@
   flex-direction: column;
   gap: 24px;
   position: relative;
-  overflow: visible;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
 }
 
 .timeline-header {
@@ -2725,6 +2741,16 @@
 
   .badge-showcase-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pg-grid-analytics {
+    grid-template-columns: 1fr;
+  }
+
+  .bio-heatmap-panel,
+  .streak-timeline-panel,
+  .holographic-donut-panel {
+    padding: 20px;
   }
 }
 

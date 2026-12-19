@@ -4,7 +4,7 @@
 // Pre-fetches and decodes all exercise step images into GPU texture memory before they are displayed.
 // Guarantees <16ms instant transitions with zero flickers, zero network latency, and zero blank frames.
 
-import { resolveExerciseImage, resolveStepImage } from './media'
+import { resolveExerciseImage, resolveLocalExerciseImage, resolveStepImage } from './media'
 import type { Exercise } from '../../../hooks/useExercises'
 
 // Global in-memory cache of fully loaded & decoded Image elements
@@ -79,8 +79,11 @@ export async function preloadAllExerciseImages(exercise?: Exercise, stepCount: n
     if (stepUrl) urlsToPreload.add(stepUrl)
   }
 
+  const hasLocalThumb = !!resolveLocalExerciseImage(exercise.slug)
   exercise.media?.forEach((m) => {
-    if (m.url && (m.type === 'image' || m.type === 'thumbnail')) {
+    if (!m.url) return
+    if (m.type === 'thumbnail' && hasLocalThumb) return
+    if (m.type === 'image' || m.type === 'thumbnail') {
       urlsToPreload.add(m.url)
     }
   })

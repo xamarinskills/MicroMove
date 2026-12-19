@@ -135,8 +135,8 @@ export default function HolographicDonut({ sessionsList }: HolographicDonutProps
                     // offset: push the visible dash forward to its correct starting position
                     strokeDashoffset={circ - seg.startOffset}
                     strokeLinecap="butt"
-                    // ── animation: opacity + width only — never touch strokeDashoffset ──
-                    initial={{ opacity: 0, strokeWidth: 0 }}
+                    // ── animation: opacity + width + r (with numeric initial r to avoid undefined SVG attr) ──
+                    initial={{ opacity: 0, strokeWidth: 0, r: radius }}
                     animate={{
                       opacity: 1,
                       strokeWidth: isHovered ? 22 : 18,
